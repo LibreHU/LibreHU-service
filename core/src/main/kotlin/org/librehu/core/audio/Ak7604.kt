@@ -178,7 +178,7 @@ class Ak7604(
         return writeLoudness()
     }
 
-    /** Subwoofer level 0..12 = -5..+7 dB (11Ch) and its low-pass, whose phase 180° inverts the filter's numerator. */
+    /** Subwoofer level 0..[Bd37534.SUB_MAX_LEVEL] = level - 5 dB (11Ch, at most +12) and its low-pass (phase 180° inverts it). */
     override fun setSubwoofer(
         on: Boolean,
         level: Int,

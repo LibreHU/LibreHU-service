@@ -372,8 +372,12 @@ class LibreHuService : Service() {
             } else {
                 try {
                     when (bp.chip) {
-                        org.librehu.core.unit.AudioChip.BD37534 ->
-                            Bd37534(I2cDevice.open(profile.board.audioBus, profile.board.audioAddress))
+                        org.librehu.core.unit.AudioChip.BD37534 -> {
+                            // Jancar's subwoofer base of the board (A0 -10 dB, A1 -5 dB); old levels moved once.
+                            val subBase = bp.subBaseDb ?: Bd37534.SUB_BASE_DB
+                            migrateSubwooferBase(this, subBase)
+                            Bd37534(I2cDevice.open(profile.board.audioBus, profile.board.audioAddress), subBaseDb = subBase)
+                        }
                         org.librehu.core.unit.AudioChip.BU32107 ->
                             if (buOn) {
                                 I2cBlockDevice.open(bp.i2cBus, org.librehu.core.audio.Bu32107.I2C_ADDRESS).let { dev ->
@@ -844,6 +848,8 @@ class LibreHuService : Service() {
                     putBoolean("supported", soundProcessor != null)
                     putString("chip", boardProfile.chip?.name ?: "")
                     putString("driver", soundProcessor?.chip ?: "")
+                    putInt("subBaseDb", (soundProcessor as? Bd37534)?.subBaseDb ?: Bd37534.SUB_BASE_DB)
+                    putInt("subMaxLevel", Bd37534.SUB_MAX_LEVEL)
                     putBoolean("bu32107Driver", prefs(this@LibreHuService).getBoolean(PREF_BU32107, false))
                     putString("bu32107", s.bu.encode())
                     putBoolean("ak7604Driver", prefs(this@LibreHuService).getBoolean(PREF_AK7604, false))

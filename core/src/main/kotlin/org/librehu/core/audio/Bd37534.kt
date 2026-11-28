@@ -1,6 +1,5 @@
 package org.librehu.core.audio
 
-import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /** Writes one register of an I2C chip. Returns false on bus error. */
@@ -29,6 +28,11 @@ fun interface RegisterWriter {
 class Bd37534(
     private val io: RegisterWriter,
     private val sleep: (Long) -> Unit = { Thread.sleep(it) },
+    /**
+     * Subwoofer level of step 0 (dB), Jancar's `setSubWooferBaseValue` of the board profile: -10 on A0 boards, -5 on
+     * A1 boards (fader 2Ch = base + level, as libJanCarIVI `AudioBD37534::setSubWoofer`).
+     */
+    val subBaseDb: Int = SUB_BASE_DB,
 ) : SoundProcessor {
     override val chip = "BD37534"
 
@@ -181,7 +185,7 @@ class Bd37534(
     }
 
     /**
-     * Subwoofer output with its level 0..12 (= -5..+7 dB on this board). On: low-pass at 120 Hz, then level.
+     * Subwoofer output with its level 0..[SUB_MAX_LEVEL] (dB = [subBaseDb] + level). On: low-pass, then level.
      * Off: fader cut, anti-pop pause, filter off — the sequence of libJanCarIVI `setSubWooferOnOff`.
      */
     fun setSubwoofer(
@@ -201,7 +205,7 @@ class Bd37534(
         return if (on) {
             val ok = w(SETUP_2, setup2(subFcIndex(config.cutoffHz), config.phase180, config.output))
             if (!wasOn) sleep(150)
-            w(FADER_SUB, attenuator(SUB_BASE_DB + subLevel)) && ok
+            w(FADER_SUB, attenuator(subBaseDb + subLevel)) && ok
         } else {
             val ok = w(FADER_SUB, 0x00)
             if (wasOn) sleep(300)
@@ -260,7 +264,8 @@ class Bd37534(
         const val TONE_FLAT = 10
         const val TONE_MAX = 20
         const val SUB_BASE_DB = -5
-        const val SUB_MAX_LEVEL = 12
+        /** Subwoofer steps 0..20: up to base + 20 dB (A0 boards: -10..+10 dB, A1: -5..+15 dB). */
+        const val SUB_MAX_LEVEL = 20
 
         /**
          * Gain of the Android input chosen in LibreHU (0 by default: most headroom, see [setInputGain]); ivi-services
@@ -379,7 +384,8 @@ class Bd37534(
                 val rear = speaker >= 2
                 val dx = if (right) maxOf(0, -b) else maxOf(0, b)
                 val dy = if (rear) maxOf(0, -f) else maxOf(0, f)
-                val index = (FADER_CENTER - sqrt((dx * dx + dy * dy).toDouble()).roundToInt()).coerceIn(0, FADER_CENTER)
+                // Truncated like libJanCarIVI's `setBalanceFade` (fcvtzs of 30 - distance), not rounded.
+                val index = (FADER_CENTER - sqrt((dx * dx + dy * dy).toDouble())).toInt().coerceIn(0, FADER_CENTER)
                 FADER_TABLE[index]
             }
         }

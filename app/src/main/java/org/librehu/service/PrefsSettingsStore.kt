@@ -7,6 +7,24 @@ import org.librehu.core.unit.HeadUnitSettings
 import org.librehu.core.unit.SettingsStore
 
 /** Head unit settings in a private SharedPreferences file (device protected storage: readable before unlock). */
+/**
+ * Subwoofer levels stored before LibreHU used the board's base (A0: -10 dB instead of -5): moved up once so the
+ * subwoofer sounds as before (level + 5 on A0), within 0..[Bd37534.SUB_MAX_LEVEL].
+ */
+fun migrateSubwooferBase(
+    context: Context,
+    baseDb: Int,
+) {
+    val p = context.createDeviceProtectedStorageContext().getSharedPreferences("headunit", Context.MODE_PRIVATE)
+    if (p.getBoolean("sub_base_v2", false)) return
+    val e = p.edit().putBoolean("sub_base_v2", true)
+    if (p.contains("sub_level")) {
+        val shift = org.librehu.core.audio.Bd37534.SUB_BASE_DB - baseDb
+        e.putInt("sub_level", (p.getInt("sub_level", 0) + shift).coerceIn(0, org.librehu.core.audio.Bd37534.SUB_MAX_LEVEL))
+    }
+    e.apply()
+}
+
 class PrefsSettingsStore(
     context: Context,
 ) : SettingsStore {

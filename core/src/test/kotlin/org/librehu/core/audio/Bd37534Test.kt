@@ -117,6 +117,17 @@ class Bd37534Test {
     }
 
     @Test
+    fun jancarSubwooferBaseAndTruncatedBalance() {
+        // A0 board: base -10 dB (Jancar's setSubWooferBaseValue), level 12 = +2 dB = 0x80 - 2.
+        val a0 = Bd37534({ _, _ -> true }, sleep = {}, subBaseDb = -10)
+        a0.setSubwoofer(true, 12, SubConfig())
+        assertEquals(0x7E, a0.shadow[Bd37534.FADER_SUB])
+        // Jancar truncates 30 - distance: balance 29, fader 29 → distance 1.41 → index 28 (rounding gave 29).
+        val levels = Bd37534.speakerLevels(31, 31)
+        assertEquals(Bd37534.FADER_TABLE[28], levels[0])
+    }
+
+    @Test
     fun speakerTrims() {
         // Centre: every speaker at +1 dB (Jancar's table), then its trim; a cut speaker stays cut.
         chip.setBalanceFade(30, 30, intArrayOf(-3, 0, 2, 0))

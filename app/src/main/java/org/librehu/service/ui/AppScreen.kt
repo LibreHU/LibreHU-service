@@ -453,8 +453,8 @@ fun AudioScreen(client: ServiceClient) {
         }
         Card(stringResource(R.string.audio_outputs)) {
             SwitchRow(stringResource(R.string.subwoofer), a.subwoofer) { on -> client.call { it.setSubwoofer(on, a.subLevel) } }
-            SliderRow(stringResource(R.string.sub_level), a.subLevel, 0..12, {
-                "${it - 5} dB"
+            SliderRow(stringResource(R.string.sub_level), a.subLevel, 0..a.subMaxLevel, {
+                "%+d dB".format(it + a.subBaseDb)
             }) { v -> client.call { it.setSubwoofer(a.subwoofer, v) } }
             if (a.subwoofer && !isBu && !isAk) {
                 Hint(stringResource(R.string.sub_tuning_hint))
@@ -721,6 +721,23 @@ private fun Bu32107Cards(
         Hint(stringResource(R.string.bu_surround_hint))
         SwitchRow(stringResource(R.string.bu_surround), b.surround) { v -> set { it.copy(surround = v) } }
         if (b.surround) SliderRow(stringResource(R.string.bu_gain), b.surroundDb, -20..20, ::signedDb) { v -> set { it.copy(surroundDb = v) } }
+    }
+    Card(stringResource(R.string.bu_spdif)) {
+        Hint(stringResource(R.string.bu_spdif_hint))
+        SwitchRow(stringResource(R.string.bu_spdif_on), b.spdifOn) { v -> set { it.copy(spdifOn = v) } }
+        if (b.spdifOn) {
+            BodyText(stringResource(R.string.bu_spdif_source))
+            Choices(listOf(0 to "FL / FR", 1 to "RL / RR", 2 to "SL / SR"), b.spdifSource) { v -> set { it.copy(spdifSource = v) } }
+            BodyText(stringResource(R.string.bu_spdif_bits))
+            Choices(listOf(24 to "24", 20 to "20", 16 to "16"), b.spdifBits) { v -> set { it.copy(spdifBits = v) } }
+            SwitchRow(stringResource(R.string.bu_spdif_copy), b.spdifCopyPermitted) { v -> set { it.copy(spdifCopyPermitted = v) } }
+            SwitchRow(stringResource(R.string.bu_spdif_emphasis), b.spdifEmphasis) { v -> set { it.copy(spdifEmphasis = v) } }
+            BodyText(stringResource(R.string.bu_spdif_clock))
+            Choices(listOf(0 to "Level II", 1 to "Level III", 2 to "Level I"), b.spdifClock) { v -> set { it.copy(spdifClock = v) } }
+            SliderRow(stringResource(R.string.bu_spdif_category), b.spdifCategory, 0..255, { "%02Xh".format(it) }) { v ->
+                set { it.copy(spdifCategory = v) }
+            }
+        }
     }
     Card(stringResource(R.string.bu_spectrum)) {
         Hint(stringResource(R.string.bu_spectrum_hint))

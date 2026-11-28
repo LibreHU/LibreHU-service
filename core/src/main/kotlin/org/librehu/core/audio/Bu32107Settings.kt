@@ -54,6 +54,18 @@ data class Bu32107Settings(
     /** Jancar's "IIR strength": IIR A / B (Surround) as gains, -20..+20 dB. */
     val surround: Boolean = false,
     val surroundDb: Int = 0,
+    /**
+     * S/PDIF on Digital Output1 (C-1 pins, Jancar's setting: on, front, 24 bits, copyright, no emphasis, Level II,
+     * category 00h): source 0 FL/FR, 1 RL/RR, 2 SL/SR; 24, 20 or 16 bits; channel status bits (IEC 60958-3).
+     */
+    val spdifOn: Boolean = true,
+    val spdifSource: Int = 0,
+    val spdifBits: Int = 24,
+    val spdifCopyPermitted: Boolean = false,
+    val spdifEmphasis: Boolean = false,
+    /** Clock accuracy 0 Level II, 1 Level III, 2 Level I. */
+    val spdifClock: Int = 0,
+    val spdifCategory: Int = 0,
 ) {
     fun normalized(): Bu32107Settings =
         copy(
@@ -78,6 +90,10 @@ data class Bu32107Settings(
             peqQ = List(16) { peqQ.getOrElse(it) { 20 }.coerceIn(1, 100) },
             peqGain = List(16) { peqGain.getOrElse(it) { 0 }.coerceIn(-Bu32107.EQ_MAX_DB, Bu32107.EQ_MAX_DB) },
             surroundDb = surroundDb.coerceIn(-20, 20),
+            spdifSource = spdifSource.coerceIn(0, 2),
+            spdifBits = pick(intArrayOf(16, 20, 24), spdifBits),
+            spdifClock = spdifClock.coerceIn(0, 2),
+            spdifCategory = spdifCategory.coerceIn(0, 255),
         )
 
     /** One line, `key=value` pairs separated by `;`, lists with `,` (stored in the service's preferences). */
@@ -115,6 +131,13 @@ data class Bu32107Settings(
             "pg" to peqGain.joinToString(","),
             "su" to surround,
             "suD" to surroundDb,
+            "sp" to spdifOn,
+            "spS" to spdifSource,
+            "spB" to spdifBits,
+            "spC" to spdifCopyPermitted,
+            "spE" to spdifEmphasis,
+            "spK" to spdifClock,
+            "spG" to spdifCategory,
         ).joinToString(";") { (k, v) -> "$k=$v" }
 
     companion object {
@@ -180,6 +203,13 @@ data class Bu32107Settings(
                 peqGain = l("pg", d.peqGain),
                 surround = b("su", d.surround),
                 surroundDb = i("suD", d.surroundDb),
+                spdifOn = b("sp", d.spdifOn),
+                spdifSource = i("spS", d.spdifSource),
+                spdifBits = i("spB", d.spdifBits),
+                spdifCopyPermitted = b("spC", d.spdifCopyPermitted),
+                spdifEmphasis = b("spE", d.spdifEmphasis),
+                spdifClock = i("spK", d.spdifClock),
+                spdifCategory = i("spG", d.spdifCategory),
             ).normalized()
         }
     }

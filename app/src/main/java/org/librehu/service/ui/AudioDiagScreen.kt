@@ -112,8 +112,8 @@ fun AudioDiagScreen(
             }
             Meter(
                 stringResource(R.string.adiag_sub),
-                if (a.subwoofer && gain != null) rmsDb + gain + Bd37534.SUB_BASE_DB + a.subLevel else SILENCE_DB,
-                if (a.subwoofer) "${Bd37534.SUB_BASE_DB + a.subLevel} dB" else stringResource(R.string.adiag_off),
+                if (a.subwoofer && gain != null) rmsDb + gain + a.subBaseDb + a.subLevel else SILENCE_DB,
+                if (a.subwoofer) "${a.subBaseDb + a.subLevel} dB" else stringResource(R.string.adiag_off),
             )
             Hint(
                 stringResource(

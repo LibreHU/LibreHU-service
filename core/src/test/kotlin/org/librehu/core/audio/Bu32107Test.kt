@@ -205,11 +205,28 @@ class Bu32107Test {
     }
 
     @Test
+    fun spdifOutput() {
+        chip.init()
+        // Jancar's: Output1 on C-1, S/PDIF 24 bits, copyright, no emphasis, Level II, category 0, front pair.
+        assertEquals(listOf(0x03, 0x0C, 0x00, 0x00), listOf(reg(0x0201), reg(0x0013), reg(0x0014), reg(0x0015)))
+        chip.applySettings(
+            Bu32107Settings(spdifSource = 1, spdifBits = 16, spdifCopyPermitted = true, spdifEmphasis = true, spdifClock = 2, spdifCategory = 0x01),
+        )
+        assertEquals(0x0E, reg(0x0013))
+        assertEquals(0x23, reg(0x0014))
+        assertEquals(0x01, reg(0x0015))
+        assertEquals(0x01, reg(0x0207))
+        chip.applySettings(Bu32107Settings(spdifOn = false))
+        assertEquals(0x00, reg(0x0201))
+    }
+
+    @Test
     fun settingsRoundTrip() {
         val s =
             Bu32107Settings(
                 eqFront = List(13) { 2 * (it - 6) }, hpfRear = 100, delays = listOf(1, 2, 3, 4, 213), eqParametric = true,
                 peqGain = List(16) { it - 8 }, peqQ = List(16) { 10 + it }, surround = true, surroundDb = -4,
+                spdifOn = false, spdifSource = 2, spdifBits = 20, spdifCategory = 0x19,
             )
         assertEquals(s.normalized(), Bu32107Settings.decode(s.encode()))
         assertEquals(Bu32107Settings(), Bu32107Settings.decode("garbage"))

@@ -15,9 +15,9 @@ its state, and it does not start while Jancar's `com.jancar.services` is enabled
 | Subwoofer low-pass 55 / 85 / 120 / 160 Hz or off (0x02) | 120 Hz, fixed | chosen in the Audio tab (default 120 Hz) |
 | Subwoofer phase 0° / 180° (0x02 bit 7) | function in the library, never called | 0° / 180° |
 | Subwoofer output: low-pass, copy of the front or of the rear (0x02 bits 5..4) | low-pass | the three |
-| Level of each output FL, FR, RL, RR, sub, +15..-79 dB (0x28..0x2C) | balance / fader only | balance / fader + own level of each speaker (-20..+6 dB) |
+| Level of each output FL, FR, RL, RR, sub, +15..-79 dB (0x28..0x2C) | balance / fader; subwoofer = board base (A0 -10 dB, A1 -5 dB) + level | balance / fader + own level of each speaker (-20..+6 dB) |
 | Bass / middle / treble ±20 dB in 1 dB steps (0x51, 0x54, 0x57) | used | 1 dB steps |
-| Centre frequency and Q: bass 60/80/100/120 Hz Q 0.5-2; middle 0.5/1/1.5/2.5 kHz Q 0.75-1.5; treble 7.5/10/12.5/15 kHz Q 0.75/1.25 (0x41, 0x44, 0x47) | 80 Hz Q 1, 1.5 kHz Q 1, 12.5 kHz Q 0.75 at start-up; setters never called | chosen per band (defaults = Jancar's) |
+| Centre frequency and Q: bass 60/80/100/120 Hz Q 0.5-2; middle 0.5/1/1.5/2.5 kHz Q 0.75-1.5; treble 7.5/10/12.5/15 kHz Q 0.75/1.25 (0x41, 0x44, 0x47) | 80 Hz Q 1, 1.5 kHz Q 1, 12.5 kHz Q 0.75 at start-up; then `AudioSetEQBand` (`setParam` codes 1003 / 1004 / 1005) picks one of the first three frequencies of each band with a fixed Q (bass 1.5, middle 1.25, treble 1.25); `setBassFreq` / `setLowSetup`... are dead code | chosen per band (defaults = Jancar's) |
 | Loudness 0..+20 dB, centre 250/400/800 Hz, high cut 1..4 (0x03, 0x75) | gain only (800 Hz) | the three |
 | Input gain 0..+20 dB (0x06) | +4 dB (A0), +5 dB (A1) | 0..+20 dB, 0 by default |
 | Volume +15..-79 dB (0x20) | 41-step curve, top +5 dB | same curve + a maximum step the controls reach |
@@ -25,6 +25,22 @@ its state, and it does not start while Jancar's `com.jancar.services` is enabled
 | Level meter (analogue pin 17 LOUT) | not used | not reachable over I2C |
 
 Not in the chip: delay per speaker, high-pass on the front / rear outputs, equaliser per output.
+
+### Checked against Jancar's `AudioBD37534` (libJanCarIVI, read statically)
+
+Same values as LibreHU: init (01h B7h, 02h 00h, 03h 11h, 41h 11h, 44h 21h, 47h 20h, 30h FFh, 2Ch 00h, 75h 00h,
+then volume and balance 30 / 30), volume 20h = 80h - dB (at most +15 dB, ivi-services' 41-step curve), soft mute
+06h = gain | 80h, input 05h = input | 80h, mixing 30h (at most +7 dB, FFh = off), bass / middle / treble 51h / 54h /
+57h = 2n - 20 (negative 80h | gain), subwoofer on / off (2Ch then 02h, 150 ms), loudness 75h.
+
+Aligned with Jancar (service after 7d9b062): the subwoofer level starts at the board's base (Jancar's
+`setSubWooferBaseValue`: A0 boards -10 dB, A1 boards -5 dB; LibreHU had -5 dB everywhere, so A0 subwoofers were
+5 dB louder than Jancar's); stored levels are moved up once (+5 on A0) so the subwoofer sounds as before, and the
+range is now 0..20 (A0: -10..+10 dB). Balance / fader: 30 - distance truncated as Jancar (was rounded, one step of
+difference on diagonal positions).
+
+Not copied: Jancar adds the loudness value to the master volume (everything gets louder, not only the bass) and a
+per-source pre-volume from `/jancar/config/ivi-config.ini`.
 
 "Tone managed by ViPER4Android" keeps the chip's bass, middle, treble and loudness flat (the values are kept) so
 the sound is not equalised twice.
@@ -83,7 +99,10 @@ Audio page (`PREF_BU32107`; the service restarts its hardware).
     16 bands of 16 bits (|v| / 32768), shown on the Audio page (API key `spectrum`).
   Jancar quirks not copied: its 16-band mode adds +12 dB to the 20 Hz band; `SetupLoudnessCoef` and the sub IIR write
   zeros that are never used (loudness and subwoofer stay in Table mode, as in Jancar).
-- **Not driven**: BEEP generator (Android plays the key sounds), S/PDIF output settings.
+- **S/PDIF** of Digital Output1 (0013h..0015h, 0201h, 0207h): on / off (Jancar: on, pins C-1), the pair it sends
+  (FL/FR, RL/RR, SL/SR), word length 24 / 20 / 16 bits, channel status (copyright, pre-emphasis, clock accuracy,
+  category code). Whether the board wires it to a connector is not known.
+- **Not driven**: BEEP generator (Android plays the key sounds).
 
 ### AKM AK7604 (experimental, off by default)
 
@@ -146,7 +165,8 @@ faders). LibreHU pilote en plus : égaliseur 13 bandes ±24 dB, fréquences de t
 passe-bas et subsonique du caisson (2e/4e ordre, phase), P2Bass, alignement temporel par haut-parleur, bruit rose /
 blanc de test. Fonctions propres à Jancar aussi décodées et pilotées (coefficients directs S4.27) : égaliseur
 paramétrique 13 / 16 bandes (fréquence, Q, gain par bande, calcul de Jancar), passe-haut à fréquence libre 20..250 Hz,
-surround IIR A/B (-20..+20 dB), analyseur de spectre 16 bandes (lecture de la puce). Non pilotés : bip, sortie S/PDIF.
+surround IIR A/B (-20..+20 dB), analyseur de spectre 16 bandes (lecture de la puce), sortie S/PDIF (marche, paire
+envoyée, résolution, statut de canal). Non piloté : bip.
 
 ### AKM AK7604 (expérimental, éteint par défaut)
 
@@ -159,3 +179,11 @@ alignement temporel des 4 haut-parleurs (0..30 ms), niveau, passe-bas (phase) et
 avant / arrière, P2Bass avant / arrière. Pas testé sur une carte : ne tourne qu'avec « Pilote AK7604 expérimental »
 activé.
 
+### BD37534 comparé à Jancar
+
+Valeurs identiques à Jancar : init, volume, sourdine, entrée, mixage, tonalités, caisson marche / arrêt, loudness.
+Alignés sur Jancar : niveau du caisson à partir de la base de la carte (A0 -10 dB, A1 -5 dB ; LibreHU mettait -5 dB
+partout, le caisson des cartes A0 était 5 dB plus fort), niveaux enregistrés relevés une fois (+5 sur A0) pour garder
+le même son, plage 0..20 ; balance / fader tronqués comme Jancar. Correction : Jancar règle bien la fréquence des
+tonalités (`AudioSetEQBand`, 3 des 4 fréquences, Q fixe) ; la phase du caisson n'est jamais utilisée. Non copiés : le
+loudness ajouté au volume principal et le pré-volume par source d'`ivi-config.ini`.

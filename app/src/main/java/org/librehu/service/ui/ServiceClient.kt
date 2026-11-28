@@ -58,6 +58,9 @@ data class AudioState(
     val buDriver: Boolean = false,
     val bu: org.librehu.core.audio.Bu32107Settings = org.librehu.core.audio.Bu32107Settings(),
     val testNoise: Int = 0,
+    /** Subwoofer: dB of step 0 (board base, Jancar's) and the highest step. */
+    val subBaseDb: Int = -5,
+    val subMaxLevel: Int = 20,
     /** BU32107 spectrum analyser, 16 bands 0..1000 (empty when not available). */
     val spectrum: List<Int> = emptyList(),
     /** Experimental AK7604 driver on, and its settings. */
@@ -224,6 +227,8 @@ class ServiceClient(
                     buDriver = adv.getBoolean("bu32107Driver"),
                     bu = org.librehu.core.audio.Bu32107Settings.decode(adv.getString("bu32107")),
                     testNoise = adv.getInt("testNoise"),
+                    subBaseDb = adv.getInt("subBaseDb", -5),
+                    subMaxLevel = adv.getInt("subMaxLevel", 20),
                     spectrum = adv.getIntArray("spectrum")?.toList() ?: emptyList(),
                     akDriver = adv.getBoolean("ak7604Driver"),
                     ak = org.librehu.core.audio.Ak7604Settings.decode(adv.getString("ak7604")),

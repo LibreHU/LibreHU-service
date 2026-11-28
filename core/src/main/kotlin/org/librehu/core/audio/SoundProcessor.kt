@@ -58,7 +58,7 @@ interface SoundProcessor {
         hicut: Int,
     ): Boolean
 
-    /** Subwoofer on / off, its level 0..[Bd37534.SUB_MAX_LEVEL] (level - 5 = dB) and filter. */
+    /** Subwoofer on / off, its level 0..[Bd37534.SUB_MAX_LEVEL] (dB = the chip's base + level) and filter. */
     fun setSubwoofer(
         on: Boolean,
         level: Int,

@@ -225,7 +225,21 @@ class Bu32107(
     /** Every setting of [Bu32107Settings] (EQ, tone frequencies, loudness filter, high-pass, P2Bass, delays). */
     fun applySettings(settings: Bu32107Settings): Boolean {
         extras = settings.normalized()
-        return writeEq() && writeTone() && writeFilters() && writeDelays()
+        return writeEq() && writeTone() && writeFilters() && writeDelays() && writeSpdif()
+    }
+
+    /**
+     * S/PDIF of Digital Output1 (datasheet 0013h..0015h, 0201h, 0207h): Output1 IO selector C-1 (Jancar's) or off,
+     * format S/PDIF with its word length, channel status (emphasis, copyright, clock accuracy, category) and the pair
+     * it carries (S/PDIF sends the front pair of Output1: Front Selector FL/FR, RL/RR or SL/SR).
+     */
+    private fun writeSpdif(): Boolean {
+        val e = extras
+        val bits = when (e.spdifBits) { 20 -> 1; 16 -> 2; else -> 0 }
+        var ok = w(0x0201, if (e.spdifOn) 0x03 else 0x00)
+        ok = w(0x0013, 0x0C or bits) && ok
+        ok = w(0x0014, (e.spdifClock shl 4) or (if (e.spdifCopyPermitted) 0x02 else 0) or (if (e.spdifEmphasis) 0x01 else 0), e.spdifCategory) && ok
+        return w(0x0207, e.spdifSource and 0x03) && ok
     }
 
     /**

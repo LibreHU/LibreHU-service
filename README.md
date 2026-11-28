@@ -106,6 +106,46 @@ Captures sur l'émulateur Android 11 (1280×720, 160 dpi comme l'autoradio), san
 Ce qui manque encore (sources radio / AV de la puce audio, entrées vidéo…) : voir le tableau ci-dessous. Pas encore fait non plus : couche
 de compatibilité `com.jancar.services.*`.
 
+## Cartes prises en charge
+
+Toutes les unités UJC201 ont le même SoC (Autochips AC8257), la même MCU (`/dev/ttyS1`, 115200 bauds) et les mêmes
+GPIO de base (ACC 134, rétroéclairage 5, sourdine ampli 166, clignotants 7 / 6, antenne 110, reset radio 112). Ce qui
+change d'une carte à l'autre, c'est **le processeur de son** et son câblage. Le service lit l'identifiant de la carte
+dans le nœud du noyau `/sys/devices/virtual/mtk-adc-cali/mtk-adc-cali/jancar_board_id` (noyaux LibreHU
+`stable-4.9.337` et `rc-4.19.325`, comme le noyau d'origine) et applique la même règle qu'ivi-services de Jancar
+(`Platform.identifyBoardTypeAC8257`) : les deux premiers caractères donnent la famille (A0, A1, B0, C0, C1, D0), le
+4e le processeur de son, le 5e la puce radio (`T` ou `W` ; sinon la radio FM du SoC). Identifiant illisible ou noyau
+sans ce nœud : profil A0_AN, comme avant.
+
+| Identifiant (règle d'ivi-services) | Plateforme Jancar | Processeur de son | Bus I2C | Reset | Entrées (Android / radio / AUX) | Gains Jancar (Android / radio / AUX) | Base caisson | Section `ivi-config.ini` | LibreHU |
+|---|---|---|---|---|---|---|---|---|---|
+| A0, B0, C0, C1, autre + 4e = `A` (ex. `A0_AN`) | `Platform_AutoChips_8257_37534` | ROHM BD37534 (analogique) | i2c-6, 0x40 | GPIO 168 | 11 / 3 / 0 | +4 / +2 / +5 dB | -10 dB | `Audio_A0_AN` | **piloté** (testé sur A0_AN) |
+| A1 + `A` (ex. `A1_AN`) | `Platform_AutoChips_8257A1_37534` | ROHM BD37534 | i2c-6, 0x40 | GPIO 168 | 11 / 3 / 0 | +5 / +13 / +5 dB | -5 dB | `Audio_A1` | **piloté** (testé sur A1_AN) |
+| A1 + `B` | aucune | — | — | — | — | — | — | — | non piloté (Jancar non plus) |
+| A1 + autre | `Platform_AutoChips_8257A1_Ak7604` | AKM AK7604 (DSP programmable, programme de Jancar) | i2c-5, 0x18 | GPIO 14 | I2S / 6 / 1 | +3 / +4 / -2 dB | — | `Audio_A1` | pilote **expérimental**, éteint par défaut, pas testé |
+| D0 + `A` | `Platform_Ac8257D_37534` | ROHM BD37534 | i2c-6, 0x40 | GPIO 168 | 11 / 3 / 0 | +4 / +2 / +5 dB | -10 dB | `Audio_A0_AN` | **piloté** |
+| D0 + autre | `Platform_Ac8257D_32107` | ROHM BU32107 (DSP) | i2c-6, 0x40 (adresses 16 bits) | GPIO 168 | I2S / 3 / 4 | 0 / +11 / +5 dB | -18 dB | `Audio_A1` | pilote **expérimental**, éteint par défaut, pas testé |
+| A0, B0, C0, C1, autre + autre | `Platform_AutoChips_8257_32107` | ROHM BU32107 | i2c-6, 0x40 | GPIO 168 | I2S / 3 / 4 | 0 / +11 / +5 dB | -18 dB | `Audio_A1` | pilote **expérimental**, éteint par défaut, pas testé |
+
+Ce que chaque processeur de son permet dans LibreHU (détails : [docs/audio.md](docs/audio.md)) :
+
+| | BD37534 | BU32107 | AK7604 |
+|---|---|---|---|
+| Arrivée du son d'Android | analogique (sortie du SoC) | numérique (I2S 16 bits) | numérique (I2S) |
+| Volume, sourdine, source, mixage Android sur AUX | oui | oui | oui |
+| Tonalité | graves / médiums / aigus ±20 dB, fréquence et Q | 3 bandes ±12 dB + fréquences | par l'égaliseur |
+| Égaliseur | — | graphique 13 bandes ±24 dB, ou paramétrique 13 / 16 bandes (celui de Jancar) | 16 bandes (Jancar) ou 32 bandes |
+| Loudness | 0..20 dB, fréquence, coupe-aigus | 0..15 dB, coins, renfort des aigus | 0..15 dB (étagères 320 Hz / 2 kHz) |
+| Balance, fader, niveau par haut-parleur | oui | oui | oui (règle de Jancar) |
+| Caisson | niveau, coupure 55..160 Hz, phase, sortie | niveau, passe-bas 25..250 Hz, phase, subsonique | niveau, passe-bas, phase, subsonique |
+| Passe-haut des haut-parleurs | — | avant / arrière 20..250 Hz | avant / arrière |
+| Alignement temporel | — | 5 voies, 0..21,3 ms | 4 voies, 0..30 ms |
+| Autres | gain d'entrée 0..+20 dB | P2Bass, surround, bruit de test, analyseur de spectre, sortie S/PDIF | P2Bass |
+| Fiche technique | publique (ROHM) | publique (ROHM) | résumé seulement (AKM) ; pilote d'après le code de Jancar |
+
+Les pilotes BU32107 et AK7604 n'ont tourné sur aucune carte : ils ne démarrent que si on les active dans l'onglet
+Audio (« Pilote … expérimental »). Volume bas au premier essai.
+
 ## Sans les applis Jancar
 
 | Appli Jancar | Ce qui la remplace |
@@ -357,6 +397,7 @@ Ils gardent leur licence.
 | Sons des touches `Effect_Tick`, `KeypressStandard`, `KeypressSpacebar` | `app/src/main/res/raw/click_aosp_*` | The Android Open Source Project | Apache-2.0, `third_party/AOSP-NOTICE.txt` |
 | Sons des touches « Interface Sounds » (version WAV de Hugo Locurcio) | `app/src/main/res/raw/click_kenney_*` | [Kenney](https://kenney.nl/assets/interface-sounds) | CC0 1.0, `third_party/Kenney-Interface-Sounds-LICENSE.txt` |
 | Enveloppe Gradle | `gradlew`, `gradlew.bat`, `gradle/wrapper/` | Gradle | Apache-2.0 |
+| Programme DSP de l'AK7604 (registres, programme, coefficients), publié avec l'accord du propriétaire du projet | `app/src/main/assets/ak7604/` (provenance et SHA-256 dans son README) | Jancar / AKM | propriétaire, hors licence de LibreHU |
 
 ## Contact
 

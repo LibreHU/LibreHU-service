@@ -171,6 +171,20 @@ object BridgeSettings {
         slider("bu_surround_db", "${r(R.string.bu_surround)} · ${r(R.string.bu_gain)}", -20..20, display = ::signed, get = { bu(api).surroundDb }) { v ->
             setBu(api) { it.copy(surroundDb = v) }
         }
+        section(r(R.string.bu_spdif))
+        switch("bu_spdif_on", r(R.string.bu_spdif_on), r(R.string.bu_spdif_hint), get = { bu(api).spdifOn }) { v -> setBu(api) { it.copy(spdifOn = v) } }
+        pick("bu_spdif_source", r(R.string.bu_spdif_source), listOf(0 to "FL / FR", 1 to "RL / RR", 2 to "SL / SR"), get = { bu(api).spdifSource }) { v ->
+            setBu(api) { it.copy(spdifSource = v) }
+        }
+        pick("bu_spdif_bits", r(R.string.bu_spdif_bits), listOf(24 to "24", 20 to "20", 16 to "16"), get = { bu(api).spdifBits }) { v -> setBu(api) { it.copy(spdifBits = v) } }
+        switch("bu_spdif_copy", r(R.string.bu_spdif_copy), get = { bu(api).spdifCopyPermitted }) { v -> setBu(api) { it.copy(spdifCopyPermitted = v) } }
+        switch("bu_spdif_emph", r(R.string.bu_spdif_emphasis), get = { bu(api).spdifEmphasis }) { v -> setBu(api) { it.copy(spdifEmphasis = v) } }
+        pick("bu_spdif_clock", r(R.string.bu_spdif_clock), listOf(0 to "Level II", 1 to "Level III", 2 to "Level I"), get = { bu(api).spdifClock }) { v ->
+            setBu(api) { it.copy(spdifClock = v) }
+        }
+        slider("bu_spdif_cat", r(R.string.bu_spdif_category), 0..255, display = { String.format(Locale.ROOT, "%02Xh", it) }, get = { bu(api).spdifCategory }) { v ->
+            setBu(api) { it.copy(spdifCategory = v) }
+        }
         section(r(R.string.bu_eq))
         for (i in 0 until Bu32107.EQ_BANDS) {
             slider("bu_eq_$i", hz(Bu32107.EQ_BANDS_HZ[i]), -Bu32107.EQ_MAX_DB..Bu32107.EQ_MAX_DB, step = 2, display = ::signed, get = { bu(api).eqFront[i] }) { v ->
@@ -410,7 +424,10 @@ object BridgeSettings {
             }
             section(r(R.string.audio_outputs))
             switch("subwoofer", r(R.string.subwoofer), get = { api.isSubwooferOn }) { on -> api.setSubwoofer(on, api.subwooferLevel) }
-            slider("sub_level", r(R.string.sub_level), 0..12, display = { "${it - 5} dB" }, get = { api.subwooferLevel }) { v -> api.setSubwoofer(api.isSubwooferOn, v) }
+            val subBase = a.getInt("subBaseDb", Bd37534.SUB_BASE_DB)
+            slider("sub_level", r(R.string.sub_level), 0..Bd37534.SUB_MAX_LEVEL, display = { String.format(Locale.ROOT, "%+d dB", it + subBase) }, get = {
+                api.subwooferLevel
+            }) { v -> api.setSubwoofer(api.isSubwooferOn, v) }
             if (!isBu && !isAk) {
                 pick("sub_cutoff", r(R.string.sub_cutoff), Bd37534.SUB_CUTOFFS.map { it to hz(it) } + (0 to r(R.string.sub_cutoff_off)), r(R.string.sub_tuning_hint), get = {
                     api.audioAdvanced.getInt("subCutoff")

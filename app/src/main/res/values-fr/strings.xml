@@ -1641,4 +1641,13 @@ Appels %3$s · Musique %4$s · Répertoire %5$s</string>
     <string name="bu_spectrum">Analyseur de spectre (BU32107)</string>
     <string name="bu_spectrum_hint">16 bandes mesurées par la puce elle-même, rafraîchies avec la page.</string>
     <string name="bu_spectrum_read">Relire</string>
+    <string name="bu_spdif">Sortie S/PDIF (BU32107)</string>
+    <string name="bu_spdif_hint">Sortie numérique de la puce (Digital Output1, broches C-1), active dans le réglage de Jancar. On ne sait pas si la carte la relie à un connecteur.</string>
+    <string name="bu_spdif_on">Sortie S/PDIF</string>
+    <string name="bu_spdif_source">Paire envoyée</string>
+    <string name="bu_spdif_bits">Résolution (bits)</string>
+    <string name="bu_spdif_copy">Copie autorisée (sans copyright)</string>
+    <string name="bu_spdif_emphasis">Indicateur de pré-accentuation</string>
+    <string name="bu_spdif_clock">Précision d\'horloge</string>
+    <string name="bu_spdif_category">Code de catégorie</string>
 </resources>

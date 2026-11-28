@@ -1641,4 +1641,13 @@ Calls %3$s · Music %4$s · Phone book %5$s</string>
     <string name="bu_spectrum">Spectrum analyser (BU32107)</string>
     <string name="bu_spectrum_hint">16 bands measured by the chip itself, refreshed with the page.</string>
     <string name="bu_spectrum_read">Read again</string>
+    <string name="bu_spdif">S/PDIF output (BU32107)</string>
+    <string name="bu_spdif_hint">Digital output of the chip (Digital Output1, pins C-1), on in Jancar\'s setting. Whether the board wires it to a connector is not known.</string>
+    <string name="bu_spdif_on">S/PDIF output</string>
+    <string name="bu_spdif_source">Pair sent</string>
+    <string name="bu_spdif_bits">Word length (bits)</string>
+    <string name="bu_spdif_copy">Copy permitted (no copyright)</string>
+    <string name="bu_spdif_emphasis">Pre-emphasis flag</string>
+    <string name="bu_spdif_clock">Clock accuracy</string>
+    <string name="bu_spdif_category">Category code</string>
 </resources>
