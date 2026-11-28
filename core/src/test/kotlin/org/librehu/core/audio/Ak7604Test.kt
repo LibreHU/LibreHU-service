@@ -135,8 +135,51 @@ class Ak7604Test {
     }
 
     @Test
+    fun jancarSpeakerTableAndDelays() {
+        // Centre: all 0 dB; balance full left: right speakers off; fader 45 (towards rear): front -15 dB.
+        assertEquals(listOf(0, 0, 0, 0), Ak7604.speakerLevels(30, 30).toList())
+        assertEquals(listOf(0, Ak7604.SPEAKER_OFF, 0, Ak7604.SPEAKER_OFF), Ak7604.speakerLevels(0, 30).toList())
+        assertEquals(listOf(-15, -15, 0, 0), Ak7604.speakerLevels(30, 45).toList())
+        // No delay = Jancar's DelayDefault value; 2.5 ms = 120 samples; 30 ms at most.
+        assertEquals(Ak7604.DELAY_LINE, Ak7604.delayWord(0))
+        assertEquals((1440 - 120) shl 8, Ak7604.delayWord(25))
+        assertEquals(0, Ak7604.delayWord(400))
+    }
+
+    @Test
+    fun inputGainsEqLoudnessDelays() {
+        dsp.init()
+        // Android: DAC volumes = (12 - gain) × 2 (18h = 0 dB, 12h = +3 dB).
+        dsp.selectAndroid(3)
+        assertEquals(0x12, chip.regs[Ak7604.REG_DAC_FL])
+        assertEquals(0x12, chip.regs[Ak7604.REG_DAC_RR])
+        // AUX: ADC = (24 - (-2)) × 2, DAC back to 0 dB, analog input 1 selected.
+        dsp.selectAux()
+        assertEquals(52, chip.regs[Ak7604.REG_ADC_L])
+        assertEquals(0x18, chip.regs[Ak7604.REG_DAC_FL])
+        assertEquals(2, chip.regs[Ak7604.REG_INPUT])
+        dsp.applySettings(Ak7604Settings(eq = listOf(6) + List(31) { 0 }, delays = listOf(25, 0, 0, 0)))
+        // Band 0 (31 Hz) boosted: b0 above 1.0; band 16 flat in 16-band mode (through: b0 = 1, b1 = 0).
+        assertTrue((dsp.cram[Ak7604.eqAddress(0) + 4] ?: 0) > 0x400000)
+        assertEquals(0x400000, dsp.cram[Ak7604.eqAddress(16) + 4])
+        assertEquals(0, dsp.cram[Ak7604.eqAddress(16) + 1])
+        assertEquals(Ak7604.delayWord(25), dsp.cram[Ak7604.DELAYS[0] + 1])
+        assertEquals(Ak7604.DELAY_LINE, dsp.cram[Ak7604.DELAYS[0]])
+        dsp.setLoudness(3, 800, 1)
+        assertTrue((dsp.cram[Ak7604.LOUD_LOW + 4] ?: 0) > 0x400000)
+        // 32-band mode: all 32 slots are peaking bands, the last at 22h + 5 × 31.
+        dsp.applySettings(Ak7604Settings(eq32 = true, eq = List(32) { 4 }, eqQ = 43))
+        assertTrue((dsp.cram[Ak7604.eqAddress(31) + 4] ?: 0) > 0x400000)
+        assertTrue(dsp.cram.keys.none { it in 0x14..0x17 || it == 0x1F })
+    }
+
+    @Test
     fun settingsRoundTrip() {
-        val s = Ak7604Settings(hpfFront = 80, p2BassFrontHz = 60, p2BassFrontDb = 6, subLpf = 100, subHpf = 25)
+        val s =
+            Ak7604Settings(
+                hpfFront = 80, p2BassFrontHz = 60, p2BassFrontDb = 6, subLpf = 100, subHpf = 25, eq32 = true,
+                eq = List(32) { it % 7 - 3 }, eqQ = 43, delays = listOf(10, 20, 30, 300),
+            )
         assertEquals(s, Ak7604Settings.decode(s.encode()))
         assertEquals(Ak7604Settings(), Ak7604Settings.decode("1,2"))
     }

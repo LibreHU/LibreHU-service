@@ -249,6 +249,25 @@ object BridgeSettings {
         slider("ak_p2r_db", "${r(R.string.bu_rear)} · ${r(R.string.bu_gain)}", 0..org.librehu.core.audio.Ak7604.P2BASS_MAX_DB, display = { "+$it dB" }, get = { ak().p2BassRearDb }) { v ->
             setAk { it.copy(p2BassRearDb = v) }
         }
+        slider("ak_loudness", r(R.string.loudness), 0..org.librehu.core.audio.Ak7604.LOUDNESS_MAX_DB, display = { "$it dB" }, get = { api.loudness }) { api.loudness = it }
+        section(r(R.string.ak_eq))
+        pick("ak_eq_mode", r(R.string.ak_eq_mode), listOf(false to "16", true to "32"), get = { ak().eq32 }) { v -> setAk { it.copy(eq32 = v) } }
+        slider("ak_eq_q", r(R.string.bu_eq_q), 1..70, display = { String.format(Locale.ROOT, "%.1f", it / 10.0) }, get = { ak().eqQ }) { v ->
+            setAk { it.copy(eqQ = v) }
+        }
+        val freqs = if (ak().eq32) org.librehu.core.audio.Ak7604.EQ32_HZ else org.librehu.core.audio.Ak7604.EQ16_HZ
+        for (i in freqs.indices) {
+            slider("ak_eq_$i", hz(freqs[i]), -org.librehu.core.audio.Ak7604.EQ_MAX_DB..org.librehu.core.audio.Ak7604.EQ_MAX_DB, display = ::signed, get = { ak().eq[i] }) { v ->
+                setAk { s -> s.copy(eq = s.eq.toMutableList().also { it[i] = v }) }
+            }
+        }
+        section(r(R.string.ak_delays))
+        val names = listOf(R.string.trim_fl, R.string.trim_fr, R.string.trim_rl, R.string.trim_rr)
+        for (i in 0 until 4) {
+            slider("ak_delay_$i", r(names[i]), 0..org.librehu.core.audio.Ak7604.DELAY_MAX_TENTHS, hint = if (i == 0) r(R.string.bu_delays_hint) else "", display = { t ->
+                String.format(Locale.ROOT, "%.1f ms · %d cm", t / 10.0, (t * 3.43).toInt())
+            }, get = { ak().delays[i] }) { v -> setAk { s -> s.copy(delays = s.delays.toMutableList().also { it[i] = v }) } }
+        }
     }
 
     private fun centred(v: Int) = (v - 30).let { if (it == 0) "0" else String.format(Locale.ROOT, "%+d", it) }

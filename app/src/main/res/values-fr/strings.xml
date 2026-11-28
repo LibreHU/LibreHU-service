@@ -1627,6 +1627,9 @@ Appels %3$s · Musique %4$s · Répertoire %5$s</string>
     <string name="ak_title">DSP AKM AK7604</string>
     <string name="ak_driver">Pilote AK7604 expérimental</string>
     <string name="ak_driver_hint">Charge dans la puce le programme DSP de Jancar, pilote refait d\'après celui de Jancar ; pas encore testé sur une vraie carte. Éteint : la puce n\'est pas pilotée (pas de son). Baissez le volume avant le premier essai ; le service redémarre son matériel.</string>
-    <string name="ak_limits">Pilotés : volume, sourdine, source, balance / fader / niveau des haut-parleurs, niveau et filtres du caisson, passe-haut des haut-parleurs, P2Bass. Pas encore : égaliseur, tonalité, loudness et alignement temporel de Jancar (formats non décodés).</string>
     <string name="ak_p2bass">Renfort de graves P2Bass</string>
+    <string name="ak_eq">Égaliseur (AK7604)</string>
+    <string name="ak_eq_mode">Bandes</string>
+    <string name="ak_delays">Alignement temporel (AK7604)</string>
+    <string name="ak_limits">Tous les réglages du programme DSP de Jancar : volume, source, gains d\'entrée, balance / fader / niveau des haut-parleurs, égaliseur 16 ou 32 bandes, loudness, alignement temporel, niveau et filtres du caisson, passe-haut des haut-parleurs, P2Bass.</string>
 </resources>

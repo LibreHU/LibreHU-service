@@ -14,18 +14,20 @@ import kotlin.math.sqrt
  * registers, B8h program, B4h coefficients, 80h..8Fh + A4h coefficients while running, 72h CRC) is the one of AKM's
  * AK7755 datasheet, which Jancar's code follows.
  *
- * What Jancar's program offers and this driver drives: master volume, input mixer (analog / I2S), mute, four speaker
- * levels (balance, fader, speaker levels), subwoofer level with a low-pass and a subsonic high-pass, a high-pass for
- * the front and for the rear speakers, P2Bass (low shelf) front and rear. Not driven yet: Jancar's band EQ
- * (`Ak7604_SetEq`), loudness and time alignment, whose coefficient formats are not decoded. Not tested on a board.
+ * Everything Jancar's program offers is driven, as Jancar's code does it: master volume, input mixer (analog / I2S)
+ * and input gains (ADC and DAC volumes), mute, four speaker levels (Jancar's balance / fader table plus speaker
+ * levels), time alignment of the four speakers, 16- or 32-band EQ (32 peaking biquads), loudness (low and high
+ * shelf), subwoofer level with a low-pass and a subsonic high-pass, a high-pass for the front and for the rear
+ * speakers, P2Bass (low shelf) front and rear. Not tested on a board.
  */
 class Ak7604(
     private val bus: Bus,
     private val program: Ak7604Program,
     /** Reset pin of the chip (board profile: GPIO 14), true = high. */
     private val reset: (Boolean) -> Unit,
-    /** Analog input of the AUX jack (register 8Dh = input × 2) and its level in the input mixer. */
+    /** Analog input of the AUX jack (register 8Dh = input × 2) and its ADC gain (board profile: input 1, -2 dB). */
     private val auxInput: Int = 1,
+    private val auxGainDb: Int = -2,
     private val sleep: (Long) -> Unit = { Thread.sleep(it) },
 ) : SoundProcessor {
     /** Raw I2C transfers with the chip. */
@@ -55,6 +57,7 @@ class Ak7604(
     private var subDb = 0
     private var subInvert = false
     private var extras = Ak7604Settings()
+    private var loudness = 0
 
     override val isMuted: Boolean get() = muted
 
@@ -86,10 +89,12 @@ class Ak7604(
         // init_setup_003: speaker high-pass and P2Bass flat, subwoofer pre-gain -10 dB.
         ok = writeFilters() && ok
         ok = runWrite(SUB_PRE_GAIN, gain24(-10.0)) && ok
+        // Ak7604_DelayDefault (no delay), EQ and loudness flat.
+        ok = writeDelays() && writeEq() && writeLoudness() && ok
         ok = writeReg(REG_MUTE, MUTE_ON) && ok
         muted = true
         android = true
-        return ok && writeMixer()
+        return ok && writeInputGains() && writeMixer()
     }
 
     override fun setMute(on: Boolean): Boolean {
@@ -99,21 +104,23 @@ class Ak7604(
         return ok
     }
 
+    /** Jancar's `switchChannelTo`: input gains (`Ak7604_SetInputGain`) then the mixer (`Ak7604_SetChannel`). */
     override fun selectAndroid(gainDb: Int): Boolean {
         android = true
         androidGainDb = gainDb.coerceIn(0, ANDROID_GAIN_MAX)
-        return writeMixer()
+        return writeInputGains() && writeMixer()
     }
 
     override fun selectAux(): Boolean {
         android = false
-        val ok = writeReg(REG_INPUT, (auxInput.coerceIn(0, 6) shl 1))
+        var ok = writeInputGains()
+        ok = writeReg(REG_INPUT, (auxInput.coerceIn(0, 6) shl 1)) && ok
         return writeMixer() && ok
     }
 
     override fun setInputGain(gainDb: Int): Boolean {
         androidGainDb = gainDb.coerceIn(0, ANDROID_GAIN_MAX)
-        return writeMixer()
+        return writeInputGains()
     }
 
     override fun setVolume(
@@ -134,7 +141,7 @@ class Ak7604(
         return writeMixer()
     }
 
-    /** Jancar's band EQ is not decoded: the chip's tone stays as its program sets it. */
+    /** Jancar's program has no separate tone control: its 16- / 32-band EQ ([Ak7604Settings.eq]) takes that role. */
     override fun setToneDb(
         bassDb: Int,
         middleDb: Int,
@@ -148,22 +155,28 @@ class Ak7604(
         fade: Int,
         trimsDb: IntArray,
     ): Boolean {
-        balanceLevels = Bd37534.speakerLevels(balance, fade).map { minOf(0, it) }.toIntArray()
+        balanceLevels = speakerLevels(balance, fade)
         trims = IntArray(4) { trimsDb.getOrElse(it) { 0 }.coerceIn(Bd37534.TRIM_MIN_DB, Bd37534.TRIM_MAX_DB) }
         var ok = true
         for (i in 0 until 4) {
-            val db = if (balanceLevels[i] <= -79) OFF_DB else (balanceLevels[i] + trims[i]).toDouble()
+            val db = if (balanceLevels[i] <= SPEAKER_OFF) OFF_DB else (balanceLevels[i] + trims[i]).toDouble()
             ok = runWrite(SPEAKERS[i], gain24(db)) && ok
         }
         return ok
     }
 
-    /** The loudness of Jancar's program is not decoded. */
+    /**
+     * Loudness of Jancar's `set_loudness`: low shelf at 320 Hz (CEh) and high shelf at 2 kHz (D3h). Jancar's "on" is
+     * +3 / +2 dB; here [gainDb] (0..15) sets the low shelf and two thirds of it the high shelf.
+     */
     override fun setLoudness(
         gainDb: Int,
         freqHz: Int,
         hicut: Int,
-    ): Boolean = true
+    ): Boolean {
+        loudness = gainDb.coerceIn(0, LOUDNESS_MAX_DB)
+        return writeLoudness()
+    }
 
     /** Subwoofer level 0..12 = -5..+7 dB (11Ch) and its low-pass, whose phase 180° inverts the filter's numerator. */
     override fun setSubwoofer(
@@ -180,10 +193,56 @@ class Ak7604(
 
     fun applySettings(settings: Ak7604Settings): Boolean {
         extras = settings.normalized()
-        return writeFilters()
+        return writeFilters() && writeEq() && writeDelays()
     }
 
     // --- writes ---
+
+    /** `Ak7604_SetInputGain`: Android = DAC volumes 83h..86h; analog = ADC 8Bh / 8Ch, DAC volumes at 0 dB. */
+    private fun writeInputGains(): Boolean {
+        var ok = true
+        if (!android) {
+            val adc = adcVolume(auxGainDb.toDouble())
+            ok = writeReg(REG_ADC_L, adc) && writeReg(REG_ADC_R, adc)
+        }
+        val dac = dacVolume(if (android) androidGainDb.toDouble() else 0.0)
+        for (r in REG_DAC_FL..REG_DAC_RR) ok = writeReg(r, dac) && ok
+        return ok
+    }
+
+    /** 16 bands (Jancar's mode 0) or 32 bands (third octave): peaking biquads at 22h + 5 × band, Jancar's `Ak7604_SetEq`. */
+    private fun writeEq(): Boolean {
+        val e = extras
+        val freqs = if (e.eq32) EQ32_HZ else EQ16_HZ
+        val q = e.eqQ / 10.0
+        var ok = true
+        for (band in 0 until EQ_SLOTS) {
+            // Bands beyond the mode (16-band mode): flat, so nothing stays from the 32-band mode.
+            val written =
+                if (band < freqs.size) {
+                    runBiquad(eqAddress(band), PEAK, freqs[band], q, e.eq.getOrElse(band) { 0 }.toDouble())
+                } else {
+                    runBiquad(eqAddress(band), THROUGH, 1000, 1.0, 0.0)
+                }
+            ok = written && ok
+        }
+        return ok
+    }
+
+    private fun writeLoudness(): Boolean {
+        val ok = runBiquad(LOUD_LOW, LOW_SHELF, 320, LOUD_Q, loudness.toDouble())
+        return runBiquad(LOUD_HIGH, HIGH_SHELF, 2000, LOUD_Q, loudness * 2.0 / 3.0) && ok
+    }
+
+    /** `_SetDelayCmd` for FL, FR, RL, RR: line length 1440 (05A000h), then (1440 - samples) << 8. */
+    private fun writeDelays(): Boolean {
+        var ok = true
+        for (i in 0 until 4) {
+            ok = runWrite(DELAYS[i], DELAY_LINE) && ok
+            ok = runWrite(DELAYS[i] + 1, delayWord(extras.delays.getOrElse(i) { 0 })) && ok
+        }
+        return ok
+    }
 
     /** Input mixer of Jancar's program: ADC (18h / 1Ah) and I2S (19h / 1Bh), left and right. */
     private fun writeMixer(): Boolean {
@@ -308,6 +367,10 @@ class Ak7604(
         const val REG_MUTE = 0x89
         const val MUTE_ON = 0x70
         const val REG_INPUT = 0x8D
+        const val REG_DAC_FL = 0x83
+        const val REG_DAC_RR = 0x86
+        const val REG_ADC_L = 0x8B
+        const val REG_ADC_R = 0x8C
         const val CMD_PRAM = 0xB8
         const val CMD_CRAM = 0xB4
         private const val PRAM_CHUNK = 250
@@ -327,6 +390,60 @@ class Ak7604(
         const val SUB_HPF = 0x110
         const val SUB_LPF = 0x115
         const val SUB_LEVEL = 0x11C
+        const val LOUD_LOW = 0xCE
+        const val LOUD_HIGH = 0xD3
+        const val LOUD_Q = 0.70711
+        const val LOUDNESS_MAX_DB = 15
+
+        /** Delay lines of FL, FR, RL, RR (address = length, address + 1 = read position). */
+        val DELAYS = intArrayOf(0xD8, 0xDB, 0xE8, 0xEB)
+        const val DELAY_LINE = 0x05A000
+        const val DELAY_MAX_SAMPLES = 1440
+
+        /** 30 ms: Jancar's limit (1440 samples at 48 kHz). */
+        const val DELAY_MAX_TENTHS = 300
+
+        /** 32 peaking biquads of Jancar's EQ; Jancar's table has 4 more entries that point elsewhere (never used). */
+        const val EQ_SLOTS = 32
+        const val EQ_MAX_DB = 12
+
+        /** Jancar's mode 0 (16 bands, in its order) and mode 1 (32 bands, third octave). */
+        val EQ16_HZ = intArrayOf(31, 63, 100, 160, 250, 400, 630, 1000, 1600, 2500, 4000, 6300, 10000, 14000, 12500, 16000)
+        val EQ32_HZ =
+            intArrayOf(
+                20, 25, 31, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500,
+                3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 18000, 20000,
+            )
+
+        fun eqAddress(band: Int): Int = 0x22 + 5 * band
+
+        /** Delay data: (1440 - round(ms × 48)) << 8, at most 30 ms. */
+        fun delayWord(tenths: Int): Int {
+            val samples = Math.round(tenths.coerceIn(0, DELAY_MAX_TENTHS) * 4.8).toInt().coerceAtMost(DELAY_MAX_SAMPLES)
+            return (DELAY_MAX_SAMPLES - samples) shl 8
+        }
+
+        /** DAC volume registers: (12 - dB) × 2, 0.5 dB steps, 18h = 0 dB. */
+        fun dacVolume(db: Double): Int = ((12.0 - db.coerceIn(-115.5, 12.0)) * 2).toInt()
+
+        /** ADC volume registers: (24 - dB) × 2, 30h = 0 dB, FFh = mute below -103.5 dB. */
+        fun adcVolume(db: Double): Int = if (db < -103.5) 0xFF else ((24.0 - minOf(db, 24.0)) * 2).toInt()
+
+        const val SPEAKER_OFF = -250
+
+        /**
+         * Jancar's `AudioAK7604::setBalanceFade`: each speaker takes max(balance-distance, fader-distance) on 0..60 and
+         * its table: up to 30 = 0 dB, then -1 dB per step, 60 = off. Order FL, FR, RL, RR (DAh, DDh, EAh, EDh).
+         */
+        fun speakerLevels(
+            balance: Int,
+            fade: Int,
+        ): IntArray {
+            val b = balance.coerceIn(0, 60)
+            val f = fade.coerceIn(0, 60)
+            fun level(i: Int) = if (i >= 60) SPEAKER_OFF else if (i <= 30) 0 else 30 - i
+            return intArrayOf(level(maxOf(b, f)), level(maxOf(60 - b, f)), level(maxOf(b, 60 - f)), level(maxOf(60 - b, 60 - f)))
+        }
 
         /** Jancar's I2S level in the mixer for Android (dB). */
         const val I2S_DB = -6
@@ -441,7 +558,7 @@ class Ak7604Program(
     val valid: Boolean get() = registers.size % 2 == 0 && registers.isNotEmpty() && pram.size % 5 == 0 && pram.isNotEmpty() && cram.size % 3 == 0 && cram.isNotEmpty()
 }
 
-/** Settings of the AK7604 with Jancar's program (frequencies in Hz, 0 / 20 = filter off). */
+/** Settings of the AK7604 with Jancar's program (frequencies in Hz, 0 / 20 = filter off, delays in tenths of ms). */
 data class Ak7604Settings(
     val hpfFront: Int = 20,
     val hpfRear: Int = 20,
@@ -451,6 +568,11 @@ data class Ak7604Settings(
     val p2BassRearDb: Int = 0,
     val subLpf: Int = 80,
     val subHpf: Int = 0,
+    /** 32 bands (third octave) instead of Jancar's 16, gains in dB, one Q ×10 for every band. */
+    val eq32: Boolean = false,
+    val eq: List<Int> = List(Ak7604.EQ_SLOTS) { 0 },
+    val eqQ: Int = 14,
+    val delays: List<Int> = List(4) { 0 },
 ) {
     fun normalized() =
         copy(
@@ -462,15 +584,46 @@ data class Ak7604Settings(
             p2BassRearDb = p2BassRearDb.coerceIn(0, Ak7604.P2BASS_MAX_DB),
             subLpf = Bu32107Settings.pick(Ak7604.SUB_LPF_FC, subLpf),
             subHpf = Bu32107Settings.pick(Ak7604.SUB_HPF_FC, subHpf),
+            eq = List(Ak7604.EQ_SLOTS) { eq.getOrElse(it) { 0 }.coerceIn(-Ak7604.EQ_MAX_DB, Ak7604.EQ_MAX_DB) },
+            eqQ = eqQ.coerceIn(1, 70),
+            delays = List(4) { delays.getOrElse(it) { 0 }.coerceIn(0, Ak7604.DELAY_MAX_TENTHS) },
         )
 
-    fun encode(): String = listOf(hpfFront, hpfRear, p2BassFrontHz, p2BassFrontDb, p2BassRearHz, p2BassRearDb, subLpf, subHpf).joinToString(",")
+    fun encode(): String =
+        listOf(
+            "hF=$hpfFront", "hR=$hpfRear", "pFh=$p2BassFrontHz", "pFd=$p2BassFrontDb", "pRh=$p2BassRearHz", "pRd=$p2BassRearDb",
+            "sL=$subLpf", "sH=$subHpf", "e32=$eq32", "eq=${eq.joinToString(",")}", "q=$eqQ", "dl=${delays.joinToString(",")}",
+        ).joinToString(";")
 
     companion object {
         fun decode(text: String?): Ak7604Settings {
-            val v = text?.split(',')?.map { it.trim().toIntOrNull() } ?: return Ak7604Settings()
-            if (v.size != 8 || v.any { it == null }) return Ak7604Settings()
-            return Ak7604Settings(v[0]!!, v[1]!!, v[2]!!, v[3]!!, v[4]!!, v[5]!!, v[6]!!, v[7]!!).normalized()
+            val d = Ak7604Settings()
+            if (text.isNullOrBlank()) return d
+            val m = text.split(';').mapNotNull { p -> p.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap()
+
+            fun i(
+                k: String,
+                def: Int,
+            ) = m[k]?.toIntOrNull() ?: def
+
+            fun l(
+                k: String,
+                def: List<Int>,
+            ) = m[k]?.split(',')?.map { it.toIntOrNull() ?: 0 } ?: def
+            return Ak7604Settings(
+                hpfFront = i("hF", d.hpfFront),
+                hpfRear = i("hR", d.hpfRear),
+                p2BassFrontHz = i("pFh", d.p2BassFrontHz),
+                p2BassFrontDb = i("pFd", d.p2BassFrontDb),
+                p2BassRearHz = i("pRh", d.p2BassRearHz),
+                p2BassRearDb = i("pRd", d.p2BassRearDb),
+                subLpf = i("sL", d.subLpf),
+                subHpf = i("sH", d.subHpf),
+                eq32 = m["e32"]?.toBooleanStrictOrNull() ?: d.eq32,
+                eq = l("eq", d.eq),
+                eqQ = i("q", d.eqQ),
+                delays = l("dl", d.delays),
+            ).normalized()
         }
     }
 }

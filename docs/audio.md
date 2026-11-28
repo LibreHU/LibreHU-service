@@ -83,14 +83,26 @@ compared, coefficients while running `80h..8Fh` + `A4h`.
 - **Init** (Jancar's): reset pin (GPIO 14) high / low / high, id register C0h = 04h, DSP stopped (02h bit 7,
   A3h bits 2..0), 164 control registers, program, coefficients, DSP started, speaker high-pass and P2Bass flat,
   subwoofer pre-gain -10 dB; muted.
-- **Driven**: master volume (CRAM C8h, 24-bit Q3.21 gain), input mixer (ADC 18h/1Ah, I2S 19h/1Bh: Android at -6 dB
-  as Jancar, AUX through the analog selector 8Dh), mute (89h), the four speaker levels (DAh, DDh, EAh, EDh: balance,
-  fader, speaker levels), subwoofer level (11Ch), low-pass (115h, phase 180° by inverting the numerator) and subsonic
-  high-pass (110h), high-pass of the front (E3h) and rear (F3h) speakers, P2Bass low shelf front (DEh) / rear (EEh).
-  Filters are Jancar's RBJ biquads at 48 kHz, written b2, b1, -a2, -a1, b0 in Q2.22.
-- **Not driven yet**: Jancar's band EQ (`Ak7604_SetEq`, up to 36 bands through `ComperFilter_GetDataHexN`), tone,
-  loudness and time alignment (`_SetDelayCmd`): their coefficient formats and address tables are not decoded.
-  `Ak7604_DelayDefault` is skipped: the downloaded coefficients keep the program's defaults.
+- **Driven, as Jancar's code does it** (every setting of the program):
+  - master volume (CRAM C8h, 24-bit Q3.21 gain); input mixer ADC 18h/1Ah, I2S 19h/1Bh (Android -6 dB as Jancar;
+    Android over AUX keeps -6 dB); AUX on the analog selector 8Dh = input × 2;
+  - input gains (`Ak7604_SetInputGain`): Android = DAC volumes 83h..86h = (12 - dB) × 2; analog = ADC volumes
+    8Bh/8Ch = (24 - dB) × 2 (board profile: AUX -2 dB) and DAC volumes at 0 dB; mute = register 89h (70h / 00h);
+  - speaker levels DAh (FL), DDh (FR), EAh (RL), EDh (RR) with Jancar's balance / fader rule (each speaker takes
+    max(balance, fader) distance on 0..60: 0 dB up to 30, -1 dB per step, 60 = off) plus the speaker levels;
+  - time alignment of FL, FR, RL, RR (`_SetDelayCmd`): delay lines D8h, DBh, E8h, EBh, address = line length
+    05A000h, address + 1 = (1440 - round(ms × 48)) << 8, 0..30 ms (`Ak7604_DelayDefault` = no delay);
+  - EQ (`Ak7604_SetEq`): 32 peaking biquads at 22h + 5 × band, Jancar's 16 bands (31 Hz..16 kHz, mode 0) or 32
+    bands (third octave 20 Hz..20 kHz, mode 1); Jancar's address table has 4 more entries (14h, 19h, 1Fh, 28h) that
+    point into other blocks, never written here;
+  - loudness (`set_loudness`): low shelf 320 Hz (CEh) and high shelf 2 kHz (D3h), Q 0.707; Jancar's "on" = +3 / +2 dB,
+    here 0..15 dB with the high shelf at two thirds;
+  - subwoofer level 11Ch, low-pass 115h (phase 180° by inverting the numerator), subsonic high-pass 110h, pre-gain
+    FEh = -10 dB; speaker high-pass front E3h / rear F3h (Q 0.78); P2Bass low shelf front DEh / rear EEh (Q 0.78).
+  - Filters: Jancar's `AK7604_GetIIRCoefData` / `ComperFilter_GetDataHexN` (the same code): RBJ biquads at 48 kHz,
+    written b2, b1, -a2, -a1, b0 (÷ a0) in Q2.22, five words per `84h` write.
+- The address map was cross-checked: no two blocks overlap (EQ 22h..C1h, volume C8h, loudness CEh..D7h, delays and
+  speaker levels D8h..EDh, P2Bass / high-pass EEh..F7h, subwoofer 110h..11Ch).
 - Not tested on a board: the driver runs only once "Experimental AK7604 driver" is on (`PREF_AK7604`).
 
 ---
@@ -123,8 +135,10 @@ blanc de test. Non pilotés : analyseur de spectre, bip, mode EQ 16 bandes, sort
 
 Pilote refait d'après les fonctions `Ak7604_*` de Jancar (lecture statique). Le service charge dans la puce le
 **programme DSP de Jancar** (`app/src/main/assets/ak7604/`, publié avec l'accord du propriétaire du projet, empreintes
-vérifiées), puis vérifie le CRC de la puce. Pilotés : volume, sourdine, source, balance / fader / niveau des
-haut-parleurs, niveau, passe-bas (phase) et subsonique du caisson, passe-haut avant / arrière, P2Bass avant / arrière.
-Pas encore : égaliseur à bandes, tonalité, loudness et alignement temporel de Jancar (formats non décodés). Pas testé
-sur une carte : ne tourne qu'avec « Pilote AK7604 expérimental » activé.
+vérifiées), puis vérifie le CRC de la puce. Tout le programme est piloté comme le fait
+Jancar : volume, sourdine, source, gains d'entrée (ADC / DAC), balance / fader / niveau des haut-parleurs (règle de
+Jancar), égaliseur 16 bandes (celles de Jancar) ou 32 bandes (tiers d'octave), loudness (étagères 320 Hz / 2 kHz),
+alignement temporel des 4 haut-parleurs (0..30 ms), niveau, passe-bas (phase) et subsonique du caisson, passe-haut
+avant / arrière, P2Bass avant / arrière. Pas testé sur une carte : ne tourne qu'avec « Pilote AK7604 expérimental »
+activé.
 

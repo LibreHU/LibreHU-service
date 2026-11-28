@@ -819,6 +819,30 @@ private fun Ak7604Card(
         SliderRow(stringResource(R.string.bu_gain), k.p2BassRearDb, 0..org.librehu.core.audio.Ak7604.P2BASS_MAX_DB, { "+$it dB" }) { v ->
             set { it.copy(p2BassRearDb = v) }
         }
+        SliderRow(stringResource(R.string.loudness), a.loudness, 0..org.librehu.core.audio.Ak7604.LOUDNESS_MAX_DB, { "$it dB" }) { v ->
+            client.adv("loudness", v)
+        }
+    }
+    if (a.driver != "AK7604") return
+    Card(stringResource(R.string.ak_eq)) {
+        BodyText(stringResource(R.string.ak_eq_mode))
+        Choices(listOf(false to "16", true to "32"), k.eq32) { v -> set { it.copy(eq32 = v) } }
+        SliderRow(stringResource(R.string.bu_eq_q), k.eqQ, 1..70, { "%.1f".format(it / 10.0) }) { v -> set { it.copy(eqQ = v) } }
+        val freqs = if (k.eq32) org.librehu.core.audio.Ak7604.EQ32_HZ else org.librehu.core.audio.Ak7604.EQ16_HZ
+        for (i in freqs.indices) {
+            SliderRow(hz(freqs[i]), k.eq[i], -org.librehu.core.audio.Ak7604.EQ_MAX_DB..org.librehu.core.audio.Ak7604.EQ_MAX_DB, ::signedDb) { v ->
+                set { s -> s.copy(eq = s.eq.toMutableList().also { it[i] = v }) }
+            }
+        }
+    }
+    Card(stringResource(R.string.ak_delays)) {
+        Hint(stringResource(R.string.bu_delays_hint))
+        val names = listOf(R.string.trim_fl, R.string.trim_fr, R.string.trim_rl, R.string.trim_rr)
+        for (i in 0 until 4) {
+            SliderRow(stringResource(names[i]), k.delays[i], 0..org.librehu.core.audio.Ak7604.DELAY_MAX_TENTHS, { t ->
+                "%.1f ms · %d cm".format(t / 10.0, (t * 3.43).toInt())
+            }) { v -> set { s -> s.copy(delays = s.delays.toMutableList().also { it[i] = v }) } }
+        }
     }
 }
 

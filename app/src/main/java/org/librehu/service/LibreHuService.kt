@@ -402,6 +402,7 @@ class LibreHuService : Service() {
                                         program,
                                         { high -> SocGpio.set(bp.resetGpio, high) },
                                         auxInput = bp.auxInput,
+                                        auxGainDb = bp.auxGainDb,
                                     )
                             }
                         }
