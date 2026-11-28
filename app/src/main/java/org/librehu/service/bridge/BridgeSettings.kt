@@ -148,6 +148,29 @@ object BridgeSettings {
             adv(api) { putBoolean("bu32107Driver", on) }
         }
         if (api.audioAdvanced.getString("driver") != "BU32107") return@with
+        section(r(R.string.bu_peq))
+        switch("bu_peq_on", r(R.string.bu_peq_on), r(R.string.bu_peq_hint), get = { bu(api).eqParametric }) { v -> setBu(api) { it.copy(eqParametric = v) } }
+        if (bu(api).eqParametric) {
+            pick("bu_peq_bands", r(R.string.ak_eq_mode), listOf(false to "13", true to "16"), get = { bu(api).eq16 }) { v ->
+                setBu(api) { it.copy(eq16 = v, peqFreq = if (v) Bu32107.PEQ16_HZ.toList() else Bu32107.PEQ13_HZ.toList() + List(3) { 20000 }) }
+            }
+            for (i in 0 until if (bu(api).eq16) 16 else 13) {
+                val band = "${r(R.string.bu_band)} ${i + 1}"
+                slider("bu_peq_f$i", "$band · ${r(R.string.tone_freq)}", 20..20000, display = { hz(it) }, get = { bu(api).peqFreq[i] }) { v ->
+                    setBu(api) { s -> s.copy(peqFreq = s.peqFreq.toMutableList().also { it[i] = v }) }
+                }
+                slider("bu_peq_q$i", "$band · ${r(R.string.tone_q)}", 1..100, display = { String.format(Locale.ROOT, "%.1f", it / 10.0) }, get = { bu(api).peqQ[i] }) { v ->
+                    setBu(api) { s -> s.copy(peqQ = s.peqQ.toMutableList().also { it[i] = v }) }
+                }
+                slider("bu_peq_g$i", "$band · ${r(R.string.bu_gain)}", -Bu32107.EQ_MAX_DB..Bu32107.EQ_MAX_DB, display = ::signed, get = { bu(api).peqGain[i] }) { v ->
+                    setBu(api) { s -> s.copy(peqGain = s.peqGain.toMutableList().also { it[i] = v }) }
+                }
+            }
+        }
+        switch("bu_surround", r(R.string.bu_surround), r(R.string.bu_surround_hint), get = { bu(api).surround }) { v -> setBu(api) { it.copy(surround = v) } }
+        slider("bu_surround_db", "${r(R.string.bu_surround)} · ${r(R.string.bu_gain)}", -20..20, display = ::signed, get = { bu(api).surroundDb }) { v ->
+            setBu(api) { it.copy(surroundDb = v) }
+        }
         section(r(R.string.bu_eq))
         for (i in 0 until Bu32107.EQ_BANDS) {
             slider("bu_eq_$i", hz(Bu32107.EQ_BANDS_HZ[i]), -Bu32107.EQ_MAX_DB..Bu32107.EQ_MAX_DB, step = 2, display = ::signed, get = { bu(api).eqFront[i] }) { v ->

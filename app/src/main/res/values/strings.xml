@@ -1632,4 +1632,13 @@ Calls %3$s · Music %4$s · Phone book %5$s</string>
     <string name="ak_eq_mode">Bands</string>
     <string name="ak_delays">Time alignment (AK7604)</string>
     <string name="ak_limits">Every setting of Jancar\'s DSP program: volume, source, input gains, balance / fader / speaker levels, 16- or 32-band EQ, loudness, time alignment, subwoofer level and filters, speaker high-pass, P2Bass.</string>
+    <string name="bu_peq">Parametric EQ (BU32107, Jancar)</string>
+    <string name="bu_peq_on">Parametric EQ</string>
+    <string name="bu_peq_hint">Jancar\'s equaliser: 13 or 16 bands with their own frequency, width and gain, written as filter coefficients (it replaces the 13-band graphic EQ and the tone).</string>
+    <string name="bu_band">Band</string>
+    <string name="bu_surround">Surround (IIR A/B)</string>
+    <string name="bu_surround_hint">Jancar\'s “IIR strength”: level of the chip\'s surround filters IIR A and IIR B.</string>
+    <string name="bu_spectrum">Spectrum analyser (BU32107)</string>
+    <string name="bu_spectrum_hint">16 bands measured by the chip itself, refreshed with the page.</string>
+    <string name="bu_spectrum_read">Read again</string>
 </resources>

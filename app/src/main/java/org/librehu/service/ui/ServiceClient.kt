@@ -58,6 +58,8 @@ data class AudioState(
     val buDriver: Boolean = false,
     val bu: org.librehu.core.audio.Bu32107Settings = org.librehu.core.audio.Bu32107Settings(),
     val testNoise: Int = 0,
+    /** BU32107 spectrum analyser, 16 bands 0..1000 (empty when not available). */
+    val spectrum: List<Int> = emptyList(),
     /** Experimental AK7604 driver on, and its settings. */
     val akDriver: Boolean = false,
     val ak: org.librehu.core.audio.Ak7604Settings = org.librehu.core.audio.Ak7604Settings(),
@@ -222,6 +224,7 @@ class ServiceClient(
                     buDriver = adv.getBoolean("bu32107Driver"),
                     bu = org.librehu.core.audio.Bu32107Settings.decode(adv.getString("bu32107")),
                     testNoise = adv.getInt("testNoise"),
+                    spectrum = adv.getIntArray("spectrum")?.toList() ?: emptyList(),
                     akDriver = adv.getBoolean("ak7604Driver"),
                     ak = org.librehu.core.audio.Ak7604Settings.decode(adv.getString("ak7604")),
                     balance = bf[0],

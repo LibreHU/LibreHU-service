@@ -1,6 +1,7 @@
 package org.librehu.core.audio
 
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /** Writes bytes to consecutive 16-bit "Select Addresses" of an I2C chip (the chip increments the address itself). */
@@ -9,6 +10,14 @@ fun interface BlockWriter {
         address: Int,
         data: ByteArray,
     ): Boolean
+}
+
+/** Reads bytes after writing [command] (repeated start); null on error. */
+fun interface BlockReader {
+    fun read(
+        command: ByteArray,
+        length: Int,
+    ): ByteArray?
 }
 
 /**
@@ -34,6 +43,8 @@ class Bu32107(
     private val auxInput: Int = 4,
     private val auxGainDb: Int = 5,
     private val sleep: (Long) -> Unit = { Thread.sleep(it) },
+    /** Read access for the spectrum analyser (Jancar's `BU32107_GetSpectrum`); null = no read. */
+    private val reader: BlockReader? = null,
 ) : SoundProcessor {
     override val chip = "BU32107"
 
@@ -52,6 +63,9 @@ class Bu32107(
     private var tone = intArrayOf(0, 0, 0)
     private var extras = Bu32107Settings()
     private var noise = 0
+
+    /** EQ registers are in "Direct Coef Set" mode (parametric EQ written as coefficients). */
+    private var eqCoefMode = false
 
     override val isMuted: Boolean get() = muted
 
@@ -88,7 +102,6 @@ class Bu32107(
         // DC cut / de-emphasis off; loudness, high-pass filters, P2Bass, subwoofer filters; IIR through.
         ok = w(0x0700, 0x00) && ok
         ok = writeFilters() && ok
-        ok = w(0x0709, 0x00) && ok
         // BEEP off, Test1, DVol(Output2) 0 dB.
         ok = w(0x0800, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40) && ok
         // Digital attenuators -inf until the volume is set, boosts 0 dB, faders -inf.
@@ -227,14 +240,34 @@ class Bu32107(
 
     val testNoise: Int get() = noise
 
+    /**
+     * The 16 bands of the chip's spectrum analyser, 0..1000 (Jancar's `BU32107_GetSpectrum`: one read of A000h..A01Fh
+     * after the start address in D000h..D001h, 16-bit levels, |v| / 32768); null without read access.
+     */
+    fun readSpectrum(): IntArray? {
+        val b = reader?.read(byteArrayOf(0xD0.toByte(), 0x00, 0xA0.toByte(), 0x00), 32) ?: return null
+        if (b.size < 32) return null
+        return IntArray(16) { i ->
+            val v = ((b[2 * i].toInt() shl 8) or (b[2 * i + 1].toInt() and 0xFF)).toShort().toInt()
+            minOf(1000, abs(v) * 1000 / 32768)
+        }
+    }
+
     // --- register values ---
 
     private fun dspSelector1(): Int = (if (android) DSP_INPUT1 else 0) or (if (noise > 0) 0x40 else 0)
 
     private fun writeEq(): Boolean {
         val e = extras
+        if (e.eqParametric) return writeParametricEq()
+        var ok = true
+        if (eqCoefMode) {
+            // Datasheet: from Coef back to Table, the bands must be front / rear common first.
+            ok = w(EQ_FRONT, *IntArray(16) { 0x40 })
+            eqCoefMode = false
+        }
         val front = IntArray(EQ_BANDS) { eqByte(e.eqFront[it], e.eqNarrow, common = e.eqRearSame, rear = false) }
-        var ok = w(EQ_MODE, if (e.eqHeadroom) 0x11 else 0x00)
+        ok = w(EQ_MODE, if (e.eqHeadroom) 0x11 else 0x00) && ok
         if (e.eqRearSame) return w(EQ_FRONT, *front) && ok
         // Datasheet: before the common setting is cancelled, the rear must hold the front's values (pop noise).
         ok = w(EQ_REAR, *IntArray(EQ_BANDS) { eqByte(e.eqFront[it], e.eqNarrow, common = false, rear = true) }) && ok
@@ -242,8 +275,61 @@ class Bu32107(
         return w(EQ_REAR, *IntArray(EQ_BANDS) { eqByte(e.eqRear[it], e.eqNarrow, common = false, rear = true) }) && ok
     }
 
+    /**
+     * Jancar's parametric EQ (`BU32107_SetEqCoef`): every band register in Direct Coef Set, front and rear together
+     * (C0h), then the 5 coefficients of each of the 16 biquads (13 bands + bass / middle / treble). In 16-band mode the
+     * three tone filters are bands too (20 Hz, 30 Hz and 20 kHz in Jancar's table); unused biquads are written flat,
+     * since a cleared coefficient RAM would silence them.
+     */
+    private fun writeParametricEq(): Boolean {
+        val e = extras
+        val bands = if (e.eq16) 16 else 13
+        var ok = w(EQ_MODE, (if (e.eq16) 0x80 else 0) or (if (e.eqHeadroom) 0x11 else 0x00))
+        ok = w(EQ_FRONT, *IntArray(16) { 0xC0 }) && ok
+        eqCoefMode = true
+        for (slot in 0 until 16) {
+            // Slot = selector band (0..12 = bands 1..13, 13..15 = A / B / C).
+            val band =
+                when {
+                    !e.eq16 -> if (slot < 13) slot else -1
+                    slot == 13 -> 0
+                    slot == 14 -> 1
+                    slot == 15 -> 15
+                    else -> slot + 2
+                }
+            val c =
+                if (band in 0 until bands) {
+                    eqCoefficients(e.peqFreq[band], e.peqQ[band] / 10.0, e.peqGain[band].toDouble())
+                } else {
+                    THROUGH_COEFS
+                }
+            ok = writeCoefs(COEF_EQ, 0x20 or slot, c) && ok
+        }
+        return ok
+    }
+
+    /** One biquad in Direct Coef Set: selector, then b0, b1, b2, a1, a2 in S4.27 (taken on the low byte of a2). */
+    private fun writeCoefs(
+        address: Int,
+        selector: Int,
+        c: DoubleArray,
+    ): Boolean {
+        val v = IntArray(21)
+        v[0] = selector
+        for (i in 0 until 5) {
+            val x = s427(c[i])
+            v[1 + 4 * i] = (x ushr 24) and 0xFF
+            v[2 + 4 * i] = (x ushr 16) and 0xFF
+            v[3 + 4 * i] = (x ushr 8) and 0xFF
+            v[4 + 4 * i] = x and 0xFF
+        }
+        return w(address, *v)
+    }
+
     private fun writeTone(): Boolean {
         val e = extras
+        // Parametric EQ: the tone filters are EQ biquads (Direct Coef Set), not touched here.
+        if (e.eqParametric) return true
         val fcs = intArrayOf(BASS_FC.indexOf(e.bassFc), MIDDLE_F0.indexOf(e.middleF0), TREBLE_FC.indexOf(e.trebleFc))
         val front = IntArray(3) { toneByte(tone[it], fcs[it].coerceAtLeast(0), common = true) }
         return w(TONE_FRONT, *front)
@@ -258,10 +344,51 @@ class Bu32107(
     private fun writeFilters(): Boolean {
         val e = extras
         var ok = writeLoudness()
-        ok = w(0x0703, hpfByte(e.hpfFront, e.hpfFrontSteep, e.hpfFrontInvert), hpfByte(e.hpfRear, e.hpfRearSteep, e.hpfRearInvert)) && ok
+        ok = writeHighPass() && ok
+        ok = writeSurround() && ok
         ok = w(0x0705, p2Bass(e.p2BassFrontDb, e.p2BassFrontHz), p2Bass(e.p2BassRearDb, e.p2BassRearHz)) && ok
         return w(0x0707, subLpfByte(), SUB_HPF_FC.indexOf(e.subHpf).coerceAtLeast(0)) && ok
     }
+
+    /**
+     * Front / rear high-pass at any frequency 20..250 Hz as Jancar's `BU32107_SetupIIRFilter` (its `Coef_Hpf_Array`):
+     * Direct Coef Set (0703h bit 7, common to front and rear), HPF A and HPF B of each side as two biquads (4th order:
+     * Butterworth Q 0.541 / 1.307; 2nd order: Q 0.707 then flat), phase 180° by inverting HPF A. Both off: Table
+     * "Through".
+     */
+    private fun writeHighPass(): Boolean {
+        val e = extras
+        if (e.hpfFront == 0 && e.hpfRear == 0) return w(0x0703, 0x00, 0x00)
+        var ok = w(0x0703, 0x80, 0x00)
+        for ((side, hz, steep, invert) in listOf(
+            Quad(0, e.hpfFront, e.hpfFrontSteep, e.hpfFrontInvert),
+            Quad(2, e.hpfRear, e.hpfRearSteep, e.hpfRearInvert),
+        )) {
+            val a = if (hz == 0) THROUGH_COEFS else hpfCoefficients(hz, if (steep) 0.5412 else 0.7071)
+            val b = if (hz == 0 || !steep) THROUGH_COEFS else hpfCoefficients(hz, 1.3066)
+            if (invert) for (i in 0 until 3) a[i] = -a[i]
+            ok = writeCoefs(COEF_HPF_IIR, side, a) && ok
+            ok = writeCoefs(COEF_HPF_IIR, side + 1, b) && ok
+        }
+        return ok
+    }
+
+    /** Jancar's `BU32107_SetupIIRSurroundStrength`: IIR A and IIR B (Surround) as pure gains, -20..+20 dB; off = Through. */
+    private fun writeSurround(): Boolean {
+        val e = extras
+        if (!e.surround) return w(0x0709, 0x00)
+        val g = doubleArrayOf(10.0.pow(e.surroundDb / 20.0), 0.0, 0.0, 0.0, 0.0)
+        var ok = w(0x0709, 0x80)
+        ok = writeCoefs(COEF_HPF_IIR, 6, g.copyOf()) && ok
+        return writeCoefs(COEF_HPF_IIR, 7, g.copyOf()) && ok
+    }
+
+    private data class Quad(
+        val side: Int,
+        val hz: Int,
+        val steep: Boolean,
+        val invert: Boolean,
+    )
 
     private fun subLpfByte(): Int =
         (if (subInvert) 0x40 else 0) or (if (extras.subLpfSteep) 0x10 else 0) or SUB_LPF_FC.indexOf(extras.subLpf).coerceAtLeast(0)
@@ -361,10 +488,56 @@ class Bu32107(
         val LOUD_HIBOOST = intArrayOf(0, 20, 55)
 
         /** Front / rear high-pass and subwoofer low-pass corners, index = register value (0 = Through). */
-        val HPF_FC = intArrayOf(0, 25, 31, 40, 50, 63, 80, 100, 125, 160, 200, 250)
-        val SUB_LPF_FC = HPF_FC
+        /** Speaker high-pass (Direct Coef Set, any value 20..250 Hz works; these are the choices offered), 0 = off. */
+        val HPF_FC = intArrayOf(0, 20, 25, 30, 35, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 150, 160, 180, 200, 220, 250)
+
+        /** Subwoofer low-pass of the Table mode, index = register value (0 = Through). */
+        val SUB_LPF_FC = intArrayOf(0, 25, 31, 40, 50, 63, 80, 100, 125, 160, 200, 250)
         val SUB_HPF_FC = intArrayOf(0, 20, 25, 31, 40, 50, 63, 80, 100, 125, 160, 200)
         val P2BASS_FC = intArrayOf(0, 54, 68, 86, 108, 134, 172, 214)
+
+        const val COEF_EQ = 0x1000
+        const val COEF_HPF_IIR = 0x1100
+
+        /** b0 = 1, the rest 0. */
+        val THROUGH_COEFS get() = doubleArrayOf(1.0, 0.0, 0.0, 0.0, 0.0)
+
+        /** Jancar's 16 bands (`BU32107` mode 16) and 13 bands. */
+        val PEQ16_HZ = intArrayOf(20, 30, 50, 80, 125, 200, 315, 500, 800, 1250, 2000, 3150, 5000, 8000, 12500, 20000)
+        val PEQ13_HZ = intArrayOf(50, 80, 125, 200, 315, 500, 800, 1250, 2000, 3150, 5000, 8000, 12500)
+
+        /** Jancar's `BU32107_F2Hex`: value × 2^27, truncated (S4.27, -16 ≤ x < 16). */
+        fun s427(x: Double): Int = (x.coerceIn(-15.999999, 15.999999) * (1 shl 27)).toInt()
+
+        /**
+         * Jancar's `BU32107_CoefGetEq` at 48 kHz: RBJ peaking with A = 10^(g/40) and its bandwidth narrowed by the gain
+         * (alpha = sin(w) · 10^(|g|/40) / 2Q), in the chip's order b0, b1, b2, a1, a2 with y = b0x + b1x1 + b2x2 + a1y1
+         * + a2y2 (a1, a2 of the cookbook negated).
+         */
+        fun eqCoefficients(
+            freqHz: Int,
+            q: Double,
+            gainDb: Double,
+        ): DoubleArray {
+            val w = 2 * Math.PI * freqHz.coerceIn(20, 20000) / 48000.0
+            val a = 10.0.pow(gainDb / 40.0)
+            val alpha = kotlin.math.sin(w) * 10.0.pow(abs(gainDb) / 40.0) / (2 * q.coerceAtLeast(0.1))
+            val cs = kotlin.math.cos(w)
+            val a0 = 1 + alpha / a
+            return doubleArrayOf((1 + alpha * a) / a0, -2 * cs / a0, (1 - alpha * a) / a0, 2 * cs / a0, -(1 - alpha / a) / a0)
+        }
+
+        /** RBJ high-pass (Jancar's `BU32107_CoefGetHPF` form), chip order and signs as [eqCoefficients]. */
+        fun hpfCoefficients(
+            freqHz: Int,
+            q: Double,
+        ): DoubleArray {
+            val w = 2 * Math.PI * freqHz.coerceIn(10, 1000) / 48000.0
+            val cs = kotlin.math.cos(w)
+            val alpha = kotlin.math.sin(w) / (2 * q)
+            val a0 = 1 + alpha
+            return doubleArrayOf((1 + cs) / 2 / a0, -(1 + cs) / a0, (1 + cs) / 2 / a0, 2 * cs / a0, -(1 - alpha) / a0)
+        }
 
         /** 13-band EQ byte: gain in 2 dB steps (bit 4 = cut), bit 5 Q 2.2 (0 = 4.7), bit 6 front and rear together. */
         fun eqByte(

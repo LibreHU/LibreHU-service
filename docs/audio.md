@@ -67,8 +67,23 @@ Audio page (`PREF_BU32107`; the service restarts its hardware).
   (0..21.3 ms, 1/48 ms steps), volume on the digital attenuators (0.5 dB), balance / fader / speaker levels / sub level
   on the analog faders (positive levels by the digital boost), Android over AUX (D-1 to Input3, DAC digital mixing),
   pink / white **test noise** of the chip (REW, RTA).
-- **Not driven**: spectrum analyser (needs I2C reads), BEEP generator, 16-band EQ mode, S/PDIF output settings,
-  direct coefficients.
+- **Jancar's own functions, decoded and driven too** (Direct Coef Set, datasheet "Filter Coefficient Direct Setup":
+  32-bit S4.27 coefficients b0, b1, b2, a1, a2 big-endian after a selector, y = b0x + b1x1 + b2x2 + a1y1 + a2y2):
+  - **parametric EQ** (`BU32107_SetEqCoef` / `BU32107_CoefGetEq`): 13 bands, or 16 with bass / middle / treble used as
+    bands (selector 2Dh / 2Eh / 2Fh), each with its frequency, Q and gain; Jancar's peaking (A = 10^(g/40), bandwidth
+    narrowed by the gain: alpha = sin w · 10^(|g|/40) / 2Q), `F2Hex` = x × 2^27 truncated; every one of the 16
+    biquads is written (unused ones flat), since a cleared coefficient RAM would be silent; back to the graphic EQ,
+    the bands are made front / rear common first (datasheet);
+  - **speaker high-pass at any frequency 20..250 Hz** (`BU32107_SetupIIRFilter`, its `Coef_Hpf_Array` of 231
+    biquads): HPF A / HPF B of front and rear (selectors 0..3 of 1100h), 4th-order Butterworth or 2nd order, phase by
+    inverting HPF A; Jancar's fixed `SetupHfpCeof` is a 1 Hz high-pass (flat);
+  - **surround** (`BU32107_SetupIIRSurroundStrength`, `ThroughGainCoefTable` = -20..+20 dB): IIR A / B (selectors 6 /
+    7) as gains, 0709h bit 7;
+  - **spectrum analyser** (`BU32107_GetSpectrum`): one transfer writing D0h 00h A0h 00h then reading 32 bytes =
+    16 bands of 16 bits (|v| / 32768), shown on the Audio page (API key `spectrum`).
+  Jancar quirks not copied: its 16-band mode adds +12 dB to the 20 Hz band; `SetupLoudnessCoef` and the sub IIR write
+  zeros that are never used (loudness and subwoofer stay in Table mode, as in Jancar).
+- **Not driven**: BEEP generator (Android plays the key sounds), S/PDIF output settings.
 
 ### AKM AK7604 (experimental, off by default)
 
@@ -129,7 +144,9 @@ Pilote écrit d'après la fiche ROHM BU32107EFV-M Rev.001 ; la bibliothèque Jan
 (onglet Audio). L'init de Jancar est conforme à la fiche (valeurs légales, ordre reset → effacement RAM → réglages →
 faders). LibreHU pilote en plus : égaliseur 13 bandes ±24 dB, fréquences de tonalité, passe-haut avant / arrière,
 passe-bas et subsonique du caisson (2e/4e ordre, phase), P2Bass, alignement temporel par haut-parleur, bruit rose /
-blanc de test. Non pilotés : analyseur de spectre, bip, mode EQ 16 bandes, sortie S/PDIF.
+blanc de test. Fonctions propres à Jancar aussi décodées et pilotées (coefficients directs S4.27) : égaliseur
+paramétrique 13 / 16 bandes (fréquence, Q, gain par bande, calcul de Jancar), passe-haut à fréquence libre 20..250 Hz,
+surround IIR A/B (-20..+20 dB), analyseur de spectre 16 bandes (lecture de la puce). Non pilotés : bip, sortie S/PDIF.
 
 ### AKM AK7604 (expérimental, éteint par défaut)
 

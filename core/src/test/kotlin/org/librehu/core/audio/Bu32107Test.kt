@@ -119,8 +119,8 @@ class Bu32107Test {
         // +24 dB: gain 12 steps, Q 4.7, front and rear together; -2 dB: cut bit.
         assertEquals(0x4C, reg(Bu32107.EQ_FRONT))
         assertEquals(0x51, reg(Bu32107.EQ_FRONT + 1))
-        // 80 Hz = index 6, 4th order.
-        assertEquals(0x26, reg(0x0703))
+        // High-pass at 80 Hz: Direct Coef Set (0703h bit 7), Jancar's way.
+        assertEquals(0x80, reg(0x0703))
         assertEquals(0x80 or (3 shl 4) or 6, reg(0x0705))
         assertEquals(0x10 or 5, reg(0x0707))
         assertEquals(0x78, reg(0x0401))
@@ -137,9 +137,80 @@ class Bu32107Test {
         assertEquals(0x22, reg(Bu32107.EQ_REAR))
     }
 
+    /** Gain in dB of a biquad in the chip's order (y = b0x + b1x1 + b2x2 + a1y1 + a2y2) at [f] Hz, 48 kHz. */
+    private fun gainDb(
+        c: DoubleArray,
+        f: Double,
+    ): Double {
+        val w = 2 * Math.PI * f / 48000
+        // z^-1 = cos w - j sin w, z^-2 = cos 2w - j sin 2w.
+        val nr = c[0] + c[1] * Math.cos(w) + c[2] * Math.cos(2 * w)
+        val ni = -c[1] * Math.sin(w) - c[2] * Math.sin(2 * w)
+        val dr = 1 - c[3] * Math.cos(w) - c[4] * Math.cos(2 * w)
+        val di = c[3] * Math.sin(w) + c[4] * Math.sin(2 * w)
+        return 10 * Math.log10((nr * nr + ni * ni) / (dr * dr + di * di))
+    }
+
+    @Test
+    fun jancarCoefficients() {
+        // Peaking +6 dB at 1 kHz: +6 dB at 1 kHz, flat far away.
+        val eq = Bu32107.eqCoefficients(1000, 2.0, 6.0)
+        assertEquals(6.0, gainDb(eq, 1000.0), 0.01)
+        assertEquals(0.0, gainDb(eq, 20.0), 0.05)
+        // High-pass 80 Hz Q 0.707: -3 dB at 80 Hz, flat at 1 kHz.
+        val hpf = Bu32107.hpfCoefficients(80, 0.7071)
+        assertEquals(-3.0, gainDb(hpf, 80.0), 0.05)
+        assertEquals(0.0, gainDb(hpf, 2000.0), 0.01)
+        // S4.27: 1.0 = 0800 0000h, Jancar's table entry 0 of Coef_Hpf_Array starts 0.99987.
+        assertEquals(0x08000000, Bu32107.s427(1.0))
+        assertEquals(-0x08000000, Bu32107.s427(-1.0))
+    }
+
+    @Test
+    fun parametricEqWritesEveryBiquad() {
+        chip.init()
+        writes.clear()
+        chip.applySettings(Bu32107Settings(eqParametric = true, eq16 = false, peqFreq = Bu32107.PEQ13_HZ.toList() + listOf(0, 0, 0)))
+        // All 16 band registers in Direct Coef Set, front and rear together.
+        assertEquals(List(16) { 0xC0 }, (0x0610..0x061F).map { reg(it) })
+        val coefWrites = writes.filter { it.first == Bu32107.COEF_EQ }
+        assertEquals(16, coefWrites.size)
+        assertTrue(coefWrites.all { it.second.size == 21 })
+        // The 3 tone filters unused in 13-band mode: flat (b0 = 1.0 = 08000000h).
+        val toneA = coefWrites.first { it.second[0] == 0x2D }.second
+        assertEquals(listOf(0x08, 0, 0, 0), toneA.subList(1, 5))
+        // Back to the graphic EQ: bands common first, then table bytes.
+        chip.applySettings(Bu32107Settings())
+        assertEquals(0, (reg(0x0610) ?: 0) and 0x80)
+    }
+
+    @Test
+    fun surroundAndSpectrum() {
+        val reads = mutableListOf<ByteArray>()
+        val spectrumChip =
+            Bu32107({ address, data ->
+                writes += address to data.map { it.toInt() and 0xFF }
+                true
+            }, sleep = {}, reader = { cmd, n ->
+                reads += cmd
+                ByteArray(n) { if (it == 0) 0x40 else 0 }
+            })
+        spectrumChip.init()
+        spectrumChip.applySettings(Bu32107Settings(surround = true, surroundDb = 6))
+        assertEquals(0x80, spectrumChip.shadow[0x0709])
+        val levels = spectrumChip.readSpectrum()!!
+        assertEquals(16, levels.size)
+        assertEquals(500, levels[0])
+        assertEquals(listOf(0xD0, 0x00, 0xA0, 0x00), reads.last().map { it.toInt() and 0xFF })
+    }
+
     @Test
     fun settingsRoundTrip() {
-        val s = Bu32107Settings(eqFront = List(13) { 2 * (it - 6) }, hpfRear = 100, delays = listOf(1, 2, 3, 4, 213))
+        val s =
+            Bu32107Settings(
+                eqFront = List(13) { 2 * (it - 6) }, hpfRear = 100, delays = listOf(1, 2, 3, 4, 213), eqParametric = true,
+                peqGain = List(16) { it - 8 }, peqQ = List(16) { 10 + it }, surround = true, surroundDb = -4,
+            )
         assertEquals(s.normalized(), Bu32107Settings.decode(s.encode()))
         assertEquals(Bu32107Settings(), Bu32107Settings.decode("garbage"))
     }

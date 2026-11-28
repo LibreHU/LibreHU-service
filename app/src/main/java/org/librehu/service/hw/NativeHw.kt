@@ -147,11 +147,17 @@ class I2cRawDevice private constructor(
 class I2cBlockDevice private constructor(
     private val fd: Int,
     private val address: Int,
-) : org.librehu.core.audio.BlockWriter {
+) : org.librehu.core.audio.BlockWriter,
+    org.librehu.core.audio.BlockReader {
     override fun write(
         address: Int,
         data: ByteArray,
     ): Boolean = NativeHw.i2cWriteBlock(fd, this.address, address, data) == 0
+
+    override fun read(
+        command: ByteArray,
+        length: Int,
+    ): ByteArray? = NativeHw.i2cTransfer(fd, address, command, length)
 
     companion object {
         fun open(

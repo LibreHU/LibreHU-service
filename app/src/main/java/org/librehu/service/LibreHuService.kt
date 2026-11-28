@@ -376,11 +376,9 @@ class LibreHuService : Service() {
                             Bd37534(I2cDevice.open(profile.board.audioBus, profile.board.audioAddress))
                         org.librehu.core.unit.AudioChip.BU32107 ->
                             if (buOn) {
-                                org.librehu.core.audio.Bu32107(
-                                    I2cBlockDevice.open(bp.i2cBus, org.librehu.core.audio.Bu32107.I2C_ADDRESS),
-                                    auxInput = bp.auxInput,
-                                    auxGainDb = bp.auxGainDb,
-                                )
+                                I2cBlockDevice.open(bp.i2cBus, org.librehu.core.audio.Bu32107.I2C_ADDRESS).let { dev ->
+                                    org.librehu.core.audio.Bu32107(dev, auxInput = bp.auxInput, auxGainDb = bp.auxGainDb, reader = dev)
+                                }
                             } else {
                                 log("BU32107 of board ${bp.boardId}: experimental driver off (Audio page), chip left off")
                                 null
@@ -851,6 +849,8 @@ class LibreHuService : Service() {
                     putBoolean("ak7604Driver", prefs(this@LibreHuService).getBoolean(PREF_AK7604, false))
                     putString("ak7604", s.ak.encode())
                     putInt("testNoise", (soundProcessor as? org.librehu.core.audio.Bu32107)?.testNoise ?: 0)
+                    // Spectrum analyser of a BU32107 (one 32-byte read, Jancar's BU32107_GetSpectrum).
+                    (soundProcessor as? org.librehu.core.audio.Bu32107)?.readSpectrum()?.let { putIntArray("spectrum", it) }
                 }
             }
 

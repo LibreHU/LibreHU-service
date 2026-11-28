@@ -495,6 +495,13 @@ fun AudioScreen(client: ServiceClient) {
 
 private fun signedDb(v: Int) = "%+d dB".format(v)
 
+/** Frequency slider: 121 logarithmic steps from 20 Hz to 20 kHz. */
+private const val LOG_STEPS = 120
+
+private fun logHz(i: Int): Int = (20.0 * Math.pow(1000.0, i / LOG_STEPS.toDouble())).toInt()
+
+private fun logIndex(hz: Int): Int = Math.round(Math.log10(hz.coerceIn(20, 20000) / 20.0) / 3.0 * LOG_STEPS).toInt()
+
 private fun hz(v: Int) = if (v == 31) "31.5 Hz" else if (v >= 1000) "%s kHz".format(if (v % 1000 == 0) "${v / 1000}" else "%.1f".format(v / 1000.0)) else "$v Hz"
 
 /** Centre frequency and Q of one band of the sound processor. */
@@ -689,7 +696,40 @@ private fun Bu32107Cards(
         }
     }
     if (a.driver != "BU32107") return
-    Card(stringResource(R.string.bu_eq)) {
+    Card(stringResource(R.string.bu_peq)) {
+        SwitchRow(stringResource(R.string.bu_peq_on), b.eqParametric, stringResource(R.string.bu_peq_hint)) { v -> set { it.copy(eqParametric = v) } }
+        if (b.eqParametric) {
+            BodyText(stringResource(R.string.ak_eq_mode))
+            Choices(listOf(false to "13", true to "16"), b.eq16) { v ->
+                set { it.copy(eq16 = v, peqFreq = if (v) Bu32107.PEQ16_HZ.toList() else Bu32107.PEQ13_HZ.toList() + List(3) { 20000 }) }
+            }
+            for (i in 0 until if (b.eq16) 16 else 13) {
+                BodyText("${stringResource(R.string.bu_band)} ${i + 1}")
+                SliderRow(stringResource(R.string.tone_freq), logIndex(b.peqFreq[i]), 0..LOG_STEPS, { hz(logHz(it)) }) { v ->
+                    set { s -> s.copy(peqFreq = s.peqFreq.toMutableList().also { it[i] = logHz(v) }) }
+                }
+                SliderRow(stringResource(R.string.tone_q), b.peqQ[i], 1..100, { "%.1f".format(it / 10.0) }) { v ->
+                    set { s -> s.copy(peqQ = s.peqQ.toMutableList().also { it[i] = v }) }
+                }
+                SliderRow(stringResource(R.string.bu_gain), b.peqGain[i], -Bu32107.EQ_MAX_DB..Bu32107.EQ_MAX_DB, ::signedDb) { v ->
+                    set { s -> s.copy(peqGain = s.peqGain.toMutableList().also { it[i] = v }) }
+                }
+            }
+        }
+    }
+    Card(stringResource(R.string.bu_surround)) {
+        Hint(stringResource(R.string.bu_surround_hint))
+        SwitchRow(stringResource(R.string.bu_surround), b.surround) { v -> set { it.copy(surround = v) } }
+        if (b.surround) SliderRow(stringResource(R.string.bu_gain), b.surroundDb, -20..20, ::signedDb) { v -> set { it.copy(surroundDb = v) } }
+    }
+    Card(stringResource(R.string.bu_spectrum)) {
+        Hint(stringResource(R.string.bu_spectrum_hint))
+        val bars = "▁▂▃▄▅▆▇█"
+        BodyText(if (a.spectrum.isEmpty()) "-" else a.spectrum.joinToString(" ") { v -> bars[(v * 8 / 1001).coerceIn(0, 7)].toString() }, mono = true)
+        SwitchRow(stringResource(R.string.bu_spectrum_read), false) { client.refreshAudio() }
+    }
+    if (!b.eqParametric) Card(stringResource(R.string.bu_eq)) {
+
         for (i in 0 until Bu32107.EQ_BANDS) {
             SliderRow(hz(Bu32107.EQ_BANDS_HZ[i]), b.eqFront[i], -Bu32107.EQ_MAX_DB..Bu32107.EQ_MAX_DB, ::signedDb) { v ->
                 set { s -> s.copy(eqFront = s.eqFront.toMutableList().also { it[i] = v / 2 * 2 }) }

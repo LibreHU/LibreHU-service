@@ -1632,4 +1632,13 @@ Appels %3$s · Musique %4$s · Répertoire %5$s</string>
     <string name="ak_eq_mode">Bandes</string>
     <string name="ak_delays">Alignement temporel (AK7604)</string>
     <string name="ak_limits">Tous les réglages du programme DSP de Jancar : volume, source, gains d\'entrée, balance / fader / niveau des haut-parleurs, égaliseur 16 ou 32 bandes, loudness, alignement temporel, niveau et filtres du caisson, passe-haut des haut-parleurs, P2Bass.</string>
+    <string name="bu_peq">Égaliseur paramétrique (BU32107, Jancar)</string>
+    <string name="bu_peq_on">Égaliseur paramétrique</string>
+    <string name="bu_peq_hint">L\'égaliseur de Jancar : 13 ou 16 bandes avec leur propre fréquence, largeur et gain, écrites en coefficients de filtre (il remplace l\'égaliseur graphique 13 bandes et la tonalité).</string>
+    <string name="bu_band">Bande</string>
+    <string name="bu_surround">Surround (IIR A/B)</string>
+    <string name="bu_surround_hint">« Force IIR » de Jancar : niveau des filtres surround IIR A et IIR B de la puce.</string>
+    <string name="bu_spectrum">Analyseur de spectre (BU32107)</string>
+    <string name="bu_spectrum_hint">16 bandes mesurées par la puce elle-même, rafraîchies avec la page.</string>
+    <string name="bu_spectrum_read">Relire</string>
 </resources>

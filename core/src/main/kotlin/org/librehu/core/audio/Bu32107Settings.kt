@@ -42,6 +42,18 @@ data class Bu32107Settings(
     val p2BassRearHz: Int = 0,
     /** Time alignment of FL, FR, RL, RR and subwoofer, tenths of ms (0..[Bu32107.DELAY_MAX_TENTHS]). */
     val delays: List<Int> = List(5) { 0 },
+    /**
+     * Jancar's parametric EQ (Direct Coef Set) instead of the 13-band graphic EQ and tone: 13 or 16 bands, each with its
+     * frequency (Hz), Q ×10 and gain (dB, ±24). Defaults: Jancar's frequencies, Q 2.0, flat.
+     */
+    val eqParametric: Boolean = false,
+    val eq16: Boolean = true,
+    val peqFreq: List<Int> = Bu32107.PEQ16_HZ.toList(),
+    val peqQ: List<Int> = List(16) { 20 },
+    val peqGain: List<Int> = List(16) { 0 },
+    /** Jancar's "IIR strength": IIR A / B (Surround) as gains, -20..+20 dB. */
+    val surround: Boolean = false,
+    val surroundDb: Int = 0,
 ) {
     fun normalized(): Bu32107Settings =
         copy(
@@ -62,6 +74,10 @@ data class Bu32107Settings(
             p2BassRearDb = p2BassRearDb.coerceIn(0, Bu32107.P2BASS_MAX_DB),
             p2BassRearHz = pick(Bu32107.P2BASS_FC, p2BassRearHz),
             delays = List(5) { delays.getOrElse(it) { 0 }.coerceIn(0, Bu32107.DELAY_MAX_TENTHS) },
+            peqFreq = List(16) { peqFreq.getOrElse(it) { Bu32107.PEQ16_HZ[it] }.coerceIn(20, 20000) },
+            peqQ = List(16) { peqQ.getOrElse(it) { 20 }.coerceIn(1, 100) },
+            peqGain = List(16) { peqGain.getOrElse(it) { 0 }.coerceIn(-Bu32107.EQ_MAX_DB, Bu32107.EQ_MAX_DB) },
+            surroundDb = surroundDb.coerceIn(-20, 20),
         )
 
     /** One line, `key=value` pairs separated by `;`, lists with `,` (stored in the service's preferences). */
@@ -92,6 +108,13 @@ data class Bu32107Settings(
             "pRd" to p2BassRearDb,
             "pRh" to p2BassRearHz,
             "dl" to delays.joinToString(","),
+            "pq" to eqParametric,
+            "p16" to eq16,
+            "pf" to peqFreq.joinToString(","),
+            "pQ" to peqQ.joinToString(","),
+            "pg" to peqGain.joinToString(","),
+            "su" to surround,
+            "suD" to surroundDb,
         ).joinToString(";") { (k, v) -> "$k=$v" }
 
     companion object {
@@ -150,6 +173,13 @@ data class Bu32107Settings(
                 p2BassRearDb = i("pRd", d.p2BassRearDb),
                 p2BassRearHz = i("pRh", d.p2BassRearHz),
                 delays = l("dl", d.delays),
+                eqParametric = b("pq", d.eqParametric),
+                eq16 = b("p16", d.eq16),
+                peqFreq = l("pf", d.peqFreq),
+                peqQ = l("pQ", d.peqQ),
+                peqGain = l("pg", d.peqGain),
+                surround = b("su", d.surround),
+                surroundDb = i("suD", d.surroundDb),
             ).normalized()
         }
     }
