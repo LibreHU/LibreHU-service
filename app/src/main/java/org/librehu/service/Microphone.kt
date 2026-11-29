@@ -20,8 +20,11 @@ data class MicSettings(
     val ns: Int = 2,
     /** WebRTC ECNR automatic gain (AGC2, digital). */
     val agc: Boolean = false,
-    /** WebRTC ECNR microphone channel: 0 left, 1 right, 2 average of both. */
-    val micChannel: Int = 0,
+    /**
+     * WebRTC ECNR microphone channel: 0 left, 1 right, 2 average of both (default: works whichever input the car
+     * microphone is wired to).
+     */
+    val micChannel: Int = 2,
 )
 
 /** What the audio HAL's ECNR hook loads during calls (see [Microphone.ecnrLibrary]). */
@@ -159,6 +162,12 @@ object Microphone {
         if (loaded) return
         loaded = true
         val p = LibreHuService.prefs(context)
+        // Once: the old default (0, left only) saved with the other settings becomes the new one (2, average).
+        if (!p.getBoolean(KEY_CHANNEL_AVERAGE_DEFAULT, false)) {
+            val e = p.edit().putBoolean(KEY_CHANNEL_AVERAGE_DEFAULT, true)
+            if (p.getInt(KEY_CHANNEL, 2) == 0) e.putInt(KEY_CHANNEL, 2)
+            e.apply()
+        }
         val ecnr = p.getInt(KEY_ECNR, -1)
         _settings.value =
             MicSettings(
@@ -167,7 +176,7 @@ object Microphone {
                 aec = p.getInt(KEY_AEC, 1).coerceIn(0, 2),
                 ns = p.getInt(KEY_NS, 2).coerceIn(0, 4),
                 agc = p.getBoolean(KEY_AGC, false),
-                micChannel = p.getInt(KEY_CHANNEL, 0).coerceIn(0, 2),
+                micChannel = p.getInt(KEY_CHANNEL, 2).coerceIn(0, 2),
             )
     }
 
@@ -180,4 +189,5 @@ object Microphone {
     private const val KEY_NS = "mic_webrtc_ns"
     private const val KEY_AGC = "mic_webrtc_agc"
     private const val KEY_CHANNEL = "mic_webrtc_channel"
+    private const val KEY_CHANNEL_AVERAGE_DEFAULT = "mic_webrtc_channel_average_default"
 }
