@@ -38,6 +38,7 @@ object BoardGpio {
     const val TURN_LEFT = 7 // input, active low
     const val AMP_MUTE = 166 // output, 1 = muted
     const val RADIO_ANTENNA = 110 // output, 1 = antenna powered (with MCU 0x43)
+    const val USB_HUB_RESET = 174 // output, low pulse = USB hub reset (`resetUsbHub()`)
 
     // Analog video switch in front of the CVBS decoder (camera "3"), `platformSelectInput`: SW1 / SW2 = 0 / 0 AV,
     // 1 / 0 front camera, 1 / 1 rear camera (0 / 1 unused by Jancar).
@@ -300,6 +301,21 @@ class HeadUnit(
             sendIf(protocol.resetSoc())
         }
 
+    /**
+     * Reset of the USB hub: [BoardSpec.usbHubResetGpio] low for [USB_HUB_RESET_PULSE_MS], then high again, as
+     * ivi-services' `Platform_AutoChips_8257_Base.resetUsbHub()` does (GPIO174, 20 ms) when the ignition is cut
+     * (`setAccReadyState(false)`). Done here at power off and on request (app). False: no such pin on this board.
+     */
+    fun resetUsbHub(): Boolean {
+        val n = board.usbHubResetGpio ?: return false
+        executor.execute {
+            log("USB hub reset (GPIO $n low $USB_HUB_RESET_PULSE_MS ms)")
+            setGpio(n, false)
+            executor.schedule({ setGpio(n, true) }, USB_HUB_RESET_PULSE_MS, TimeUnit.MILLISECONDS)
+        }
+        return true
+    }
+
     /** Before an Android reboot: audio muted (chip, amplifier GPIO and MCU), like ivi-services' PowerUtil.reboot(). */
     fun prepareReboot() =
         executor.execute {
@@ -549,6 +565,8 @@ class HeadUnit(
             sendIf(protocol.externalAmp(false))
             if (radioAntennaRequested) applyAntenna()
             setGpio(board.backlightGpio, false)
+            // Only when the unit really goes off (not when it starts with the ignition already off).
+            if (changed) resetUsbHub()
         }
     }
 
@@ -699,6 +717,9 @@ class HeadUnit(
         const val SOURCE_ANDROID = 0
         const val SOURCE_AUX = 1
         const val BACKLIGHT_DELAY_MS = 800L
+
+        /** Length of the USB hub reset pulse (ivi-services: 20 ms). */
+        const val USB_HUB_RESET_PULSE_MS = 20L
 
         /** The MCU cuts the SoC 15 s after the ignition: the off delay and the standby preparation fit before. */
         const val MAX_ACC_OFF_DELAY_MS = 10_000L

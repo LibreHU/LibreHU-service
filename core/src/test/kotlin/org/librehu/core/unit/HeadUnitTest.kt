@@ -16,6 +16,7 @@ import java.util.concurrent.TimeUnit
 
 class HeadUnitTest {
     private val outputs = ConcurrentHashMap<Int, Boolean>()
+    private val writes = CopyOnWriteArrayList<Pair<Int, Boolean>>()
     private val inputs = ConcurrentHashMap<Int, Int>()
     private val gpio =
         object : Gpio {
@@ -24,6 +25,7 @@ class HeadUnitTest {
                 high: Boolean,
             ): Boolean {
                 outputs[gpio] = high
+                writes += gpio to high
                 return true
             }
 
@@ -74,6 +76,32 @@ class HeadUnitTest {
         assertEquals(false, outputs[BoardGpio.BACKLIGHT])
         assertEquals(true, outputs[BoardGpio.AMP_MUTE])
         assertEquals(Mcu.externalAmp(false), sent.last { it.cmd == Mcu.CMD_EXT_AMP })
+        executor.shutdownNow()
+    }
+
+    @Test
+    fun usbHubResetAtPowerOffAndOnRequest() {
+        unit.start { sent += it }
+        settle()
+        // Started with the ignition off: no reset.
+        assertTrue(writes.none { it.first == BoardGpio.USB_HUB_RESET })
+
+        unit.onFrame(McuFrame.of(Mcu.CMD_ACC, 1))
+        settle()
+        unit.onFrame(McuFrame.of(Mcu.CMD_ACC, 0))
+        settle(HeadUnit.USB_HUB_RESET_PULSE_MS + 100)
+        assertEquals(
+            listOf(BoardGpio.USB_HUB_RESET to false, BoardGpio.USB_HUB_RESET to true),
+            writes.filter { it.first == BoardGpio.USB_HUB_RESET },
+        )
+
+        writes.clear()
+        assertTrue(unit.resetUsbHub())
+        settle(HeadUnit.USB_HUB_RESET_PULSE_MS + 100)
+        assertEquals(
+            listOf(BoardGpio.USB_HUB_RESET to false, BoardGpio.USB_HUB_RESET to true),
+            writes.filter { it.first == BoardGpio.USB_HUB_RESET },
+        )
         executor.shutdownNow()
     }
 

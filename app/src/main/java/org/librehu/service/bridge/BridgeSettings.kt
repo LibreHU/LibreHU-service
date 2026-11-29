@@ -1014,6 +1014,7 @@ object BridgeSettings {
         if (ServiceConfig.KEY_DISARM !in w.fromFile) switch("disarm", r(R.string.watchdog_disarm), r(R.string.watchdog_disarm_hint), get = { w.disarm }) { ServiceConfig.setDisarm(app, it) }
         if (ServiceConfig.KEY_TOAST !in w.fromFile) switch("toast", r(R.string.watchdog_toast), get = { w.toast }) { ServiceConfig.setToast(app, it) }
         button("reset_soc", r(R.string.mcu_reset_soc), confirm = true, hint = r(R.string.mcu_reset_soc_confirm)) { LibreHuService.resetSoc(app) }
+        button("usb_hub_reset", r(R.string.usb_hub_reset), confirm = true, hint = r(R.string.usb_hub_reset_hint)) { LibreHuService.resetUsbHub(app) }
         button("safe_shutdown", r(R.string.safe_shutdown), confirm = true) {
             app.startForegroundService(Intent(app, LibreHuService::class.java).setAction(LibreHuService.ACTION_SAFE_SHUTDOWN))
         }

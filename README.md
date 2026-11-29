@@ -177,7 +177,7 @@ Légende : ✅ fait · 🟡 partiel · ❌ absent · ➖ sans objet sur l'UJC201
 | | Mise en veille après coupure du contact (fermeture des apps, mode avion, veille MCU `F1`) | ✅ | ✅ (sans fermeture des applis ; non testé) | service, Système |
 | | Coupure brève du contact au démarrage du moteur ignorée | 🟡 (minuterie « ACC long off », écran coupé quand même) | ✅ (délai réglable) | service, Système |
 | | Choix des applis lancées au démarrage | ❌ | ✅ (root) | service, Système |
-| | Reset du hub USB, sourdine au démarrage | ✅ | 🟡 (sourdine seulement) | service |
+| | Reset du hub USB, sourdine au démarrage | ✅ | ✅ (GPIO174 à l'arrêt comme ivi-services, bouton Système → Watchdog et appli téléphone) | service |
 | | Horloge MCU ↔ Android | ✅ | ✅ | service |
 | **Audio (BD37534)** | Volume, sourdine, tonalité, balance/fader, loudness, caisson, source Android / AUX ; en plus de Jancar : coupure / phase / sortie du caisson, niveau par haut-parleur, fréquence et Q des tonalités, volume maximal | ✅ (coupure 120 Hz fixe) | ✅ | service, onglet Audio |
 | | Ampli externe (sortie REM) | ✅ | ✅ | service |

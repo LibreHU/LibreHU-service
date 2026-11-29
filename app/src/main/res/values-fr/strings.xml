@@ -377,6 +377,8 @@ Appels %3$s · Musique %4$s · Répertoire %5$s</string>
     <string name="watchdog_reload">Relire le fichier</string>
     <string name="mcu_reset_soc">Redémarrer via le MCU</string>
     <string name="mcu_reset_soc_confirm">Le MCU coupe l\'alimentation du SoC et la remet (commande MCU 0E), comme un reset matériel : ce qui n\'est pas enregistré est perdu.</string>
+    <string name="usb_hub_reset">Réinitialiser le hub USB</string>
+    <string name="usb_hub_reset_hint">Coupe le hub USB pendant 20 ms (GPIO174, comme ivi-services à la coupure du contact, ce que LibreHU fait aussi à l\'arrêt) : les appareils USB (téléphone, clés, adaptateurs) sont déconnectés puis retrouvés.</string>
     <string name="tab_can">CAN</string>
     <string name="can_hint">Messages du boîtier CAN relayés par le MCU (trames 10), reconstitués selon le format Hiworld (5A A5 LEN CMD … CS). Octets modifiés en orange ; texte pour les messages connus du profil de voiture choisi.</string>
     <string name="can_counts">%1$d octets reçus · %2$d messages · %3$d octets hors message</string>

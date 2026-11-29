@@ -274,6 +274,11 @@ class LibreHuService : Service() {
                 reboot()
             }
 
+            ACTION_RESET_USB_HUB -> {
+                if (!internal) return START_STICKY
+                if (unit?.resetUsbHub() != true) log("USB hub reset: no hub reset pin on this board (MCU profile)")
+            }
+
             ACTION_SAFE_SHUTDOWN -> {
                 safeShutdown()
             }
@@ -1132,6 +1137,9 @@ class LibreHuService : Service() {
         private const val SUSPENDED_REINIT_MS = 1_000L
         const val ACTION_RESTART = "org.librehu.service.RESTART"
         const val ACTION_RESET_SOC = "org.librehu.service.RESET_SOC"
+
+        /** Low pulse on the USB hub reset pin (GPIO174), as ivi-services does when the ignition is cut. */
+        const val ACTION_RESET_USB_HUB = "org.librehu.service.RESET_USB_HUB"
         private const val EXTRA_TOKEN = "token"
 
         /** Secret of this process, carried by the start intents of this app only. */
@@ -1194,6 +1202,13 @@ class LibreHuService : Service() {
         fun resetSoc(context: Context) {
             context.startForegroundService(
                 Intent(context, LibreHuService::class.java).setAction(ACTION_RESET_SOC).putExtra(EXTRA_TOKEN, TOKEN),
+            )
+        }
+
+        /** Reset of the USB hub (from the app): USB devices are disconnected and found again. */
+        fun resetUsbHub(context: Context) {
+            context.startForegroundService(
+                Intent(context, LibreHuService::class.java).setAction(ACTION_RESET_USB_HUB).putExtra(EXTRA_TOKEN, TOKEN),
             )
         }
 

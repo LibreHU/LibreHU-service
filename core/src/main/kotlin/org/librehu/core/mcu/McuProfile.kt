@@ -71,6 +71,8 @@ data class BoardSpec(
     val backlightGpio: Int? = null,
     val ampMuteGpio: Int? = null,
     val antennaGpio: Int? = null,
+    /** Output pulsed low to reset the USB hub (ivi-services `resetUsbHub()`, GPIO174 on the AC8257 boards). */
+    val usbHubResetGpio: Int? = null,
     /** `bd37534` or null when the audio processor is not driven by the service. */
     val audioChip: String? = null,
     val audioBus: Int = 6,
@@ -208,6 +210,7 @@ object McuProfiles {
                     backlightGpio = 5,
                     ampMuteGpio = 166,
                     antennaGpio = 110,
+                    usbHubResetGpio = 174,
                     audioChip = "bd37534",
                     audioBus = 6,
                     audioAddress = 0x40,
@@ -367,6 +370,7 @@ object McuProfiles {
                         putNullable("backlightGpio", p.board.backlightGpio)
                         putNullable("ampMuteGpio", p.board.ampMuteGpio)
                         putNullable("antennaGpio", p.board.antennaGpio)
+                        putNullable("usbHubResetGpio", p.board.usbHubResetGpio)
                         if (p.board.audioChip == null) put("audioChip", JsonNull) else put("audioChip", p.board.audioChip)
                         put("audioBus", p.board.audioBus)
                         put("audioAddress", hex(p.board.audioAddress))
@@ -497,6 +501,7 @@ object McuProfiles {
                 backlightGpio = b?.int("backlightGpio"),
                 ampMuteGpio = b?.int("ampMuteGpio"),
                 antennaGpio = b?.int("antennaGpio"),
+                usbHubResetGpio = b?.int("usbHubResetGpio"),
                 audioChip = b?.str("audioChip")?.lowercase()?.takeIf { it.isNotBlank() },
                 audioBus = b?.int("audioBus") ?: 6,
                 audioAddress = b?.str("audioAddress")?.let { hexByte(it, "board.audioAddress") } ?: 0x40,

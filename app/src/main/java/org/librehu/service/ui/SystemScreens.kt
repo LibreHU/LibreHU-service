@@ -415,6 +415,9 @@ internal fun WatchdogCard() {
         Actions {
             Pill(stringResource(R.string.watchdog_reload)) { w = ServiceConfig.watchdog(context) }
             Pill(stringResource(R.string.mcu_reset_soc), enabled = link.state == LibreHuService.Link.RUNNING) { confirmReset = true }
+            Pill(stringResource(R.string.usb_hub_reset), enabled = link.state == LibreHuService.Link.RUNNING) {
+                LibreHuService.resetUsbHub(context)
+            }
             Pill(stringResource(R.string.safe_shutdown)) {
                 context.startForegroundService(
                     android.content.Intent(context, LibreHuService::class.java).setAction(LibreHuService.ACTION_SAFE_SHUTDOWN),

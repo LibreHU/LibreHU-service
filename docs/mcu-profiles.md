@@ -38,7 +38,8 @@ exportable depuis l'onglet **MCU** de l'app (« Importer un profil », bouton d'
     "date": "09 00 {yearHi} {yearLo} {month} {day}", "can": "10 {data}"
   },
   "board": { "reverseGpio": 2, "turnLeftGpio": 7, "turnRightGpio": 6, "backlightGpio": 5, "ampMuteGpio": 166,
-             "antennaGpio": 110, "audioChip": "bd37534", "audioBus": 6, "audioAddress": "40" }
+             "antennaGpio": 110, "usbHubResetGpio": 174, "audioChip": "bd37534", "audioBus": 6,
+             "audioAddress": "40" }
 }
 ```
 
@@ -55,7 +56,7 @@ exportable depuis l'onglet **MCU** de l'app (« Importer un profil », bouton d'
 | `outputs` | trames envoyées (`pcReady`, `muteOn`/`Off`, `ampOn`/`Off`, `antennaOn`/`Off`, `date`, `time`, `can`, `queryClock`, `watchdogOff`, `resetSoc`, `sleepTimer`, `beat`) : commande puis données, avec `{yearHi} {yearLo} {month} {day} {hour} {minute} {second} {units} {data}` (`{units}` : durée de veille de la MCU, `F1 {units}` sur Jancar). Les champs d'horloge marchent dans `date` comme dans `time` (une MCU qui règle date et heure d'une seule trame n'a que `time`). Une sortie absente n'est pas envoyée |
 | `beatMs` | période (100 à 60 000 ms) de la sortie `beat`, le battement que la MCU attend de la SoC ; 0 ou absent = aucun (service v194) |
 | `commands` | trames nommées (`"nom": "commande données"`, comme `outputs`) que l'onglet **Outils MCU** propose en boutons quand le profil en service n'est pas le Jancar (service v194) |
-| `board` | GPIO de la SoC (marche arrière, clignotants, rétroéclairage, mute ampli, antenne) ; `null` = non câblé. `audioChip` : `bd37534` ou `null` (puce audio non pilotée) |
+| `board` | GPIO de la SoC (marche arrière, clignotants, rétroéclairage, mute ampli, antenne, `usbHubResetGpio` : reset du hub USB, impulsion basse de 20 ms) ; `null` = non câblé. `audioChip` : `bd37534` ou `null` (puce audio non pilotée) |
 
 Un profil invalide est refusé avec la raison (champ manquant, hexadécimal faux, sortie inconnue…).
 

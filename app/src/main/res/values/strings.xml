@@ -377,6 +377,8 @@ Calls %3$s · Music %4$s · Phone book %5$s</string>
     <string name="watchdog_reload">Reload the file</string>
     <string name="mcu_reset_soc">Restart through the MCU</string>
     <string name="mcu_reset_soc_confirm">The MCU cuts the power of the SoC and turns it back on (MCU command 0E), like a hard reset: unsaved data is lost.</string>
+    <string name="usb_hub_reset">Reset the USB hub</string>
+    <string name="usb_hub_reset_hint">Cuts the USB hub for 20 ms (GPIO174, like ivi-services when the ignition is cut, which LibreHU also does at power off): USB devices (phone, keys, adapters) are disconnected and found again.</string>
     <string name="tab_can">CAN</string>
     <string name="can_hint">Messages of the CAN box relayed by the MCU (frames 10), rebuilt with the Hiworld framing (5A A5 LEN CMD … CS). Changed bytes in orange; text for the messages the selected car profile knows.</string>
     <string name="can_counts">%1$d bytes received · %2$d messages · %3$d bytes outside messages</string>

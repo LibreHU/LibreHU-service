@@ -33,6 +33,12 @@ Les broadcasts (`org.librehu.action.VEHICLE_STATE`, `ACC`) partent sous la permi
 
 10 s au plus : la préparation de la veille doit tenir avant la coupure du SoC par la MCU (15 s).
 
+À l'arrêt (alimenté → non), le service réinitialise aussi le hub USB comme ivi-services
+(`Platform_AutoChips_8257_Base.resetUsbHub()`, appelé par `setAccReadyState(false)`) : `GPIO174` (`usbHubResetGpio` du
+profil MCU) à 0 pendant 20 ms puis à 1, par `/dev/gpios_ioctl` (`HeadUnit.resetUsbHub`). Pas au démarrage contact
+coupé. Bouton manuel : Système → Watchdog MCU → « Réinitialiser le hub USB », et dans l'appli téléphone (LibreHU-bridge) ;
+action `org.librehu.service.RESET_USB_HUB` (jeton interne).
+
 ## Modes
 
 | Mode | Après le délai, puis 1,5 s si le contact est toujours coupé |
