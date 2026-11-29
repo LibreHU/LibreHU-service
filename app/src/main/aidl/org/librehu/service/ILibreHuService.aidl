@@ -12,8 +12,9 @@ import org.librehu.service.bt.ILibreHuBluetooth;
  *
  * Vehicle flags: see the FLAG_* constants of org.librehu.service.LibreHu.
  * Ranges: volume 0..getMaxVolume(), tone 0..20 (10 = flat), balance/fade 0..60 (30 = centre, balance 0 = left,
- * fade 0 = front), loudness 0..20 dB, subwoofer level 0..12 (-5..+7 dB). getTone/setTone keep the 2 dB steps of
- * API 1-9; the 1 dB gains and every other setting of the chip are in getAudioAdvanced (API 10).
+ * fade 0 = front), loudness 0..20 dB, subwoofer level 0..getAudioAdvanced "subMaxLevel" (dB = "subBaseDb" + level).
+ * getTone/setTone keep the 2 dB steps of API 1-9; the 1 dB gains and every other setting of the chip are in
+ * getAudioAdvanced (API 10).
  */
 interface ILibreHuService {
     int getApiVersion();
@@ -139,7 +140,12 @@ interface ILibreHuService {
      * "loudnessHicut" (1..4); "subCutoff" (55/85/120/160 Hz, 0 = filter off), "subPhase180" (boolean), "subOutput"
      * (0 low-pass, 1 copy of the front, 2 copy of the rear); "trims" (int[4]: FL, FR, RL, RR, -20..+6 dB on top of
      * balance / fader); "maxVolume" (1..getMaxVolume(): highest step the controls reach); "toneByViper" (boolean:
-     * the chip's tone and loudness held flat, the equaliser being ViPER4Android's); "supported" (boolean).
+     * the chip's tone and loudness held flat, the equaliser being ViPER4Android's); "supported" (boolean: a driver
+     * runs); "driver" (String: "BD37534", "BU32107", "AK7604" or empty); "subBaseDb" (dB of subwoofer step 0, the
+     * board's base as Jancar: A0 -10, A1 -5) and "subMaxLevel" (highest subwoofer step); BU32107 / AK7604 boards:
+     * "bu32107Driver" / "ak7604Driver" (boolean, experimental driver on; setting it restarts the hardware),
+     * "bu32107" / "ak7604" (String, the chip's own settings), "testNoise" (BU32107: 0 off, 1 pink, 2 white),
+     * "spectrum" (BU32107: int[16], 0..1000).
      */
     Bundle getAudioAdvanced();
     /** Changes the keys present in the Bundle (same keys as getAudioAdvanced, "supported" ignored). */
