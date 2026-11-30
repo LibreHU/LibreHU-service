@@ -83,7 +83,7 @@ object CarDataHub {
             i.putExtra("src:$role", v.source)
         }
         i.putExtra("sources", data.sources().toTypedArray())
-        runCatching { c.sendBroadcast(i, LibreHu.PERMISSION_VEHICLE) }
+        runCatching { LibreHu.vehicleBroadcast(c, i) }
     }
 
     private const val SEND_MS = 1_000L

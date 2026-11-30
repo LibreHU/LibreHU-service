@@ -119,6 +119,11 @@
         <package android:name="me.bmax.apatch" />
         <package android:name="eu.chainfire.supersu" />
         <package android:name="com.koushikdutta.superuser" />
+        <!-- LibreHU apps signed with the LibreHU apps key 2026 (NewKeyApps): they get the vehicle broadcasts by name. -->
+        <package android:name="org.librehu.dashcam" />
+        <intent>
+            <action android:name="org.librehu.action.ACC" />
+        </intent>
         <!-- Rear camera apps (car/ReverseCamera) and the list of apps to choose from. -->
         <package android:name="com.jancar.hd2cam" />
         <package android:name="com.baony.avm360" />

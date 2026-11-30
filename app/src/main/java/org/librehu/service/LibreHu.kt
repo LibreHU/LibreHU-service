@@ -1,5 +1,7 @@
 package org.librehu.service
 
+import android.content.Context
+import android.content.Intent
 import org.librehu.core.unit.VehicleState
 
 /** Public constants of the LibreHU-service API (AIDL [ILibreHuService] and broadcasts). */
@@ -55,6 +57,18 @@ object LibreHu {
     const val EXTRA_HANDBRAKE = "handbrake"
     const val EXTRA_HEADLIGHT = "headlight"
     const val EXTRA_POWERED = "powered"
+
+    /**
+     * Sends a vehicle broadcast under [PERMISSION_VEHICLE] (apps signed with the first LibreHU key), plus one explicit
+     * copy to each app signed with the LibreHU apps key 2026 ([NewKeyApps]).
+     */
+    fun vehicleBroadcast(
+        context: Context,
+        intent: Intent,
+    ) {
+        context.sendBroadcast(intent, PERMISSION_VEHICLE)
+        NewKeyApps.send(context, intent)
+    }
 
     fun flagsOf(s: VehicleState): Int {
         var f = 0

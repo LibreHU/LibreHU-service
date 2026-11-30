@@ -16,7 +16,8 @@ import org.json.JSONObject
 
 /**
  * Who may use the service's API, like SuperSU does for root: the LibreHU apps (`org.librehu.*`, or signed with the
- * LibreHU key like ViPER4Android LibreHU) and the system are allowed at once, any other app is refused until the user
+ * LibreHU key like ViPER4Android LibreHU, or with the LibreHU apps key 2026, [NewKeyApps]) and the system are allowed
+ * at once, any other app is refused until the user
  * allows it from the notification or the service app.
  *
  * This replaces the `org.librehu.permission.HEADUNIT` check on the service: Android only grants a custom permission
@@ -49,7 +50,7 @@ class ServiceAccess private constructor(
         if (uid == Process.myUid() || uid < Process.FIRST_APPLICATION_UID) return
         val packages = app.packageManager.getPackagesForUid(uid).orEmpty()
         if (packages.isEmpty()) throw SecurityException("LibreHU-service: unknown caller uid $uid")
-        val trusted = packages.filter { isLibreHu(it) || signedLikeUs(it) }
+        val trusted = packages.filter { isLibreHu(it) || signedLikeUs(it) || NewKeyApps.isSigned(app, it) }
         if (trusted.isNotEmpty()) {
             trusted.forEach { seen(it, auto = true) }
             return

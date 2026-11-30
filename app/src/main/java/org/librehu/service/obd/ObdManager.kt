@@ -557,7 +557,7 @@ class ObdManager private constructor(
                     putString(BATTERY_STATUS, b.status.name)
                 }
             }
-        app.sendBroadcast(Intent(LibreHu.ACTION_OBD).putExtras(extras), LibreHu.PERMISSION_VEHICLE)
+        LibreHu.vehicleBroadcast(app, Intent(LibreHu.ACTION_OBD).putExtras(extras))
         ObdWidget.refresh(app)
     }
 

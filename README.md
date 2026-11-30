@@ -64,7 +64,7 @@ Captures sur l'émulateur Android 11 (1280×720, 160 dpi comme l'autoradio), san
 | Réseau filaire (USB) | onglet Système → Réseau : adaptateurs Ethernet USB et téléphones branchés (puce reconnue, pilote lié ou manquant), interfaces `eth*` / `usb*` (MAC, débit, IPv4 ; **réglages IP** DHCP ou statique (adresse, préfixe, passerelle, DNS) par type d'appareil : tout téléphone Android en partage de connexion USB, tout iPhone, chaque adaptateur par son adresse MAC ; appliqués par le service Ethernet d'Android en root (`net/EthernetHelper.kt`) et réappliqués à chaque branchement ; adresse, passerelle et DNS en cours affichés), réseau Ethernet d'Android et accès Internet ; pilotes du zip flashable **usb-net** (Realtek RTL8152 / RTL8153, partage de connexion USB Android et iPhone, LAN78xx, SMSC, DM9601, SR9700 / SR9800, MCS7830, CH9200, RTL8150, Pegasus, CDC EEM) : état, chargement immédiat, désactivation au démarrage (protection : un redémarrage pendant le chargement les désactive) ; iPhone passé dans sa configuration de partage (ipheth) sur demande ou au branchement (option, désactivée par défaut à cause de CarPlay filaire). Les ASIX AX88179 / AX88772 et les adaptateurs CDC ECM / NCM marchent avec le noyau stock seul. **Filtre d'Android** affiché (`config_ethernet_iface_regex`) : Android 9 ne prend que `eth*` ; le partage de connexion USB d'un téléphone Android s'appelle `usb0` avec le noyau linux-stable 4.9.337 (`eth0` avec le noyau stock et le zip usb-net) : l'interface est marquée « ignorée par Android » avec le zip à flasher, **usb-tethering** (surcouche `(eth|usb)\d+`). Voir `docs/ethernet.md` du dépôt de l'appareil | `net/UsbNet.kt`, `ui/NetworkScreen.kt` |
 | Touches, CAN | trames `20`/`30` et `10` relayées brutes aux clients ; envoi CAN (`10`) | API |
 | Antenne radio | demandée par l'app radio (API 2 `setRadioAntenna`) : GPIO 110 + MCU `43`, seulement contact mis | `HeadUnit.kt` |
-| API | AIDL `ILibreHuService` + `ILibreHuCallback`, broadcasts `org.librehu.action.VEHICLE_STATE` / `ACC` / `REVERSE` / `OBD` (envoyés sous la permission de signature `org.librehu.permission.VEHICLE` : seules les applis signées avec la clé LibreHU les reçoivent) | `app/src/main/aidl` |
+| API | AIDL `ILibreHuService` + `ILibreHuCallback`, broadcasts `org.librehu.action.VEHICLE_STATE` / `ACC` / `REVERSE` / `OBD` / `CAR_DATA` (envoyés sous la permission de signature `org.librehu.permission.VEHICLE` : seules les applis signées avec la clé LibreHU les reçoivent ; plus une copie nominative à chaque appli signée avec la **clé des applis LibreHU 2026**, `NewKeyApps.kt`, ex. LibreHU Dashcam) | `app/src/main/aidl` |
 | Accès bas niveau | JNI C : tty brut 115200 8N1, `/dev/gpios_ioctl`, I2C (`I2C_SLAVE_FORCE` + `I2C_RDWR`) | `app/src/main/cpp` |
 | Bluetooth | équivalent d'`ivi-btservice` : appels (HFP client), musique (A2DP sink + AVRCP), répertoire et journal (PBAP), appairage, reconnexion du dernier téléphone, sonnerie ; API `ILibreHuBluetooth` (API 3). Voir [docs/bluetooth.md](docs/bluetooth.md) | `app/.../bt`, `core/.../bt` |
 | Protocoles MCU | profils JSON importables / exportables (format, ACK, signaux, trames, battement, commandes nommées, câblage de la carte) ; Jancar JAC_V1 intégré, moteur générique pour les autres ; **KSW intégré** (`ksw-px6`, v194 : trames `F2 00`, battement `68 08 00`, heure, contact, marche arrière, frein à main, données voiture `A1` copiées au moteur CAN, commandes dans Outils MCU ; **pas encore essayé sur un autoradio**). Voir [docs/mcu-profiles.md](docs/mcu-profiles.md) | `core/.../mcu/McuProfile.kt`, `mcu/ProfileStore.kt` |
@@ -276,10 +276,19 @@ gauche, l'effet réel de `0x2C = 0x00` (coupure caisson), et la logique des GPIO
 <queries><package android:name="org.librehu.service" /></queries>
 ```
 Accès contrôlé par le service, à la manière de SuperSU : les applis LibreHU (`org.librehu.*`) sont autorisées
-automatiquement, quel que soit l'ordre d'installation ; toute autre appli reçoit une `SecurityException` jusqu'à
+automatiquement, quel que soit l'ordre d'installation, comme celles signées avec la clé LibreHU ou avec la clé des
+applis LibreHU 2026 (`d0e09f48…cf6de640`, applis créées depuis le 30/11/2026) ; toute autre appli reçoit une `SecurityException` jusqu'à
 ce que l'utilisateur l'autorise (notification « … veut utiliser LibreHU-service », ou Avancé → Diagnostic → Accès au service).
 La permission `org.librehu.permission.HEADUNIT` (réclamation des touches par LibreHU Touches, `CLAIM_KEYS`) est de
 niveau signature : seules les applis signées avec la clé LibreHU l'obtiennent.
+
+**Clé des applis LibreHU 2026** : Android 9 ne peut pas donner une permission de signature à une appli signée avec
+une autre clé (`knownSigner` date d'Android 12). Le service envoie donc aussi chaque broadcast véhicule
+(`VEHICLE_STATE`, `ACC`, `REVERSE`, `OBD`, `CAR_DATA`) **nommément** à chaque appli installée dont le certificat est
+celui de la clé 2026 (liste relue au plus une fois par minute) ; l'appli exige toujours `org.librehu.permission.VEHICLE`
+de l'expéditeur (`registerReceiver(…, "org.librehu.permission.VEHICLE", …)` ou `android:permission` du
+`<receiver>`), que seul le service détient. Un broadcast nominatif atteint aussi un `<receiver>` du manifeste (ex.
+`ACC` pour démarrer la Dashcam au contact).
 ```kotlin
 bindService(Intent("org.librehu.service.BIND").setPackage("org.librehu.service"), connection, BIND_AUTO_CREATE)
 // onServiceConnected : val api = ILibreHuService.Stub.asInterface(binder)

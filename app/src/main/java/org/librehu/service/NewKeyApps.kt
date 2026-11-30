@@ -1,0 +1,75 @@
+package org.librehu.service
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.os.SystemClock
+import java.security.MessageDigest
+
+/**
+ * The LibreHU apps signed with the **LibreHU apps key 2026** (alias `librehu-apps`), the key of the apps made since
+ * 30/11/2026 (LibreHU Dashcam first); the older apps keep the first LibreHU key until a later key rotation.
+ *
+ * Android 9 cannot grant them the signature permission [LibreHu.PERMISSION_VEHICLE] (defined by this service with the
+ * first key; `knownSigner` needs Android 12), so the vehicle broadcasts also go to each of them by package name
+ * ([send]): an explicit broadcast reaches that app only, and only once its signing certificate was checked here. Their
+ * receivers still require [LibreHu.PERMISSION_VEHICLE] from the sender (held by this service), so nothing else can fake
+ * the values. The service's API ([ServiceAccess]) allows them at once, like the apps signed with the first key.
+ */
+object NewKeyApps {
+    /** SHA-256 of the certificate of the LibreHU apps key 2026 (CN=LibreHU Apps, O=LibreHU). */
+    const val CERT_SHA256 = "d0e09f48fdf375c36df5d82185b299a1d0bdf4f758e0b2cb21352837cf6de640"
+
+    private const val REFRESH_MS = 60_000L
+
+    @Volatile
+    private var cache: List<String> = emptyList()
+
+    @Volatile
+    private var cachedAt = Long.MIN_VALUE / 2
+
+    /** Installed apps signed with the 2026 key, refreshed at most once a minute. */
+    fun packages(context: Context): List<String> {
+        val now = SystemClock.elapsedRealtime()
+        if (now - cachedAt < REFRESH_MS) return cache
+        val found =
+            runCatching {
+                @Suppress("DEPRECATION")
+                context.packageManager
+                    .getInstalledPackages(PackageManager.GET_SIGNING_CERTIFICATES)
+                    .filter { signedWithNewKey(it) }
+                    .map { it.packageName }
+            }.getOrDefault(cache)
+        cache = found
+        cachedAt = now
+        return found
+    }
+
+    /** [pkg] is signed with the 2026 key (or has it in its signing history after a rotation). */
+    fun isSigned(
+        context: Context,
+        pkg: String,
+    ): Boolean =
+        runCatching {
+            signedWithNewKey(context.packageManager.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES))
+        }.getOrDefault(false)
+
+    /** Sends [intent] to every app signed with the 2026 key, one explicit copy each. */
+    fun send(
+        context: Context,
+        intent: Intent,
+    ) {
+        for (pkg in packages(context)) {
+            runCatching { context.sendBroadcast(Intent(intent).setPackage(pkg)) }
+        }
+    }
+
+    private fun signedWithNewKey(info: PackageInfo): Boolean {
+        val signing = info.signingInfo ?: return false
+        val certs = if (signing.hasMultipleSigners()) signing.apkContentsSigners else signing.signingCertificateHistory
+        return certs.orEmpty().any { sha256(it.toByteArray()) == CERT_SHA256 }
+    }
+
+    private fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+}

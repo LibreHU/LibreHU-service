@@ -698,7 +698,8 @@ class LibreHuService : Service() {
     ) {
         val old = lastState
         lastState = s
-        sendBroadcast(
+        LibreHu.vehicleBroadcast(
+            this,
             Intent(LibreHu.ACTION_VEHICLE_STATE)
                 .putExtra(LibreHu.EXTRA_FLAGS, flags)
                 .putExtra(LibreHu.EXTRA_ACC, s.acc)
@@ -706,11 +707,10 @@ class LibreHuService : Service() {
                 .putExtra(LibreHu.EXTRA_HANDBRAKE, s.handbrake)
                 .putExtra(LibreHu.EXTRA_HEADLIGHT, s.headlight)
                 .putExtra(LibreHu.EXTRA_POWERED, s.powered),
-            LibreHu.PERMISSION_VEHICLE,
         )
-        if (old.acc != s.acc) sendBroadcast(Intent(LibreHu.ACTION_ACC).putExtra(LibreHu.EXTRA_ACC, s.acc), LibreHu.PERMISSION_VEHICLE)
+        if (old.acc != s.acc) LibreHu.vehicleBroadcast(this, Intent(LibreHu.ACTION_ACC).putExtra(LibreHu.EXTRA_ACC, s.acc))
         if (old.reverse != s.reverse) {
-            sendBroadcast(Intent(LibreHu.ACTION_REVERSE).putExtra(LibreHu.EXTRA_REVERSE, s.reverse), LibreHu.PERMISSION_VEHICLE)
+            LibreHu.vehicleBroadcast(this, Intent(LibreHu.ACTION_REVERSE).putExtra(LibreHu.EXTRA_REVERSE, s.reverse))
         }
     }
 
