@@ -99,6 +99,46 @@ public final class JancarSettingsProvider extends ContentProvider {
         return n;
     }
 
+    /**
+     * The app of [uid] is signed like this provider: same current signer, or ours in its signing history (APK key
+     * rotation of the LibreHU apps, first key → LibreHU apps key 2026). Android 9 checkSignatures alone only compares
+     * the current signers: LibreHU-service already rotated would be refused by a provider still on the first key. An
+     * app signed only with an older key of ours (the first key is public) is not.
+     */
+    private boolean signedLikeUs(int uid) {
+        PackageManager pm = getContext().getPackageManager();
+        if (pm.checkSignatures(uid, Process.myUid()) == PackageManager.SIGNATURE_MATCH) return true;
+        try {
+            java.util.Set<String> ours = certs(pm, getContext().getPackageName(), true);
+            if (ours.isEmpty()) return false;
+            String[] pkgs = pm.getPackagesForUid(uid);
+            if (pkgs == null) return false;
+            for (String p : pkgs) {
+                if (certs(pm, p, false).containsAll(ours)) return true;
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "signature check of uid " + uid + ": " + e);
+        }
+        return false;
+    }
+
+    /** SHA-256 of the current signing certificates of [pkg] ([currentOnly]) or of its whole signing history. */
+    private static java.util.Set<String> certs(PackageManager pm, String pkg, boolean currentOnly) throws Exception {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        android.content.pm.SigningInfo s = pm.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo;
+        if (s == null) return out;
+        android.content.pm.Signature[] list = s.hasMultipleSigners() ? s.getApkContentsSigners() : s.getSigningCertificateHistory();
+        if (list == null) return out;
+        int from = (currentOnly && !s.hasMultipleSigners()) ? list.length - 1 : 0;
+        java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+        for (int i = Math.max(from, 0); i < list.length; i++) {
+            StringBuilder h = new StringBuilder();
+            for (byte b : md.digest(list[i].toByteArray())) h.append(String.format("%02x", b));
+            out.add(h.toString());
+        }
+        return out;
+    }
+
     private void changed(Uri uri) {
         getContext().getContentResolver().notifyChange(BASE, null);
         if (!BASE.equals(uri)) getContext().getContentResolver().notifyChange(uri, null);
@@ -107,7 +147,7 @@ public final class JancarSettingsProvider extends ContentProvider {
     private void checkWrite() {
         int uid = Binder.getCallingUid();
         if (uid == Process.myUid() || uid == Process.SYSTEM_UID || uid == 0) return;
-        if (getContext().getPackageManager().checkSignatures(uid, Process.myUid()) == PackageManager.SIGNATURE_MATCH) return;
+        if (signedLikeUs(uid)) return;
         Log.w(TAG, "write refused to uid " + uid);
         throw new SecurityException("com.jancar.settings.provider: writes are kept to the system and LibreHU apps");
     }

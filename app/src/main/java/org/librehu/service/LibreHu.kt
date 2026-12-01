@@ -59,8 +59,8 @@ object LibreHu {
     const val EXTRA_POWERED = "powered"
 
     /**
-     * Sends a vehicle broadcast under [PERMISSION_VEHICLE] (apps signed with the first LibreHU key), plus one explicit
-     * copy to each app signed with the LibreHU apps key 2026 ([NewKeyApps]).
+     * Sends a vehicle broadcast under [PERMISSION_VEHICLE] (apps signed like this service), plus one explicit copy to
+     * each app signed with the LibreHU apps key 2026 that does not hold that permission ([NewKeyApps]).
      */
     fun vehicleBroadcast(
         context: Context,

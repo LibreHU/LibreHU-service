@@ -2,7 +2,6 @@ package org.librehu.service.car
 
 import android.app.Service
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
@@ -12,12 +11,13 @@ import android.os.Messenger
 import android.os.Process
 import android.util.Log
 import android.view.Surface
+import org.librehu.service.Signers
 
 /**
  * Live rear camera stream for LibreHU Launcher (bind with action [ACTION], package org.librehu.service): the launcher
  * shows its own view in place of the rear view widget and hands its surface over; the camera draws straight into it
- * ([ReverseWidgetLive.attachSurface]), at full rate, which an app widget cannot do. Apps signed with the LibreHU key
- * only.
+ * ([ReverseWidgetLive.attachSurface]), at full rate, which an app widget cannot do. Apps signed like this service
+ * only ([Signers]: the LibreHU key, key rotation included).
  *
  * Messages (Messenger): [MSG_QUERY] (replyTo) → [MSG_INFO]: `enabled`, `width` / `height` (buffer size to give the
  * SurfaceTexture), `mirror`, `flip`, `rotation`, `zoom`, `offsetX`, `offsetY`; [MSG_ATTACH] (`surface`, replyTo) →
@@ -31,7 +31,9 @@ class RearPreviewService : Service() {
 
     private inner class IncomingHandler : Handler(Looper.getMainLooper()) {
         override fun handleMessage(msg: Message) {
-            if (packageManager.checkSignatures(Process.myUid(), msg.sendingUid) != PackageManager.SIGNATURE_MATCH) {
+            // Signed like this service, key rotation included (Signers: checkSignatures alone refuses a launcher still
+            // on the first LibreHU key once the service has rotated to the 2026 key, or the reverse).
+            if (msg.sendingUid != Process.myUid() && !Signers.uidSignedLike(packageManager, packageName, msg.sendingUid)) {
                 Log.w(TAG, "refused uid ${msg.sendingUid}")
                 return
             }

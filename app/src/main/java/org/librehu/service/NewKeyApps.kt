@@ -9,7 +9,8 @@ import java.security.MessageDigest
 
 /**
  * The LibreHU apps signed with the **LibreHU apps key 2026** (alias `librehu-apps`), the key of the apps made since
- * 30/11/2026 (LibreHU Dashcam first); the older apps keep the first LibreHU key until a later key rotation.
+ * 30/11/2026 (LibreHU Dashcam first); the older apps move to it by APK key rotation (`tools/ci/sign_apps_key_2026.sh`,
+ * the 2026 key then follows the first one in their signing history).
  *
  * Android 9 cannot grant them the signature permission [LibreHu.PERMISSION_VEHICLE] (defined by this service with the
  * first key; `knownSigner` needs Android 12), so the vehicle broadcasts also go to each of them by package name
@@ -55,12 +56,19 @@ object NewKeyApps {
             signedWithNewKey(context.packageManager.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES))
         }.getOrDefault(false)
 
-    /** Sends [intent] to every app signed with the 2026 key, one explicit copy each. */
+    /**
+     * Sends [intent] to every app signed with the 2026 key that does not hold [LibreHu.PERMISSION_VEHICLE], one
+     * explicit copy each. An app that holds it already got the broadcast sent under that permission: after the key
+     * rotation of the LibreHU apps (first key → 2026 key) every LibreHU app has the 2026 key in its history and Android
+     * grants them the permission (same current signer as this service), so they would get each broadcast twice.
+     */
     fun send(
         context: Context,
         intent: Intent,
     ) {
+        val pm = context.packageManager
         for (pkg in packages(context)) {
+            if (runCatching { pm.checkPermission(LibreHu.PERMISSION_VEHICLE, pkg) == PackageManager.PERMISSION_GRANTED }.getOrDefault(false)) continue
             runCatching { context.sendBroadcast(Intent(intent).setPackage(pkg)) }
         }
     }

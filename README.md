@@ -254,6 +254,12 @@ autres tombent sur le `su` de la ROM. Détail : [docs/atc.md](docs/atc.md#assist
 1. Installer l'APK avec [LibreHU Apps (OTA)](https://github.com/LibreHU/LibreHU-OTA-app), ou le récupérer dans la
    release `latest-main` du dépôt (APK *release* signé avec la clé commune des applis LibreHU, `keystore/`) et
    `adb install`. Les anciens APK de debug avaient chacun une clé aléatoire : désinstaller une fois avant.
+   **Clé des applis LibreHU 2026** : dès que les secrets `LIBREHU_APPS_KEYSTORE_B64` / `_PASSWORD` sont posés, la CI
+   signe les APK par rotation de clé (APK Signature Scheme v3, Android 9 et plus, `tools/ci/sign_apps_key_2026.sh`) :
+   la première clé (publique) passe la main à la clé 2026 (privée) ; une appli installée se met à jour par-dessus et
+   garde ses données, la première clé ne peut plus pousser de mise à jour ni obtenir les permissions signature. Les
+   contrôles de signature du service et du fournisseur jacsettings acceptent une appli plus récente dans la rotation
+   (`Signers.kt`) ; le zip `jancar-settings-provider` est à réinstaller après la bascule.
 2. **Désactiver ivi-services** : deux programmes sur `/dev/ttyS1` se volent les octets, le service refuse donc de
    démarrer tant qu'il est actif :
    ```

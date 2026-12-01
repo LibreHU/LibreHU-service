@@ -66,12 +66,12 @@ class ServiceAccess private constructor(
     }
 
     /**
-     * Signed with the LibreHU key, like this service: the LibreHU apps outside `org.librehu.*` (ViPER4Android LibreHU,
-     * `com.llsl.viper4android`, crashed at its start after a clean install: refused until allowed by hand, 18/11/2026).
+     * Signed like this service ([Signers]: same current signer, or a newer one after a key rotation): the LibreHU apps
+     * outside `org.librehu.*` (ViPER4Android LibreHU, `com.llsl.viper4android`, crashed at its start after a clean
+     * install: refused until allowed by hand, 18/11/2026). An app signed only with the first LibreHU key (public) no
+     * longer matches once this service has rotated to the LibreHU apps key 2026.
      */
-    private fun signedLikeUs(pkg: String): Boolean =
-        runCatching { app.packageManager.checkSignatures(app.packageName, pkg) == android.content.pm.PackageManager.SIGNATURE_MATCH }
-            .getOrDefault(false)
+    private fun signedLikeUs(pkg: String): Boolean = Signers.signedLike(app.packageManager, app.packageName, pkg)
 
     fun set(
         pkg: String,
