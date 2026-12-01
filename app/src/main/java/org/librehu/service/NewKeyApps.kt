@@ -20,7 +20,7 @@ import java.security.MessageDigest
  */
 object NewKeyApps {
     /** SHA-256 of the certificate of the LibreHU apps key 2026 (CN=LibreHU Apps, O=LibreHU). */
-    const val CERT_SHA256 = "d0e09f48fdf375c36df5d82185b299a1d0bdf4f758e0b2cb21352837cf6de640"
+    const val CERT_SHA256 = "a6953f51d21979450cfe38729eb0b71b7642a3a2536f5fa806eed5fd7c42afc4"
 
     private const val REFRESH_MS = 60_000L
 

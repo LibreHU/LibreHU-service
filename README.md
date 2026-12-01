@@ -286,7 +286,7 @@ gauche, l'effet réel de `0x2C = 0x00` (coupure caisson), et la logique des GPIO
 ```
 Accès contrôlé par le service, à la manière de SuperSU : les applis LibreHU (`org.librehu.*`) sont autorisées
 automatiquement, quel que soit l'ordre d'installation, comme celles signées avec la clé LibreHU ou avec la clé des
-applis LibreHU 2026 (`d0e09f48…cf6de640`, applis créées depuis le 30/11/2026) ; toute autre appli reçoit une `SecurityException` jusqu'à
+applis LibreHU 2026 (`a6953f51…7c42afc4`, applis créées depuis le 30/11/2026) ; toute autre appli reçoit une `SecurityException` jusqu'à
 ce que l'utilisateur l'autorise (notification « … veut utiliser LibreHU-service », ou Avancé → Diagnostic → Accès au service).
 La permission `org.librehu.permission.HEADUNIT` (réclamation des touches par LibreHU Touches, `CLAIM_KEYS`) est de
 niveau signature : seules les applis signées avec la clé LibreHU l'obtiennent.
