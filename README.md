@@ -252,7 +252,7 @@ autres tombent sur le `su` de la ROM. Détail : [docs/atc.md](docs/atc.md#assist
 ## Installer et tester
 
 1. Installer l'APK avec [LibreHU Apps (OTA)](https://github.com/LibreHU/LibreHU-OTA-app), ou le récupérer dans la
-   release `latest-main` du dépôt (APK *release* signé avec la clé commune des applis LibreHU, `keystore/`) et
+   release `latest-main` du dépôt (APK *release* signé par la CI avec la clé des applis LibreHU 2026, `tools/ci/sign_apps_key_2026.sh`) et
    `adb install`. Les anciens APK de debug avaient chacun une clé aléatoire : désinstaller une fois avant.
    **Clé des applis LibreHU 2026** : dès que les secrets `LIBREHU_APPS_KEYSTORE_B64` / `_PASSWORD` sont posés, la CI
    signe les APK par rotation de clé (APK Signature Scheme v3, Android 9 et plus, `tools/ci/sign_apps_key_2026.sh`) :
