@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shortcuts (LibreHU-service#2) -->
+    <string name="shortcut_bt_visible_short">BT ხილული</string>
+    <string name="shortcut_bt_visible_long">Bluetooth ხილული 2 წთ</string>
+    <string name="shortcut_phone_short">ტელეფონი</string>
+    <string name="shortcut_phone_long">ტელეფონის დაკავშირება / გათიშვა</string>
+    <string name="shortcut_source_short">წყარო</string>
+    <string name="shortcut_source_long">აუდიო წყარო: Android / AUX</string>
+    <string name="shortcut_night_short">დღე / ღამე</string>
+    <string name="shortcut_night_long">დღის / ღამის რეჟიმი</string>
+    <string name="shortcut_screen_off_short">ეკრანი გამორთ.</string>
+    <string name="shortcut_screen_off_long">ეკრანის გამორთვა</string>
+    <string name="shortcut_toast_bt_visible">Bluetooth ხილულია 2 წუთით</string>
+    <string name="shortcut_toast_phone_connecting">უკავშირდება %1$s…</string>
+    <string name="shortcut_toast_phone_disconnected">%1$s გაითიშა</string>
+    <string name="shortcut_toast_no_phone">დაწყვილებული ტელეფონი არ არის</string>
+</resources>

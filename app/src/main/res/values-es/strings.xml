@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shortcuts (LibreHU-service#2) -->
+    <string name="shortcut_bt_visible_short">BT visible</string>
+    <string name="shortcut_bt_visible_long">Bluetooth visible 2 min</string>
+    <string name="shortcut_phone_short">Teléfono</string>
+    <string name="shortcut_phone_long">Conectar / desconectar el teléfono</string>
+    <string name="shortcut_source_short">Fuente</string>
+    <string name="shortcut_source_long">Fuente de audio: Android / AUX</string>
+    <string name="shortcut_night_short">Día / noche</string>
+    <string name="shortcut_night_long">Modo día / noche</string>
+    <string name="shortcut_screen_off_short">Pantalla off</string>
+    <string name="shortcut_screen_off_long">Apagar la pantalla</string>
+    <string name="shortcut_toast_bt_visible">Bluetooth visible durante 2 minutos</string>
+    <string name="shortcut_toast_phone_connecting">Conectando %1$s…</string>
+    <string name="shortcut_toast_phone_disconnected">%1$s desconectado</string>
+    <string name="shortcut_toast_no_phone">Ningún teléfono emparejado</string>
+</resources>

@@ -562,6 +562,34 @@ class BluetoothModule(
         main.postDelayed(autoConnect, delay)
     }
 
+    enum class PhoneToggle { DISCONNECTED, CONNECTING, NO_PHONE }
+
+    /**
+     * Shortcut "phone" (LibreHU-service#2): the linked phone is disconnected (as from the Bluetooth page: no
+     * auto-connect to it afterwards), or, when none is, the last one used is connected (else the first bonded one).
+     * [done] gets what was done and the phone's name, on the main thread.
+     */
+    fun toggleLastPhone(done: (PhoneToggle, String?) -> Unit) {
+        main.post {
+            val p = profiles
+            val a = adapter
+            val linked = if (p == null) emptyList() else (p.connected(p.hfp) + p.connected(p.a2dpSink)).distinctBy { it.address }
+            if (linked.isNotEmpty()) {
+                for (d in linked) binder.disconnect(d.address)
+                done(PhoneToggle.DISCONNECTED, linked.first().name)
+                return@post
+            }
+            val bonded = a?.bondedDevices.orEmpty().associateBy { it.address }
+            val last = history.firstOrNull { it in bonded } ?: bonded.keys.firstOrNull()
+            if (a?.isEnabled != true || last == null) {
+                done(PhoneToggle.NO_PHONE, null)
+                return@post
+            }
+            binder.connect(last)
+            done(PhoneToggle.CONNECTING, bonded[last]?.name)
+        }
+    }
+
     private fun canAutoConnect() = started && activeMode() && autoConnectOn() && adapter?.isEnabled == true && profiles?.hfp != null
 
     /** A phone linked for calls or for music: auto-connect leaves it alone (music-only phones exist). */

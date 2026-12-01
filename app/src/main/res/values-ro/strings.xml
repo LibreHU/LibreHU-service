@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shortcuts (LibreHU-service#2) -->
+    <string name="shortcut_bt_visible_short">BT vizibil</string>
+    <string name="shortcut_bt_visible_long">Bluetooth vizibil 2 min</string>
+    <string name="shortcut_phone_short">Telefon</string>
+    <string name="shortcut_phone_long">Conectează / deconectează telefonul</string>
+    <string name="shortcut_source_short">Sursă</string>
+    <string name="shortcut_source_long">Sursă audio: Android / AUX</string>
+    <string name="shortcut_night_short">Zi / noapte</string>
+    <string name="shortcut_night_long">Mod zi / noapte</string>
+    <string name="shortcut_screen_off_short">Ecran oprit</string>
+    <string name="shortcut_screen_off_long">Oprește ecranul</string>
+    <string name="shortcut_toast_bt_visible">Bluetooth vizibil timp de 2 minute</string>
+    <string name="shortcut_toast_phone_connecting">Se conectează %1$s…</string>
+    <string name="shortcut_toast_phone_disconnected">%1$s deconectat</string>
+    <string name="shortcut_toast_no_phone">Niciun telefon asociat</string>
+</resources>

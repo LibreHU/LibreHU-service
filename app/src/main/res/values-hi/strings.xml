@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shortcuts (LibreHU-service#2) -->
+    <string name="shortcut_bt_visible_short">BT दृश्यमान</string>
+    <string name="shortcut_bt_visible_long">ब्लूटूथ 2 मिनट दृश्यमान</string>
+    <string name="shortcut_phone_short">फ़ोन</string>
+    <string name="shortcut_phone_long">फ़ोन कनेक्ट / डिस्कनेक्ट करें</string>
+    <string name="shortcut_source_short">स्रोत</string>
+    <string name="shortcut_source_long">ऑडियो स्रोत: Android / AUX</string>
+    <string name="shortcut_night_short">दिन / रात</string>
+    <string name="shortcut_night_long">दिन / रात मोड</string>
+    <string name="shortcut_screen_off_short">स्क्रीन बंद</string>
+    <string name="shortcut_screen_off_long">स्क्रीन बंद करें</string>
+    <string name="shortcut_toast_bt_visible">ब्लूटूथ 2 मिनट के लिए दृश्यमान</string>
+    <string name="shortcut_toast_phone_connecting">%1$s कनेक्ट हो रहा है…</string>
+    <string name="shortcut_toast_phone_disconnected">%1$s डिस्कनेक्ट हुआ</string>
+    <string name="shortcut_toast_no_phone">कोई युग्मित फ़ोन नहीं</string>
+</resources>

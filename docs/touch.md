@@ -29,6 +29,14 @@ et le périphérique d'entrée brut ne sont pas accessibles à une app normale.
 
 Option « Partir d'une matrice neutre » : si la calibration actuelle est trop fausse pour toucher les coins.
 
+## Dalle absente au démarrage (01/12)
+
+Un démarrage contact coupé trouve la dalle sans alimentation : aucun pilote ne la trouve et `mtk-tpd` n'existe pas
+(`Touch reader: touch panel "mtk-tpd" not found`). Les noyaux du 01/12/2026 réessaient à chaque allumage de l'écran et
+sur demande (`/sys/module/mtk_tpd/parameters/retry_probe`, `docs/TOUCH.md` du noyau). À chaque allumage de l'écran,
+si la dalle manque, le service fait cette demande, attend jusqu'à 6 s, puis réapplique la calibration et relance la
+lecture des touches de façade (`TouchPanel.recoverIfMissing()`). Android prend le périphérique tout seul.
+
 ## Touches de façade
 
 Les boutons sérigraphiés autour de l'écran sont des zones de la dalle **hors de l'affichage** : Android ignore ces

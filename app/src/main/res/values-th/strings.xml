@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shortcuts (LibreHU-service#2) -->
+    <string name="shortcut_bt_visible_short">BT มองเห็นได้</string>
+    <string name="shortcut_bt_visible_long">บลูทูธมองเห็นได้ 2 นาที</string>
+    <string name="shortcut_phone_short">โทรศัพท์</string>
+    <string name="shortcut_phone_long">เชื่อมต่อ / ตัดการเชื่อมต่อโทรศัพท์</string>
+    <string name="shortcut_source_short">แหล่งเสียง</string>
+    <string name="shortcut_source_long">แหล่งเสียง: Android / AUX</string>
+    <string name="shortcut_night_short">กลางวัน / กลางคืน</string>
+    <string name="shortcut_night_long">โหมดกลางวัน / กลางคืน</string>
+    <string name="shortcut_screen_off_short">ปิดหน้าจอ</string>
+    <string name="shortcut_screen_off_long">ปิดหน้าจอ</string>
+    <string name="shortcut_toast_bt_visible">บลูทูธมองเห็นได้ 2 นาที</string>
+    <string name="shortcut_toast_phone_connecting">กำลังเชื่อมต่อ %1$s…</string>
+    <string name="shortcut_toast_phone_disconnected">ตัดการเชื่อมต่อ %1$s แล้ว</string>
+    <string name="shortcut_toast_no_phone">ไม่มีโทรศัพท์ที่จับคู่</string>
+</resources>

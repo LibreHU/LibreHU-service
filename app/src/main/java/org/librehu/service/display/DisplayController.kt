@@ -107,6 +107,12 @@ class DisplayController private constructor(
         apply()
     }
 
+    /** Shortcut "day / night" (LibreHU-service#2): the other mode than the one shown now, kept (light or dark). */
+    fun toggleNight() {
+        val darkNow = app.getSystemService(UiModeManager::class.java)?.nightMode == UiModeManager.MODE_NIGHT_YES
+        update { it.copy(darkMode = if (darkNow) DarkMode.LIGHT else DarkMode.DARK) }
+    }
+
     fun canWriteSettings(): Boolean = Settings.System.canWrite(app)
 
     /** Screen to grant "Modify system settings" when the install is not privileged. */

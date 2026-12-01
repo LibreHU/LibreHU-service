@@ -121,6 +121,10 @@ class Standby private constructor(
                 ?.apply { setReferenceCounted(false) }
         }.getOrNull()
 
+    /** Standby entered because the MCU stayed silent after the start ([onMcuSilent]): no `F1`, no shutdown deadline. */
+    @Volatile
+    private var withoutMcu = false
+
     /** Standby prepared (`F1` sent, storage written): the SoC may suspend, [ignitionLock] is released. */
     @Volatile
     private var suspendAllowed = false
@@ -211,11 +215,16 @@ class Standby private constructor(
         }
         main.removeCallbacks(prepare)
         if (on) {
-            if (old != null || _asleep.value) exit("ignition on")
+            // Also without a standby to end: exit() then checks the screen (see there).
+            exit("ignition on")
             // Also when this run of the service did not put the head unit to sleep itself (see init)
             if (!_asleep.value && hasCutRadios()) Thread({ restoreRadios("ignition on") }, "standby-restore").start()
         } else if (old == true && _settings.value.mode != StandbyMode.OFF) {
             main.postDelayed(prepare, PREPARE_DELAY_MS)
+        } else if (old == null && _settings.value.mode != StandbyMode.OFF) {
+            // The MCU's first report says "off" (Android started with the ignition off): standby, unless the ACC frame
+            // that often follows the first frames within a second says "on" meanwhile.
+            main.postDelayed(prepare, START_OFF_PREPARE_MS)
         }
         keepAwake()
     }
@@ -238,6 +247,23 @@ class Standby private constructor(
         runCatching { if (want) lock.acquire() else lock.release() }
             .onSuccess { note(if (want) "Ignition on: wake lock held, the SoC stays awake with the screen off" else "Wake lock released: the SoC may suspend") }
             .onFailure { note("Wake lock ${if (want) "acquire" else "release"} FAILED: $it") }
+    }
+
+    /**
+     * Nothing from the MCU since the service started: Android was started with the ignition off (30/11: a failed standby
+     * ended in a shutdown, the power came back at once, the MCU asleep; the head unit then stayed awake 8 h 50, screen
+     * on, and the MCU's power pulse at the ignition turned that screen off: black screen). Standby without the MCU:
+     * screen off, the SoC may suspend; the MCU's power pulse at the next ignition wakes it, and its first ACC frame ends
+     * the standby ([onAcc]). No `F1` and no shutdown deadline: the MCU is not listening and cuts nothing.
+     */
+    fun onMcuSilent() {
+        main.post {
+            if (acc != null || _asleep.value) return@post
+            note("No answer from the MCU since the start: the ignition is off (Android started on its own), standby without the MCU")
+            withoutMcu = true
+            acc = false
+            enter()
+        }
     }
 
     /** The ACC wire as the MCU reports it, at once (written down only: [onAcc] acts after the engine-start delay). */
@@ -283,29 +309,67 @@ class Standby private constructor(
         }
         note("Media paused${if (wasPlaying) " (was playing)" else ""}, home screen (${since()})")
         Thread({
+            // The ignition may come back during any step (exit() then ends the standby on the main thread): the steps
+            // left are dropped, and what a step did meanwhile is undone (LibreHU-service#3: the screen off ran after the
+            // wake up, ignition on, black screen until the next ignition cycle).
+            fun ignitionBack(): Boolean = !(_asleep.value && acc == false)
+
+            fun dropped(step: String): Boolean {
+                if (!ignitionBack()) return false
+                note("Ignition back during the standby preparation: \"$step\" and the next steps dropped (${since()})")
+                return true
+            }
             if (s.mode == StandbyMode.SLEEP && s.radiosOff) {
+                if (dropped("radios off")) return@Thread
                 radiosOff()
                 note("Radios off (${since()})")
+                if (ignitionBack()) {
+                    restoreRadios("ignition back during the standby preparation")
+                    return@Thread
+                }
             }
             runCatching { ProcessBuilder("sync").start().waitFor() }
-            sleepTimer(s.mcuUnits)
-            note("MCU sleep timer F1 ${s.mcuUnits} sent, storage written (${since()})")
+            if (dropped("MCU sleep timer")) return@Thread
+            if (withoutMcu) {
+                note("Storage written, no MCU sleep timer: the MCU is not answering (${since()})")
+            } else {
+                sleepTimer(s.mcuUnits)
+                note("MCU sleep timer F1 ${s.mcuUnits} sent, storage written (${since()})")
+            }
             runCatching { ProcessBuilder("sync").start().waitFor() }
             // QuickBoot stops every app at the screen off: the guard starts this service again (see QuickBootGuard).
             if (s.mode == StandbyMode.SLEEP) {
+                if (dropped("QuickBoot guard")) return@Thread
                 note(if (QuickBootGuard.start(app)) "QuickBoot guard on (${since()})" else "QuickBoot guard FAILED (no root): no PC_READY after the wake up")
+                if (ignitionBack()) {
+                    QuickBootGuard.stop(app)
+                    note("Ignition back during the standby preparation: QuickBoot guard off again")
+                    return@Thread
+                }
             }
-            // Prepared (MCU told, storage written): the wake lock goes, the SoC may suspend as soon as the screen is off
-            // (at once when it was already off). What is written so far goes to the storage first.
-            suspendAllowed = true
-            keepAwake()
+            // Screen off FIRST, then the wake lock: released before it, the SoC could suspend in between (screen already
+            // off) and the screen off ran after the resume, with the ignition back (LibreHU-service#3).
+            if (dropped("screen off")) return@Thread
             journal.flush()
             screen(false)
-            note("Screen off (${since()}): preparation done${if (accWireOffAt > 0L && SystemClock.elapsedRealtime() - accWireOffAt > MCU_CUT_MS) ", LATE: after the MCU's 15 s" else ""}")
+            note("Screen off (${since()})${if (accWireOffAt > 0L && SystemClock.elapsedRealtime() - accWireOffAt > MCU_CUT_MS) ", LATE: after the MCU's 15 s" else ""}")
+            if (ignitionBack()) {
+                note("Ignition back during the screen off: screen on again")
+                screen(true)
+                return@Thread
+            }
+            // Prepared (MCU told, storage written, screen off): the wake lock goes, the SoC may suspend at once. What is
+            // written so far goes to the storage first.
+            journal.flush()
+            suspendAllowed = true
+            keepAwake()
+            note("Preparation done (${since()})")
             journal.flush()
             if (s.mode == StandbyMode.SLEEP) {
                 Thread.sleep(WAKELOCK_CHECK_MS)
                 stopWakelockHolders()
+                // The MCU is asleep: it cuts nothing, and a shutdown would only start Android again (30/11).
+                if (withoutMcu) return@Thread
                 // Counted from the ignition off: the MCU cuts the SoC 40 s after it when it has not suspended.
                 val left = if (accWireOffAt > 0L) accWireOffAt + SUSPEND_DEADLINE_MS - SystemClock.elapsedRealtime() else NO_ACC_TIME_DEADLINE_MS
                 main.postDelayed(suspendDeadline, left.coerceAtLeast(0L))
@@ -343,7 +407,23 @@ class Standby private constructor(
     private fun exit(why: String) {
         main.removeCallbacks(resumeWatch)
         main.removeCallbacks(suspendDeadline)
-        if (!_asleep.value) return
+        main.removeCallbacks(prepare)
+        if (!_asleep.value) {
+            // Ignition on without a standby to end (30/11: Android had started with the ignition off): the MCU's power
+            // pulse, meant to wake a suspended SoC, turned the awake screen off and nothing turned it on again. Once
+            // that pulse has gone through, the screen on if it is off; wakeUp() sends no key to an awake Android.
+            if (why == "ignition on") {
+                Thread({
+                    Thread.sleep(IGNITION_SCREEN_CHECK_MS)
+                    if (acc == true && awake() == false) {
+                        note("Ignition on with the screen off and no standby to end: screen on")
+                        screen(true)
+                    }
+                }, "ignition-screen").start()
+            }
+            return
+        }
+        withoutMcu = false
         _asleep.value = false
         suspendAllowed = false
         keepAwake()
@@ -679,6 +759,12 @@ class Standby private constructor(
         private const val CRASH_LINES = 25
         private const val SAFETY_EXTRA_S = 15
         private const val WAKE_CHECK_MS = 1_500L
+
+        /** Ignition on without a standby: the MCU's power pulse goes through first (30/11: 1.4 s before the ACC frame). */
+        private const val IGNITION_SCREEN_CHECK_MS = 2_000L
+
+        /** First MCU report "off" at the start: the ACC frame may still follow (14:25 on 30/11: 0.2 s later). */
+        private const val START_OFF_PREPARE_MS = 10_000L
         private const val WAKELOCK_CHECK_MS = 3_000L
         private const val TEST_ALLOWED = false
 

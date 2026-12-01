@@ -1652,4 +1652,19 @@ Appels %3$s · Musique %4$s · Répertoire %5$s</string>
     <string name="bu_spdif_emphasis">Indicateur de pré-accentuation</string>
     <string name="bu_spdif_clock">Précision d\'horloge</string>
     <string name="bu_spdif_category">Code de catégorie</string>
+    <!-- App shortcuts (LibreHU-service#2) -->
+    <string name="shortcut_bt_visible_short">BT visible</string>
+    <string name="shortcut_bt_visible_long">Bluetooth visible 2 min</string>
+    <string name="shortcut_phone_short">Téléphone</string>
+    <string name="shortcut_phone_long">Connecter / déconnecter le téléphone</string>
+    <string name="shortcut_source_short">Source</string>
+    <string name="shortcut_source_long">Source audio : Android / AUX</string>
+    <string name="shortcut_night_short">Jour / nuit</string>
+    <string name="shortcut_night_long">Mode jour / nuit</string>
+    <string name="shortcut_screen_off_short">Écran éteint</string>
+    <string name="shortcut_screen_off_long">Éteindre l\'écran</string>
+    <string name="shortcut_toast_bt_visible">Bluetooth visible pendant 2 minutes</string>
+    <string name="shortcut_toast_phone_connecting">Connexion de %1$s…</string>
+    <string name="shortcut_toast_phone_disconnected">%1$s déconnecté</string>
+    <string name="shortcut_toast_no_phone">Aucun téléphone appairé</string>
 </resources>

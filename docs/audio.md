@@ -54,6 +54,14 @@ the sound is not equalised twice.
 `bu32107Driver` (experimental driver on; setting it restarts the hardware), `bu32107` (`Bu32107Settings.encode()`),
 `testNoise` (0 off, 1 pink, 2 white, not stored); AK7604 boards: `ak7604Driver`, `ak7604` (`Ak7604Settings.encode()`). `getTone` / `setTone` keep the 2 dB steps of API 1-9.
 
+## After a start with the ignition off (01/12)
+
+The MCU cuts the sound processor's supply with the ignition. Its start-up sequence (`SoundProcessor.init()`, any chip:
+BD37534, BU32107, AK7604) now runs again at each power on that follows a power off, and whenever the last one failed
+(30/11: Android started with the ignition off, `init: false`, then no sound at all): 3 tries 1 s apart, muted
+meanwhile, then every setting written again. The screen-on re-init after a standby is skipped when the power on did it
+less than 10 s before.
+
 ## Other chips
 
 The board is identified by the kernel node `/sys/devices/virtual/mtk-adc-cali/mtk-adc-cali/jancar_board_id`

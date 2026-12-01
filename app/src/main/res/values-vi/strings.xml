@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shortcuts (LibreHU-service#2) -->
+    <string name="shortcut_bt_visible_short">BT hiển thị</string>
+    <string name="shortcut_bt_visible_long">Bluetooth hiển thị 2 phút</string>
+    <string name="shortcut_phone_short">Điện thoại</string>
+    <string name="shortcut_phone_long">Kết nối / ngắt kết nối điện thoại</string>
+    <string name="shortcut_source_short">Nguồn</string>
+    <string name="shortcut_source_long">Nguồn âm thanh: Android / AUX</string>
+    <string name="shortcut_night_short">Ngày / đêm</string>
+    <string name="shortcut_night_long">Chế độ ngày / đêm</string>
+    <string name="shortcut_screen_off_short">Tắt màn hình</string>
+    <string name="shortcut_screen_off_long">Tắt màn hình</string>
+    <string name="shortcut_toast_bt_visible">Bluetooth hiển thị trong 2 phút</string>
+    <string name="shortcut_toast_phone_connecting">Đang kết nối %1$s…</string>
+    <string name="shortcut_toast_phone_disconnected">Đã ngắt kết nối %1$s</string>
+    <string name="shortcut_toast_no_phone">Không có điện thoại đã ghép nối</string>
+</resources>

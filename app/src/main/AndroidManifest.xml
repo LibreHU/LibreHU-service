@@ -175,7 +175,20 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- App shortcuts (LibreHU-service#2): long press on the icon, Open Headunit's favourites. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- Target of the shortcuts' one-tap actions: no screen, closes at once. -->
+        <activity
+            android:name=".shortcuts.ShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
 
         <!-- LibreHU's entries in Android's Settings (systemsettings/SystemSettings): Settings shows those of system apps
              only (LineageOS ROM), in the page named by com.android.settings.category. Each opens its page of the

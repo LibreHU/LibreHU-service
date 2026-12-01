@@ -315,6 +315,37 @@ la MCU ne le réveillait pas et le coupait à 15 s, même plantage (retour utili
 À vérifier : écran verrouillé plus de 10 min contact mis (le reboot `hang_detect` du 28/10 venait de cette
 situation, avec l'ancien noyau).
 
+### Écran noir à la sortie de veille, sans son ni tactile (30/11, corrigé le 01/12)
+
+Chaîne complète (journaux du 30/11, heure de l'unité Asia/Shanghai) :
+1. Veille ratée : le réseau par défaut (partage de connexion USB du téléphone, `eth0`) disparaît à la tentative de
+   suspension ; `ConnectivityService` prend alors son verrou « transition réseau » (`ensureNetworkTransitionWakelock()`,
+   uid 1000) pour 60 s (`config_networkTransitionTimeout`, AOSP), plus que les 40 s de la MCU : arrêt propre à t+25 s.
+   Même chose avec le Wi-Fi connecté (LibreHU-service#4). Correctif dans les ROM (délai de 1 s).
+2. Android repart aussitôt, **contact coupé** : MCU muette, puce son et dalle tactile sans alimentation.
+3. Le service prenait la valeur par défaut « contact coupé » pour un rapport de la MCU : verrou « LibreHU:ignition-on »
+   tenu, veille jamais lancée, écran allumé côté Android pendant 8 h 50.
+4. Au contact, l'appui POWER de la MCU (fait pour réveiller un SoC endormi) a éteint cet écran ; `Standby.exit()` ne
+   faisait rien sans veille en cours : écran noir.
+
+Correctifs du service (01/12) :
+- `onAcc()` seulement quand la MCU a parlé (`mcuOnline`).
+- MCU muette depuis le démarrage (5 `PC_READY` sans réponse + 4 s, `HeadUnit.Listener.onMcuSilent()`) : veille sans
+  MCU (écran éteint, radios coupées, verrou rendu, pas de `F1`, pas d'arrêt : la MCU ne coupe rien et un arrêt ferait
+  seulement repartir Android). Premier rapport « contact coupé » de la MCU au démarrage : veille 10 s après, sauf
+  contact mis entre-temps.
+- Contact mis sans veille à terminer : 2 s après (le temps de l'appui POWER de la MCU), l'écran est rallumé si Android
+  dort (`awake()`), sans jamais envoyer de touche à un Android éveillé.
+- Préparation de la veille (LibreHU-service#3) : l'écran s'éteint **avant** que le verrou soit rendu (avant, le SoC
+  pouvait dormir entre les deux et l'extinction tombait après le réveil, contact mis) ; si le contact revient pendant
+  la préparation, les étapes restantes sont abandonnées et ce qui a été fait est défait (radios, garde QuickBoot,
+  écran).
+- Journal : les verrous qui empêchent la veille (ceux du système compris) vont aussi dans logcat
+  (`LibreHU-Standby`) ; plus de lecture de `/sys/power/wakeup_count` (elle attend tant qu'un verrou est tenu : 10 s
+  perdues le 30/11).
+- Horloge : celle de la MCU (qui dérive en veille, 43 s le 30/11) ne remplace celle d'Android qu'au-delà de 2 min
+  d'écart.
+
 ## À vérifier sur l'appareil
 
 - le SoC entre-t-il vraiment en suspension (aucun wakelock qui la bloque) et en sort-il proprement ?

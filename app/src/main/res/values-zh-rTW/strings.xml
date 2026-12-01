@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shortcuts (LibreHU-service#2) -->
+    <string name="shortcut_bt_visible_short">藍牙可見</string>
+    <string name="shortcut_bt_visible_long">藍牙可見 2 分鐘</string>
+    <string name="shortcut_phone_short">手機</string>
+    <string name="shortcut_phone_long">連線 / 中斷手機</string>
+    <string name="shortcut_source_short">音源</string>
+    <string name="shortcut_source_long">音源：Android / AUX</string>
+    <string name="shortcut_night_short">白天 / 夜間</string>
+    <string name="shortcut_night_long">白天 / 夜間模式</string>
+    <string name="shortcut_screen_off_short">關閉螢幕</string>
+    <string name="shortcut_screen_off_long">關閉螢幕</string>
+    <string name="shortcut_toast_bt_visible">藍牙可見 2 分鐘</string>
+    <string name="shortcut_toast_phone_connecting">正在連線 %1$s…</string>
+    <string name="shortcut_toast_phone_disconnected">%1$s 已中斷連線</string>
+    <string name="shortcut_toast_no_phone">沒有已配對的手機</string>
+</resources>

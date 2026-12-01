@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App shortcut icon (Material icon path, Apache 2.0): white glyph on a round blue background, readable on light and
+     dark launchers. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FF1E88E5"
+        android:pathData="M24,0a24,24 0,1 0,0.001 0z" />
+    <group
+        android:scaleX="1.1667"
+        android:scaleY="1.1667"
+        android:translateX="10"
+        android:translateY="10">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M6.99,11L3,15l3.99,4v-3L14,16v-2L6.99,14v-3zM21,9l-3.99,-4v3L10,8v2h7.01v3L21,9z" />
+    </group>
+</vector>

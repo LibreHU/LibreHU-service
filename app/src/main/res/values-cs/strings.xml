@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shortcuts (LibreHU-service#2) -->
+    <string name="shortcut_bt_visible_short">BT viditelný</string>
+    <string name="shortcut_bt_visible_long">Bluetooth viditelný 2 min</string>
+    <string name="shortcut_phone_short">Telefon</string>
+    <string name="shortcut_phone_long">Připojit / odpojit telefon</string>
+    <string name="shortcut_source_short">Zdroj</string>
+    <string name="shortcut_source_long">Zdroj zvuku: Android / AUX</string>
+    <string name="shortcut_night_short">Den / noc</string>
+    <string name="shortcut_night_long">Režim den / noc</string>
+    <string name="shortcut_screen_off_short">Displej vyp.</string>
+    <string name="shortcut_screen_off_long">Vypnout displej</string>
+    <string name="shortcut_toast_bt_visible">Bluetooth viditelný na 2 minuty</string>
+    <string name="shortcut_toast_phone_connecting">Připojování %1$s…</string>
+    <string name="shortcut_toast_phone_disconnected">%1$s odpojen</string>
+    <string name="shortcut_toast_no_phone">Žádný spárovaný telefon</string>
+</resources>

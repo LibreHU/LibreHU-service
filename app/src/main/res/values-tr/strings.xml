@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shortcuts (LibreHU-service#2) -->
+    <string name="shortcut_bt_visible_short">BT görünür</string>
+    <string name="shortcut_bt_visible_long">Bluetooth 2 dk görünür</string>
+    <string name="shortcut_phone_short">Telefon</string>
+    <string name="shortcut_phone_long">Telefonu bağla / bağlantıyı kes</string>
+    <string name="shortcut_source_short">Kaynak</string>
+    <string name="shortcut_source_long">Ses kaynağı: Android / AUX</string>
+    <string name="shortcut_night_short">Gündüz / gece</string>
+    <string name="shortcut_night_long">Gündüz / gece modu</string>
+    <string name="shortcut_screen_off_short">Ekran kapalı</string>
+    <string name="shortcut_screen_off_long">Ekranı kapat</string>
+    <string name="shortcut_toast_bt_visible">Bluetooth 2 dakika görünür</string>
+    <string name="shortcut_toast_phone_connecting">%1$s bağlanıyor…</string>
+    <string name="shortcut_toast_phone_disconnected">%1$s bağlantısı kesildi</string>
+    <string name="shortcut_toast_no_phone">Eşleştirilmiş telefon yok</string>
+</resources>

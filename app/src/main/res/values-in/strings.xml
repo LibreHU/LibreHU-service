@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shortcuts (LibreHU-service#2) -->
+    <string name="shortcut_bt_visible_short">BT terlihat</string>
+    <string name="shortcut_bt_visible_long">Bluetooth terlihat 2 mnt</string>
+    <string name="shortcut_phone_short">Ponsel</string>
+    <string name="shortcut_phone_long">Sambungkan / putuskan ponsel</string>
+    <string name="shortcut_source_short">Sumber</string>
+    <string name="shortcut_source_long">Sumber audio: Android / AUX</string>
+    <string name="shortcut_night_short">Siang / malam</string>
+    <string name="shortcut_night_long">Mode siang / malam</string>
+    <string name="shortcut_screen_off_short">Layar mati</string>
+    <string name="shortcut_screen_off_long">Matikan layar</string>
+    <string name="shortcut_toast_bt_visible">Bluetooth terlihat selama 2 menit</string>
+    <string name="shortcut_toast_phone_connecting">Menyambungkan %1$s…</string>
+    <string name="shortcut_toast_phone_disconnected">%1$s terputus</string>
+    <string name="shortcut_toast_no_phone">Tidak ada ponsel yang dipasangkan</string>
+</resources>

@@ -160,6 +160,13 @@ class HeadUnit(
          */
         fun onHandshake(watchdogDisarmed: Boolean) {}
 
+        /**
+         * Nothing at all from the MCU since the start, PC_READY [HANDSHAKE_TRIES] times unanswered: the SoC was started
+         * while the MCU sleeps, i.e. with the ignition off (30/11: a failed standby ended in a shutdown, the power came
+         * back at once and Android started again, ignition off).
+         */
+        fun onMcuSilent() {}
+
         /** First date/time sent by the MCU since start (its RTC keeps time while the SoC is off). */
         fun onMcuClock(time: LocalDateTime) {}
 
@@ -208,6 +215,8 @@ class HeadUnit(
             setGpio(board.ampMuteGpio, true)
             handshake()
             val ok = dsp?.init()
+            dspReady = ok == true
+            if (dspReady) dspInitAtNs = System.nanoTime()
             log("MCU protocol: ${protocol.name}; ${dsp?.chip ?: "sound processor"} init: ${ok ?: "absent"}")
             applyAudio()
         }
@@ -259,10 +268,12 @@ class HeadUnit(
     fun reinitAudio() =
         executor.execute {
             val dsp = dsp ?: return@execute
-            setGpio(board.ampMuteGpio, true)
-            val ok = dsp.init()
-            if (source == SOURCE_AUX) dsp.selectAux()
-            log("${dsp.chip} init after a standby: $ok")
+            // The power on of the same wake up may have done it a moment ago (see setPower).
+            if (dspReady && System.nanoTime() - dspInitAtNs < DSP_REINIT_SKIP_NS) {
+                log("${dsp.chip} init after a standby: already done at the power on")
+                return@execute
+            }
+            initDsp("after a standby")
             applyAudio()
         }
 
@@ -290,6 +301,51 @@ class HeadUnit(
                 executor.schedule({ if (!handshakeDone) sendPcReady() }, HANDSHAKE_RETRY_MS, TimeUnit.MILLISECONDS)
         } else {
             log("MCU: no answer to PC_READY after $handshakeTries tries")
+            // The last try gets its time to be answered too.
+            executor.schedule({ if (!handshakeDone && !state.mcuOnline) listener.onMcuSilent() }, HANDSHAKE_RETRY_MS, TimeUnit.MILLISECONDS)
+        }
+    }
+
+    /**
+     * Start-up sequence of the sound processor worked, whatever the chip ([SoundProcessor]: BD37534, BU32107, AK7604).
+     * False after a start with the ignition off: the MCU had cut its supply (30/11: "BD37534 init: false", then no
+     * sound all along, even with the ignition back).
+     */
+    @Volatile
+    private var dspReady = false
+
+    /** When the last start-up sequence worked ([System.nanoTime]), so that a wake up does not run it twice. */
+    @Volatile
+    private var dspInitAtNs = 0L
+
+    /** The unit went off at least once in this run: the MCU cuts the sound processor's supply with the ignition. */
+    private var poweredOffOnce = false
+
+    /** Start-up sequence of the sound processor, muted, then the input of the current source; true if it worked. */
+    private fun initDsp(why: String): Boolean {
+        val dsp = dsp ?: return false
+        setGpio(board.ampMuteGpio, true)
+        val ok = dsp.init()
+        dspReady = ok
+        if (ok) dspInitAtNs = System.nanoTime()
+        if (source == SOURCE_AUX) dsp.selectAux()
+        log("${dsp.chip} init $why: $ok")
+        return ok
+    }
+
+    /**
+     * At a power on: the chip's supply came back with the ignition, its registers are at their power-on values (or it
+     * never started). Tried again [DSP_RETRY_MS] later while the MCU may still be bringing the supply up; the settings
+     * follow each success ([setPower] writes them after the first try).
+     */
+    private fun initDspAtPowerOn(left: Int) {
+        if (dsp == null || !state.powered) return
+        val first = left == DSP_TRIES
+        val ok = initDsp(if (first) "at power on" else "at power on, try ${DSP_TRIES - left + 1}")
+        if (ok && !first) {
+            applyAudio()
+        } else if (!ok && left > 1) {
+            executor.schedule({ initDspAtPowerOn(left - 1) }, DSP_RETRY_MS, TimeUnit.MILLISECONDS)
         }
     }
 
@@ -554,6 +610,9 @@ class HeadUnit(
         log("Power ${if (on) "on" else "off"}")
         backlightTask?.cancel(false)
         if (on) {
+            // After a power off (the MCU cut the chip's supply), or when the last start-up sequence failed. Not at the
+            // first power on after a start that worked: start() just did it.
+            if (dsp != null && (!dspReady || poweredOffOnce)) initDspAtPowerOn(DSP_TRIES)
             sendIf(protocol.mute(false))
             applyAudio()
             sendIf(protocol.externalAmp(settings.externalAmp))
@@ -566,7 +625,10 @@ class HeadUnit(
             if (radioAntennaRequested) applyAntenna()
             setGpio(board.backlightGpio, false)
             // Only when the unit really goes off (not when it starts with the ignition already off).
-            if (changed) resetUsbHub()
+            if (changed) {
+                poweredOffOnce = true
+                resetUsbHub()
+            }
         }
     }
 
@@ -725,5 +787,10 @@ class HeadUnit(
         const val MAX_ACC_OFF_DELAY_MS = 10_000L
         const val HANDSHAKE_RETRY_MS = 4000L
         const val HANDSHAKE_TRIES = 5
+        const val DSP_TRIES = 3
+        const val DSP_RETRY_MS = 1000L
+
+        /** A start-up sequence of the sound processor less than this ago is not run again at a wake up. */
+        const val DSP_REINIT_SKIP_NS = 10_000_000_000L
     }
 }

@@ -139,6 +139,41 @@ class TouchPanel private constructor(
         if (readMatrix() != m && !writeMatrix(m)) Log.w(TAG, "Cannot apply the touch calibration")
     }
 
+    // --- Panel missing at boot ----------------------------------------------------------------------------------
+
+    private val recovering = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /**
+     * No `mtk-tpd` (30/11/2026: Android started with the ignition off, the controller had no supply and every touch
+     * driver failed its one probe; LibreHU/android_device_alps_ac8257_demo#3). Kernels of 01/12/2026 try the drivers
+     * again at each screen on, and at once when asked ([RETRY_PROBE]). Once the panel is back: the calibration again
+     * and the raw reader (front panel keys) started again; Android takes the device by itself. Nothing to do when the
+     * panel is there. Blocking (root, [RECOVER_WAIT_MS] at most): off the main thread.
+     */
+    fun recoverIfMissing(reason: String) {
+        if (devicePath() != null) return
+        if (!recovering.compareAndSet(false, true)) return
+        try {
+            val asked = RootShell.write(RETRY_PROBE, "1")
+            Log.i(TAG, "Touch panel missing ($reason): " + if (asked) "kernel asked to probe again" else "kernel without retry_probe, waiting for its screen-on try")
+            val deadline = android.os.SystemClock.uptimeMillis() + RECOVER_WAIT_MS
+            while (android.os.SystemClock.uptimeMillis() < deadline) {
+                Thread.sleep(RECOVER_POLL_MS)
+                if (devicePath() != null) {
+                    Log.i(TAG, "Touch panel back ($reason): calibration and front panel keys again")
+                    applySaved()
+                    if (listeners.isNotEmpty()) ensureReader()
+                    return
+                }
+            }
+            Log.w(TAG, "Touch panel still missing ($reason)")
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        } finally {
+            recovering.set(false)
+        }
+    }
+
     // --- Raw events ----------------------------------------------------------------------------------------------
 
     fun addListener(l: (TouchSample) -> Unit) {
@@ -215,6 +250,13 @@ class TouchPanel private constructor(
         const val PROPS = "/sys/devices/platform/touch/gt9xx_props"
         const val CONFIG = "/proc/gt9xx_config"
         const val POINTERCAL = "/jancar/config/pointercal.xml"
+
+        /** Kernel request to try the touch drivers again (mtk_tpd.c, 01/12/2026), root only. */
+        const val RETRY_PROBE = "/sys/module/mtk_tpd/parameters/retry_probe"
+
+        /** The kernel's own try comes 1 s after the screen on; a probe with its reset takes about 1 s more. */
+        private const val RECOVER_WAIT_MS = 6_000L
+        private const val RECOVER_POLL_MS = 500L
         private const val KEY_MATRIX = "matrix"
         private const val KEY_BACKUP = "backup"
 

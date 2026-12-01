@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shortcuts (LibreHU-service#2) -->
+    <string name="shortcut_bt_visible_short">BT zichtbaar</string>
+    <string name="shortcut_bt_visible_long">Bluetooth 2 min zichtbaar</string>
+    <string name="shortcut_phone_short">Telefoon</string>
+    <string name="shortcut_phone_long">Telefoon verbinden / loskoppelen</string>
+    <string name="shortcut_source_short">Bron</string>
+    <string name="shortcut_source_long">Audiobron: Android / AUX</string>
+    <string name="shortcut_night_short">Dag / nacht</string>
+    <string name="shortcut_night_long">Dag- / nachtmodus</string>
+    <string name="shortcut_screen_off_short">Scherm uit</string>
+    <string name="shortcut_screen_off_long">Scherm uitzetten</string>
+    <string name="shortcut_toast_bt_visible">Bluetooth 2 minuten zichtbaar</string>
+    <string name="shortcut_toast_phone_connecting">%1$s verbinden…</string>
+    <string name="shortcut_toast_phone_disconnected">%1$s losgekoppeld</string>
+    <string name="shortcut_toast_no_phone">Geen gekoppelde telefoon</string>
+</resources>

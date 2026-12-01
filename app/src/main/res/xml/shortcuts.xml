@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App shortcuts (LibreHU-service#2), in Open Headunit's favourites and on a long press on the icon. Most useful first:
+     Android keeps 5 per app on Android 9, 10 on Android 10, 15 from Android 11 (ShortcutService), the rest is dropped.
+     Actions go through ShortcutActivity (not exported: launchers start a shortcut as this app); pages open the entries
+     of Android's Settings (systemsettings.*Entry, labels shared with them). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_bt_visible"
+        android:shortcutId="bt_visible"
+        android:shortcutLongLabel="@string/shortcut_bt_visible_long"
+        android:shortcutShortLabel="@string/shortcut_bt_visible_short">
+        <intent
+            android:action="org.librehu.service.shortcut.BT_VISIBLE"
+            android:targetClass="org.librehu.service.shortcuts.ShortcutActivity"
+            android:targetPackage="org.librehu.service" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_phone"
+        android:shortcutId="phone"
+        android:shortcutLongLabel="@string/shortcut_phone_long"
+        android:shortcutShortLabel="@string/shortcut_phone_short">
+        <intent
+            android:action="org.librehu.service.shortcut.PHONE"
+            android:targetClass="org.librehu.service.shortcuts.ShortcutActivity"
+            android:targetPackage="org.librehu.service" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_source"
+        android:shortcutId="source"
+        android:shortcutLongLabel="@string/shortcut_source_long"
+        android:shortcutShortLabel="@string/shortcut_source_short">
+        <intent
+            android:action="org.librehu.service.shortcut.SOURCE"
+            android:targetClass="org.librehu.service.shortcuts.ShortcutActivity"
+            android:targetPackage="org.librehu.service" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_night"
+        android:shortcutId="night"
+        android:shortcutLongLabel="@string/shortcut_night_long"
+        android:shortcutShortLabel="@string/shortcut_night_short">
+        <intent
+            android:action="org.librehu.service.shortcut.NIGHT"
+            android:targetClass="org.librehu.service.shortcuts.ShortcutActivity"
+            android:targetPackage="org.librehu.service" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_bluetooth"
+        android:shortcutId="page_bluetooth"
+        android:shortcutLongLabel="@string/sys_settings_bluetooth"
+        android:shortcutShortLabel="@string/sys_settings_bluetooth">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="org.librehu.service.systemsettings.BluetoothEntry"
+            android:targetPackage="org.librehu.service" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_screen_off"
+        android:shortcutId="screen_off"
+        android:shortcutLongLabel="@string/shortcut_screen_off_long"
+        android:shortcutShortLabel="@string/shortcut_screen_off_short">
+        <intent
+            android:action="org.librehu.service.shortcut.SCREEN_OFF"
+            android:targetClass="org.librehu.service.shortcuts.ShortcutActivity"
+            android:targetPackage="org.librehu.service" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher_mono"
+        android:shortcutId="page_sound"
+        android:shortcutLongLabel="@string/sys_settings_sound"
+        android:shortcutShortLabel="@string/sys_settings_sound">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="org.librehu.service.systemsettings.SoundEntry"
+            android:targetPackage="org.librehu.service" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher_mono"
+        android:shortcutId="page_display"
+        android:shortcutLongLabel="@string/sys_settings_display"
+        android:shortcutShortLabel="@string/sys_settings_display">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="org.librehu.service.systemsettings.DisplayEntry"
+            android:targetPackage="org.librehu.service" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher_mono"
+        android:shortcutId="page_system"
+        android:shortcutLongLabel="@string/sys_settings_system"
+        android:shortcutShortLabel="@string/sys_settings_system">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="org.librehu.service.systemsettings.SystemEntry"
+            android:targetPackage="org.librehu.service" />
+    </shortcut>
+</shortcuts>

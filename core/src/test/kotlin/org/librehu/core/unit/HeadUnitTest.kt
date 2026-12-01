@@ -79,6 +79,165 @@ class HeadUnitTest {
         executor.shutdownNow()
     }
 
+    /** Any sound processor: counts its start-up sequences, without a supply until [supplied]. */
+    private class CountingChip(
+        override val chip: String,
+    ) : org.librehu.core.audio.SoundProcessor {
+        val supplied = java.util.concurrent.atomic.AtomicBoolean(false)
+        val inits = java.util.concurrent.atomic.AtomicInteger()
+        override val isMuted = false
+
+        override fun init(): Boolean {
+            inits.incrementAndGet()
+            return supplied.get()
+        }
+
+        override fun setMute(on: Boolean) = supplied.get()
+
+        override fun selectAndroid(gainDb: Int) = supplied.get()
+
+        override fun selectAux() = supplied.get()
+
+        override fun setInputGain(gainDb: Int) = supplied.get()
+
+        override fun setVolume(
+            step: Int,
+            offsetDb: Int,
+        ) = supplied.get()
+
+        override fun setMixing(
+            step: Int?,
+            offsetDb: Int,
+        ) = supplied.get()
+
+        override fun setToneDb(
+            bassDb: Int,
+            middleDb: Int,
+            trebleDb: Int,
+        ) = supplied.get()
+
+        override fun setToneSetup(setup: org.librehu.core.audio.ToneSetup) = supplied.get()
+
+        override fun setBalanceFade(
+            balance: Int,
+            fade: Int,
+            trimsDb: IntArray,
+        ) = supplied.get()
+
+        override fun setLoudness(
+            gainDb: Int,
+            freqHz: Int,
+            hicut: Int,
+        ) = supplied.get()
+
+        override fun setSubwoofer(
+            on: Boolean,
+            level: Int,
+            config: org.librehu.core.audio.SubConfig,
+        ) = supplied.get()
+    }
+
+    private fun unitWith(
+        chip: org.librehu.core.audio.SoundProcessor,
+        logs: MutableList<String>,
+    ) = HeadUnit(
+        gpio,
+        chip,
+        store,
+        executor,
+        object : HeadUnit.Listener {
+            override fun onLog(message: String) {
+                logs += message
+            }
+        },
+    )
+
+    @Test
+    fun soundProcessorInitAgainAtPowerOnWhenItFailed() {
+        // 30/11: Android started with the ignition off, the MCU had cut the chip's supply: its start-up sequence failed
+        // and nothing ran it again when the ignition came back (no sound). Same for every chip.
+        for (name in listOf("BD37534", "BU32107", "AK7604")) {
+            val chip = CountingChip(name)
+            val logs = CopyOnWriteArrayList<String>()
+            val u = unitWith(chip, logs)
+            u.start { sent += it }
+            settle()
+            assertTrue(logs.any { it.endsWith("$name init: false") })
+
+            chip.supplied.set(true)
+            u.onFrame(McuFrame.of(Mcu.CMD_ACC, 1))
+            settle()
+            assertTrue(name, logs.contains("$name init at power on: true"))
+            assertEquals(name, 2, chip.inits.get())
+        }
+        executor.shutdownNow()
+    }
+
+    @Test
+    fun soundProcessorInitAgainAfterEachPowerOff() {
+        val chip = CountingChip("AK7604").apply { supplied.set(true) }
+        val logs = CopyOnWriteArrayList<String>()
+        val u = unitWith(chip, logs)
+        u.start { sent += it }
+        settle()
+        // First power on after a start that worked: no second sequence.
+        u.onFrame(McuFrame.of(Mcu.CMD_ACC, 1))
+        settle()
+        assertEquals(1, chip.inits.get())
+
+        // Ignition off then on: the MCU cut the supply, the sequence runs again.
+        u.onFrame(McuFrame.of(Mcu.CMD_ACC, 0))
+        settle()
+        u.onFrame(McuFrame.of(Mcu.CMD_ACC, 1))
+        settle()
+        assertEquals(2, chip.inits.get())
+
+        // The screen on of the same wake up does not run it a third time.
+        u.reinitAudio()
+        settle()
+        assertEquals(2, chip.inits.get())
+        assertTrue(logs.contains("AK7604 init after a standby: already done at the power on"))
+        executor.shutdownNow()
+    }
+
+    @Test
+    fun soundProcessorRetriedWhileTheSupplyComesUp() {
+        val chip = CountingChip("BU32107")
+        val logs = CopyOnWriteArrayList<String>()
+        val u = unitWith(chip, logs)
+        u.start { sent += it }
+        settle()
+        u.onFrame(McuFrame.of(Mcu.CMD_ACC, 1))
+        settle()
+        assertTrue(logs.contains("BU32107 init at power on: false"))
+        chip.supplied.set(true)
+        settle(HeadUnit.DSP_RETRY_MS + 200)
+        assertTrue(logs.contains("BU32107 init at power on, try 2: true"))
+        assertEquals(3, chip.inits.get())
+        executor.shutdownNow()
+    }
+
+    @Test
+    fun bd37534RegistersWrittenAgainAtPowerOn() {
+        val supplied = java.util.concurrent.atomic.AtomicBoolean(false)
+        val r = ConcurrentHashMap<Int, Int>()
+        val dsp =
+            Bd37534({ reg, v ->
+                if (supplied.get()) r[reg] = v
+                supplied.get()
+            }, sleep = {})
+        val logs = CopyOnWriteArrayList<String>()
+        val u = unitWith(dsp, logs)
+        u.start { sent += it }
+        settle()
+        supplied.set(true)
+        u.onFrame(McuFrame.of(Mcu.CMD_ACC, 1))
+        settle()
+        assertEquals(0xB7, r[Bd37534.SETUP_1])
+        assertEquals(0, r[Bd37534.INPUT_GAIN]!! and 0x80) // unmuted once powered
+        executor.shutdownNow()
+    }
+
     @Test
     fun usbHubResetAtPowerOffAndOnRequest() {
         unit.start { sent += it }

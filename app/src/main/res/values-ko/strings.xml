@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shortcuts (LibreHU-service#2) -->
+    <string name="shortcut_bt_visible_short">BT 표시</string>
+    <string name="shortcut_bt_visible_long">블루투스 2분간 표시</string>
+    <string name="shortcut_phone_short">전화</string>
+    <string name="shortcut_phone_long">휴대폰 연결 / 연결 해제</string>
+    <string name="shortcut_source_short">소스</string>
+    <string name="shortcut_source_long">오디오 소스: Android / AUX</string>
+    <string name="shortcut_night_short">주간 / 야간</string>
+    <string name="shortcut_night_long">주간 / 야간 모드</string>
+    <string name="shortcut_screen_off_short">화면 끄기</string>
+    <string name="shortcut_screen_off_long">화면 끄기</string>
+    <string name="shortcut_toast_bt_visible">블루투스가 2분간 표시됩니다</string>
+    <string name="shortcut_toast_phone_connecting">%1$s 연결 중…</string>
+    <string name="shortcut_toast_phone_disconnected">%1$s 연결 해제됨</string>
+    <string name="shortcut_toast_no_phone">페어링된 휴대폰이 없습니다</string>
+</resources>

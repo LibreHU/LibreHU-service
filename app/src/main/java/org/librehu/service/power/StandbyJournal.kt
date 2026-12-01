@@ -2,6 +2,7 @@ package org.librehu.service.power
 
 import android.content.Context
 import android.os.SystemClock
+import android.util.Log
 import org.librehu.service.ServiceState
 import org.librehu.service.root.RootShell
 import java.io.File
@@ -99,10 +100,11 @@ class StandbyJournal private constructor(
         }
     }
 
-    /** Several lines under a title (a snapshot), each one indented. */
+    /** Several lines under a title (a snapshot), each one indented; also in logcat when [toLogcat]. */
     fun block(
         title: String,
         text: String?,
+        toLogcat: Boolean = false,
     ) {
         val body =
             text
@@ -112,6 +114,10 @@ class StandbyJournal private constructor(
                 ?.takeLast(MAX_BLOCK_LINES)
                 .orEmpty()
         add(if (body.isEmpty()) "$title: (nothing)" else "$title:\n" + body.joinToString("\n") { "    $it" })
+        if (toLogcat) {
+            Log.i(LOG_TAG, if (body.isEmpty()) "$title: (nothing)" else "$title:")
+            for (line in body) Log.i(LOG_TAG, "    $line")
+        }
     }
 
     /** The whole journal, oldest first. */
@@ -132,15 +138,17 @@ class StandbyJournal private constructor(
     }
 
     /**
-     * What may keep the SoC awake: Android's wakelocks and the kernel's active wakeup sources (root). Off the main
-     * thread.
+     * What may keep the SoC awake: Android's wakelocks, the system's ones too (30/11 and LibreHU-service#4:
+     * 'ConnectivityService', uid 1000, held 60 s after the default network was lost), and the kernel's active wakeup
+     * sources (root). Also written to logcat: the journal file is not in every bug report. Off the main thread.
      */
     fun wakelocks(tag: String) {
         block(
             "$tag: Android wakelocks",
             RootShell.run("dumpsys power | grep -iE 'mWakefulness=|PARTIAL_WAKE_LOCK|FULL_WAKE_LOCK|SCREEN_(BRIGHT|DIM)_WAKE_LOCK'"),
+            toLogcat = true,
         )
-        block("$tag: kernel wake_lock", RootShell.run("cat /sys/power/wake_lock"))
+        block("$tag: kernel wake_lock", RootShell.run("cat /sys/power/wake_lock"), toLogcat = true)
         // Sources held right now (active_since > 0, 6th column on 4.9), with their total time.
         val active =
             RootShell
@@ -150,7 +158,7 @@ class StandbyJournal private constructor(
                 ?.map { it.trim().split(Regex("\\s+")) }
                 ?.filter { it.size >= 7 && (it[5].toLongOrNull() ?: 0L) > 0L }
                 ?.joinToString("\n") { "${it[0]} active_since=${it[5]}ms total=${it[6]}ms" }
-        block("$tag: active wakeup sources", active)
+        block("$tag: active wakeup sources", active, toLogcat = true)
     }
 
     /** Suspend and resume lines of the kernel log (root). */
@@ -161,7 +169,9 @@ class StandbyJournal private constructor(
                 "dmesg | grep -iE 'PM: |suspend|resume|Freezing|Restarting tasks|wakeup|Wakeup|wake up|mtk_pm|spm' | tail -n $MAX_BLOCK_LINES",
             ),
         )
-        block("$tag: wakeup_count / suspend_stats", RootShell.run("cat /sys/power/wakeup_count; cat /sys/kernel/debug/suspend_stats 2>/dev/null | head -n 12"))
+        // Not /sys/power/wakeup_count: its read waits while a wakeup source is active, the very case looked at here
+        // (30/11: "timeout 10s"). The active sources are in wakelocks().
+        block("$tag: suspend_stats", RootShell.run("cat /sys/kernel/debug/suspend_stats 2>/dev/null | head -n 12"))
     }
 
     /**
@@ -275,6 +285,8 @@ class StandbyJournal private constructor(
     }
 
     companion object {
+        /** Same tag as the standby's own lines (Standby.kt). */
+        private const val LOG_TAG = "LibreHU-Standby"
         private const val MAX_BYTES = 256 * 1024L
         private const val MAX_BLOCK_LINES = 40
         private const val LATE_START_MS = 180_000L

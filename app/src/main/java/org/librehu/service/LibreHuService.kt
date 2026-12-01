@@ -288,6 +288,11 @@ class LibreHuService : Service() {
                 unit?.setForcedMute(false)
             }
 
+            ACTION_SHORTCUT -> {
+                if (!internal) return START_STICKY
+                shortcut(intent.getStringExtra(EXTRA_SHORTCUT))
+            }
+
             ACTION_SOURCE_SWITCHER -> {
                 TouchKeys.get(this).switcherVisible(intent.getBooleanExtra("visible", false))
             }
@@ -309,6 +314,44 @@ class LibreHuService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder = binder
+
+    /** One-tap actions of the app shortcuts (res/xml/shortcuts.xml, LibreHU-service#2), [id] = the intent's action. */
+    private fun shortcut(id: String?) {
+        log("Shortcut: ${id?.substringAfterLast('.')}")
+        when (id) {
+            SHORTCUT_BT_VISIBLE -> {
+                bluetoothModule.binder.setDiscoverable(BT_VISIBLE_SECONDS)
+                toast(getString(R.string.shortcut_toast_bt_visible))
+            }
+
+            SHORTCUT_PHONE -> {
+                bluetoothModule.toggleLastPhone { what, name ->
+                    val who = name ?: getString(R.string.shortcut_phone_short)
+                    toast(
+                        when (what) {
+                            BluetoothModule.PhoneToggle.DISCONNECTED -> getString(R.string.shortcut_toast_phone_disconnected, who)
+                            BluetoothModule.PhoneToggle.CONNECTING -> getString(R.string.shortcut_toast_phone_connecting, who)
+                            BluetoothModule.PhoneToggle.NO_PHONE -> getString(R.string.shortcut_toast_no_phone)
+                        },
+                    )
+                }
+            }
+
+            SHORTCUT_SOURCE -> {
+                unit?.let { u -> u.setSource(if (u.source == HeadUnit.SOURCE_AUX) HeadUnit.SOURCE_ANDROID else HeadUnit.SOURCE_AUX) }
+            }
+
+            SHORTCUT_NIGHT -> {
+                display.toggleNight()
+            }
+
+            SHORTCUT_SCREEN_OFF -> {
+                Thread({ RootShell.run("input keyevent ${android.view.KeyEvent.KEYCODE_SLEEP}") }, "shortcut-screen-off").start()
+            }
+        }
+    }
+
+    private fun toast(text: String) = main.post { Toast.makeText(this, text, Toast.LENGTH_SHORT).show() }
 
     override fun onDestroy() {
         api = null
@@ -536,8 +579,12 @@ class LibreHuService : Service() {
                     org.librehu.service.power.Standby
                         .get(this@LibreHuService)
                         .apply {
-                            if (state.mcuOnline) onAccWire(state.acc)
-                            onAcc(state.powered)
+                            // Not before the MCU speaks: the default "off" is no ignition report (30/11: a start with
+                            // the MCU asleep held the wake lock 8 h 50, screen on, ignition off).
+                            if (state.mcuOnline) {
+                                onAccWire(state.acc)
+                                onAcc(state.powered)
+                            }
                         }
                 }
                 step("headlights") { display.onHeadlights(state.headlight) }
@@ -590,6 +637,13 @@ class LibreHuService : Service() {
                 if (CanBoxPorts.viaMcu) runCatching { CanMonitor.feed(bytes) }
                 step("apps") { each { it.onCanData(bytes) } }
             }
+
+            override fun onMcuSilent() =
+                step("standby") {
+                    org.librehu.service.power.Standby
+                        .get(this@LibreHuService)
+                        .onMcuSilent()
+                }
 
             override fun onHandshake(watchdogDisarmed: Boolean) {
                 log(if (watchdogDisarmed) "MCU handshake, watchdog disarmed" else "MCU handshake")
@@ -674,6 +728,8 @@ class LibreHuService : Service() {
             ) {
                 log("Screen on: PC_READY again")
                 unit?.wake()
+                // Touch panel missing since a start with the ignition off: the kernel tries it again at the screen on.
+                Thread({ TouchPanel.get(context).recoverIfMissing("screen on") }, "touch-recover").start()
                 // Suspended since the last screen on (a real standby, whatever started it): the sound processor lost its
                 // supply with the SoC, so it gets its start-up sequence and the settings again. A screen off alone keeps it.
                 val suspended = android.os.SystemClock.elapsedRealtime() - android.os.SystemClock.uptimeMillis()
@@ -717,7 +773,14 @@ class LibreHuService : Service() {
     /** The MCU RTC keeps time while the SoC is off: set Android's clock from it once per start (needs SET_TIME). */
     private fun setSystemClock(time: LocalDateTime) {
         val millis = time.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        if (Math.abs(millis - System.currentTimeMillis()) < CLOCK_TOLERANCE_MS) return
+        val offset = millis - System.currentTimeMillis()
+        if (Math.abs(offset) < CLOCK_TOLERANCE_MS) {
+            // The MCU's clock drifts while it sleeps (30/11: 43 s late after 9 h): a small gap is its error, not
+            // Android's, which the network or the GPS keeps right; taking it moved a right clock back, then the network
+            // set it again 10 min later (two jumps, logs out of order).
+            if (Math.abs(offset) >= CLOCK_SMALL_GAP_MS) log("MCU clock ${offset / 1000} s off Android's: Android's kept (under ${CLOCK_TOLERANCE_MS / 60_000} min)")
+            return
+        }
         try {
             getSystemService(AlarmManager::class.java).setTime(millis)
             log("Clock set from MCU: $time")
@@ -1131,7 +1194,11 @@ class LibreHuService : Service() {
         private const val TAG = "LibreHU"
         private const val CHANNEL_ID = "service"
         private const val NOTIFICATION_ID = 1
-        private const val CLOCK_TOLERANCE_MS = 5_000L
+        /** Android's clock is only set from the MCU's when it is this far off (a cold boot without network time). */
+        private const val CLOCK_TOLERANCE_MS = 120_000L
+
+        /** Gaps under this are not even written down. */
+        private const val CLOCK_SMALL_GAP_MS = 5_000L
 
         /** Suspended at least this long since the last screen on: the sound processor is set up again. */
         private const val SUSPENDED_REINIT_MS = 1_000L
@@ -1154,6 +1221,30 @@ class LibreHuService : Service() {
 
         /** Sound processor input: extra "source" = "aux", "android", or nothing to toggle (shortcuts, other apps). */
         const val ACTION_AUDIO_SOURCE = "org.librehu.service.AUDIO_SOURCE"
+
+        /** A one-tap app shortcut (extra [EXTRA_SHORTCUT]), from [org.librehu.service.shortcuts.ShortcutActivity] only. */
+        private const val ACTION_SHORTCUT = "org.librehu.service.SHORTCUT"
+        private const val EXTRA_SHORTCUT = "shortcut"
+        const val SHORTCUT_BT_VISIBLE = "org.librehu.service.shortcut.BT_VISIBLE"
+        const val SHORTCUT_PHONE = "org.librehu.service.shortcut.PHONE"
+        const val SHORTCUT_SOURCE = "org.librehu.service.shortcut.SOURCE"
+        const val SHORTCUT_NIGHT = "org.librehu.service.shortcut.NIGHT"
+        const val SHORTCUT_SCREEN_OFF = "org.librehu.service.shortcut.SCREEN_OFF"
+        private const val BT_VISIBLE_SECONDS = 120
+
+        /** Hands a shortcut's action to the running service (same process: the token proves it comes from this app). */
+        fun runShortcut(
+            context: Context,
+            id: String?,
+        ) {
+            if (id == null) return
+            context.startService(
+                Intent(context, LibreHuService::class.java)
+                    .setAction(ACTION_SHORTCUT)
+                    .putExtra(EXTRA_SHORTCUT, id)
+                    .putExtra(EXTRA_TOKEN, TOKEN),
+            )
+        }
 
         /** LibreHU EasySource's source picker shown / hidden (extra "visible"): wheel keys go to it meanwhile. */
         const val ACTION_SOURCE_SWITCHER = "org.librehu.service.SOURCE_SWITCHER"

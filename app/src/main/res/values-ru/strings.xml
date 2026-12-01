@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shortcuts (LibreHU-service#2) -->
+    <string name="shortcut_bt_visible_short">BT виден</string>
+    <string name="shortcut_bt_visible_long">Bluetooth виден 2 мин</string>
+    <string name="shortcut_phone_short">Телефон</string>
+    <string name="shortcut_phone_long">Подключить / отключить телефон</string>
+    <string name="shortcut_source_short">Источник</string>
+    <string name="shortcut_source_long">Источник звука: Android / AUX</string>
+    <string name="shortcut_night_short">День / ночь</string>
+    <string name="shortcut_night_long">Режим день / ночь</string>
+    <string name="shortcut_screen_off_short">Экран выкл.</string>
+    <string name="shortcut_screen_off_long">Выключить экран</string>
+    <string name="shortcut_toast_bt_visible">Bluetooth виден 2 минуты</string>
+    <string name="shortcut_toast_phone_connecting">Подключение %1$s…</string>
+    <string name="shortcut_toast_phone_disconnected">%1$s отключён</string>
+    <string name="shortcut_toast_no_phone">Нет сопряжённого телефона</string>
+</resources>
