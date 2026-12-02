@@ -15,6 +15,9 @@ class QfProtocol(
 ) : McuProtocol by base {
     override fun resumeReady(): McuFrame = McuFrame.of(MESSAGE, SYSTEM, WAKE_UP)
 
+    // Not left to the delegation: the base would send its own pcReady for both.
+    override fun handshakeFrames(resume: Boolean): List<McuFrame> = listOfNotNull(if (resume) resumeReady() else pcReady())
+
     override fun reply(frame: McuFrame): McuFrame? {
         if (frame.cmd == ACK || frame.data.isEmpty()) return null
         val id = frame.u(0)

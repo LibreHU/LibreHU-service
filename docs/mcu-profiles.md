@@ -119,7 +119,7 @@ volent les octets.
 |---|---|---|---|---|
 | `qf-uis7862` | QF / Qianfeng sur Unisoc UIS7862 (Roco K706…) | `/dev/ttyS0` à 115200 ; `/dev/ttyS2` sur les plates-formes 8581 et 7861, `/dev/ttyHS3` sur 6125, `/dev/ttySPRD0` sur 786212yk | MCU → autoradio `FF FE FD LEN TYPE ID valeurs XOR FF`, autoradio → MCU `FF FD FE …` ; `TYPE` 0 commande, 1 message, 2 ACK (octet « commande » du profil) ; `LEN` compte type + id + valeurs ; XOR du type à la dernière valeur | Framework de QF (`QF_Framework.apk`, décompilé : `McuManagerService`, `protocol/CarsysoSystemFactory`, `DefaultMcuStateListener`) ; [mason-coks/qf-headunit-notes](https://github.com/mason-coks/qf-headunit-notes) (deux trames vérifiées sur un K706) |
 | `fyt-uis7862` | FYT / Joying (UIS7862, SC9853i…) | `/dev/ttyS2` par défaut (`/dev/ttyS3` ou `/dev/ttyS0` selon la famille de plate-forme : importer un profil pour changer) ; 115200 si `ro.fyt.mcu_type` = 1, sinon 38400 | `88 55 LEN_HI LEN_LO charge XOR`, même forme dans les deux sens ; XOR de la longueur et de la charge ; 1er octet de la charge = commande (`01` carte principale, `E3` boîtier CAN) | Service de FYT `com.syu.ms` ([PimpinPumpkin/fyt7862-mods](https://github.com/PimpinPumpkin/fyt7862-mods), `artifacts/apps/`, décompilé : `z/k.b`, `z/i.j`, `t0/a`, `t0/d`) ; [cssbruno/cabin](https://github.com/cssbruno/cabin) (`JoyingSerialConfig`, `PowerSequence`, trames de test) |
-| `ts-junsun` | Firmware « TS » de Junsun (`com.ts.MainUI`) sur AC8227L et AC8257, vendu aussi sous Tmotec, Alps, Radical… | `/dev/ttyMT0` (vitesse inconnue, 115200 par défaut) ; DSP sur `/dev/ttyMT3` (trames `8A A8`) | `23 CMD LEN données XOR`, XOR de CMD, LEN et des données ; `43` = trame du boîtier CAN | [ebjerk01/android-headunit-re](https://github.com/ebjerk01/android-headunit-re), `models/ff5000-ac8227l/can-protocol.md` |
+| `ts-junsun` | Firmware « TS » de Junsun (`com.ts.MainUI`, `libts70xhw.so`) sur AC8227L et AC8257, vendu aussi sous Tmotec, Alps, Radical… | `/dev/ttyMT2` à 38400 sur la Junsun V1 (`/dev/ttyMT0` vu sur une FF5000) ; DSP sur `/dev/ttyMT3` (trames `8A A8`) | `23 CMD LEN données XOR` dans les deux sens, XOR de CMD, LEN et des données ; `43` boîtier CAN, `4B` touche, `53` état, `56` version, `47` identifiant | [iscle/MainUI](https://github.com/iscle/MainUI) (`app/src/main/jni/mcu.c`, réécriture de `libts70xhw.so` d'après son désassemblage) ; [ebjerk01/android-headunit-re](https://github.com/ebjerk01/android-headunit-re) |
 
 ### QF : ce que LibreHU fait à la place de `com.qf.framework`
 
@@ -180,5 +180,17 @@ Onglet **MCU**, carte « Service du fabricant » (profil avec `vendorPackages`) 
 
 Secours manuel (adb, PowerShell) : `adb shell su -c 'pm enable com.qf.framework'` (ou `com.syu.ms`, `com.wits.pms`).
 
-TS : seul le sens autoradio → MCU est documenté ; les commandes de la MCU et la veille restent à relever (bibliothèque
-`libts50xhw.so` à désassembler, ou onglet **MCU**, trames « autres »).
+### TS / Junsun : pilote `TsProtocol`
+
+D'après la réécriture de `libts70xhw.so` par iscle/MainUI (`mcu.c`) :
+
+| Moment | Trames |
+|---|---|
+| Un essai de démarrage | état de l'autoradio `53` (9 octets : `10 88 63 00 FF FF FF 4B 00` au départ : sourdine, ampli, rétroéclairage jour 6 / nuit 3), table du volant `50` (60 octets à zéro), 2ᵉ trame d'init `4B` (46 octets à zéro) |
+| Fin du démarrage | la MCU a envoyé son état `53` (bit 0 du 1er octet à 1), sa version `56` et son identifiant `47` ; l'autoradio renvoie alors son état avec `0A` (« en marche ») |
+| Ensuite | état renvoyé toutes les 700 ms (battement) ; sourdine = bit 4 de l'octet 0, ampli = bit 7 de l'octet 1 |
+
+Touches : `4B type valeur mode`, transmises brutes aux applis. **Pas encore connus** : les bits de l'état de la MCU qui
+portent le contact et la marche arrière (marqués « à corriger » dans la réécriture), la veille. Tant qu'ils manquent,
+LibreHU ne propose pas de remplacer MainUI sur ces autoradios (pas de `vendorPackages` dans le profil) ; le profil sert
+sur une ROM sans MainUI, ou pour relever les trames dans l'onglet **MCU**.

@@ -26,6 +26,9 @@ class FytProtocol(
 
     override fun resumeReady(): McuFrame = soc(NOT_READY)
 
+    // Not left to the delegation: the base would send its own pcReady for both.
+    override fun handshakeFrames(resume: Boolean): List<McuFrame> = listOfNotNull(if (resume) resumeReady() else pcReady())
+
     override fun handshakeDone(): McuFrame = soc(READY)
 
     /** Any frame of the MCU proves it is alive: `com.syu.ms` waits for nothing more before `01 AA 56`. */

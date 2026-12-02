@@ -103,6 +103,12 @@ interface McuProtocol {
     /** [frame] answers the start-up or resume message, so the handshake is done (QF: the MCU's ACK of it). */
     fun endsHandshake(frame: McuFrame): Boolean = false
 
+    /**
+     * Frames of one try of the start-up ([resume] false) or wake-up handshake: [pcReady] / [resumeReady] by default;
+     * Junsun TS: its state, the steering-wheel table and the second init frame.
+     */
+    fun handshakeFrames(resume: Boolean): List<McuFrame> = listOfNotNull(if (resume) resumeReady() else pcReady())
+
     /** Sent once the handshake is done (FYT: `01 AA 56`, the SoC is ready); null = nothing. */
     fun handshakeDone(): McuFrame? = null
 

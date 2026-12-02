@@ -372,10 +372,11 @@ object McuProfiles {
             id = "ts-junsun",
             name = "Junsun TS (experimental)",
             description =
-                "Junsun « TS » firmware (com.ts.MainUI) on AC8227L / AC8257: /dev/ttyMT0 (DSP on /dev/ttyMT3, 8A A8 frames), " +
-                    "23 CMD LEN data XOR frames, CMD 43 = CAN box. Speed and the MCU's commands unknown: check in the MCU tab " +
-                    "before using. Not tried on a head unit by LibreHU.",
-            serial = SerialConfig("/dev/ttyMT0", 115200),
+                "Junsun « TS » firmware (com.ts.MainUI, libts70xhw.so) on AC8227L / AC8257: /dev/ttyMT2 at 38400 on the Junsun V1 " +
+                    "(/dev/ttyMT0 seen on an FF5000; DSP on /dev/ttyMT3, 8A A8 frames), 23 CMD LEN data XOR frames both ways, " +
+                    "43 = CAN box, 4B = key, 53 = state. Ignition and reverse bits of the MCU's state not known yet: the maker's " +
+                    "MainUI is not replaced. Not tried on a head unit by LibreHU.",
+            serial = SerialConfig("/dev/ttyMT2", 38400),
             frame =
                 FrameSpec(
                     header = listOf(0x23),
@@ -385,6 +386,12 @@ object McuProfiles {
                     checksum = ChecksumType.XOR8,
                     checksumFrom = 1,
                     maxData = 0x50,
+                ),
+            inputs =
+                listOf(
+                    // 4B: key type, value, mode (iscle/MainUI mcu.c); 43: CAN box data.
+                    InputSpec(Signal.KEY, TsProtocol.KEY, byte = 0),
+                    InputSpec(Signal.CAN, TsProtocol.CAN, byte = 0),
                 ),
             outputs = mapOf("can" to "43 {data}"),
         )
@@ -443,6 +450,7 @@ object McuProfiles {
             JacProtocol.id -> JacProtocol
             QF_UIS7862.id -> QfProtocol(profile)
             FYT_UIS7862.id -> FytProtocol(profile)
+            TS_JUNSUN.id -> TsProtocol(profile)
             else -> ProfileProtocol(profile)
         }
 

@@ -224,7 +224,8 @@ class HeadUnit(
         executor.scheduleWithFixedDelay(guarded("clock to the MCU", ::syncClockToMcu), 60, 60, TimeUnit.SECONDS)
         // The heartbeat some MCUs want from the head unit (KSW: without it the MCU takes the SoC for dead).
         val beat = protocol.beatMs
-        if (beat > 0 && protocol.beat() != null) {
+        // Junsun TS: no beat before the handshake (beat() null until then), so the period alone decides.
+        if (beat > 0) {
             executor.scheduleWithFixedDelay(guarded("MCU heartbeat") { sendIf(protocol.beat()) }, beat, beat, TimeUnit.MILLISECONDS)
         }
     }
@@ -292,7 +293,7 @@ class HeadUnit(
     private fun sendPcReady(resume: Boolean) {
         handshakeTask?.cancel(false)
         handshakeTries++
-        sendIf(if (resume) protocol.resumeReady() else protocol.pcReady())
+        protocol.handshakeFrames(resume).forEach { sendToMcu(it) }
         val wd = watchdogFrame()
         watchdogSent = wd != null
         if (wd != null) sendToMcu(wd)
