@@ -288,7 +288,8 @@ object PhoneInfo {
         val adapter = BluetoothAdapter.getDefaultAdapter() ?: return
         if (!adapter.isEnabled) return
         val device = runCatching { adapter.getRemoteDevice(mac) }.getOrNull() ?: return
-        if (device.bondState != BluetoothDevice.BOND_NONE) return
+        // bondState needs BLUETOOTH_CONNECT on Android 12+: nothing asked without it.
+        if (runCatching { device.bondState }.getOrNull() != BluetoothDevice.BOND_NONE) return
         pairAsked = mac
         Log.i(TAG, "iPhone $mac not paired: asking")
         runCatching { device.createBond() }.onFailure { Log.w(TAG, "createBond: ${it.message}") }

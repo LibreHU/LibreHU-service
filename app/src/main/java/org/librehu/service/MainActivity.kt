@@ -147,6 +147,10 @@ class MainActivity : ComponentActivity() {
         theme.start()
         savedInstanceState?.getString(STATE_TAB)?.let { name -> Tab.entries.firstOrNull { it.name == name }?.let { tab.value = it } }
         openTab(intent)
+        // Android 12+ without root: the Bluetooth permissions are asked here (the service starts Bluetooth once given).
+        if (savedInstanceState == null && !org.librehu.service.bt.BtPermissions.granted(this)) {
+            permissions.launch(org.librehu.service.bt.BtPermissions.RUNTIME)
+        }
 
         val actions =
             AppActions(

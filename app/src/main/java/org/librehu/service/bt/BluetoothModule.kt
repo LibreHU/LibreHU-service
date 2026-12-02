@@ -53,6 +53,10 @@ class BluetoothModule(
     private var attempt = 0
     private var started = false
 
+    /** Android 12+ without the Bluetooth permissions: a root grant is being tried, or a check every 10 s (see [start]). */
+    private var waitingPermission = false
+    private val retryStart = Runnable { start() }
+
     /** The iPhone in a wired CarPlay session (see [PhoneInfo.carPlayHold]): not connected meanwhile. */
     private var carPlayHeld: String? = null
 
@@ -83,6 +87,26 @@ class BluetoothModule(
 
     fun start() {
         if (started) return
+        // Android 12+: no Bluetooth call before BLUETOOTH_CONNECT / SCAN are granted (SecurityException, the service
+        // crashed in onCreate). Root grants them; else the app asks when opened. Checked again every 10 s meanwhile.
+        if (!BtPermissions.granted(context)) {
+            main.removeCallbacks(retryStart)
+            if (!waitingPermission) {
+                waitingPermission = true
+                Log.w(TAG, "Bluetooth permissions missing (Android 12+): Bluetooth starts once they are granted")
+                Thread({
+                    org.librehu.service.root.RootShell.waitAvailable()
+                    BtPermissions.grantWithRoot(context)
+                    main.post {
+                        waitingPermission = false
+                        start()
+                    }
+                }, "bt-permissions").start()
+            } else {
+                main.postDelayed(retryStart, 10_000)
+            }
+            return
+        }
         started = true
         HiddenApi.exempt()
         val a = adapter
@@ -571,6 +595,10 @@ class BluetoothModule(
      */
     fun toggleLastPhone(done: (PhoneToggle, String?) -> Unit) {
         main.post {
+            if (!started) {
+                done(PhoneToggle.NO_PHONE, null)
+                return@post
+            }
             val p = profiles
             val a = adapter
             val linked = if (p == null) emptyList() else (p.connected(p.hfp) + p.connected(p.a2dpSink)).distinctBy { it.address }
@@ -622,6 +650,16 @@ class BluetoothModule(
     }
 
     private fun refreshStatus() {
+        // Nothing to read before start (no Bluetooth permission yet on Android 12+, or no adapter).
+        if (!started) return
+        try {
+            refreshStatusNow()
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Bluetooth status: ${e.message}")
+        }
+    }
+
+    private fun refreshStatusNow() {
         val a = adapter
         val p = profiles
         val device = hfpDevice() ?: p?.let { it.connected(it.a2dpSink).firstOrNull() }
