@@ -93,6 +93,27 @@ class OtherUnitsProfileTest {
     }
 
     @Test
+    fun qfSoundAndKeysAsCarsysoSoundEffectFactory() {
+        val p = McuProfiles.protocolFor(McuProfiles.QF_UIS7862)
+        assertTrue(p.audioOnMcu)
+        // FF FD FE LEN 01 82 on 00 XOR FF (requestSystemShortMute), 01 83 level (requestSetVolume, 0 to 32).
+        assertArrayEquals(hex("FF FD FE 04 01 82 01 00 82 FF"), p.encode(p.mute(true)!!))
+        assertArrayEquals(hex("FF FD FE 04 01 82 00 00 83 FF"), p.encode(p.mute(false)!!))
+        assertEquals(McuFrame.of(0x01, 0x83, 16), p.volume(20, 40))
+        assertEquals(McuFrame.of(0x01, 0x83, 32), p.volume(40, 40))
+        assertEquals(McuFrame.of(0x01, 0x83, 0), p.volume(0, 40))
+        assertEquals(McuFrame.of(0x01, 0x87, 0x01), p.externalAmp(true))
+        val key = p.decode(McuFrame.of(0x01, 0x20, 0x54)) as McuEvent.Key
+        assertEquals(0x20, key.channel)
+        assertArrayEquals(intArrayOf(0x54), key.values)
+        assertTrue(p.decode(McuFrame.of(0x01, 0x27, 0x01, 0x02)) is McuEvent.Key)
+        // Jancar and KSW keep their audio on the board's chip.
+        assertFalse(McuProfiles.protocolFor(McuProfiles.JANCAR_JAC_V1).audioOnMcu)
+        assertFalse(McuProfiles.protocolFor(McuProfiles.KSW_PX6).audioOnMcu)
+        assertNull(McuProfiles.protocolFor(McuProfiles.JANCAR_JAC_V1).volume(10, 40))
+    }
+
+    @Test
     fun otherProtocolsKeepTheirHandshake() {
         val jac = McuProfiles.protocolFor(McuProfiles.JANCAR_JAC_V1)
         assertEquals(jac.pcReady(), jac.resumeReady())

@@ -15,4 +15,13 @@
     <string name="shortcut_toast_phone_connecting">%1$s कनेक्ट हो रहा है…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s डिस्कनेक्ट हुआ</string>
     <string name="shortcut_toast_no_phone">कोई युग्मित फ़ोन नहीं</string>
+    <string name="link_blocked_vendor">प्रतीक्षा: MCU निर्माता की सेवा के नियंत्रण में है</string>
+    <string name="vendor_takeover_title">निर्माता की सेवा</string>
+    <string name="vendor_takeover_hint">%1$s MCU को नियंत्रित करती है। LibreHU इसे बदल सकता है (root): इसे बंद करता है, MCU पोर्ट लेता है, और MCU जवाब न दे तो इसे खुद फिर से चालू करता है।</string>
+    <string name="vendor_takeover">बदलें</string>
+    <string name="vendor_takeover_confirm">%1$s को बदलें? इसकी वे सुविधाएँ बंद हो जाएँगी जो LibreHU में अभी नहीं हैं (रेडियो, कैमरा मेनू, बटन सीखना…)। अगर MCU लगातार दो बार शुरू होने पर जवाब नहीं देता, तो यह खुद फिर से चालू हो जाती है।</string>
+    <string name="vendor_takeover_active">LibreHU %1$s की जगह काम कर रहा है।</string>
+    <string name="vendor_restore">वापस दें</string>
+    <string name="vendor_restore_done">%1$s फिर से चालू: हेड यूनिट को फिर से शुरू करें।</string>
+    <string name="vendor_proof_failed">नहीं बदला गया: %1$s</string>
 </resources>

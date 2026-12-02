@@ -102,6 +102,24 @@ interface McuProtocol {
 
     /** [frame] answers the start-up or resume message, so the handshake is done (QF: the MCU's ACK of it). */
     fun endsHandshake(frame: McuFrame): Boolean = false
+
+    /** Sent once the handshake is done (FYT: `01 AA 56`, the SoC is ready); null = nothing. */
+    fun handshakeDone(): McuFrame? = null
+
+    /**
+     * Port and speed on this unit, from its system properties ([prop] gives a property's value, null or empty when
+     * unset): QF and FYT pick the port by platform. [serial] by default.
+     */
+    fun serialFor(prop: (String) -> String?): SerialConfig = serial
+
+    /** The MCU sets the volume and the mute itself (QF): [volume] and [mute] follow the user's settings. */
+    val audioOnMcu: Boolean get() = false
+
+    /** Volume [level] out of [max] (the service's scale); null = not through the MCU. */
+    fun volume(
+        level: Int,
+        max: Int,
+    ): McuFrame? = null
 }
 
 /** Jancar `JAC_V1` (UJC201 / AC8257), implemented natively: [JacFrame], [JacParser], [Mcu], [McuEvent.decode]. */

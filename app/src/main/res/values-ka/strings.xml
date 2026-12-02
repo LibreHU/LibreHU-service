@@ -15,4 +15,13 @@
     <string name="shortcut_toast_phone_connecting">უკავშირდება %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s გაითიშა</string>
     <string name="shortcut_toast_no_phone">დაწყვილებული ტელეფონი არ არის</string>
+    <string name="link_blocked_vendor">ლოდინი: MCU-ს მწარმოებლის სერვისი მართავს</string>
+    <string name="vendor_takeover_title">მწარმოებლის სერვისი</string>
+    <string name="vendor_takeover_hint">%1$s მართავს MCU-ს. LibreHU-ს შეუძლია მისი ჩანაცვლება (root): თიშავს მას, იკავებს MCU-ს პორტს და თავად ჩართავს მას ხელახლა, თუ MCU არ პასუხობს.</string>
+    <string name="vendor_takeover">ჩანაცვლება</string>
+    <string name="vendor_takeover_confirm">ჩავანაცვლოთ %1$s? მისი ფუნქციები, რომლებიც LibreHU-ს ჯერ არ აქვს, შეწყდება (რადიო, კამერის მენიუ, ღილაკების სწავლება…). თუ MCU ზედიზედ ორ ჩართვაზე არ უპასუხებს, ის თავად ჩაირთვება ხელახლა.</string>
+    <string name="vendor_takeover_active">LibreHU ანაცვლებს %1$s-ს.</string>
+    <string name="vendor_restore">დაბრუნება</string>
+    <string name="vendor_restore_done">%1$s ხელახლა ჩართულია: გადატვირთეთ მაგნიტოლა.</string>
+    <string name="vendor_proof_failed">არ ჩანაცვლდა: %1$s</string>
 </resources>

@@ -15,4 +15,13 @@
     <string name="shortcut_toast_phone_connecting">%1$s verbinden…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s losgekoppeld</string>
     <string name="shortcut_toast_no_phone">Geen gekoppelde telefoon</string>
+    <string name="link_blocked_vendor">Wachten: de dienst van de fabrikant beheert de MCU</string>
+    <string name="vendor_takeover_title">Dienst van de fabrikant</string>
+    <string name="vendor_takeover_hint">%1$s beheert de MCU. LibreHU kan hem vervangen (root): schakelt hem uit, neemt de MCU-poort over en schakelt hem zelf weer in als de MCU niet antwoordt.</string>
+    <string name="vendor_takeover">Vervangen</string>
+    <string name="vendor_takeover_confirm">%1$s vervangen? Functies die LibreHU nog niet heeft stoppen (radio, cameramenu\'s, toetsen leren…). Als de MCU twee keer achter elkaar bij het opstarten niet antwoordt, wordt hij zelf weer ingeschakeld.</string>
+    <string name="vendor_takeover_active">LibreHU vervangt %1$s.</string>
+    <string name="vendor_restore">Teruggeven</string>
+    <string name="vendor_restore_done">%1$s weer ingeschakeld: start de autoradio opnieuw.</string>
+    <string name="vendor_proof_failed">Niet vervangen: %1$s</string>
 </resources>

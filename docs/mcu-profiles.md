@@ -8,9 +8,11 @@ exportable depuis l'onglet **MCU** de l'app (« Importer un profil », bouton d'
   implémentation native (`JacProtocol`) ; le même profil exporté en JSON sert de modèle pour en écrire d'autres.
 - Profil intégré : **`ksw-px6`** (MCU KSW des écrans Android de BMW, Mercedes-Benz…, service v194), détaillé
   [plus bas](#ksw-ksw-px6). **Pas encore essayé sur un autoradio.**
-- Profils intégrés **expérimentaux** `qf-uis7862` (QF / Qianfeng, Unisoc UIS7862) et `ts-junsun` (firmware « TS » de
-  Junsun, AC8227L / AC8257), détaillés [plus bas](#autres-autoradios-qf-uis7862-ts-junsun). QF : démarrage, veille,
-  réveil et ACK repris du framework de QF (`QfProtocol`), pour remplacer `com.qf.framework`. **Jamais essayés sur un
+- Profils intégrés **expérimentaux** `qf-uis7862` (QF / Qianfeng, Unisoc UIS7862), `fyt-uis7862` (FYT / Joying) et
+  `ts-junsun` (firmware « TS » de Junsun, AC8227L / AC8257), détaillés
+  [plus bas](#autres-autoradios-qf-uis7862-fyt-uis7862-ts-junsun). QF : démarrage, veille, réveil, ACK, son et touches
+  repris du framework de QF (`QfProtocol`) ; FYT : démarrage et veille repris de `com.syu.ms` (`FytProtocol`) ; pour
+  **remplacer** ces services (voir [Remplacer le service du fabricant](#remplacer-le-service-du-fabricant)). **Jamais essayés sur un
   autoradio** ; sur leur ROM d'origine, le port de la MCU est tenu par le service du fabricant.
 - Tout autre profil est exécuté par le moteur générique (`ProfileProtocol`). Un test unitaire vérifie que ce moteur,
   avec le profil Jancar, produit et décode exactement les mêmes trames que l'implémentation native.
@@ -58,10 +60,12 @@ exportable depuis l'onglet **MCU** de l'app (« Importer un profil », bouton d'
 | `frame.txHeader` | en-tête écrit par l'autoradio quand celui de la MCU diffère (QF : `FF FE FD` reçu, `FF FD FE` envoyé), de même taille que `header` ; absent = le même dans les deux sens |
 | `frame.fixed` | octets constants entre l'en-tête et les données, `{"position": "valeur"}`, écrits mais pas vérifiés (ex. un type de trame constant `{"4": "01"}`) ; jamais sur la longueur ni la commande |
 | `frame.trailer` | octets après la somme de contrôle (QF : `FF`), écrits et vérifiés ; 4 au plus |
+| `frame.lengthBytes` | taille du champ de longueur à partir de `lengthOffset` : 1 (défaut) ou 2, lus en gros-boutiste (FYT : `88 55 LEN_HI LEN_LO`) |
 | `ack` | trame d'acquittement (`cmd`, octet portant la commande acquittée), commandes à renvoyer tant qu'elles ne sont pas acquittées ; absent = pas d'acquittement |
 | `inputs` | signaux reçus : `acc`, `handbrake`, `headlight`, `backlight`, `reverse` (booléens : octet `byte`, `mask`, `invert`), `version` (ASCII), `date`, `time` (`fields`), `key` (canal puis valeurs), `can` (octets bruts depuis `byte` ; `"byte": -1` : **copie de la trame entière** telle que reçue, pour le moteur CAN, en plus de ce que les autres entrées en lisent — service v194). `match` filtre sur des octets de données. Le premier qui correspond gagne |
-| `outputs` | trames envoyées (`pcReady`, `muteOn`/`Off`, `ampOn`/`Off`, `antennaOn`/`Off`, `date`, `time`, `can`, `queryClock`, `watchdogOff`, `resetSoc`, `sleepTimer`, `beat`) : commande puis données, avec `{yearHi} {yearLo} {month} {day} {hour} {minute} {second} {units} {data}` (`{units}` : durée de veille de la MCU, `F1 {units}` sur Jancar). Les champs d'horloge marchent dans `date` comme dans `time` (une MCU qui règle date et heure d'une seule trame n'a que `time`). Une sortie absente n'est pas envoyée |
+| `outputs` | trames envoyées (`pcReady`, `muteOn`/`Off`, `ampOn`/`Off`, `antennaOn`/`Off`, `date`, `time`, `can`, `queryClock`, `watchdogOff`, `resetSoc`, `sleepTimer`, `beat`, `volume`) : commande puis données, avec `{yearHi} {yearLo} {month} {day} {hour} {minute} {second} {units} {level} {data}` (`{level}` : volume du service ; avec une sortie `volume`, la MCU porte le son : volume et sourdine lui sont envoyés) (`{units}` : durée de veille de la MCU, `F1 {units}` sur Jancar). Les champs d'horloge marchent dans `date` comme dans `time` (une MCU qui règle date et heure d'une seule trame n'a que `time`). Une sortie absente n'est pas envoyée |
 | `beatMs` | période (100 à 60 000 ms) de la sortie `beat`, le battement que la MCU attend de la SoC ; 0 ou absent = aucun (service v194) |
+| `vendorPackages` | paquets du fabricant qui tiennent le port de la MCU sur la ROM d'origine (QF `com.qf.framework`, FYT `com.syu.ms`, KSW `com.wits.pms`) : tant que l'un d'eux est actif, le lien attend (« le service du fabricant tient la MCU ») ; voir [Remplacer le service du fabricant](#remplacer-le-service-du-fabricant) |
 | `commands` | trames nommées (`"nom": "commande données"`, comme `outputs`) que l'onglet **Outils MCU** propose en boutons quand le profil en service n'est pas le Jancar (service v194) |
 | `board` | GPIO de la SoC (marche arrière, clignotants, rétroéclairage, mute ampli, antenne, `usbHubResetGpio` : reset du hub USB, impulsion basse de 20 ms) ; `null` = non câblé. `audioChip` : `bd37534` ou `null` (puce audio non pilotée) |
 
@@ -104,9 +108,9 @@ importé peut les ajouter. Pas de puce audio ni de GPIO pilotés : la MCU KSW s'
 un seul des deux doit lire la MCU (deux lecteurs sur un même port série se partagent les octets au hasard et
 cassent les trames des deux). Rien n'est encore essayé sur un autoradio KSW.
 
-## Autres autoradios (`qf-uis7862`, `ts-junsun`)
+## Autres autoradios (`qf-uis7862`, `fyt-uis7862`, `ts-junsun`)
 
-Deux profils **expérimentaux**, jamais essayés sur un autoradio par LibreHU. Le but est le même que sur Jancar :
+Trois profils **expérimentaux**, jamais essayés sur un autoradio par LibreHU. Le but est le même que sur Jancar :
 **remplacer** le service du fabricant, pas lui parler. Sur la ROM d'origine, ce service tient le port de la MCU (comme
 ivi-services sur Jancar) ; il doit être désactivé (root) avant que LibreHU prenne le port, sinon les deux lecteurs se
 volent les octets.
@@ -114,6 +118,7 @@ volent les octets.
 | Profil | Autoradios | Port | Trame | Source |
 |---|---|---|---|---|
 | `qf-uis7862` | QF / Qianfeng sur Unisoc UIS7862 (Roco K706…) | `/dev/ttyS0` à 115200 ; `/dev/ttyS2` sur les plates-formes 8581 et 7861, `/dev/ttyHS3` sur 6125, `/dev/ttySPRD0` sur 786212yk | MCU → autoradio `FF FE FD LEN TYPE ID valeurs XOR FF`, autoradio → MCU `FF FD FE …` ; `TYPE` 0 commande, 1 message, 2 ACK (octet « commande » du profil) ; `LEN` compte type + id + valeurs ; XOR du type à la dernière valeur | Framework de QF (`QF_Framework.apk`, décompilé : `McuManagerService`, `protocol/CarsysoSystemFactory`, `DefaultMcuStateListener`) ; [mason-coks/qf-headunit-notes](https://github.com/mason-coks/qf-headunit-notes) (deux trames vérifiées sur un K706) |
+| `fyt-uis7862` | FYT / Joying (UIS7862, SC9853i…) | `/dev/ttyS2` par défaut (`/dev/ttyS3` ou `/dev/ttyS0` selon la famille de plate-forme : importer un profil pour changer) ; 115200 si `ro.fyt.mcu_type` = 1, sinon 38400 | `88 55 LEN_HI LEN_LO charge XOR`, même forme dans les deux sens ; XOR de la longueur et de la charge ; 1er octet de la charge = commande (`01` carte principale, `E3` boîtier CAN) | Service de FYT `com.syu.ms` ([PimpinPumpkin/fyt7862-mods](https://github.com/PimpinPumpkin/fyt7862-mods), `artifacts/apps/`, décompilé : `z/k.b`, `z/i.j`, `t0/a`, `t0/d`) ; [cssbruno/cabin](https://github.com/cssbruno/cabin) (`JoyingSerialConfig`, `PowerSequence`, trames de test) |
 | `ts-junsun` | Firmware « TS » de Junsun (`com.ts.MainUI`) sur AC8227L et AC8257, vendu aussi sous Tmotec, Alps, Radical… | `/dev/ttyMT0` (vitesse inconnue, 115200 par défaut) ; DSP sur `/dev/ttyMT3` (trames `8A A8`) | `23 CMD LEN données XOR`, XOR de CMD, LEN et des données ; `43` = trame du boîtier CAN | [ebjerk01/android-headunit-re](https://github.com/ebjerk01/android-headunit-re), `models/ff5000-ac8227l/can-protocol.md` |
 
 ### QF : ce que LibreHU fait à la place de `com.qf.framework`
@@ -135,6 +140,45 @@ trame pour le boîtier CAN.
 **Jamais envoyés** : ids `11` (arrêt), `12` (recovery), `30` / `33` (mise à jour de la MCU) ; valeurs système `05`
 (mise à jour) à `08` (réinitialisation, redémarrage, arrêt). Le framework d'origine met aussi
 `persist.sys.poweron=true` au démarrage : pas encore repris (rôle inconnu).
+
+Son et touches (`CarsysoSoundEffectFactory`) : sourdine `01 82 on durée`, volume `01 83 niveau` (0 à 32, mis à
+l'échelle du volume du service), ampli `01 87 01/00`. Volume et sourdine partent après la réponse de la MCU au
+démarrage, puis à chaque changement. Touches `20` et `27` : transmises brutes aux applis (canal = l'id, valeurs =
+le reste ; BtnRemap peut les apprendre) : la table touche → Android de QF est dans des fichiers XML de l'unité, pas
+dans son framework. Port selon `ro.qf.platform` (`McuManagerService.initSerialPort`).
+
+### FYT : ce que LibreHU fait à la place de `com.syu.ms`
+
+Pilote `FytProtocol` :
+
+| Moment | Trame | Rôle |
+|---|---|---|
+| Démarrage, réveil | `88 55 00 03 01 AA 55 FD` renvoyée jusqu'à la 1ʳᵉ trame de la MCU, puis `88 55 00 03 01 AA 56 FE` | « SoC pas prêt », puis « SoC prêt » (`t0/a`, `t0/d.b`) |
+| MCU `01 00 89 53` (répété) | `01 AA 55`, puis `01 AA 5F` dès la 5ᵉ | préparation de la veille |
+| MCU `01 00 89 54` | `88 55 00 03 01 AA 61 C9` | étape 3 de la veille |
+| MCU `01 00 89 55` | `88 55 00 03 01 AA 62 CA` | veille (Android se met en veille) |
+| MCU `01 00 00 21` | `88 55 00 03 01 AA 60 C8`, une fois par 2 s au plus | rôle pas établi (réveil probable) |
+
+Signaux lus (codes `FinalMain` de FYT) : contact `01 00 00 31` (mis) / `32` ou `22` (coupé), phares `01 00 00 13` /
+`12`, frein à main `01 00 06 xx` (à confirmer), boîtier CAN `E3 …` (dans les deux sens). Pas d'ACK des messages de la
+MCU dans `com.syu.ms`. La MCU mène la veille : pas de minuterie à envoyer. Marche arrière : côté noyau chez FYT (module
+caméra, `sys.car.reverse`), pas par la MCU ; son : puce DSP sur I2C pilotée par la SoC, pas encore reprise.
+
+## Remplacer le service du fabricant
+
+Onglet **MCU**, carte « Service du fabricant » (profil avec `vendorPackages`) :
+
+1. **Preuve** (root) : un processus du fabricant tient bien le port du profil (lien `-> /dev/ttyS…` dans
+   `/proc/*/fd`). Sinon rien n'est fait et la carte dit qui tient le port (ou que personne ne le tient : mauvais port).
+2. Confirmation de l'utilisateur (ce que le service d'origine faisait et que LibreHU ne fait pas encore s'arrête).
+3. `pm disable` des paquets, `am force-stop`, puis le lien redémarre et LibreHU prend le port.
+4. **Retour arrière** (`TakeoverGuard`) : chaque démarrage de l'autoradio compte comme raté tant que la MCU n'a pas
+   répondu ; après 2 démarrages ratés de suite, le suivant réactive les paquets (`pm enable`) avant d'ouvrir le port.
+   La MCU muette après tous les essais d'un démarrage : réactivation tout de suite. Le service d'origine reprend la
+   main au redémarrage suivant de l'autoradio.
+5. « Le rendre » : réactivation à la demande, puis redémarrer l'autoradio.
+
+Secours manuel (adb, PowerShell) : `adb shell su -c 'pm enable com.qf.framework'` (ou `com.syu.ms`, `com.wits.pms`).
 
 TS : seul le sens autoradio → MCU est documenté ; les commandes de la MCU et la veille restent à relever (bibliothèque
 `libts50xhw.so` à désassembler, ou onglet **MCU**, trames « autres »).

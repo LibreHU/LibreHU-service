@@ -310,8 +310,19 @@ class HeadUnit(
         if (handshakeDone) return
         handshakeDone = true
         handshakeTask?.cancel(false)
+        // FYT: "SoC ready" (01 AA 56) once the MCU answered.
+        sendIf(protocol.handshakeDone())
+        // QF: the MCU holds the volume; it gets the user's once it answers.
+        if (protocol.audioOnMcu) {
+            mcuMuted = null
+            sendIf(protocol.volume(settings.volume, settings.maxVolume))
+            applyMute(settings.muted || !state.powered || forcedMute)
+        }
         listener.onHandshake(watchdogSent)
     }
+
+    /** Mute last sent to an MCU that holds the audio ([McuProtocol.audioOnMcu]); null = not sent yet. */
+    private var mcuMuted: Boolean? = null
 
     /**
      * Start-up sequence of the sound processor worked, whatever the chip ([SoundProcessor]: BD37534, BU32107, AK7604).
@@ -739,11 +750,18 @@ class HeadUnit(
                 dsp.setInputGain(s.androidInputGain)
             }
         }
+        if (protocol.audioOnMcu && handshakeDone && old != null && (old.volume != s.volume || old.maxVolume != s.maxVolume)) {
+            sendIf(protocol.volume(s.volume, s.maxVolume))
+        }
         applyMute(s.muted || !state.powered || forcedMute)
     }
 
     private fun applyMute(mute: Boolean) {
         if (dsp != null && dsp.isMuted != mute) dsp.setMute(mute)
+        if (protocol.audioOnMcu && handshakeDone && mcuMuted != mute) {
+            mcuMuted = mute
+            sendIf(protocol.mute(mute))
+        }
         setGpio(board.ampMuteGpio, mute)
     }
 

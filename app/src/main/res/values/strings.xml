@@ -1667,4 +1667,13 @@ Calls %3$s · Music %4$s · Phone book %5$s</string>
     <string name="shortcut_toast_phone_connecting">Connecting %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s disconnected</string>
     <string name="shortcut_toast_no_phone">No paired phone</string>
+    <string name="link_blocked_vendor">Waiting: the maker\'s service owns the MCU</string>
+    <string name="vendor_takeover_title">Maker\'s service</string>
+    <string name="vendor_takeover_hint">%1$s holds the MCU. LibreHU can replace it (root): it disables it, takes the MCU port, and enables it again by itself if the MCU does not answer.</string>
+    <string name="vendor_takeover">Replace it</string>
+    <string name="vendor_takeover_confirm">Replace %1$s? Its functions that LibreHU does not have yet stop (radio, camera menus, key learning…). If the MCU does not answer on two starts in a row, it is enabled again by itself.</string>
+    <string name="vendor_takeover_active">LibreHU replaces %1$s.</string>
+    <string name="vendor_restore">Give it back</string>
+    <string name="vendor_restore_done">%1$s enabled again: restart the head unit.</string>
+    <string name="vendor_proof_failed">Not replaced: %1$s</string>
 </resources>

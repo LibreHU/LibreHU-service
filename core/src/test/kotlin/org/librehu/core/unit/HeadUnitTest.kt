@@ -305,6 +305,8 @@ class HeadUnitTest {
         settle()
         assertTrue(McuFrame.of(0x02, 0x24) in sent)
         assertTrue(qf.state.acc)
+        // The MCU holds QF's audio: it gets the user's volume once it answered.
+        assertTrue(sent.any { it.cmd == 0x01 && it.data.isNotEmpty() && (it.data[0].toInt() and 0xFF) == 0x83 })
         // Wake-up from standby: the resume message, not the boot one.
         sent.clear()
         qf.wake()

@@ -15,4 +15,13 @@
     <string name="shortcut_toast_phone_connecting">%1$s bağlanıyor…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s bağlantısı kesildi</string>
     <string name="shortcut_toast_no_phone">Eşleştirilmiş telefon yok</string>
+    <string name="link_blocked_vendor">Bekleniyor: MCU üreticinin hizmetinde</string>
+    <string name="vendor_takeover_title">Üretici hizmeti</string>
+    <string name="vendor_takeover_hint">MCU şu anda %1$s tarafından yönetiliyor. LibreHU onun yerini alabilir (root): onu devre dışı bırakır, MCU bağlantı noktasını alır ve MCU yanıt vermezse onu kendiliğinden yeniden etkinleştirir.</string>
+    <string name="vendor_takeover">Yerine geç</string>
+    <string name="vendor_takeover_confirm">%1$s yerine geçilsin mi? LibreHU\'da henüz olmayan işlevleri durur (radyo, kamera menüleri, tuş öğrenme…). MCU art arda iki açılışta yanıt vermezse kendiliğinden yeniden etkinleşir.</string>
+    <string name="vendor_takeover_active">LibreHU, %1$s yerine çalışıyor.</string>
+    <string name="vendor_restore">Geri ver</string>
+    <string name="vendor_restore_done">%1$s yeniden etkin: multimedya cihazını yeniden başlatın.</string>
+    <string name="vendor_proof_failed">Yerine geçilmedi: %1$s</string>
 </resources>

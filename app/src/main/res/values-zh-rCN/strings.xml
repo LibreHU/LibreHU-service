@@ -15,4 +15,13 @@
     <string name="shortcut_toast_phone_connecting">正在连接 %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s 已断开</string>
     <string name="shortcut_toast_no_phone">没有已配对的手机</string>
+    <string name="link_blocked_vendor">等待中：厂商服务占用 MCU</string>
+    <string name="vendor_takeover_title">厂商服务</string>
+    <string name="vendor_takeover_hint">%1$s 占用 MCU。LibreHU 可以替代它（root）：停用它，接管 MCU 端口；若 MCU 无应答，会自动重新启用它。</string>
+    <string name="vendor_takeover">替代</string>
+    <string name="vendor_takeover_confirm">替代 %1$s？LibreHU 尚不具备的功能将停止（收音机、摄像头菜单、按键学习……）。若 MCU 连续两次启动无应答，它会自动重新启用。</string>
+    <string name="vendor_takeover_active">LibreHU 正在替代 %1$s。</string>
+    <string name="vendor_restore">交还</string>
+    <string name="vendor_restore_done">%1$s 已重新启用：请重启车机。</string>
+    <string name="vendor_proof_failed">未替代：%1$s</string>
 </resources>

@@ -15,4 +15,13 @@
     <string name="shortcut_toast_phone_connecting">กำลังเชื่อมต่อ %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">ตัดการเชื่อมต่อ %1$s แล้ว</string>
     <string name="shortcut_toast_no_phone">ไม่มีโทรศัพท์ที่จับคู่</string>
+    <string name="link_blocked_vendor">กำลังรอ: บริการของผู้ผลิตครอบครอง MCU อยู่</string>
+    <string name="vendor_takeover_title">บริการของผู้ผลิต</string>
+    <string name="vendor_takeover_hint">%1$s ครอบครอง MCU อยู่ LibreHU แทนที่ได้ (root): ปิดบริการนั้น ใช้พอร์ต MCU เอง และเปิดบริการนั้นกลับเองหาก MCU ไม่ตอบ</string>
+    <string name="vendor_takeover">แทนที่</string>
+    <string name="vendor_takeover_confirm">แทนที่ %1$s หรือไม่ ฟังก์ชันที่ LibreHU ยังไม่มีจะหยุดทำงาน (วิทยุ เมนูกล้อง การเรียนรู้ปุ่ม…) หาก MCU ไม่ตอบในการเปิดเครื่องสองครั้งติดกัน บริการจะเปิดกลับเอง</string>
+    <string name="vendor_takeover_active">LibreHU กำลังแทนที่ %1$s</string>
+    <string name="vendor_restore">คืนให้</string>
+    <string name="vendor_restore_done">เปิด %1$s กลับแล้ว: โปรดรีสตาร์ทเครื่องเสียง</string>
+    <string name="vendor_proof_failed">ไม่ได้แทนที่: %1$s</string>
 </resources>

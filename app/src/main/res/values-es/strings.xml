@@ -15,4 +15,13 @@
     <string name="shortcut_toast_phone_connecting">Conectando %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s desconectado</string>
     <string name="shortcut_toast_no_phone">Ningún teléfono emparejado</string>
+    <string name="link_blocked_vendor">En espera: el servicio del fabricante controla la MCU</string>
+    <string name="vendor_takeover_title">Servicio del fabricante</string>
+    <string name="vendor_takeover_hint">%1$s controla la MCU. LibreHU puede sustituirlo (root): lo desactiva, toma el puerto de la MCU y lo vuelve a activar solo si la MCU no responde.</string>
+    <string name="vendor_takeover">Sustituirlo</string>
+    <string name="vendor_takeover_confirm">¿Sustituir %1$s? Sus funciones que LibreHU aún no tiene se detienen (radio, menús de cámara, aprendizaje de teclas…). Si la MCU no responde en dos arranques seguidos, se vuelve a activar solo.</string>
+    <string name="vendor_takeover_active">LibreHU sustituye a %1$s.</string>
+    <string name="vendor_restore">Devolverlo</string>
+    <string name="vendor_restore_done">%1$s activado de nuevo: reinicie la radio.</string>
+    <string name="vendor_proof_failed">No sustituido: %1$s</string>
 </resources>

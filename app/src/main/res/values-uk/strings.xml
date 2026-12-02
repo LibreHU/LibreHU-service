@@ -15,4 +15,13 @@
     <string name="shortcut_toast_phone_connecting">Підключення %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s відключено</string>
     <string name="shortcut_toast_no_phone">Немає спареного телефона</string>
+    <string name="link_blocked_vendor">Очікування: MCU керує служба виробника</string>
+    <string name="vendor_takeover_title">Служба виробника</string>
+    <string name="vendor_takeover_hint">%1$s керує MCU. LibreHU може її замінити (root): вимикає її, займає порт MCU і сам вмикає її знову, якщо MCU не відповідає.</string>
+    <string name="vendor_takeover">Замінити</string>
+    <string name="vendor_takeover_confirm">Замінити %1$s? Її функції, яких ще немає в LibreHU, перестануть працювати (радіо, меню камери, навчання кнопок…). Якщо MCU не відповість під час двох запусків поспіль, служба увімкнеться знову сама.</string>
+    <string name="vendor_takeover_active">LibreHU замінює %1$s.</string>
+    <string name="vendor_restore">Повернути</string>
+    <string name="vendor_restore_done">%1$s знову увімкнено: перезапустіть магнітолу.</string>
+    <string name="vendor_proof_failed">Не замінено: %1$s</string>
 </resources>

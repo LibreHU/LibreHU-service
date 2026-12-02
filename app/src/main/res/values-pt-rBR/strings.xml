@@ -15,4 +15,13 @@
     <string name="shortcut_toast_phone_connecting">Conectando %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s desconectado</string>
     <string name="shortcut_toast_no_phone">Nenhum celular pareado</string>
+    <string name="link_blocked_vendor">Aguardando: o serviço do fabricante controla a MCU</string>
+    <string name="vendor_takeover_title">Serviço do fabricante</string>
+    <string name="vendor_takeover_hint">%1$s controla a MCU. O LibreHU pode substituí-lo (root): ele o desativa, assume a porta da MCU e o reativa sozinho se a MCU não responder.</string>
+    <string name="vendor_takeover">Substituir</string>
+    <string name="vendor_takeover_confirm">Substituir %1$s? As funções dele que o LibreHU ainda não tem param (rádio, menus da câmera, aprendizado de teclas…). Se a MCU não responder em duas inicializações seguidas, ele é reativado sozinho.</string>
+    <string name="vendor_takeover_active">O LibreHU substitui %1$s.</string>
+    <string name="vendor_restore">Devolver</string>
+    <string name="vendor_restore_done">%1$s reativado: reinicie a central multimídia.</string>
+    <string name="vendor_proof_failed">Não substituído: %1$s</string>
 </resources>

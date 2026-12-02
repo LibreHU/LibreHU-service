@@ -15,4 +15,13 @@
     <string name="shortcut_toast_phone_connecting">%1$s 연결 중…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s 연결 해제됨</string>
     <string name="shortcut_toast_no_phone">페어링된 휴대폰이 없습니다</string>
+    <string name="link_blocked_vendor">대기 중: 제조사 서비스가 MCU를 사용 중</string>
+    <string name="vendor_takeover_title">제조사 서비스</string>
+    <string name="vendor_takeover_hint">%1$s이(가) MCU를 사용 중입니다. LibreHU가 대신할 수 있습니다(root): 서비스를 끄고 MCU 포트를 맡으며, MCU가 응답하지 않으면 스스로 다시 켭니다.</string>
+    <string name="vendor_takeover">대신하기</string>
+    <string name="vendor_takeover_confirm">%1$s을(를) 대신할까요? LibreHU에 아직 없는 기능은 멈춥니다(라디오, 카메라 메뉴, 버튼 학습 등). MCU가 두 번 연속 시작 시 응답하지 않으면 스스로 다시 켜집니다.</string>
+    <string name="vendor_takeover_active">LibreHU가 %1$s을(를) 대신하고 있습니다.</string>
+    <string name="vendor_restore">돌려주기</string>
+    <string name="vendor_restore_done">%1$s 다시 켜짐: 헤드 유닛을 다시 시작하세요.</string>
+    <string name="vendor_proof_failed">대신하지 않음: %1$s</string>
 </resources>

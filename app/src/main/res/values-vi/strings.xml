@@ -15,4 +15,13 @@
     <string name="shortcut_toast_phone_connecting">Đang kết nối %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">Đã ngắt kết nối %1$s</string>
     <string name="shortcut_toast_no_phone">Không có điện thoại đã ghép nối</string>
+    <string name="link_blocked_vendor">Đang chờ: dịch vụ của nhà sản xuất giữ MCU</string>
+    <string name="vendor_takeover_title">Dịch vụ của nhà sản xuất</string>
+    <string name="vendor_takeover_hint">%1$s đang giữ MCU. LibreHU có thể thay thế nó (root): tắt nó, chiếm cổng MCU và tự bật lại nó nếu MCU không trả lời.</string>
+    <string name="vendor_takeover">Thay thế</string>
+    <string name="vendor_takeover_confirm">Thay thế %1$s? Các chức năng của nó mà LibreHU chưa có sẽ ngừng (radio, menu camera, học phím…). Nếu MCU không trả lời trong hai lần khởi động liên tiếp, nó sẽ tự được bật lại.</string>
+    <string name="vendor_takeover_active">LibreHU đang thay thế %1$s.</string>
+    <string name="vendor_restore">Trả lại</string>
+    <string name="vendor_restore_done">Đã bật lại %1$s: hãy khởi động lại đầu xe.</string>
+    <string name="vendor_proof_failed">Không thay thế: %1$s</string>
 </resources>

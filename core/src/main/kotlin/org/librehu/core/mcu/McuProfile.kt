@@ -41,7 +41,15 @@ data class FrameSpec(
     val fixed: Map<Int, Int> = emptyMap(),
     /** Bytes after the checksum (QF: `FF`), written and checked. */
     val trailer: List<Int> = emptyList(),
-)
+    /** Size of the length field from [lengthOffset]: 1, or 2 read big-endian (FYT: `88 55 LEN_HI LEN_LO`). */
+    val lengthBytes: Int = 1,
+) {
+    /** Last byte of the length field. */
+    val lengthEnd: Int get() = lengthOffset + lengthBytes - 1
+
+    /** Fixed bytes before the data: header, length and command. */
+    val prefix: Int get() = maxOf(lengthEnd, cmdOffset) + 1
+}
 
 data class AckSpec(
     val cmd: Int,
@@ -108,6 +116,11 @@ data class McuProfile(
     val beatMs: Int = 0,
     /** Named frames (command, then data, as [outputs]) the MCU tab sends on demand: what the profile's MCU also does. */
     val commands: Map<String, String> = emptyMap(),
+    /**
+     * The maker's packages that hold the MCU port on the original firmware (QF `com.qf.framework`, FYT `com.syu.ms`):
+     * while one is enabled the link waits, and LibreHU replaces them only on the user's request (see TakeoverGuard).
+     */
+    val vendorPackages: List<String> = emptyList(),
 ) {
     companion object {
         const val FORMAT = "librehu-mcu-profile"
@@ -129,6 +142,7 @@ data class McuProfile(
                 "resetSoc",
                 "sleepTimer",
                 "beat",
+                "volume",
             )
     }
 }
@@ -271,6 +285,7 @@ object McuProfiles {
                     "beat" to "68 08 00",
                 ),
             beatMs = 1000,
+            vendorPackages = listOf("com.wits.pms"),
             commands =
                 mapOf(
                     "Screen: Android" to "69 12 01",
@@ -326,13 +341,24 @@ object McuProfiles {
                     InputSpec(Signal.VERSION, QfProtocol.MESSAGE, match = mapOf(0 to 0x25), byte = 1),
                     InputSpec(Signal.REVERSE, QfProtocol.MESSAGE, match = mapOf(0 to 0x28), byte = 1),
                     InputSpec(Signal.CAN, QfProtocol.MESSAGE, match = mapOf(0 to 0x41), byte = 1),
+                    // Keys (20) and extended keys (27): the raw code, the channel being the id; QF maps them to Android
+                    // keys from XML files of the unit, not in its framework.
+                    InputSpec(Signal.KEY, QfProtocol.MESSAGE, match = mapOf(0 to 0x20), byte = 0),
+                    InputSpec(Signal.KEY, QfProtocol.MESSAGE, match = mapOf(0 to 0x27), byte = 0),
                 ),
             outputs =
                 mapOf(
                     "pcReady" to "01 10 00",
                     "sleepTimer" to "01 10 01",
                     "can" to "01 40 {data}",
+                    // CarsysoSoundEffectFactory: mute (82: on, duration), volume (83, 0 to 32); amplifier switch (87).
+                    "muteOn" to "01 82 01 00",
+                    "muteOff" to "01 82 00 00",
+                    "volume" to "01 83 {level}",
+                    "ampOn" to "01 87 01",
+                    "ampOff" to "01 87 00",
                 ),
+            vendorPackages = listOf("com.qf.framework"),
         )
 
     /**
@@ -363,13 +389,60 @@ object McuProfiles {
             outputs = mapOf("can" to "43 {data}"),
         )
 
-    val BUILT_IN = listOf(JANCAR_JAC_V1, KSW_PX6, QF_UIS7862, TS_JUNSUN)
+    /**
+     * FYT / Joying units (UIS7862, SC9853i…), from FYT's own service `com.syu.ms` (decompiled, PimpinPumpkin/fyt7862-mods)
+     * and cssbruno/cabin: `88 55 LEN_HI LEN_LO payload XOR`, the same both ways, the XOR over the length and the
+     * payload, the payload's first byte as the command (01 = main board, E3 = CAN box). Driven by [FytProtocol]: start-up
+     * `01 AA 55` / `01 AA 56`, the standby dialogue led by the MCU (`01 00 89 53/54/55`). Port by platform family
+     * (`/dev/ttyS2`, `/dev/ttyS3`, `/dev/ttyS0`…), speed 38400 or 115200 (`ro.fyt.mcu_type`).
+     */
+    val FYT_UIS7862 =
+        McuProfile(
+            id = "fyt-uis7862",
+            name = "FYT / Joying (experimental)",
+            description =
+                "FYT / Joying units (com.syu.ms): 88 55 LEN16 payload XOR frames, the same both ways. Port depends on the " +
+                    "platform family (/dev/ttyS2 here; /dev/ttyS3 or /dev/ttyS0 on others: import a profile to change it), " +
+                    "38400 or 115200 (ro.fyt.mcu_type = 1). Replaces com.syu.ms, which must be disabled first. Not tried on a " +
+                    "head unit.",
+            serial = SerialConfig("/dev/ttyS2", 38400),
+            frame =
+                FrameSpec(
+                    header = listOf(0x88, 0x55),
+                    lengthOffset = 2,
+                    lengthBytes = 2,
+                    lengthCounts = LengthCounts.CMD_DATA,
+                    cmdOffset = 4,
+                    checksum = ChecksumType.XOR8,
+                    checksumFrom = 2,
+                    maxData = 511,
+                ),
+            inputs =
+                listOf(
+                    InputSpec(Signal.ACC, FytProtocol.MAIN, match = mapOf(0 to 0x00, 1 to 0x00, 2 to 0x31), byte = 2, mask = 0x01),
+                    InputSpec(Signal.ACC, FytProtocol.MAIN, match = mapOf(0 to 0x00, 1 to 0x00, 2 to 0x32), byte = 2, mask = 0x01),
+                    InputSpec(Signal.ACC, FytProtocol.MAIN, match = mapOf(0 to 0x00, 1 to 0x00, 2 to 0x22), byte = 2, mask = 0x01),
+                    InputSpec(Signal.HEADLIGHT, FytProtocol.MAIN, match = mapOf(0 to 0x00, 1 to 0x00, 2 to 0x13), byte = 2, mask = 0x01),
+                    InputSpec(Signal.HEADLIGHT, FytProtocol.MAIN, match = mapOf(0 to 0x00, 1 to 0x00, 2 to 0x12), byte = 2, mask = 0x01),
+                    InputSpec(Signal.HANDBRAKE, FytProtocol.MAIN, match = mapOf(0 to 0x00, 1 to 0x06), byte = 2),
+                    InputSpec(Signal.CAN, FytProtocol.CANBOX, byte = 0),
+                ),
+            outputs =
+                mapOf(
+                    "pcReady" to "01 AA 55",
+                    "can" to "E3 {data}",
+                ),
+            vendorPackages = listOf("com.syu.ms"),
+        )
+
+    val BUILT_IN = listOf(JANCAR_JAC_V1, KSW_PX6, QF_UIS7862, FYT_UIS7862, TS_JUNSUN)
 
     /** Protocol to run for [profile]: the native one for Jancar, the generic engine otherwise. */
     fun protocolFor(profile: McuProfile): McuProtocol =
         when (profile.id) {
             JacProtocol.id -> JacProtocol
             QF_UIS7862.id -> QfProtocol(profile)
+            FYT_UIS7862.id -> FytProtocol(profile)
             else -> ProfileProtocol(profile)
         }
 
@@ -416,6 +489,7 @@ object McuProfiles {
                             put("fixed", buildJsonObject { p.frame.fixed.toSortedMap().forEach { (k, v) -> put(k.toString(), hex(v)) } })
                         }
                         if (p.frame.trailer.isNotEmpty()) put("trailer", hex(p.frame.trailer))
+                        if (p.frame.lengthBytes != 1) put("lengthBytes", p.frame.lengthBytes)
                     },
                 )
                 p.ack?.let { a ->
@@ -453,6 +527,7 @@ object McuProfiles {
                 put("outputs", buildJsonObject { p.outputs.forEach { (k, v) -> put(k, v) } })
                 if (p.beatMs > 0) put("beatMs", p.beatMs)
                 if (p.commands.isNotEmpty()) put("commands", buildJsonObject { p.commands.forEach { (k, v) -> put(k, v) } })
+                if (p.vendorPackages.isNotEmpty()) put("vendorPackages", buildJsonArray { p.vendorPackages.forEach { add(JsonPrimitive(it)) } })
                 put(
                     "board",
                     buildJsonObject {
@@ -510,6 +585,7 @@ object McuProfiles {
                             at to bytes[0]
                         }.orEmpty(),
                 trailer = f.str("trailer")?.let { parseHex(it) }.orEmpty(),
+                lengthBytes = f.int("lengthBytes") ?: 1,
             )
         validate(frame)
         val ack =
@@ -593,6 +669,14 @@ object McuProfiles {
                 throw ProfileException("Bad command \"$k\": ${e.message}")
             }
         }
+        val vendorPackages =
+            (root["vendorPackages"] as? kotlinx.serialization.json.JsonArray)
+                ?.map { it.jsonPrimitive.content.trim() }
+                .orEmpty()
+        for (pkg in vendorPackages) {
+            if (!Regex("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+").matches(pkg)) throw ProfileException("Bad package \"$pkg\" in vendorPackages")
+        }
+        if (vendorPackages.size > 8) throw ProfileException("vendorPackages: 8 at most")
         val beatMs = root.int("beatMs") ?: 0
         if (beatMs != 0 && beatMs !in 100..60_000) throw ProfileException("beatMs: 100 to 60000 (or 0)")
         if (beatMs > 0 && "beat" !in outputs) throw ProfileException("beatMs without a \"beat\" output")
@@ -622,6 +706,7 @@ object McuProfiles {
             outputs = outputs,
             board = board,
             beatMs = beatMs,
+            vendorPackages = vendorPackages,
             commands = commands,
         )
     }
@@ -633,12 +718,13 @@ object McuProfiles {
         ) {
             throw ProfileException("Length and command must come after the header")
         }
-        if (f.lengthOffset == f.cmdOffset) throw ProfileException("Length and command at the same offset")
+        if (f.lengthBytes !in 1..2) throw ProfileException("frame.lengthBytes: 1 or 2")
+        if (f.cmdOffset in f.lengthOffset..f.lengthEnd) throw ProfileException("Length and command at the same offset")
         if (f.maxData !in 1..1024) throw ProfileException("frame.maxData out of 1..1024")
         if (f.txHeader != null && f.txHeader.size != f.header.size) throw ProfileException("frame.txHeader: same size as frame.header")
-        val prefix = maxOf(f.lengthOffset, f.cmdOffset) + 1
+        val prefix = f.prefix
         for (at in f.fixed.keys) {
-            if (at < f.header.size || at >= prefix || at == f.lengthOffset || at == f.cmdOffset) {
+            if (at < f.header.size || at >= prefix || at in f.lengthOffset..f.lengthEnd || at == f.cmdOffset) {
                 throw ProfileException("frame.fixed: offset $at must be between the header and the data, not the length or the command")
             }
         }
@@ -720,7 +806,7 @@ class ProfileProtocol(
     private val f = profile.frame
 
     /** Fixed bytes before the data: header, length and command. */
-    private val prefix = maxOf(f.lengthOffset, f.cmdOffset) + 1
+    private val prefix = f.prefix
 
     /** Checksum byte count (0 or 1). */
     private val cs = if (f.checksum == ChecksumType.NONE) 0 else 1
@@ -734,7 +820,8 @@ class ProfileProtocol(
         val out = ByteArray(total)
         (f.txHeader ?: f.header).forEachIndexed { i, b -> out[i] = b.toByte() }
         f.fixed.forEach { (at, b) -> out[at] = b.toByte() }
-        out[f.lengthOffset] = (lengthValue(frame.data.size, total) + f.lengthAdd).toByte()
+        val len = lengthValue(frame.data.size, total) + f.lengthAdd
+        for (i in 0 until f.lengthBytes) out[f.lengthEnd - i] = (len shr (8 * i)).toByte()
         out[f.cmdOffset] = frame.cmd.toByte()
         frame.data.copyInto(out, prefix)
         val csAt = total - tail - 1
@@ -751,10 +838,10 @@ class ProfileProtocol(
             LengthCounts.DATA -> dataSize
             LengthCounts.CMD_DATA -> dataSize + 1
             LengthCounts.FRAME -> total
-            LengthCounts.AFTER_LENGTH -> total - f.lengthOffset - 1
+            LengthCounts.AFTER_LENGTH -> total - f.lengthEnd - 1
         }
 
-    /** Total frame size announced by length byte [len], or -1 when impossible. */
+    /** Total frame size announced by the length field [len], or -1 when impossible. */
     internal fun totalFromLength(len: Int): Int {
         val v = len - f.lengthAdd
         val total =
@@ -762,7 +849,7 @@ class ProfileProtocol(
                 LengthCounts.DATA -> prefix + v + cs + tail
                 LengthCounts.CMD_DATA -> prefix + v - 1 + cs + tail
                 LengthCounts.FRAME -> v
-                LengthCounts.AFTER_LENGTH -> v + f.lengthOffset + 1
+                LengthCounts.AFTER_LENGTH -> v + f.lengthEnd + 1
             }
         val data = total - prefix - cs - tail
         return if (data < 0 || data > f.maxData) -1 else total
@@ -821,8 +908,10 @@ class ProfileProtocol(
                 return
             }
             buf[pos++] = b.toByte()
-            if (pos == f.lengthOffset + 1) {
-                expected = totalFromLength(b)
+            if (pos == f.lengthEnd + 1) {
+                var len = 0
+                for (i in f.lengthOffset..f.lengthEnd) len = (len shl 8) or (buf[i].toInt() and 0xFF)
+                expected = totalFromLength(len)
                 if (expected < prefix || expected > buf.size) {
                     errors++
                     resync()
@@ -1009,4 +1098,12 @@ class ProfileProtocol(
     override fun resetSoc() = out("resetSoc")
 
     override fun sleepTimer(units: Int) = out("sleepTimer", mapOf("units" to units.coerceIn(0, 255)))
+
+    override val audioOnMcu: Boolean get() = "volume" in profile.outputs
+
+    /** `{level}`: the service's level as is (a profile with another scale says so in its own driver). */
+    override fun volume(
+        level: Int,
+        max: Int,
+    ) = out("volume", mapOf("level" to level.coerceIn(0, 255)))
 }

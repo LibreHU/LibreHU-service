@@ -1667,4 +1667,13 @@ Appels %3$s · Musique %4$s · Répertoire %5$s</string>
     <string name="shortcut_toast_phone_connecting">Connexion de %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s déconnecté</string>
     <string name="shortcut_toast_no_phone">Aucun téléphone appairé</string>
+    <string name="link_blocked_vendor">En attente : le service du fabricant tient la MCU</string>
+    <string name="vendor_takeover_title">Service du fabricant</string>
+    <string name="vendor_takeover_hint">%1$s tient la MCU. LibreHU peut le remplacer (root) : il le désactive, prend le port de la MCU et le réactive tout seul si la MCU ne répond pas.</string>
+    <string name="vendor_takeover">Le remplacer</string>
+    <string name="vendor_takeover_confirm">Remplacer %1$s ? Ses fonctions que LibreHU n\'a pas encore s\'arrêtent (radio, menus caméra, apprentissage des touches…). Si la MCU ne répond pas à deux démarrages de suite, il est réactivé tout seul.</string>
+    <string name="vendor_takeover_active">LibreHU remplace %1$s.</string>
+    <string name="vendor_restore">Le rendre</string>
+    <string name="vendor_restore_done">%1$s réactivé : redémarrez l\'autoradio.</string>
+    <string name="vendor_proof_failed">Pas remplacé : %1$s</string>
 </resources>

@@ -15,4 +15,13 @@
     <string name="shortcut_toast_phone_connecting">Menyambungkan %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s terputus</string>
     <string name="shortcut_toast_no_phone">Tidak ada ponsel yang dipasangkan</string>
+    <string name="link_blocked_vendor">Menunggu: layanan pabrikan memegang MCU</string>
+    <string name="vendor_takeover_title">Layanan pabrikan</string>
+    <string name="vendor_takeover_hint">%1$s memegang MCU. LibreHU dapat menggantinya (root): menonaktifkannya, mengambil port MCU, dan mengaktifkannya kembali sendiri jika MCU tidak menjawab.</string>
+    <string name="vendor_takeover">Ganti</string>
+    <string name="vendor_takeover_confirm">Ganti %1$s? Fungsinya yang belum dimiliki LibreHU akan berhenti (radio, menu kamera, pembelajaran tombol…). Jika MCU tidak menjawab pada dua kali menyala berturut-turut, layanan itu aktif kembali sendiri.</string>
+    <string name="vendor_takeover_active">LibreHU menggantikan %1$s.</string>
+    <string name="vendor_restore">Kembalikan</string>
+    <string name="vendor_restore_done">%1$s aktif kembali: nyalakan ulang head unit.</string>
+    <string name="vendor_proof_failed">Tidak diganti: %1$s</string>
 </resources>

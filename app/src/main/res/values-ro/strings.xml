@@ -15,4 +15,13 @@
     <string name="shortcut_toast_phone_connecting">Se conectează %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s deconectat</string>
     <string name="shortcut_toast_no_phone">Niciun telefon asociat</string>
+    <string name="link_blocked_vendor">În așteptare: serviciul producătorului controlează MCU</string>
+    <string name="vendor_takeover_title">Serviciul producătorului</string>
+    <string name="vendor_takeover_hint">%1$s controlează MCU. LibreHU îl poate înlocui (root): îl dezactivează, preia portul MCU și îl reactivează singur dacă MCU nu răspunde.</string>
+    <string name="vendor_takeover">Înlocuiește-l</string>
+    <string name="vendor_takeover_confirm">Înlocuiți %1$s? Funcțiile lui pe care LibreHU nu le are încă se opresc (radio, meniuri cameră, învățarea tastelor…). Dacă MCU nu răspunde la două porniri la rând, este reactivat singur.</string>
+    <string name="vendor_takeover_active">LibreHU înlocuiește %1$s.</string>
+    <string name="vendor_restore">Redă-l</string>
+    <string name="vendor_restore_done">%1$s reactivat: reporniți unitatea.</string>
+    <string name="vendor_proof_failed">Neînlocuit: %1$s</string>
 </resources>

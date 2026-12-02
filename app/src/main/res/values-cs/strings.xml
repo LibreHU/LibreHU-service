@@ -15,4 +15,13 @@
     <string name="shortcut_toast_phone_connecting">Připojování %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s odpojen</string>
     <string name="shortcut_toast_no_phone">Žádný spárovaný telefon</string>
+    <string name="link_blocked_vendor">Čeká se: MCU ovládá služba výrobce</string>
+    <string name="vendor_takeover_title">Služba výrobce</string>
+    <string name="vendor_takeover_hint">%1$s ovládá MCU. LibreHU ji může nahradit (root): vypne ji, převezme port MCU a sama ji znovu zapne, pokud MCU neodpoví.</string>
+    <string name="vendor_takeover">Nahradit</string>
+    <string name="vendor_takeover_confirm">Nahradit %1$s? Její funkce, které LibreHU zatím nemá, přestanou fungovat (rádio, nabídky kamery, učení tlačítek…). Pokud MCU neodpoví při dvou spuštěních po sobě, zapne se znovu sama.</string>
+    <string name="vendor_takeover_active">LibreHU nahrazuje %1$s.</string>
+    <string name="vendor_restore">Vrátit</string>
+    <string name="vendor_restore_done">%1$s znovu zapnuta: restartujte autorádio.</string>
+    <string name="vendor_proof_failed">Nenahrazeno: %1$s</string>
 </resources>

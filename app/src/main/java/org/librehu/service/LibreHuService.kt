@@ -70,7 +70,7 @@ import java.util.concurrent.ScheduledExecutorService
  * the app (for tests).
  */
 class LibreHuService : Service() {
-    enum class Link { STOPPED, BLOCKED_BY_IVI, NO_MCU, RUNNING }
+    enum class Link { STOPPED, BLOCKED_BY_IVI, NO_MCU, RUNNING, BLOCKED_BY_VENDOR }
 
     private val callbacks = RemoteCallbackList<ILibreHuCallback>()
     private var executor: ScheduledExecutorService? = null
@@ -394,12 +394,30 @@ class LibreHuService : Service() {
         }
         val profile = ProfileStore.get(this).current()
         protocolName = profile.name
+        // Other head units: the maker's service (com.qf.framework, com.syu.ms…) holds the port until the user asks
+        // LibreHU to replace it (MCU tab); a takeover whose MCU never answers is given back (TakeoverGuard).
+        val takeover = org.librehu.service.mcu.VendorTakeover
+        val guard = takeover.guard(this)
+        if (guard.onStart(takeover.bootId()) == org.librehu.core.mcu.TakeoverGuard.Decision.ROLL_BACK) {
+            val back = takeover.rollBack(this, "no MCU answer on ${guard.failedStarts} starts in a row")
+            setLink(Link.BLOCKED_BY_VENDOR, "MCU given back to ${back.joinToString()}: restart the head unit")
+            return
+        }
+        val vendorOn = org.librehu.service.mcu.VendorTakeover.enabledPackages(this, profile.vendorPackages)
+        if (vendorOn.isNotEmpty() && !prefs(this).getBoolean(PREF_FORCE, false)) {
+            setLink(Link.BLOCKED_BY_VENDOR, vendorOn.joinToString())
+            return
+        }
         val protocol = McuProfiles.protocolFor(profile)
         jancar = protocol === JacProtocol
         this.protocol = protocol
+        // QF and FYT pick the port (and FYT the speed) by platform, from the unit's system properties.
+        val serial =
+            if (protocol === JacProtocol) profile.serial else protocol.serialFor(org.librehu.service.mcu.VendorTakeover::systemProperty)
+        if (serial != profile.serial) log("MCU port for this platform: ${serial.port} @ ${serial.baud}")
         val channel =
             try {
-                TtySerialChannel.open(profile.serial.port, profile.serial.baud)
+                TtySerialChannel.open(serial.port, serial.baud)
             } catch (e: IOException) {
                 setLink(Link.NO_MCU, e.message ?: "")
                 return
@@ -638,15 +656,29 @@ class LibreHuService : Service() {
                 step("apps") { each { it.onCanData(bytes) } }
             }
 
-            override fun onMcuSilent() =
+            override fun onMcuSilent() {
+                step("takeover") {
+                    // A replaced maker's service gets the MCU back at once: the unit keeps its power management.
+                    val g = org.librehu.service.mcu.VendorTakeover.guard(this@LibreHuService)
+                    if (g.onMcuSilent() == org.librehu.core.mcu.TakeoverGuard.Decision.ROLL_BACK) {
+                        val back = org.librehu.service.mcu.VendorTakeover.rollBack(this@LibreHuService, "MCU silent")
+                        log("MCU silent: given back to ${back.joinToString()}, restart the head unit")
+                    }
+                }
                 step("standby") {
                     org.librehu.service.power.Standby
                         .get(this@LibreHuService)
                         .onMcuSilent()
                 }
+            }
 
             override fun onHandshake(watchdogDisarmed: Boolean) {
                 log(if (watchdogDisarmed) "MCU handshake, watchdog disarmed" else "MCU handshake")
+                step("takeover") {
+                    org.librehu.service.mcu.VendorTakeover
+                        .guard(this@LibreHuService)
+                        .onHandshake()
+                }
                 step("front LEDs") {
                     org.librehu.service.car.FrontLed
                         .get(this@LibreHuService)

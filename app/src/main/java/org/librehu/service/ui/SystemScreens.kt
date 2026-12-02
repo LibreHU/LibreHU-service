@@ -36,6 +36,7 @@ import org.librehu.service.LibreHuService
 import org.librehu.service.R
 import org.librehu.service.ServiceState
 import org.librehu.service.config.ServiceConfig
+import org.librehu.service.mcu.VendorTakeover
 import org.librehu.service.display.DarkMode
 import org.librehu.service.display.DisplayController
 import org.librehu.service.display.PanelPicture
@@ -167,6 +168,14 @@ fun McuScreen(actions: AppActions) {
     val link by ServiceState.link.collectAsStateWithLifecycle()
     var forced by remember { mutableStateOf(LibreHuService.prefs(context).getBoolean(LibreHuService.PREF_FORCE, false)) }
     var confirmDelete by remember { mutableStateOf<String?>(null) }
+    // Other head units: replacing the maker's service that holds the MCU (QF, FYT, KSW), with its way back.
+    val scope = rememberCoroutineScope()
+    val current = profiles.firstOrNull { it.id == selected }
+    val vendor = current?.vendorPackages.orEmpty()
+    var takenOver by remember { mutableStateOf(VendorTakeover.guard(context).packages) }
+    var takeoverNote by remember { mutableStateOf<String?>(null) }
+    var confirmTakeover by remember { mutableStateOf(false) }
+    var takeoverBusy by remember { mutableStateOf(false) }
     Page(stringResource(R.string.tab_mcu)) {
         Card {
             StatusLine(
@@ -184,6 +193,29 @@ fun McuScreen(actions: AppActions) {
                 actions.restartLink()
             }
             Actions { Pill(stringResource(R.string.restart), onClick = actions.restartLink) }
+        }
+        if (vendor.isNotEmpty() || takenOver.isNotEmpty()) {
+            Card(stringResource(R.string.vendor_takeover_title)) {
+                if (takenOver.isNotEmpty()) {
+                    Hint(stringResource(R.string.vendor_takeover_active, takenOver.joinToString()))
+                    Actions {
+                        Pill(stringResource(R.string.vendor_restore)) {
+                            if (takeoverBusy) return@Pill
+                            takeoverBusy = true
+                            scope.launch {
+                                val back = withContext(Dispatchers.IO) { VendorTakeover.rollBack(context, "user") }
+                                takenOver = emptyList()
+                                takeoverNote = context.getString(R.string.vendor_restore_done, back.joinToString())
+                                takeoverBusy = false
+                            }
+                        }
+                    }
+                } else {
+                    Hint(stringResource(R.string.vendor_takeover_hint, vendor.joinToString()))
+                    Actions { Pill(stringResource(R.string.vendor_takeover)) { confirmTakeover = true } }
+                }
+                takeoverNote?.let { Hint(it) }
+            }
         }
         Card(stringResource(R.string.mcu_profiles)) {
             Hint(stringResource(R.string.mcu_profiles_hint))
@@ -222,6 +254,34 @@ fun McuScreen(actions: AppActions) {
                 if (selected != link.protocolId(profiles)) Pill(stringResource(R.string.mcu_apply), onClick = actions.restartLink)
             }
         }
+    }
+    if (confirmTakeover && current != null) {
+        CarAlertDialog(
+            onDismissRequest = { confirmTakeover = false },
+            title = { Text(stringResource(R.string.vendor_takeover)) },
+            text = { Text(stringResource(R.string.vendor_takeover_confirm, vendor.joinToString())) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmTakeover = false
+                    if (takeoverBusy) return@TextButton
+                    takeoverBusy = true
+                    scope.launch {
+                        val port =
+                            McuProfiles.protocolFor(current).serialFor(VendorTakeover::systemProperty).port
+                        val error = withContext(Dispatchers.IO) { VendorTakeover.takeOver(context, vendor, port) }
+                        takeoverBusy = false
+                        if (error == null) {
+                            takenOver = vendor
+                            takeoverNote = null
+                            actions.restartLink()
+                        } else {
+                            takeoverNote = context.getString(R.string.vendor_proof_failed, error)
+                        }
+                    }
+                }) { Text(stringResource(R.string.vendor_takeover)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmTakeover = false }) { Text(stringResource(android.R.string.cancel)) } },
+        )
     }
     confirmDelete?.let { id ->
         CarAlertDialog(

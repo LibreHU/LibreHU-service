@@ -116,6 +116,7 @@ object SystemSettings {
                 LibreHuService.Link.RUNNING -> R.string.link_running
                 LibreHuService.Link.NO_MCU -> R.string.link_no_mcu
                 LibreHuService.Link.BLOCKED_BY_IVI -> R.string.link_blocked
+                LibreHuService.Link.BLOCKED_BY_VENDOR -> R.string.link_blocked_vendor
                 LibreHuService.Link.STOPPED -> R.string.sys_settings_link_stopped
             },
         )
