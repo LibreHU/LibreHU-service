@@ -1,0 +1,17 @@
+{
+  "format": "librehu-unit-fingerprint",
+  "version": 1,
+  "props": {
+    "ro.board.platform": "ums9620",
+    "ro.product.board": "uis7870sc_2h10",
+    "ro.build.display.id": "TP1A.220624.014 release-keys",
+    "ro.build.version.release": "13"
+  },
+  "files": [
+    "/dev/ttyS2"
+  ],
+  "packages": [
+    "com.syu.ms"
+  ],
+  "sdk": 33
+}

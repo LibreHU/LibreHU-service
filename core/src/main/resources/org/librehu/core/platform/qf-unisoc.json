@@ -1,0 +1,38 @@
+{
+  "format": "librehu-platform-profile",
+  "version": 1,
+  "id": "qf-unisoc",
+  "name": "QF / Qianfeng (Unisoc UIS7862)",
+  "soc": "unisoc-uis7862",
+  "vendor": "qf",
+  "mcuProfile": "qf-uis7862",
+  "mcuMode": "NATIVE",
+  "priority": 50,
+  "level": "EXPERIMENTAL",
+  "match": {
+    "all": [],
+    "any": [
+      {
+        "pkg": "com.qf.framework"
+      },
+      {
+        "prop": "ro.qf.platform",
+        "matches": ".+"
+      }
+    ]
+  },
+  "capabilities": {
+    "sound.volume": "AVAILABLE",
+    "display.brightness": "AVAILABLE",
+    "camera.reverse": "AVAILABLE",
+    "mcu.link": "EXPERIMENTAL",
+    "vehicle.signals": "EXPERIMENTAL",
+    "keys.steering": "EXPERIMENTAL",
+    "keys.panel": "EXPERIMENTAL"
+  },
+  "notes": "Roco K706 and others. Port chosen by ro.qf.platform as QF's McuManagerService does (/dev/ttyS0, /dev/ttyS2 on 8581 / 7861, /dev/ttyHS3 on 6125, /dev/ttySPRD0 on 786212yk), FF FE FD frames, ACK of each MCU message. Replaces com.qf.framework, which must be disabled first.",
+  "sources": [
+    "QF_Framework.apk decompiled 02/12/2026",
+    "mason-coks/qf-headunit-notes (frames checked on a K706)"
+  ]
+}

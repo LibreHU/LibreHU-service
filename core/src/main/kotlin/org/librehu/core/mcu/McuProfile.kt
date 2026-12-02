@@ -442,7 +442,52 @@ object McuProfiles {
             vendorPackages = listOf("com.syu.ms"),
         )
 
-    val BUILT_IN = listOf(JANCAR_JAC_V1, KSW_PX6, QF_UIS7862, FYT_UIS7862, TS_JUNSUN)
+    /**
+     * XY Auto (XYGALA) units on Autochips AC8227L / AC8257 and Qualcomm SM4250, from the maker's firmwares analysed offline
+     * on 02/12/2026 (vault: PROTOCOLE-XY.md): the service `com.android.server.xy.NewkeypadMonitor` inside system_server
+     * and the MCU's own firmware (STM32F030 class, USART1 at 115200). Frames `5A A5 LEN D0 … Dn CHK` both ways, LEN = the
+     * data bytes + the checksum, CHK = (−sum of the data) & FF; D0 is the command. **Listen only**: no output, no
+     * command (the maker's service cannot be stopped without a ROM, and 43 / 46 / 44 / 79 would start an MCU update).
+     * The state message `12 st` gives the signals: st 1/2 headlights off/on, 3/4 ignition off/on, 5/6 handbrake
+     * released/applied, 7/8 reverse camera off/on (each pair told apart by one bit of st).
+     */
+    val XY_AUTO =
+        McuProfile(
+            id = "xy-auto",
+            name = "XY Auto (listen only)",
+            description =
+                "XY Auto units (AC8227L: /dev/ttyMT2; AC8257 / AC8259: /dev/ttyS2; SM4250: /dev/ttyHS1), 115200 baud, " +
+                    "5A A5 LEN data CHK frames. The maker's service lives in system_server: LibreHU only reads the port, " +
+                    "on request, and never writes to it.",
+            serial = SerialConfig("/dev/ttyS2", 115200),
+            frame =
+                FrameSpec(
+                    header = listOf(0x5A, 0xA5),
+                    lengthOffset = 2,
+                    lengthCounts = LengthCounts.CMD_DATA,
+                    lengthAdd = 1,
+                    cmdOffset = 3,
+                    checksum = ChecksumType.TWOS8,
+                    checksumFrom = 3,
+                    maxData = 200,
+                ),
+            inputs =
+                listOf(
+                    InputSpec(Signal.HEADLIGHT, XY_STATE, match = mapOf(0 to 1), byte = 0, mask = 0x02),
+                    InputSpec(Signal.HEADLIGHT, XY_STATE, match = mapOf(0 to 2), byte = 0, mask = 0x02),
+                    InputSpec(Signal.ACC, XY_STATE, match = mapOf(0 to 3), byte = 0, mask = 0x04),
+                    InputSpec(Signal.ACC, XY_STATE, match = mapOf(0 to 4), byte = 0, mask = 0x04),
+                    InputSpec(Signal.HANDBRAKE, XY_STATE, match = mapOf(0 to 5), byte = 0, mask = 0x02),
+                    InputSpec(Signal.HANDBRAKE, XY_STATE, match = mapOf(0 to 6), byte = 0, mask = 0x02),
+                    InputSpec(Signal.REVERSE, XY_STATE, match = mapOf(0 to 7), byte = 0, mask = 0x08),
+                    InputSpec(Signal.REVERSE, XY_STATE, match = mapOf(0 to 8), byte = 0, mask = 0x08),
+                ),
+        )
+
+    /** XY Auto: the MCU's state message (`12 st`). */
+    const val XY_STATE = 0x12
+
+    val BUILT_IN = listOf(JANCAR_JAC_V1, KSW_PX6, QF_UIS7862, FYT_UIS7862, TS_JUNSUN, XY_AUTO)
 
     /** Protocol to run for [profile]: the native one for Jancar, the generic engine otherwise. */
     fun protocolFor(profile: McuProfile): McuProtocol =

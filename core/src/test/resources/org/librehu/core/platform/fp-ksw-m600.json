@@ -1,0 +1,16 @@
+{
+  "format": "librehu-unit-fingerprint",
+  "version": 1,
+  "props": {
+    "ro.board.platform": "bengal",
+    "ro.product.board": "bengal",
+    "ro.build.display.id": "Ksw-T-M600_OS_v1.6.1",
+    "ro.build.version.release": "11"
+  },
+  "files": [
+    "/dev/ttyHS1"
+  ],
+  "packages": [],
+  "sdk": 30,
+  "socId": "444"
+}

@@ -1,0 +1,63 @@
+{
+  "format": "librehu-platform-profile",
+  "version": 1,
+  "id": "ksw-qualcomm",
+  "name": "KSW / Witstek (Qualcomm)",
+  "soc": "qualcomm",
+  "vendor": "ksw",
+  "mcuProfile": "ksw-px6",
+  "mcuMode": "NATIVE",
+  "serial": [
+    {
+      "port": "/dev/ttyHS1",
+      "bauds": [
+        115200
+      ]
+    },
+    {
+      "port": "/dev/ttyMSM1",
+      "bauds": [
+        115200
+      ]
+    },
+    {
+      "port": "/dev/ttyHSL1",
+      "bauds": [
+        115200
+      ]
+    }
+  ],
+  "priority": 50,
+  "level": "EXPERIMENTAL",
+  "match": {
+    "all": [
+      {
+        "prop": "ro.board.platform",
+        "matches": "bengal|msm8937|msm8953"
+      }
+    ],
+    "any": [
+      {
+        "pkg": "com.wits.pms"
+      },
+      {
+        "prop": "ro.build.display.id",
+        "matches": "(?i)(ksw|witstek)[-_].*"
+      }
+    ]
+  },
+  "capabilities": {
+    "sound.volume": "AVAILABLE",
+    "display.brightness": "AVAILABLE",
+    "camera.reverse": "AVAILABLE",
+    "mcu.link": "EXPERIMENTAL",
+    "vehicle.signals": "EXPERIMENTAL",
+    "can.box": "EXPERIMENTAL",
+    "clock.sync": "EXPERIMENTAL"
+  },
+  "notes": "M600 and others (Snapdragon): same F2 00 frames as the PX6; port /dev/ttyHS1 (M600, Android 11+), /dev/ttyMSM1 or /dev/ttyHSL1 (MSM8937): the first that exists.",
+  "sources": [
+    "kamilbrk/headunits (KSW M600: ro.board.platform=bengal, Ksw-T-M600_OS build ids)",
+    "KswCarProject/KswCenterService"
+  ]
+}

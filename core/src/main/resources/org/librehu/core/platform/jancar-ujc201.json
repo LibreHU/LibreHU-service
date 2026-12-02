@@ -1,0 +1,68 @@
+{
+  "format": "librehu-platform-profile",
+  "version": 1,
+  "id": "jancar-ujc201",
+  "name": "Jancar UJC201 (Autochips AC8257)",
+  "soc": "autochips-ac8257",
+  "vendor": "jancar",
+  "mcuProfile": "jancar-jac-v1",
+  "mcuMode": "NATIVE",
+  "priority": 100,
+  "level": "OFFICIAL",
+  "match": {
+    "all": [
+      {
+        "prop": "ro.board.platform",
+        "equals": "ac8257"
+      }
+    ],
+    "any": [
+      {
+        "file": "/sys/devices/virtual/mtk-adc-cali/mtk-adc-cali/jancar_board_id"
+      },
+      {
+        "pkg": "com.jancar.services"
+      },
+      {
+        "pkg": "com.jancar.settings"
+      },
+      {
+        "file": "/jancar/config/ivi-config.ini"
+      },
+      {
+        "prop": "ro.lineage.device",
+        "equals": "ac8257_demo"
+      }
+    ]
+  },
+  "capabilities": {
+    "mcu.link": "AVAILABLE",
+    "vehicle.signals": "AVAILABLE",
+    "sound.processor": "AVAILABLE",
+    "sound.volume": "AVAILABLE",
+    "display.brightness": "AVAILABLE",
+    "display.picture": "AVAILABLE",
+    "camera.reverse": "AVAILABLE",
+    "camera.fast_reverse": "AVAILABLE",
+    "video.input": "AVAILABLE",
+    "radio.tuner": "AVAILABLE",
+    "radio.antenna_power": "AVAILABLE",
+    "audio.amplifier": "AVAILABLE",
+    "keys.steering": "AVAILABLE",
+    "keys.panel": "AVAILABLE",
+    "keys.touch": "AVAILABLE",
+    "boot.logo": "AVAILABLE",
+    "power.quickboot": "AVAILABLE",
+    "power.standby_timer": "AVAILABLE",
+    "usb.hub_reset": "AVAILABLE",
+    "usb.mtp": "AVAILABLE",
+    "car.front_led": "AVAILABLE",
+    "can.box": "AVAILABLE",
+    "clock.sync": "AVAILABLE"
+  },
+  "notes": "Reference platform, tested on the unit at each version: MCU HK32C030 (JAC_V1, EE FA frames), boards A0_AN / A1 (BD37534, BU32107, AK7604). LibreHU's LineageOS declares it (ro.librehu.platform).",
+  "sources": [
+    "Unit of the project (vault: PLATEFORMES.md §3)",
+    "android_device_alps_ac8257_demo"
+  ]
+}

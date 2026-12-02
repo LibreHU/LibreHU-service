@@ -1,0 +1,27 @@
+{
+  "format": "librehu-unit-fingerprint",
+  "version": 1,
+  "props": {
+    "ro.board.platform": "ac8257",
+    "ro.product.model": "UJC201_64",
+    "ro.product.brand": "alps",
+    "ro.product.device": "ac8257_demo",
+    "ro.build.version.release": "9",
+    "ro.mediatek.platform": "AC8257"
+  },
+  "files": [
+    "/sys/devices/virtual/mtk-adc-cali/mtk-adc-cali/jancar_board_id",
+    "/dev/gpios_ioctl",
+    "/dev/mtz",
+    "/system/framework/autochips.jar",
+    "/jancar/config/ivi-config.ini",
+    "/dev/ttyS1"
+  ],
+  "packages": [
+    "com.jancar.services",
+    "com.jancar.settings",
+    "com.autochips.quickbootmanager"
+  ],
+  "sdk": 28,
+  "boardId": "A0_AN"
+}

@@ -1,0 +1,55 @@
+{
+  "format": "librehu-platform-profile",
+  "version": 1,
+  "id": "fyt-unisoc",
+  "name": "FYT / Joying (Unisoc UIS7862, UIS8581A, UIS7870)",
+  "soc": "unisoc",
+  "vendor": "fyt",
+  "mcuProfile": "fyt-uis7862",
+  "mcuMode": "NATIVE",
+  "serial": [
+    {
+      "port": "/dev/ttyS2",
+      "bauds": [
+        115200,
+        38400
+      ]
+    }
+  ],
+  "priority": 50,
+  "level": "EXPERIMENTAL",
+  "match": {
+    "all": [
+      {
+        "prop": "ro.board.platform",
+        "matches": "ums512|sp9863a|ums9620"
+      }
+    ],
+    "any": [
+      {
+        "pkg": "com.syu.ms"
+      },
+      {
+        "prop": "ro.lsec.platform",
+        "matches": ".+"
+      },
+      {
+        "prop": "ro.fyt.mcu_type",
+        "matches": ".+"
+      }
+    ]
+  },
+  "capabilities": {
+    "sound.volume": "AVAILABLE",
+    "display.brightness": "AVAILABLE",
+    "camera.reverse": "AVAILABLE",
+    "mcu.link": "EXPERIMENTAL",
+    "vehicle.signals": "EXPERIMENTAL",
+    "can.box": "EXPERIMENTAL"
+  },
+  "notes": "MCU on /dev/ttyS2 (read in bootwatcher / mcu_command of the 7862, 9863 and 7870 firmwares), 88 55 frames, 115200 or 38400 baud: ro.fyt.mcu_type, else told apart by listening. Also Mekede / DUDU 7870 (FYT firmware). Replaces com.syu.ms, which must be disabled first.",
+  "sources": [
+    "FYT 7862 L6315, 9863 and 7870 system images (androhunit.com), analysed offline 02/12/2026",
+    "com.syu.ms decompiled (PimpinPumpkin/fyt7862-mods, cssbruno/cabin)"
+  ]
+}

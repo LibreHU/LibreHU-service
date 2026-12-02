@@ -1,0 +1,19 @@
+{
+  "format": "librehu-unit-fingerprint",
+  "version": 1,
+  "props": {
+    "ro.board.platform": "ac8227l",
+    "ro.mediatek.platform": "AC8227L",
+    "ro.xy.mcu.version": "iap_pv1_9218033_0040",
+    "ro.xy.mcu.chip": "(X2)",
+    "ro.xy.system.version": "10.0.3",
+    "ro.xy.system.chip": "(X2)",
+    "ro.build.version.release": "8.1.0"
+  },
+  "files": [
+    "/dev/ttyMT2",
+    "/dev/mygpio"
+  ],
+  "packages": [],
+  "sdk": 27
+}

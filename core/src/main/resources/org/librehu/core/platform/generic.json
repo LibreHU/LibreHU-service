@@ -1,0 +1,24 @@
+{
+  "format": "librehu-platform-profile",
+  "version": 1,
+  "id": "generic",
+  "name": "Android head unit (generic)",
+  "soc": "any",
+  "vendor": "any",
+  "mcuProfile": null,
+  "mcuMode": "OFF",
+  "priority": 0,
+  "level": "GENERIC",
+  "match": {
+    "all": [],
+    "any": []
+  },
+  "capabilities": {
+    "sound.volume": "AVAILABLE",
+    "display.brightness": "AVAILABLE",
+    "camera.reverse": "AVAILABLE",
+    "can.box": "AVAILABLE"
+  },
+  "notes": "Unknown head unit: Android's own volume, brightness and USB camera, CAN box adapters. The MCU port is never opened.",
+  "sources": []
+}

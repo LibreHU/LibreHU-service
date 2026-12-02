@@ -1,0 +1,53 @@
+{
+  "format": "librehu-platform-profile",
+  "version": 1,
+  "id": "xy-ac8227l",
+  "name": "XY Auto (Autochips AC8227L)",
+  "soc": "autochips-ac8227l",
+  "vendor": "xy-auto",
+  "mcuProfile": "xy-auto",
+  "mcuMode": "LISTEN",
+  "serial": [
+    {
+      "port": "/dev/ttyMT2",
+      "bauds": [
+        115200
+      ]
+    }
+  ],
+  "priority": 50,
+  "level": "EXPERIMENTAL",
+  "match": {
+    "all": [
+      {
+        "prop": "ro.board.platform",
+        "equals": "ac8227l"
+      }
+    ],
+    "any": [
+      {
+        "prop": "ro.xy.mcu.chip",
+        "matches": ".+"
+      },
+      {
+        "prop": "ro.xy.system.version",
+        "matches": ".+"
+      },
+      {
+        "prop": "ro.xy.mcu.version",
+        "matches": ".+"
+      }
+    ]
+  },
+  "capabilities": {
+    "sound.volume": "AVAILABLE",
+    "display.brightness": "AVAILABLE",
+    "camera.reverse": "AVAILABLE",
+    "mcu.link": "NEEDS_SYSTEM"
+  },
+  "notes": "XY Auto MCU (STM32F030 class), 5A A5 LEN data CHK frames at 115200, decoded from the firmware. The maker's MCU service runs inside system_server (NewkeypadMonitor): it cannot be turned off without a ROM, so LibreHU only captures the port on request. Port /dev/ttyMT2 (static DevPath of the 9211A build).",
+  "sources": [
+    "XY Auto 9211A firmware (androhunit.com), mediatek-services.vdex read offline 02/12/2026",
+    "vault: PROTOCOLE-XY.md"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "format": "librehu-unit-fingerprint",
+  "version": 1,
+  "props": {
+    "ro.board.platform": "ac8257",
+    "ro.product.board": "ac8257_demo_1g_32",
+    "ro.product.vendor.model": "YT5760D",
+    "ro.product.vendor.device": "ac8257_demo_1g_32",
+    "ro.mediatek.platform": "AC8257",
+    "ro.xy.mcu.version": "iap_pv1_8257033_0007",
+    "ro.xy.mcu.chip": "(AC8259)",
+    "ro.xy.system.version": "1.73.9",
+    "ro.xy.system.chip": "(AC8259)"
+  },
+  "files": [
+    "/dev/ttyS2",
+    "/system/framework/autochips.jar"
+  ],
+  "packages": [],
+  "sdk": 28
+}

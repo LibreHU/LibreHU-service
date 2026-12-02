@@ -1,0 +1,53 @@
+{
+  "format": "librehu-platform-profile",
+  "version": 1,
+  "id": "xy-ac8257",
+  "name": "XY Auto (Autochips AC8257 / AC8259)",
+  "soc": "autochips-ac8257",
+  "vendor": "xy-auto",
+  "mcuProfile": "xy-auto",
+  "mcuMode": "LISTEN",
+  "serial": [
+    {
+      "port": "/dev/ttyS2",
+      "bauds": [
+        115200
+      ]
+    }
+  ],
+  "priority": 50,
+  "level": "EXPERIMENTAL",
+  "match": {
+    "all": [
+      {
+        "prop": "ro.board.platform",
+        "equals": "ac8257"
+      }
+    ],
+    "any": [
+      {
+        "prop": "ro.xy.mcu.chip",
+        "matches": ".+"
+      },
+      {
+        "prop": "ro.xy.system.version",
+        "matches": ".+"
+      },
+      {
+        "prop": "ro.xy.mcu.version",
+        "matches": ".+"
+      }
+    ]
+  },
+  "capabilities": {
+    "sound.volume": "AVAILABLE",
+    "display.brightness": "AVAILABLE",
+    "camera.reverse": "AVAILABLE",
+    "mcu.link": "NEEDS_SYSTEM"
+  },
+  "notes": "XY Auto MCU (STM32F030 class), 5A A5 LEN data CHK frames at 115200, decoded from the firmware. The maker's MCU service runs inside system_server (NewkeypadMonitor): it cannot be turned off without a ROM, so LibreHU only captures the port on request. Port /dev/ttyS2 (static DevPath of the YT7260B and YT5760D builds).",
+  "sources": [
+    "XY Auto YT7260B and YT5760D firmwares, mediatek-services.vdex read offline 02/12/2026",
+    "vault: PROTOCOLE-XY.md"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "format": "librehu-platform-profile",
+  "version": 1,
+  "id": "ts-junsun",
+  "name": "Junsun « TS » (Autochips AC8227L / AC8257)",
+  "soc": "autochips",
+  "vendor": "junsun",
+  "mcuProfile": "ts-junsun",
+  "mcuMode": "LISTEN",
+  "serial": [
+    {
+      "port": "/dev/ttyMT2",
+      "bauds": [
+        38400
+      ]
+    },
+    {
+      "port": "/dev/ttyMT0",
+      "bauds": [
+        38400
+      ]
+    }
+  ],
+  "priority": 50,
+  "level": "EXPERIMENTAL",
+  "match": {
+    "all": [
+      {
+        "prop": "ro.board.platform",
+        "matches": "ac8227l|ac8257"
+      }
+    ],
+    "any": [
+      {
+        "pkg": "com.ts.MainUI"
+      }
+    ]
+  },
+  "capabilities": {
+    "sound.volume": "AVAILABLE",
+    "display.brightness": "AVAILABLE",
+    "camera.reverse": "AVAILABLE",
+    "mcu.link": "BLOCKED_BY_VENDOR",
+    "can.box": "EXPERIMENTAL"
+  },
+  "notes": "23 CMD LEN data XOR frames on /dev/ttyMT2 at 38400 (/dev/ttyMT0 on an FF5000). The ignition and reverse bits of the MCU's state are not known: com.ts.MainUI keeps the port, LibreHU only captures on request.",
+  "sources": [
+    "iscle/MainUI (libts70xhw.so reimplementation)",
+    "ebjerk01/android-headunit-re"
+  ]
+}

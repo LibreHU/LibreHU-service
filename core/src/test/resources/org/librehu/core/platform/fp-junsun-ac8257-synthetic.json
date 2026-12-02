@@ -1,0 +1,15 @@
+{
+  "format": "librehu-unit-fingerprint",
+  "version": 1,
+  "props": {
+    "ro.board.platform": "ac8257",
+    "ro.product.model": "825X_Pro",
+    "ro.product.brand": "alps"
+  },
+  "files": [
+    "/system/framework/autochips.jar",
+    "/dev/ttyMT2"
+  ],
+  "packages": [],
+  "sdk": 28
+}

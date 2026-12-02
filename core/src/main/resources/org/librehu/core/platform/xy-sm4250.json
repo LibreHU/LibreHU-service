@@ -1,0 +1,53 @@
+{
+  "format": "librehu-platform-profile",
+  "version": 1,
+  "id": "xy-sm4250",
+  "name": "XY Auto (Qualcomm SM4250)",
+  "soc": "qualcomm-bengal",
+  "vendor": "xy-auto",
+  "mcuProfile": "xy-auto",
+  "mcuMode": "LISTEN",
+  "serial": [
+    {
+      "port": "/dev/ttyHS1",
+      "bauds": [
+        115200
+      ]
+    }
+  ],
+  "priority": 50,
+  "level": "EXPERIMENTAL",
+  "match": {
+    "all": [
+      {
+        "prop": "ro.board.platform",
+        "equals": "bengal"
+      }
+    ],
+    "any": [
+      {
+        "prop": "ro.xy.mcu.chip",
+        "matches": ".+"
+      },
+      {
+        "prop": "ro.xy.system.version",
+        "matches": ".+"
+      },
+      {
+        "prop": "ro.xy.mcu.version",
+        "matches": ".+"
+      }
+    ]
+  },
+  "capabilities": {
+    "sound.volume": "AVAILABLE",
+    "display.brightness": "AVAILABLE",
+    "camera.reverse": "AVAILABLE",
+    "mcu.link": "NEEDS_SYSTEM"
+  },
+  "notes": "XY Auto MCU (STM32F030 class), 5A A5 LEN data CHK frames at 115200, decoded from the firmware. The maker's MCU service runs inside system_server (NewkeypadMonitor): it cannot be turned off without a ROM, so LibreHU only captures the port on request. Port /dev/ttyHS1 (services.jar decompiled). The ro.xy.* properties were read on the Autochips builds only.",
+  "sources": [
+    "XY Auto SM4250 firmware, services.jar decompiled 02/12/2026",
+    "vault: PROTOCOLE-XY.md"
+  ]
+}

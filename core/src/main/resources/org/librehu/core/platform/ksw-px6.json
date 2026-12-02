@@ -1,0 +1,51 @@
+{
+  "format": "librehu-platform-profile",
+  "version": 1,
+  "id": "ksw-px6",
+  "name": "KSW / Witstek (Rockchip PX6)",
+  "soc": "rockchip-px6",
+  "vendor": "ksw",
+  "mcuProfile": "ksw-px6",
+  "mcuMode": "NATIVE",
+  "serial": [
+    {
+      "port": "/dev/ttyS3",
+      "bauds": [
+        115200
+      ]
+    }
+  ],
+  "priority": 50,
+  "level": "EXPERIMENTAL",
+  "match": {
+    "all": [
+      {
+        "prop": "ro.board.platform",
+        "equals": "rk3399"
+      }
+    ],
+    "any": [
+      {
+        "pkg": "com.wits.pms"
+      },
+      {
+        "prop": "ro.build.display.id",
+        "matches": "(?i)(ksw|witstek)[-_].*"
+      }
+    ]
+  },
+  "capabilities": {
+    "sound.volume": "AVAILABLE",
+    "display.brightness": "AVAILABLE",
+    "camera.reverse": "AVAILABLE",
+    "mcu.link": "EXPERIMENTAL",
+    "vehicle.signals": "EXPERIMENTAL",
+    "can.box": "EXPERIMENTAL",
+    "clock.sync": "EXPERIMENTAL"
+  },
+  "notes": "Android screens in front of the car's own system (BMW, Mercedes-Benz…): F2 00 frames on /dev/ttyS3 at 115200 (KSW API v2.12). Replaces com.wits.pms, which must be disabled first.",
+  "sources": [
+    "VincentZ4, KSW API – Commands v2.12",
+    "KswCarProject/KswCenterService, McuCommunicator"
+  ]
+}

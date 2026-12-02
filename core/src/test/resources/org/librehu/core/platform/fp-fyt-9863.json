@@ -1,0 +1,17 @@
+{
+  "format": "librehu-unit-fingerprint",
+  "version": 1,
+  "props": {
+    "ro.board.platform": "sp9863a",
+    "ro.product.board": "uis8581a2h10",
+    "ro.product.vendor.model": "uis8581a2h10_Automotive",
+    "ro.build.version.release": "10"
+  },
+  "files": [
+    "/dev/ttyS2"
+  ],
+  "packages": [
+    "com.syu.ms"
+  ],
+  "sdk": 29
+}
