@@ -84,6 +84,8 @@ class FytProtocol(
     override fun serialFor(prop: (String) -> String?): SerialConfig =
         prop("ro.fyt.mcu_type")?.trim()?.ifEmpty { null }?.let { serial.copy(baud = if (it == "1") 115200 else 38400) } ?: serial
 
+    override fun serialDecided(prop: (String) -> String?): Boolean = !prop("ro.fyt.mcu_type")?.trim().isNullOrEmpty()
+
     private fun soc(value: Int) = McuFrame.of(MAIN, SOC, value)
 
     companion object {

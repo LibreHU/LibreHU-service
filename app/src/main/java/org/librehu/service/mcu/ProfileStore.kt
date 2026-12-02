@@ -26,15 +26,22 @@ class ProfileStore private constructor(
     private val _profiles = MutableStateFlow(load())
     val profiles: StateFlow<List<McuProfile>> = _profiles.asStateFlow()
 
-    private val _selected = MutableStateFlow(prefs.getString(KEY_SELECTED, null) ?: McuProfiles.JANCAR_JAC_V1.id)
-    val selected: StateFlow<String> = _selected.asStateFlow()
+    /** The profile the user picked on the MCU page; null = automatic (the platform's, see PlatformStore). */
+    private val _selected = MutableStateFlow(prefs.getString(KEY_SELECTED, null))
+    val selected: StateFlow<String?> = _selected.asStateFlow()
 
     fun isBuiltIn(id: String) = McuProfiles.BUILT_IN.any { it.id == id }
 
-    /** Selected profile, falling back to Jancar when its file disappeared. */
-    fun current(): McuProfile = _profiles.value.firstOrNull { it.id == _selected.value } ?: McuProfiles.JANCAR_JAC_V1
+    fun byId(id: String): McuProfile? = _profiles.value.firstOrNull { it.id == id }
 
-    fun select(id: String) {
+    /**
+     * Profile to run: the user's pick (if its file still exists), else [platformMcuId] (the platform's or the ROM's),
+     * else none: an unknown head unit never gets frames.
+     */
+    fun resolve(platformMcuId: String?): McuProfile? = _selected.value?.let(::byId) ?: platformMcuId?.let(::byId)
+
+    /** null = back to automatic. */
+    fun select(id: String?) {
         prefs.edit().putString(KEY_SELECTED, id).apply()
         _selected.value = id
     }
@@ -64,7 +71,7 @@ class ProfileStore private constructor(
     fun delete(id: String) {
         if (isBuiltIn(id)) return
         File(dir, "$id.json").delete()
-        if (_selected.value == id) select(McuProfiles.JANCAR_JAC_V1.id)
+        if (_selected.value == id) select(null)
         _profiles.value = load()
     }
 

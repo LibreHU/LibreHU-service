@@ -334,3 +334,39 @@ class CapabilityReportTest {
         assertEquals("generic", PlatformInfo.platformInfo(PlatformMatch.Fallback("x"), f)["kind"])
     }
 }
+
+class McuPortsTest {
+    private fun platform(id: String) = PlatformProfiles.BUILT_IN.first { it.id == id }
+
+    private val fyt = org.librehu.core.mcu.FytProtocol()
+
+    @Test
+    fun fytWithoutMcuTypeListensAtBothSpeeds() {
+        val c = McuPorts.choose(platform("fyt-unisoc"), fyt, { null }, { it == "/dev/ttyS2" })
+        assertEquals(PortChoice("/dev/ttyS2", listOf(38400, 115200)), c)
+        assertTrue(c.needsProbe)
+    }
+
+    @Test
+    fun fytMcuTypeDecidesTheSpeed() {
+        val c = McuPorts.choose(platform("fyt-unisoc"), fyt, { if (it == "ro.fyt.mcu_type") "1" else null }, { true })
+        assertEquals(PortChoice("/dev/ttyS2", listOf(115200)), c)
+    }
+
+    @Test
+    fun firstExistingCandidatePortIsTaken() {
+        val ksw = org.librehu.core.mcu.McuProfiles.protocolFor(org.librehu.core.mcu.McuProfiles.KSW_PX6)
+        assertEquals("/dev/ttyMSM1", McuPorts.choose(platform("ksw-qualcomm"), ksw, { null }, { it == "/dev/ttyMSM1" }).port)
+        assertEquals("/dev/ttyHS1", McuPorts.choose(platform("ksw-qualcomm"), ksw, { null }, { false }).port)
+    }
+
+    @Test
+    fun withoutCandidatesTheProtocolChooses() {
+        val qf = org.librehu.core.mcu.QfProtocol()
+        assertEquals(PortChoice("/dev/ttyS2", listOf(115200)), McuPorts.choose(platform("qf-unisoc"), qf, { if (it == "ro.qf.platform") "8581" else null }, { true }))
+        val jac = org.librehu.core.mcu.JacProtocol
+        val c = McuPorts.choose(platform("jancar-ujc201"), jac, { null }, { true })
+        assertEquals(jac.serial.port, c.port)
+        assertFalse(c.needsProbe)
+    }
+}

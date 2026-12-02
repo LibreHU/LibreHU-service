@@ -150,4 +150,15 @@ interface ILibreHuService {
     Bundle getAudioAdvanced();
     /** Changes the keys present in the Bundle (same keys as getAudioAdvanced, "supported" ignored). */
     void setAudioAdvanced(in Bundle values);
+
+    // --- API 11 ---
+    /**
+     * The head unit's platform (docs/platforms.md): "id", "name", "soc" (profile's soc id), "socName" (SoC read on the
+     * unit), "vendor", "level" (OFFICIAL / COMMUNITY / EXPERIMENTAL / GENERIC), "kind" (detected / rom / manual /
+     * generic), "alternatives" (String[]), "source" (ROM declaration source, or why generic), "mcuProfile", "mcuMode"
+     * (NATIVE / LISTEN / OFF), "fingerprintHash".
+     */
+    Bundle getPlatformInfo();
+    /** One entry per capability key (mcu.link, sound.processor…): "SUPPORT" or "SUPPORT:reason". */
+    Bundle getCapabilities();
 }

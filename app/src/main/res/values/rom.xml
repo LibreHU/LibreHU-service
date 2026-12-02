@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Head unit platform declared by the ROM through a runtime resource overlay (RRO) on this app: a platform profile
+         id such as jancar-ujc201 (docs/platforms.md, "ROM declaration"). Empty = not declared. Not translated: an id. -->
+    <string name="librehu_rom_platform" translatable="false"></string>
+    <!-- MCU profile declared by the ROM, when it differs from the platform's (empty = the platform's). -->
+    <string name="librehu_rom_mcu" translatable="false"></string>
+</resources>

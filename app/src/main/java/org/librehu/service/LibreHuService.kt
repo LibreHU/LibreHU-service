@@ -1,5 +1,6 @@
 package org.librehu.service
 
+import org.librehu.core.platform.Capability
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -70,7 +71,8 @@ import java.util.concurrent.ScheduledExecutorService
  * the app (for tests).
  */
 class LibreHuService : Service() {
-    enum class Link { STOPPED, BLOCKED_BY_IVI, NO_MCU, RUNNING, BLOCKED_BY_VENDOR }
+    /** New states only at the end (their names go to the API and the bridge). */
+    enum class Link { STOPPED, BLOCKED_BY_IVI, NO_MCU, RUNNING, BLOCKED_BY_VENDOR, NO_PLATFORM, LISTEN_ONLY }
 
     private val callbacks = RemoteCallbackList<ILibreHuCallback>()
     private var executor: ScheduledExecutorService? = null
@@ -96,6 +98,9 @@ class LibreHuService : Service() {
     private var soundProcessor: org.librehu.core.audio.SoundProcessor? = null
     private var jancar = false
     private var protocol: McuProtocol? = null
+
+    /** The head unit's platform (detected, declared by the ROM or chosen): what may start here. */
+    private val platform by lazy { org.librehu.service.platform.PlatformStore.get(this) }
 
     /** Android dark mode and screen brightness following the headlights. */
     private lateinit var display: DisplayController
@@ -228,6 +233,8 @@ class LibreHuService : Service() {
         Thread({
             RootShell.waitAvailable()
             TouchPanel.get(this).applySaved()
+            // Root known for real now: the capabilities that need it (boot logo, quick boot…) say so in the report.
+            platform.refreshRights()
         }, "touch-calibration").start()
         // Host name of the car (not kept by Android across reboots), as root.
         Thread({
@@ -241,14 +248,19 @@ class LibreHuService : Service() {
             Thread.sleep(IP_PROFILE_START_DELAY_MS)
             applyIpProfiles(this)
         }, "ip-profiles").start()
+        // Functions of a given head unit start only where its platform has them (a generic unit keeps Android's own).
         // MTP with a computer: off by default (taken out of the USB functions), else its server started at each connection
-        org.librehu.service.atc.MtpMode.start(this)
+        if (platform.available(Capability.MTP)) org.librehu.service.atc.MtpMode.start(this)
         // The ARM2 fast reverse hands the display over to Android (what hd2cam does): else hardware video is green.
-        org.librehu.service.atc.Arm2Handover
-            .check(this, { lastState.reverse }, ::log)
+        if (platform.available(Capability.FAST_REVERSE)) {
+            org.librehu.service.atc.Arm2Handover
+                .check(this, { lastState.reverse }, ::log)
+        }
         // Picture of the panel chosen in Display (MediaTek's picture engine), as Jancar's TFT display app kept it.
-        org.librehu.service.display.PanelPicture
-            .restoreLater(this, ::log)
+        if (platform.available(Capability.PICTURE)) {
+            org.librehu.service.display.PanelPicture
+                .restoreLater(this, ::log)
+        }
         org.librehu.service.power.Standby.get(this).apply {
             sleepTimer = { units -> unit?.setSleepTimer(units) }
             handshake = { unit?.wake() }
@@ -388,11 +400,37 @@ class LibreHuService : Service() {
     }
 
     private fun startHardware() {
-        if (isIviServicesEnabled(this) && !prefs(this).getBoolean(PREF_FORCE, false)) {
+        val mcuCap = org.librehu.core.platform.Capability.MCU_LINK
+        val forced = prefs(this).getBoolean(PREF_FORCE, false)
+        if (isIviServicesEnabled(this) && !forced) {
+            platform.setRuntime(mcuCap, org.librehu.core.platform.CapabilityStatus(org.librehu.core.platform.Support.BLOCKED_BY_VENDOR, "com.jancar.services is enabled"))
             setLink(Link.BLOCKED_BY_IVI, "com.jancar.services is enabled")
             return
         }
-        val profile = ProfileStore.get(this).current()
+        platform.setRuntime(mcuCap, null)
+        val match = platform.match.value
+        // The MCU profile: the user's pick on the MCU page, else the platform's (or the ROM's). An unknown head unit
+        // has none and never gets a frame; an experimental one waits for the user's confirmation (Platform page).
+        val picked = ProfileStore.get(this).selected.value != null
+        val profile = platform.mcuProfile()
+        val caps = platform.capabilities.value
+        val support = caps[mcuCap]?.support ?: org.librehu.core.platform.Support.ABSENT
+        val allowed =
+            profile != null &&
+                (
+                    org.librehu.service.platform.Gates.canStart(mcuCap, caps, platform.mcuConfirmed() || picked) ||
+                        (picked && support == org.librehu.core.platform.Support.ABSENT)
+                )
+        if (profile == null || !allowed) {
+            val why =
+                when {
+                    match.profile.mcuMode == org.librehu.core.platform.McuMode.LISTEN -> "${match.profile.id}: MCU listen only"
+                    profile == null -> "${match.profile.id}: no MCU profile"
+                    else -> "${match.profile.id}: MCU link ${support.name.lowercase()} ${caps[mcuCap]?.reason.orEmpty()}".trim()
+                }
+            setLink(if (match.profile.mcuMode == org.librehu.core.platform.McuMode.LISTEN) Link.LISTEN_ONLY else Link.NO_PLATFORM, why)
+            return
+        }
         protocolName = profile.name
         // Other head units: the maker's service (com.qf.framework, com.syu.ms…) holds the port until the user asks
         // LibreHU to replace it (MCU tab); a takeover whose MCU never answers is given back (TakeoverGuard).
@@ -404,16 +442,25 @@ class LibreHuService : Service() {
             return
         }
         val vendorOn = org.librehu.service.mcu.VendorTakeover.enabledPackages(this, profile.vendorPackages)
-        if (vendorOn.isNotEmpty() && !prefs(this).getBoolean(PREF_FORCE, false)) {
+        if (vendorOn.isNotEmpty() && !forced) {
+            platform.setRuntime(mcuCap, org.librehu.core.platform.CapabilityStatus(org.librehu.core.platform.Support.BLOCKED_BY_VENDOR, vendorOn.joinToString()))
             setLink(Link.BLOCKED_BY_VENDOR, vendorOn.joinToString())
             return
         }
         val protocol = McuProfiles.protocolFor(profile)
         jancar = protocol === JacProtocol
         this.protocol = protocol
-        // QF and FYT pick the port (and FYT the speed) by platform, from the unit's system properties.
+        // Port and speed: the platform's candidates (first port that exists), else the protocol's own choice by
+        // platform properties (QF, FYT); Jancar keeps its profile's port. Several possible speeds (FYT without
+        // ro.fyt.mcu_type): listened to one after the other, nothing written, before the link starts.
         val serial =
-            if (protocol === JacProtocol) profile.serial else protocol.serialFor(org.librehu.service.mcu.VendorTakeover::systemProperty)
+            if (protocol === JacProtocol || match.profile.serial.isEmpty()) {
+                if (protocol === JacProtocol) profile.serial else protocol.serialFor(org.librehu.service.mcu.VendorTakeover::systemProperty)
+            } else {
+                val choice =
+                    org.librehu.core.platform.McuPorts.choose(match.profile, protocol, org.librehu.service.mcu.VendorTakeover::systemProperty) { java.io.File(it).exists() }
+                if (choice.needsProbe) org.librehu.service.platform.BaudProbe.probe(choice, protocol, ::log) else choice.config()
+            }
         if (serial != profile.serial) log("MCU port for this platform: ${serial.port} @ ${serial.baud}")
         val channel =
             try {
@@ -769,10 +816,14 @@ class LibreHuService : Service() {
                     log("Screen on after ${(suspended - suspendedSince) / 1000} s suspended: sound processor set up again")
                     unit?.reinitAudio()
                     // The ARM2 may run again for a fast reverse at waking: hand it over again if so.
-                    org.librehu.service.atc.Arm2Handover
-                        .check(context, { lastState.reverse }, ::log)
-                    org.librehu.service.display.PanelPicture
-                        .restoreLater(context, ::log)
+                    if (platform.available(Capability.FAST_REVERSE)) {
+                        org.librehu.service.atc.Arm2Handover
+                            .check(context, { lastState.reverse }, ::log)
+                    }
+                    if (platform.available(Capability.PICTURE)) {
+                        org.librehu.service.display.PanelPicture
+                            .restoreLater(context, ::log)
+                    }
                 }
                 suspendedSince = suspended
                 // Ignition back on: the Clio 3 remote's phantom press at that moment is ignored
@@ -1014,6 +1065,24 @@ class LibreHuService : Service() {
                         bu = if (b.containsKey("bu32107")) org.librehu.core.audio.Bu32107Settings.decode(b.getString("bu32107")) else s.bu,
                         ak = if (b.containsKey("ak7604")) org.librehu.core.audio.Ak7604Settings.decode(b.getString("ak7604")) else s.ak,
                     )
+                }
+            }
+
+            override fun getPlatformInfo(): Bundle {
+                return Bundle().apply {
+                    for ((k, v) in org.librehu.core.platform.PlatformInfo.platformInfo(platform.match.value, platform.fingerprint)) {
+                        when (v) {
+                            is String -> putString(k, v)
+                            is Array<*> -> putStringArray(k, v.map { it.toString() }.toTypedArray())
+                            else -> putString(k, v.toString())
+                        }
+                    }
+                }
+            }
+
+            override fun getCapabilities(): Bundle {
+                return Bundle().apply {
+                    org.librehu.core.platform.PlatformInfo.capabilityMap(platform.capabilities.value).forEach { (k, v) -> putString(k, v) }
                 }
             }
 

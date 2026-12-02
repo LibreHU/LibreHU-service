@@ -1,5 +1,7 @@
 package org.librehu.service.power
 
+import org.librehu.core.platform.Capability
+import org.librehu.service.platform.PlatformStore
 import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
@@ -338,7 +340,9 @@ class Standby private constructor(
             }
             runCatching { ProcessBuilder("sync").start().waitFor() }
             // QuickBoot stops every app at the screen off: the guard starts this service again (see QuickBootGuard).
-            if (s.mode == StandbyMode.SLEEP) {
+            if (s.mode == StandbyMode.SLEEP && !PlatformStore.get(app).has(Capability.QUICK_BOOT)) {
+                note("No QuickBoot on this head unit: no guard (${since()})")
+            } else if (s.mode == StandbyMode.SLEEP) {
                 if (dropped("QuickBoot guard")) return@Thread
                 note(if (QuickBootGuard.start(app)) "QuickBoot guard on (${since()})" else "QuickBoot guard FAILED (no root): no PC_READY after the wake up")
                 if (ignitionBack()) {

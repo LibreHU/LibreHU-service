@@ -118,6 +118,12 @@ interface McuProtocol {
      */
     fun serialFor(prop: (String) -> String?): SerialConfig = serial
 
+    /**
+     * True when [serialFor]'s speed comes from the unit's own properties (FYT: `ro.fyt.mcu_type`): no need to tell it
+     * apart by listening then.
+     */
+    fun serialDecided(prop: (String) -> String?): Boolean = false
+
     /** The MCU sets the volume and the mute itself (QF): [volume] and [mute] follow the user's settings. */
     val audioOnMcu: Boolean get() = false
 

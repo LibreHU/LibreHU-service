@@ -444,7 +444,14 @@ class BridgeServer private constructor(
                         .put("bridge", BRIDGE_LEVEL)
                         .put("features", JSONArray(FEATURES))
                         .put("root", RootShell.isAvailable())
-                        .put("rootFiles", _rootFiles.value),
+                        .put("rootFiles", _rootFiles.value)
+                        // The head unit's platform (id of its profile, how it was chosen): the phone app adapts its pages.
+                        .put(
+                            "platform",
+                            org.librehu.service.platform.PlatformStore.get(app).match.value.let { m ->
+                                JSONObject().put("id", m.profile.id).put("level", m.profile.level.name.lowercase()).put("kind", org.librehu.core.platform.PlatformInfo.kind(m))
+                            },
+                        ),
                 )
             "pages" -> json(JSONArray(pageList().map { (pkg, o) -> JSONObject().put("id", key(pkg, o.getString("id"))).put("title", o.optString("title")).put("icon", o.optString("icon")) }))
             "page" -> {

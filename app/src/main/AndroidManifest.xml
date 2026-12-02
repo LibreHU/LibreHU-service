@@ -109,6 +109,13 @@
         <package android:name="com.shilapi.xcertplay" />
         <package android:name="com.jancar.services" />
         <package android:name="com.jancar.btservice" />
+        <!-- Head unit platforms (platform/AndroidFingerprint, core Fingerprints.PACKAGES). -->
+        <package android:name="com.jancar.settings" />
+        <package android:name="com.autochips.quickbootmanager" />
+        <package android:name="com.syu.ms" />
+        <package android:name="com.qf.framework" />
+        <package android:name="com.wits.pms" />
+        <package android:name="com.ts.MainUI" />
         <package android:name="com.android.bluetooth" />
         <!-- Root managers (root/RootShell). -->
         <package android:name="com.rifsxd.ksunext" />
