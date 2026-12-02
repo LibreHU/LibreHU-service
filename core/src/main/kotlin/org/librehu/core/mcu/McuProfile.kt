@@ -32,6 +32,15 @@ data class FrameSpec(
     val checksumFrom: Int = 0,
     val checksumAdjust: Int = 0,
     val maxData: Int = 255,
+    /**
+     * Header the head unit writes, when the MCU's differs (QF: `FF FE FD` from the MCU, `FF FD FE` to it); same size as
+     * [header], which is the one looked for in what the MCU sends. Null = the same both ways.
+     */
+    val txHeader: List<Int>? = null,
+    /** Constant bytes between the header and the data, offset → value, written but not checked (QF: frame type 01 at 4). */
+    val fixed: Map<Int, Int> = emptyMap(),
+    /** Bytes after the checksum (QF: `FF`), written and checked. */
+    val trailer: List<Int> = emptyList(),
 )
 
 data class AckSpec(
@@ -281,7 +290,75 @@ object McuProfiles {
                 ),
         )
 
-    val BUILT_IN = listOf(JANCAR_JAC_V1, KSW_PX6)
+    /**
+     * QF (Qianfeng) units on Unisoc UIS7862 (Roco K706 and others), from the notes of mason-coks/qf-headunit-notes
+     * (decompiled QF_Framework.apk, frames checked on a K706: battery voltage and a Hiworld CAN box request). Experimental:
+     * the payloads of the switch signals (ACC, lights, handbrake, reverse) are not documented, a non-zero first byte is
+     * taken as on. On the stock ROM `com.qf.framework` holds the port (use its `mcu_service` binder there).
+     */
+    val QF_UIS7862 =
+        McuProfile(
+            id = "qf-uis7862",
+            name = "QF UIS7862 (experimental)",
+            description =
+                "QF / Qianfeng units (Roco K706, Unisoc UIS7862): /dev/ttyS0 at 115200, FF FE FD frames from the MCU, FF FD FE " +
+                    "to it, XOR checksum and an FF end byte. The stock ROM's com.qf.framework holds the port. Never send 17, 18, " +
+                    "48 or 51 (power off, recovery, MCU update). Not tried on a head unit by LibreHU.",
+            serial = SerialConfig("/dev/ttyS0", 115200),
+            frame =
+                FrameSpec(
+                    header = listOf(0xFF, 0xFE, 0xFD),
+                    txHeader = listOf(0xFF, 0xFD, 0xFE),
+                    lengthOffset = 3,
+                    lengthCounts = LengthCounts.CMD_DATA,
+                    lengthAdd = 1,
+                    cmdOffset = 5,
+                    fixed = mapOf(4 to 0x01),
+                    checksum = ChecksumType.XOR8,
+                    checksumFrom = 4,
+                    trailer = listOf(0xFF),
+                ),
+            inputs =
+                listOf(
+                    InputSpec(Signal.HEADLIGHT, 0x22),
+                    InputSpec(Signal.HANDBRAKE, 0x23),
+                    InputSpec(Signal.ACC, 0x24),
+                    InputSpec(Signal.VERSION, 0x25),
+                    InputSpec(Signal.REVERSE, 0x28),
+                    InputSpec(Signal.CAN, 0x41),
+                ),
+            outputs = mapOf("can" to "40 {data}"),
+        )
+
+    /**
+     * Junsun « TS » firmware (`com.ts.MainUI`) on Autochips AC8227L and AC8257 units (also sold as Tmotec, Alps,
+     * Radical…), from ebjerk01/android-headunit-re (libts50xhw.so, `com.yyw.ts70xhw.Mcu`): `23 CMD LEN data XOR`, the XOR
+     * over CMD, LEN and the data; CMD 43 = a CAN box frame. Experimental: only the head unit's side of the framing is
+     * documented, the MCU's commands and the speed of /dev/ttyMT0 are not.
+     */
+    val TS_JUNSUN =
+        McuProfile(
+            id = "ts-junsun",
+            name = "Junsun TS (experimental)",
+            description =
+                "Junsun « TS » firmware (com.ts.MainUI) on AC8227L / AC8257: /dev/ttyMT0 (DSP on /dev/ttyMT3, 8A A8 frames), " +
+                    "23 CMD LEN data XOR frames, CMD 43 = CAN box. Speed and the MCU's commands unknown: check in the MCU tab " +
+                    "before using. Not tried on a head unit by LibreHU.",
+            serial = SerialConfig("/dev/ttyMT0", 115200),
+            frame =
+                FrameSpec(
+                    header = listOf(0x23),
+                    lengthOffset = 2,
+                    lengthCounts = LengthCounts.DATA,
+                    cmdOffset = 1,
+                    checksum = ChecksumType.XOR8,
+                    checksumFrom = 1,
+                    maxData = 0x50,
+                ),
+            outputs = mapOf("can" to "43 {data}"),
+        )
+
+    val BUILT_IN = listOf(JANCAR_JAC_V1, KSW_PX6, QF_UIS7862, TS_JUNSUN)
 
     /** Protocol to run for [profile]: the native one for Jancar, the generic engine otherwise. */
     fun protocolFor(profile: McuProfile): McuProtocol = if (profile.id == JacProtocol.id) JacProtocol else ProfileProtocol(profile)
@@ -324,6 +401,11 @@ object McuProfiles {
                         put("checksumFrom", p.frame.checksumFrom)
                         put("checksumAdjust", p.frame.checksumAdjust)
                         put("maxData", p.frame.maxData)
+                        p.frame.txHeader?.let { put("txHeader", hex(it)) }
+                        if (p.frame.fixed.isNotEmpty()) {
+                            put("fixed", buildJsonObject { p.frame.fixed.toSortedMap().forEach { (k, v) -> put(k.toString(), hex(v)) } })
+                        }
+                        if (p.frame.trailer.isNotEmpty()) put("trailer", hex(p.frame.trailer))
                     },
                 )
                 p.ack?.let { a ->
@@ -406,6 +488,18 @@ object McuProfiles {
                 checksumFrom = f.int("checksumFrom") ?: 0,
                 checksumAdjust = f.int("checksumAdjust") ?: 0,
                 maxData = f.int("maxData") ?: 255,
+                txHeader = f.str("txHeader")?.let { parseHex(it) },
+                fixed =
+                    f
+                        .obj("fixed")
+                        ?.entries
+                        ?.associate { (k, v) ->
+                            val at = k.toIntOrNull() ?: throw ProfileException("frame.fixed: offset \"$k\" is not a number")
+                            val bytes = parseHex(v.jsonPrimitive.content)
+                            if (bytes.size != 1) throw ProfileException("frame.fixed.$k: one byte")
+                            at to bytes[0]
+                        }.orEmpty(),
+                trailer = f.str("trailer")?.let { parseHex(it) }.orEmpty(),
             )
         validate(frame)
         val ack =
@@ -531,6 +625,14 @@ object McuProfiles {
         }
         if (f.lengthOffset == f.cmdOffset) throw ProfileException("Length and command at the same offset")
         if (f.maxData !in 1..1024) throw ProfileException("frame.maxData out of 1..1024")
+        if (f.txHeader != null && f.txHeader.size != f.header.size) throw ProfileException("frame.txHeader: same size as frame.header")
+        val prefix = maxOf(f.lengthOffset, f.cmdOffset) + 1
+        for (at in f.fixed.keys) {
+            if (at < f.header.size || at >= prefix || at == f.lengthOffset || at == f.cmdOffset) {
+                throw ProfileException("frame.fixed: offset $at must be between the header and the data, not the length or the command")
+            }
+        }
+        if (f.trailer.size > 4) throw ProfileException("frame.trailer: 4 bytes at most")
     }
 
     /** `"EE FA"`, `"eefa"`, `"0xEE 0xFA"` → bytes. */
@@ -610,15 +712,24 @@ class ProfileProtocol(
     /** Fixed bytes before the data: header, length and command. */
     private val prefix = maxOf(f.lengthOffset, f.cmdOffset) + 1
 
+    /** Checksum byte count (0 or 1). */
+    private val cs = if (f.checksum == ChecksumType.NONE) 0 else 1
+
+    /** Bytes after the checksum. */
+    private val tail = f.trailer.size
+
     override fun encode(frame: McuFrame): ByteArray {
         require(frame.data.size <= f.maxData) { "MCU frame data too long: ${frame.data.size}" }
-        val total = prefix + frame.data.size + if (f.checksum == ChecksumType.NONE) 0 else 1
+        val total = prefix + frame.data.size + cs + tail
         val out = ByteArray(total)
-        f.header.forEachIndexed { i, b -> out[i] = b.toByte() }
+        (f.txHeader ?: f.header).forEachIndexed { i, b -> out[i] = b.toByte() }
+        f.fixed.forEach { (at, b) -> out[at] = b.toByte() }
         out[f.lengthOffset] = (lengthValue(frame.data.size, total) + f.lengthAdd).toByte()
         out[f.cmdOffset] = frame.cmd.toByte()
         frame.data.copyInto(out, prefix)
-        if (f.checksum != ChecksumType.NONE) out[total - 1] = checksum(out, total - 1).toByte()
+        val csAt = total - tail - 1
+        if (cs == 1) out[csAt] = checksum(out, csAt).toByte()
+        f.trailer.forEachIndexed { i, b -> out[total - tail + i] = b.toByte() }
         return out
     }
 
@@ -636,15 +747,14 @@ class ProfileProtocol(
     /** Total frame size announced by length byte [len], or -1 when impossible. */
     internal fun totalFromLength(len: Int): Int {
         val v = len - f.lengthAdd
-        val cs = if (f.checksum == ChecksumType.NONE) 0 else 1
         val total =
             when (f.lengthCounts) {
-                LengthCounts.DATA -> prefix + v + cs
-                LengthCounts.CMD_DATA -> prefix + v - 1 + cs
+                LengthCounts.DATA -> prefix + v + cs + tail
+                LengthCounts.CMD_DATA -> prefix + v - 1 + cs + tail
                 LengthCounts.FRAME -> v
                 LengthCounts.AFTER_LENGTH -> v + f.lengthOffset + 1
             }
-        val data = total - prefix - cs
+        val data = total - prefix - cs - tail
         return if (data < 0 || data > f.maxData) -1 else total
     }
 
@@ -670,7 +780,7 @@ class ProfileProtocol(
     private inner class Parser(
         private val onFrame: (McuFrame) -> Unit,
     ) : FrameParser {
-        private val buf = ByteArray(prefix + f.maxData + 1)
+        private val buf = ByteArray(prefix + f.maxData + 1 + tail)
         private var pos = 0
         private var expected = -1
 
@@ -714,9 +824,10 @@ class ProfileProtocol(
 
         private fun complete() {
             val len = pos
-            val ok = f.checksum == ChecksumType.NONE || (buf[len - 1].toInt() and 0xFF) == checksum(buf, len - 1)
+            val dataEnd = len - tail - cs
+            val trailerOk = f.trailer.indices.all { (buf[len - tail + it].toInt() and 0xFF) == f.trailer[it] }
+            val ok = trailerOk && (cs == 0 || (buf[dataEnd].toInt() and 0xFF) == checksum(buf, dataEnd))
             if (ok) {
-                val dataEnd = if (f.checksum == ChecksumType.NONE) len else len - 1
                 onFrame(McuFrame(buf[f.cmdOffset].toInt() and 0xFF, buf.copyOfRange(prefix, dataEnd)))
                 reset()
             } else {
