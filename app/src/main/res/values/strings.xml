@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LibreHU service</string>
+    <string name="app_name">LibreHU Service Beta</string>
     <string name="notif_channel">Head unit service</string>
     <string name="notif_text">MCU, audio processor and vehicle inputs</string>
     <string name="permission_label">control the head unit</string>
