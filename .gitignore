@@ -7,6 +7,7 @@
 /core/build
 /app/build
 /hidlstub/build
+/jacsettings/build
 .externalNativeBuild
 .cxx
 *.jks
