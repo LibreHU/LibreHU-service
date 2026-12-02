@@ -15,4 +15,6 @@
     <string name="shortcut_toast_phone_connecting">%1$s verbinden…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s losgekoppeld</string>
     <string name="shortcut_toast_no_phone">Geen gekoppelde telefoon</string>
+    <string name="home_canbox_version">CAN-boxversie</string>
+    <string name="can_box_version">Firmwareversie van de CAN-box (bericht F0): %1$s</string>
 </resources>

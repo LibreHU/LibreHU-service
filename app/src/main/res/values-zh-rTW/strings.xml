@@ -15,4 +15,6 @@
     <string name="shortcut_toast_phone_connecting">正在連線 %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s 已中斷連線</string>
     <string name="shortcut_toast_no_phone">沒有已配對的手機</string>
+    <string name="home_canbox_version">CAN 盒版本</string>
+    <string name="can_box_version">CAN 盒韌體版本（訊息 F0）：%1$s</string>
 </resources>

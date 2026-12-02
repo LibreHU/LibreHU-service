@@ -15,4 +15,6 @@
     <string name="shortcut_toast_phone_connecting">Connessione a %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s disconnesso</string>
     <string name="shortcut_toast_no_phone">Nessun telefono associato</string>
+    <string name="home_canbox_version">Versione scatola CAN</string>
+    <string name="can_box_version">Versione firmware della scatola CAN (messaggio F0): %1$s</string>
 </resources>

@@ -80,6 +80,7 @@
     <string name="home_link">Head unit link</string>
     <string name="home_protocol">Protocol: %1$s</string>
     <string name="home_mcu_version">MCU version</string>
+    <string name="home_canbox_version">CAN box version</string>
     <string name="link_stopped">Stopped</string>
     <string name="link_blocked">Waiting: Jancar ivi-services owns the MCU</string>
     <string name="link_no_mcu">MCU not reachable</string>
@@ -382,6 +383,7 @@ Calls %3$s · Music %4$s · Phone book %5$s</string>
     <string name="tab_can">CAN</string>
     <string name="can_hint">Messages of the CAN box relayed by the MCU (frames 10), rebuilt with the Hiworld framing (5A A5 LEN CMD … CS). Changed bytes in orange; text for the messages the selected car profile knows.</string>
     <string name="can_counts">%1$d bytes received · %2$d messages · %3$d bytes outside messages</string>
+    <string name="can_box_version">CAN box firmware version (message F0): %1$s</string>
     <string name="can_export">Export</string>
     <string name="can_exported">Written: %1$s</string>
     <string name="can_export_failed">Cannot write the file</string>

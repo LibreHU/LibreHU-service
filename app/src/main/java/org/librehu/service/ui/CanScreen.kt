@@ -61,6 +61,7 @@ fun CanScreen(actions: AppActions) {
     val byCmd by CanMonitor.byCmd.collectAsStateWithLifecycle()
     val lines by CanMonitor.lines.collectAsStateWithLifecycle()
     val raw by CanMonitor.rawBytes.collectAsStateWithLifecycle()
+    val boxVersion by CanMonitor.boxVersion.collectAsStateWithLifecycle()
     var paused by remember { mutableStateOf(CanMonitor.paused) }
     var message by remember { mutableStateOf("") }
     val time = remember { SimpleDateFormat("HH:mm:ss.SSS", Locale.US) }
@@ -68,6 +69,7 @@ fun CanScreen(actions: AppActions) {
         Card {
             Hint(stringResource(R.string.can_hint))
             BodyText(stringResource(R.string.can_counts, raw, byCmd.values.sumOf { it.count }, CanMonitor.skipped))
+            if (boxVersion.isNotEmpty()) BodyText(stringResource(R.string.can_box_version, boxVersion))
             Actions {
                 Pill(stringResource(if (paused) R.string.diag_resume else R.string.diag_pause), selected = paused) {
                     paused = !paused

@@ -840,6 +840,8 @@ class LibreHuService : Service() {
 
             override fun getMcuVersion() = unit?.state?.mcuVersion ?: ""
 
+            override fun getCanBoxVersion() = CanMonitor.boxVersion.value
+
             override fun getVehicleFlags() = unit?.state?.let(LibreHu::flagsOf) ?: 0
 
             override fun getVolume() = settings().volume

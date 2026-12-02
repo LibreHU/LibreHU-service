@@ -80,6 +80,7 @@
     <string name="home_link">Liaison avec l\'autoradio</string>
     <string name="home_protocol">Protocole : %1$s</string>
     <string name="home_mcu_version">Version MCU</string>
+    <string name="home_canbox_version">Version boîtier CAN</string>
     <string name="link_stopped">Arrêtée</string>
     <string name="link_blocked">En attente : ivi-services de Jancar tient la MCU</string>
     <string name="link_no_mcu">MCU injoignable</string>
@@ -382,6 +383,7 @@ Appels %3$s · Musique %4$s · Répertoire %5$s</string>
     <string name="tab_can">CAN</string>
     <string name="can_hint">Messages du boîtier CAN relayés par le MCU (trames 10), reconstitués selon le format Hiworld (5A A5 LEN CMD … CS). Octets modifiés en orange ; texte pour les messages connus du profil de voiture choisi.</string>
     <string name="can_counts">%1$d octets reçus · %2$d messages · %3$d octets hors message</string>
+    <string name="can_box_version">Version du firmware du boîtier CAN (message F0) : %1$s</string>
     <string name="can_export">Exporter</string>
     <string name="can_exported">Écrit : %1$s</string>
     <string name="can_export_failed">Impossible d\'écrire le fichier</string>

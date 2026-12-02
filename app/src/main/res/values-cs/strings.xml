@@ -15,4 +15,6 @@
     <string name="shortcut_toast_phone_connecting">Připojování %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s odpojen</string>
     <string name="shortcut_toast_no_phone">Žádný spárovaný telefon</string>
+    <string name="home_canbox_version">Verze CAN boxu</string>
+    <string name="can_box_version">Verze firmwaru CAN boxu (zpráva F0): %1$s</string>
 </resources>

@@ -15,4 +15,6 @@
     <string name="shortcut_toast_phone_connecting">%1$s 연결 중…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s 연결 해제됨</string>
     <string name="shortcut_toast_no_phone">페어링된 휴대폰이 없습니다</string>
+    <string name="home_canbox_version">CAN 박스 버전</string>
+    <string name="can_box_version">CAN 박스 펌웨어 버전 (메시지 F0): %1$s</string>
 </resources>

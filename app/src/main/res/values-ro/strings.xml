@@ -15,4 +15,6 @@
     <string name="shortcut_toast_phone_connecting">Se conectează %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s deconectat</string>
     <string name="shortcut_toast_no_phone">Niciun telefon asociat</string>
+    <string name="home_canbox_version">Versiunea cutiei CAN</string>
+    <string name="can_box_version">Versiunea firmware a cutiei CAN (mesaj F0): %1$s</string>
 </resources>
