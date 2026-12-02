@@ -251,6 +251,14 @@ autres tombent sur le `su` de la ROM. Détail : [docs/atc.md](docs/atc.md#assist
 
 ## Installer et tester
 
+**Canal bêta** : la branche `main-beta` (release `latest-main-beta`) publie « LibreHU Service Beta » (icône bêta), la
+base des travaux en cours (applis modulaires pour d'autres autoradios, UX, UI). Même paquet `org.librehu.service` que
+la version stable : elle la **remplace** (mêmes données, mêmes droits ; pas d'installation côte à côte, les autres
+applis LibreHU, la ROM et le zip `jancar-settings-provider` attendent ce paquet). On la choisit dans LibreHU Apps
+(fiche du service › **Canal bêta**) ; pour revenir au stable : décocher, puis Versions › une version `main` (retour à
+une version plus ancienne : désinstaller d'abord, ou garder les données avec le root). La branche `main-beta` diffère de
+`main` par un commit d'identité (nom et icône) à ne jamais fusionner dans `main`.
+
 1. Installer l'APK avec [LibreHU Apps (OTA)](https://github.com/LibreHU/LibreHU-OTA-app), ou le récupérer dans la
    release `latest-main` du dépôt (APK *release* signé par la CI avec la clé des applis LibreHU 2026, `tools/ci/sign_apps_key_2026.sh`) et
    `adb install`. Les anciens APK de debug avaient chacun une clé aléatoire : désinstaller une fois avant.
