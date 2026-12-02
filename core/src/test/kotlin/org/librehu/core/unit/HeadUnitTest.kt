@@ -285,6 +285,35 @@ class HeadUnitTest {
     }
 
     @Test
+    fun qfHandshakeAckAndResume() {
+        val qf =
+            HeadUnit(
+                gpio,
+                null,
+                store,
+                executor,
+                object : HeadUnit.Listener {},
+                protocol = org.librehu.core.mcu.QfProtocol(),
+                board = org.librehu.core.mcu.McuProfiles.QF_UIS7862.board,
+            )
+        qf.start { sent += it }
+        settle()
+        assertEquals(McuFrame.of(0x01, 0x10, 0x00), sent.first())
+        // The MCU's ACC message is acknowledged; its ACK of the boot message ends the handshake.
+        qf.onFrame(McuFrame.of(0x01, 0x24, 0x00))
+        qf.onFrame(McuFrame.of(0x02, 0x10, 0x00))
+        settle()
+        assertTrue(McuFrame.of(0x02, 0x24) in sent)
+        assertTrue(qf.state.acc)
+        // Wake-up from standby: the resume message, not the boot one.
+        sent.clear()
+        qf.wake()
+        settle()
+        assertEquals(McuFrame.of(0x01, 0x10, 0x02), sent.first())
+        executor.shutdownNow()
+    }
+
+    @Test
     fun simulatedFrameIsDecodedButNotSent() {
         unit.start { sent += it }
         settle()

@@ -9,7 +9,8 @@ exportable depuis l'onglet **MCU** de l'app (« Importer un profil », bouton d'
 - Profil intégré : **`ksw-px6`** (MCU KSW des écrans Android de BMW, Mercedes-Benz…, service v194), détaillé
   [plus bas](#ksw-ksw-px6). **Pas encore essayé sur un autoradio.**
 - Profils intégrés **expérimentaux** `qf-uis7862` (QF / Qianfeng, Unisoc UIS7862) et `ts-junsun` (firmware « TS » de
-  Junsun, AC8227L / AC8257), détaillés [plus bas](#autres-autoradios-qf-uis7862-ts-junsun). **Jamais essayés sur un
+  Junsun, AC8227L / AC8257), détaillés [plus bas](#autres-autoradios-qf-uis7862-ts-junsun). QF : démarrage, veille,
+  réveil et ACK repris du framework de QF (`QfProtocol`), pour remplacer `com.qf.framework`. **Jamais essayés sur un
   autoradio** ; sur leur ROM d'origine, le port de la MCU est tenu par le service du fabricant.
 - Tout autre profil est exécuté par le moteur générique (`ProfileProtocol`). Un test unitaire vérifie que ce moteur,
   avec le profil Jancar, produit et décode exactement les mêmes trames que l'implémentation native.
@@ -55,7 +56,7 @@ exportable depuis l'onglet **MCU** de l'app (« Importer un profil », bouton d'
 | `frame.lengthCounts` | ce que compte la longueur : `data`, `cmd_data`, `frame` (trame entière) ou `after_length` ; `lengthAdd` est ajouté |
 | `frame.checksum` | `none`, `sum8`, `xor8` ou `twos8` (complément à deux), calculé de `checksumFrom` à l'octet avant le contrôle, plus `checksumAdjust` (ex. Hiworld : `sum8`, `checksumFrom` 2, `checksumAdjust` -1) |
 | `frame.txHeader` | en-tête écrit par l'autoradio quand celui de la MCU diffère (QF : `FF FE FD` reçu, `FF FD FE` envoyé), de même taille que `header` ; absent = le même dans les deux sens |
-| `frame.fixed` | octets constants entre l'en-tête et les données, `{"position": "valeur"}`, écrits mais pas vérifiés (QF : `{"4": "01"}`, le type de trame) ; jamais sur la longueur ni la commande |
+| `frame.fixed` | octets constants entre l'en-tête et les données, `{"position": "valeur"}`, écrits mais pas vérifiés (ex. un type de trame constant `{"4": "01"}`) ; jamais sur la longueur ni la commande |
 | `frame.trailer` | octets après la somme de contrôle (QF : `FF`), écrits et vérifiés ; 4 au plus |
 | `ack` | trame d'acquittement (`cmd`, octet portant la commande acquittée), commandes à renvoyer tant qu'elles ne sont pas acquittées ; absent = pas d'acquittement |
 | `inputs` | signaux reçus : `acc`, `handbrake`, `headlight`, `backlight`, `reverse` (booléens : octet `byte`, `mask`, `invert`), `version` (ASCII), `date`, `time` (`fields`), `key` (canal puis valeurs), `can` (octets bruts depuis `byte` ; `"byte": -1` : **copie de la trame entière** telle que reçue, pour le moteur CAN, en plus de ce que les autres entrées en lisent — service v194). `match` filtre sur des octets de données. Le premier qui correspond gagne |
@@ -105,19 +106,35 @@ cassent les trames des deux). Rien n'est encore essayé sur un autoradio KSW.
 
 ## Autres autoradios (`qf-uis7862`, `ts-junsun`)
 
-Deux profils **expérimentaux**, écrits d'après des travaux publics, jamais essayés sur un autoradio par LibreHU. Sur la
-ROM d'origine, le service du fabricant tient le port de la MCU (comme ivi-services sur Jancar) : ces profils servent
-sur une ROM sans ce service, ou pour lire les trames dans l'onglet **MCU**.
+Deux profils **expérimentaux**, jamais essayés sur un autoradio par LibreHU. Le but est le même que sur Jancar :
+**remplacer** le service du fabricant, pas lui parler. Sur la ROM d'origine, ce service tient le port de la MCU (comme
+ivi-services sur Jancar) ; il doit être désactivé (root) avant que LibreHU prenne le port, sinon les deux lecteurs se
+volent les octets.
 
 | Profil | Autoradios | Port | Trame | Source |
 |---|---|---|---|---|
-| `qf-uis7862` | QF / Qianfeng sur Unisoc UIS7862 (Roco K706…) | `/dev/ttyS0`, 115200 | MCU → autoradio `FF FE FD LEN 01 CMD données XOR FF`, autoradio → MCU `FF FD FE …` ; `LEN` compte type + commande + données ; XOR du type à la dernière donnée | [mason-coks/qf-headunit-notes](https://github.com/mason-coks/qf-headunit-notes), `docs/06-mcu-protocol.md` (deux trames vérifiées sur un K706) |
+| `qf-uis7862` | QF / Qianfeng sur Unisoc UIS7862 (Roco K706…) | `/dev/ttyS0` à 115200 ; `/dev/ttyS2` sur les plates-formes 8581 et 7861, `/dev/ttyHS3` sur 6125, `/dev/ttySPRD0` sur 786212yk | MCU → autoradio `FF FE FD LEN TYPE ID valeurs XOR FF`, autoradio → MCU `FF FD FE …` ; `TYPE` 0 commande, 1 message, 2 ACK (octet « commande » du profil) ; `LEN` compte type + id + valeurs ; XOR du type à la dernière valeur | Framework de QF (`QF_Framework.apk`, décompilé : `McuManagerService`, `protocol/CarsysoSystemFactory`, `DefaultMcuStateListener`) ; [mason-coks/qf-headunit-notes](https://github.com/mason-coks/qf-headunit-notes) (deux trames vérifiées sur un K706) |
 | `ts-junsun` | Firmware « TS » de Junsun (`com.ts.MainUI`) sur AC8227L et AC8257, vendu aussi sous Tmotec, Alps, Radical… | `/dev/ttyMT0` (vitesse inconnue, 115200 par défaut) ; DSP sur `/dev/ttyMT3` (trames `8A A8`) | `23 CMD LEN données XOR`, XOR de CMD, LEN et des données ; `43` = trame du boîtier CAN | [ebjerk01/android-headunit-re](https://github.com/ebjerk01/android-headunit-re), `models/ff5000-ac8227l/can-protocol.md` |
 
-QF (commandes en hexadécimal) : de la MCU, `22` phares, `23` frein à main, `24` contact, `25` version, `28` marche arrière, `29` tension
-batterie (échelle inconnue), `41` trame du boîtier CAN (Hiworld `5A A5…`, lue par le moteur CAN) ; vers la MCU, `40` =
-trame pour le boîtier CAN. Le contenu des signaux tout-ou-rien n'est pas documenté : un premier octet non nul vaut
-« actif ». **Ne jamais envoyer** `11` (arrêt), `12` (recovery), `30` / `33` (mise à jour de la MCU).
+### QF : ce que LibreHU fait à la place de `com.qf.framework`
 
-TS : seul le sens autoradio → MCU est documenté ; les commandes de la MCU restent à relever (onglet **MCU**, trames
-« autres »).
+Pilote `QfProtocol` (profil + ce qu'un profil JSON ne sait pas dire) :
+
+| Moment | Trame envoyée | Fin |
+|---|---|---|
+| Démarrage | `FF FD FE 03 01 10 00 11 FF` (message système 10, valeur 00 « démarrage normal »), renvoyée toutes les 4 s, 5 fois au plus | ACK de la MCU `FF FE FD 03 02 10 00 …` |
+| Avant la veille | `FF FD FE 03 01 10 01 10 FF` (valeur 01 « veille ») | — |
+| Réveil | `FF FD FE 03 01 10 02 13 FF` (valeur 02 « réveil »), renvoyée comme au démarrage | ACK de la MCU `… 02 10 02 …` |
+| Chaque message de la MCU | ACK `FF FD FE 02 02 ID XOR FF` (ex. contact : `FF FD FE 02 02 24 26 FF`) | sauf ids `17`, `19`, `29`, `31`, `41`, `B0`, `B1`, `C1`, que QF n'acquitte pas non plus |
+
+Signaux lus (ids en hexadécimal, valeur au 1er octet après l'id) : `22` phares (1 = allumés), `23` frein à main, `24`
+contact (**inversé : 1 = coupé**), `25` version (texte ASCII), `28` marche arrière (1 = engagée), `29` tension
+batterie (échelle inconnue), `41` trame du boîtier CAN (Hiworld `5A A5…`, lue par le moteur CAN). Vers la MCU : `40` =
+trame pour le boîtier CAN.
+
+**Jamais envoyés** : ids `11` (arrêt), `12` (recovery), `30` / `33` (mise à jour de la MCU) ; valeurs système `05`
+(mise à jour) à `08` (réinitialisation, redémarrage, arrêt). Le framework d'origine met aussi
+`persist.sys.poweron=true` au démarrage : pas encore repris (rôle inconnu).
+
+TS : seul le sens autoradio → MCU est documenté ; les commandes de la MCU et la veille restent à relever (bibliothèque
+`libts50xhw.so` à désassembler, ou onglet **MCU**, trames « autres »).

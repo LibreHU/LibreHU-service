@@ -2,24 +2,27 @@ package org.librehu.core.mcu
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 /**
  * Built-in profiles of head units other than Jancar, against the frames their sources give:
- * - QF UIS7862: mason-coks/qf-headunit-notes, docs/06-mcu-protocol.md (two frames checked on a Roco K706);
+ * - QF UIS7862: mason-coks/qf-headunit-notes, docs/06-mcu-protocol.md (two frames checked on a Roco K706), and QF's own
+ *   framework (QF_Framework.apk, decompiled: CarsysoSystemFactory, McuManagerService, DefaultMcuStateListener);
  * - Junsun TS: ebjerk01/android-headunit-re, models/ff5000-ac8227l/can-protocol.md (framing of libts50xhw.so).
  * Also the frame options they need (header per direction, fixed bytes, end bytes), through JSON.
  */
 class OtherUnitsProfileTest {
-    private val qf = McuProfiles.protocolFor(McuProfiles.QF_UIS7862) as ProfileProtocol
-    private val ts = McuProfiles.protocolFor(McuProfiles.TS_JUNSUN) as ProfileProtocol
+    private val qf = McuProfiles.protocolFor(McuProfiles.QF_UIS7862)
+    private val ts = McuProfiles.protocolFor(McuProfiles.TS_JUNSUN)
 
     private fun hex(s: String) = McuProfiles.parseHex(s).map { it.toByte() }.toByteArray()
 
     private fun parse(
-        p: ProfileProtocol,
+        p: McuProtocol,
         bytes: ByteArray,
     ): Pair<List<McuFrame>, Int> {
         val got = mutableListOf<McuFrame>()
@@ -30,34 +33,71 @@ class OtherUnitsProfileTest {
 
     @Test
     fun qfReadsTheBatteryFrameOfTheK706() {
-        // MCU2ARM_BATTERY_VOLTAGE (41), raw 0x78: checksum 01 ^ 29 ^ 78 = 50, end byte FF.
+        // Type 01 (message), MCU2ARM_BATTERY_VOLTAGE (29), raw 0x78: checksum 01 ^ 29 ^ 78 = 50, end byte FF.
         val (frames, errors) = parse(qf, hex("FF FE FD 03 01 29 78 50 FF"))
-        assertEquals(listOf(McuFrame.of(0x29, 0x78)), frames)
+        assertEquals(listOf(McuFrame.of(0x01, 0x29, 0x78)), frames)
         assertEquals(0, errors)
     }
 
     @Test
     fun qfWritesTheHiworldRequestOfTheK706() {
-        // ARM2MCU_CANBUS (64) carrying the Hiworld request 5A A5 03 60 05 01 32 9A, as captured.
-        val frame = McuFrame(0x40, hex("5A A5 03 60 05 01 32 9A"))
-        assertArrayEquals(hex("FF FD FE 0A 01 40 5A A5 03 60 05 01 32 9A 71 FF"), qf.encode(frame))
-        assertArrayEquals(qf.encode(frame), qf.encode(qf.canData(hex("5A A5 03 60 05 01 32 9A"))!!))
+        // ARM2MCU_CANBUS (40) carrying the Hiworld request 5A A5 03 60 05 01 32 9A, as captured.
+        assertArrayEquals(
+            hex("FF FD FE 0A 01 40 5A A5 03 60 05 01 32 9A 71 FF"),
+            qf.encode(qf.canData(hex("5A A5 03 60 05 01 32 9A"))!!),
+        )
     }
 
     @Test
     fun qfRejectsABadEndByteOrChecksumAndResyncs() {
         val stream = hex("00 FF") + hex("FF FE FD 03 01 29 78 50 00") + hex("FF FE FD 03 01 29 78 51 FF") + hex("FF FE FD 03 01 29 78 50 FF")
         val (frames, errors) = parse(qf, stream)
-        assertEquals(listOf(McuFrame.of(0x29, 0x78)), frames)
+        assertEquals(listOf(McuFrame.of(0x01, 0x29, 0x78)), frames)
         assertEquals(2, errors)
     }
 
     @Test
-    fun qfDecodesItsSignalsAndForwardsTheCanBox() {
-        assertEquals(McuEvent.Acc(true), qf.decode(McuFrame.of(0x24, 0x01)))
-        assertEquals(McuEvent.Acc(false), qf.decode(McuFrame.of(0x24, 0x00)))
-        assertTrue(qf.decode(McuFrame.of(0x41, 0x5A, 0xA5, 0x01)) is McuEvent.Can)
-        assertNull(qf.pcReady())
+    fun qfDecodesItsSignalsAsQfFramework() {
+        // MCU2ARM_ACC_STATUS (24): 1 = ignition off (DefaultMcuStateListener.onAccOnOffChange: on = value != 1).
+        assertEquals(McuEvent.Acc(true), qf.decode(McuFrame.of(0x01, 0x24, 0x00)))
+        assertEquals(McuEvent.Acc(false), qf.decode(McuFrame.of(0x01, 0x24, 0x01)))
+        assertEquals(McuEvent.Reverse(true), qf.decode(McuFrame.of(0x01, 0x28, 0x01)))
+        assertEquals(McuEvent.Headlight(true), qf.decode(McuFrame.of(0x01, 0x22, 0x01)))
+        assertTrue(qf.decode(McuFrame.of(0x01, 0x41, 0x5A, 0xA5, 0x01)) is McuEvent.Can)
+    }
+
+    @Test
+    fun qfSystemMessagesAsCarsysoSystemFactory() {
+        val p = McuProfiles.protocolFor(McuProfiles.QF_UIS7862)
+        assertTrue(p is QfProtocol)
+        assertArrayEquals(hex("FF FD FE 03 01 10 00 11 FF"), p.encode(p.pcReady()!!)) // MPU_BOOT_NORMAL
+        assertArrayEquals(hex("FF FD FE 03 01 10 02 13 FF"), p.encode(p.resumeReady()!!)) // MPU_GOTO_WAKEUP_FROM_SLEEP
+        assertArrayEquals(hex("FF FD FE 03 01 10 01 10 FF"), p.encode(p.sleepTimer(420)!!)) // MPU_GOTO_SLEEP
+    }
+
+    @Test
+    fun qfAcknowledgesTheMcuAsSendAckSuccess() {
+        val p = McuProfiles.protocolFor(McuProfiles.QF_UIS7862)
+        // ACC message → FF FD FE 02 02 24 (02 ^ 24 = 26) FF.
+        assertArrayEquals(hex("FF FD FE 02 02 24 26 FF"), p.encode(p.reply(McuFrame.of(0x01, 0x24, 0x00))!!))
+        // Not acknowledged: battery (29), CAN box (41), tuner (B0), and the MCU's own ACKs.
+        assertNull(p.reply(McuFrame.of(0x01, 0x29, 0x78)))
+        assertNull(p.reply(McuFrame.of(0x01, 0x41, 0x5A)))
+        assertNull(p.reply(McuFrame.of(0x01, 0xB0, 0x00)))
+        assertNull(p.reply(McuFrame.of(0x02, 0x10, 0x00)))
+        // The MCU's ACK of the boot or wake-up message ends the handshake; its ACK of the sleep message does not.
+        assertTrue(p.endsHandshake(McuFrame.of(0x02, 0x10, 0x00)))
+        assertTrue(p.endsHandshake(McuFrame.of(0x02, 0x10, 0x02)))
+        assertFalse(p.endsHandshake(McuFrame.of(0x02, 0x10, 0x01)))
+        assertFalse(p.endsHandshake(McuFrame.of(0x01, 0x10, 0x00)))
+    }
+
+    @Test
+    fun otherProtocolsKeepTheirHandshake() {
+        val jac = McuProfiles.protocolFor(McuProfiles.JANCAR_JAC_V1)
+        assertEquals(jac.pcReady(), jac.resumeReady())
+        assertNull(jac.reply(McuFrame.of(0x01, 0x24)))
+        assertFalse(jac.endsHandshake(McuFrame.of(0x02, 0x10, 0x00)))
     }
 
     @Test
@@ -89,9 +129,16 @@ class OtherUnitsProfileTest {
         McuProfiles.fromJson(json)
     }
 
-    @Test(expected = ProfileException::class)
-    fun fixedBytesCannotOverwriteTheCommand() {
-        val json = McuProfiles.toJson(McuProfiles.QF_UIS7862).replace("\"4\": \"01\"", "\"5\": \"01\"")
-        McuProfiles.fromJson(json)
+    @Test
+    fun fixedBytesSurviveJsonButCannotOverwriteTheCommand() {
+        val q = McuProfiles.QF_UIS7862
+        val withFixed = q.copy(frame = q.frame.copy(cmdOffset = 5, fixed = mapOf(4 to 0x01)))
+        assertEquals(withFixed.frame, McuProfiles.fromJson(McuProfiles.toJson(withFixed)).frame)
+        val json = McuProfiles.toJson(withFixed).replace("\"4\": \"01\"", "\"5\": \"01\"")
+        try {
+            McuProfiles.fromJson(json)
+            fail("fixed byte on the command accepted")
+        } catch (_: ProfileException) {
+        }
     }
 }

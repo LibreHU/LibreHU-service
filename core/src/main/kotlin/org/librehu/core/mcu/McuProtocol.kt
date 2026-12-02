@@ -93,6 +93,15 @@ interface McuProtocol {
      * cuts the SoC.
      */
     fun sleepTimer(units: Int): McuFrame? = null
+
+    /** What the SoC says when it comes back from standby; the start-up [pcReady] by default (Jancar, KSW). */
+    fun resumeReady(): McuFrame? = pcReady()
+
+    /** Frame to send back for [frame] received from the MCU (QF: an ACK for each of its messages); null = none. */
+    fun reply(frame: McuFrame): McuFrame? = null
+
+    /** [frame] answers the start-up or resume message, so the handshake is done (QF: the MCU's ACK of it). */
+    fun endsHandshake(frame: McuFrame): Boolean = false
 }
 
 /** Jancar `JAC_V1` (UJC201 / AC8257), implemented natively: [JacFrame], [JacParser], [Mcu], [McuEvent.decode]. */

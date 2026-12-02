@@ -291,19 +291,21 @@ object McuProfiles {
         )
 
     /**
-     * QF (Qianfeng) units on Unisoc UIS7862 (Roco K706 and others), from the notes of mason-coks/qf-headunit-notes
-     * (decompiled QF_Framework.apk, frames checked on a K706: battery voltage and a Hiworld CAN box request). Experimental:
-     * the payloads of the switch signals (ACC, lights, handbrake, reverse) are not documented, a non-zero first byte is
-     * taken as on. On the stock ROM `com.qf.framework` holds the port (use its `mcu_service` binder there).
+     * QF (Qianfeng) units on Unisoc UIS7862 (Roco K706 and others), from QF's own framework (`QF_Framework.apk`,
+     * `com.qf.framework.mcu.McuManagerService` and `protocol/Carsyso*`, decompiled 02/12/2026) and the notes of
+     * mason-coks/qf-headunit-notes (frames checked on a K706). Frame = type (0 command, 1 message, 2 ACK) as the command
+     * byte, then the message id and its values as data. Driven by [QfProtocol]: start-up and wake-up messages, ACK of each
+     * message of the MCU. The ACC value is inverted (1 = ignition off). Never send ids 11, 12 (power off, recovery), 30
+     * or 33 (MCU update), nor the system values 05 (upgrade) to 08 (reset, reboot, shutdown).
      */
     val QF_UIS7862 =
         McuProfile(
             id = "qf-uis7862",
             name = "QF UIS7862 (experimental)",
             description =
-                "QF / Qianfeng units (Roco K706, Unisoc UIS7862): /dev/ttyS0 at 115200, FF FE FD frames from the MCU, FF FD FE " +
-                    "to it, XOR checksum and an FF end byte. The stock ROM's com.qf.framework holds the port. Never send 17, 18, " +
-                    "48 or 51 (power off, recovery, MCU update). Not tried on a head unit by LibreHU.",
+                "QF / Qianfeng units (Roco K706, Unisoc UIS7862): /dev/ttyS0 at 115200 (/dev/ttyS2 on 8581 and 7861, " +
+                    "/dev/ttyHS3 on 6125, /dev/ttySPRD0 on 786212yk), FF FE FD frames from the MCU, FF FD FE to it, XOR " +
+                    "checksum, FF end byte. Replaces com.qf.framework, which must be disabled first. Not tried on a head unit.",
             serial = SerialConfig("/dev/ttyS0", 115200),
             frame =
                 FrameSpec(
@@ -311,23 +313,26 @@ object McuProfiles {
                     txHeader = listOf(0xFF, 0xFD, 0xFE),
                     lengthOffset = 3,
                     lengthCounts = LengthCounts.CMD_DATA,
-                    lengthAdd = 1,
-                    cmdOffset = 5,
-                    fixed = mapOf(4 to 0x01),
+                    cmdOffset = 4,
                     checksum = ChecksumType.XOR8,
                     checksumFrom = 4,
                     trailer = listOf(0xFF),
                 ),
             inputs =
                 listOf(
-                    InputSpec(Signal.HEADLIGHT, 0x22),
-                    InputSpec(Signal.HANDBRAKE, 0x23),
-                    InputSpec(Signal.ACC, 0x24),
-                    InputSpec(Signal.VERSION, 0x25),
-                    InputSpec(Signal.REVERSE, 0x28),
-                    InputSpec(Signal.CAN, 0x41),
+                    InputSpec(Signal.HEADLIGHT, QfProtocol.MESSAGE, match = mapOf(0 to 0x22), byte = 1),
+                    InputSpec(Signal.HANDBRAKE, QfProtocol.MESSAGE, match = mapOf(0 to 0x23), byte = 1),
+                    InputSpec(Signal.ACC, QfProtocol.MESSAGE, match = mapOf(0 to 0x24), byte = 1, invert = true),
+                    InputSpec(Signal.VERSION, QfProtocol.MESSAGE, match = mapOf(0 to 0x25), byte = 1),
+                    InputSpec(Signal.REVERSE, QfProtocol.MESSAGE, match = mapOf(0 to 0x28), byte = 1),
+                    InputSpec(Signal.CAN, QfProtocol.MESSAGE, match = mapOf(0 to 0x41), byte = 1),
                 ),
-            outputs = mapOf("can" to "40 {data}"),
+            outputs =
+                mapOf(
+                    "pcReady" to "01 10 00",
+                    "sleepTimer" to "01 10 01",
+                    "can" to "01 40 {data}",
+                ),
         )
 
     /**
@@ -361,7 +366,12 @@ object McuProfiles {
     val BUILT_IN = listOf(JANCAR_JAC_V1, KSW_PX6, QF_UIS7862, TS_JUNSUN)
 
     /** Protocol to run for [profile]: the native one for Jancar, the generic engine otherwise. */
-    fun protocolFor(profile: McuProfile): McuProtocol = if (profile.id == JacProtocol.id) JacProtocol else ProfileProtocol(profile)
+    fun protocolFor(profile: McuProfile): McuProtocol =
+        when (profile.id) {
+            JacProtocol.id -> JacProtocol
+            QF_UIS7862.id -> QfProtocol(profile)
+            else -> ProfileProtocol(profile)
+        }
 
     // --- JSON ----------------------------------------------------------------------------------------------------
 

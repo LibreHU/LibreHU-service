@@ -254,7 +254,7 @@ class HeadUnit(
      * The SoC comes back from standby: the MCU waits for PC_READY again (10 s at most on firmware 2024.08.09, then it
      * cuts the SoC). Call it on screen on / resume.
      */
-    fun wake() = executor.execute { handshake() }
+    fun wake() = executor.execute { handshake(resume = true) }
 
     /** Runs [task] on the head unit's thread, where every chip access happens. */
     fun runOnUnit(task: () -> Unit) = executor.execute(task)
@@ -283,27 +283,34 @@ class HeadUnit(
     private var handshakeTask: ScheduledFuture<*>? = null
     private var watchdogSent = false
 
-    private fun handshake() {
+    private fun handshake(resume: Boolean = false) {
         handshakeDone = false
         handshakeTries = 0
-        sendPcReady()
+        sendPcReady(resume)
     }
 
-    private fun sendPcReady() {
+    private fun sendPcReady(resume: Boolean) {
         handshakeTask?.cancel(false)
         handshakeTries++
-        sendIf(protocol.pcReady())
+        sendIf(if (resume) protocol.resumeReady() else protocol.pcReady())
         val wd = watchdogFrame()
         watchdogSent = wd != null
         if (wd != null) sendToMcu(wd)
         if (handshakeTries < HANDSHAKE_TRIES) {
             handshakeTask =
-                executor.schedule({ if (!handshakeDone) sendPcReady() }, HANDSHAKE_RETRY_MS, TimeUnit.MILLISECONDS)
+                executor.schedule({ if (!handshakeDone) sendPcReady(resume) }, HANDSHAKE_RETRY_MS, TimeUnit.MILLISECONDS)
         } else {
             log("MCU: no answer to PC_READY after $handshakeTries tries")
             // The last try gets its time to be answered too.
             executor.schedule({ if (!handshakeDone && !state.mcuOnline) listener.onMcuSilent() }, HANDSHAKE_RETRY_MS, TimeUnit.MILLISECONDS)
         }
+    }
+
+    private fun handshakeEnded() {
+        if (handshakeDone) return
+        handshakeDone = true
+        handshakeTask?.cancel(false)
+        listener.onHandshake(watchdogSent)
     }
 
     /**
@@ -414,7 +421,12 @@ class HeadUnit(
 
     override fun onFrame(frame: McuFrame) {
         listener.onMcuFrame(frame, true)
-        executor.execute { received(frame) }
+        executor.execute {
+            // QF: every message of the MCU is acknowledged, and its ACK of the start-up message ends the handshake.
+            protocol.reply(frame)?.let { sendToMcu(it) }
+            if (protocol.endsHandshake(frame)) handshakeEnded()
+            received(frame)
+        }
     }
 
     /** Debug: handles [frame] as if the MCU had sent it. Nothing is written to the port. */
@@ -451,11 +463,7 @@ class HeadUnit(
 
             is McuEvent.Version -> {
                 update { it.copy(mcuVersion = event.text) }
-                if (!handshakeDone) {
-                    handshakeDone = true
-                    handshakeTask?.cancel(false)
-                    listener.onHandshake(watchdogSent)
-                }
+                handshakeEnded()
             }
 
             is McuEvent.Date -> {
