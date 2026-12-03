@@ -1,0 +1,159 @@
+# Plateformes : plusieurs autoradios, un seul service
+
+LibreHU-service ne vise plus seulement le Jancar UJC201. Au démarrage il relève l'**empreinte** de l'autoradio
+(quelques propriétés système, fichiers et paquets connus), en déduit la **plateforme** (SoC, MCU, port série,
+fabricant) et n'active que ce qui marche dessus (les **capacités**). Un autoradio inconnu reçoit le profil
+**générique** : fonctions d'Android seulement, port de la MCU jamais ouvert.
+
+Code : `core/src/main/kotlin/org/librehu/core/platform/` (logique pure, testée sur JVM), profils intégrés dans
+`core/src/main/resources/org/librehu/core/platform/*.json`, côté Android `app/.../platform/PlatformStore.kt` et
+`AndroidFingerprint.kt`. Page **Plateforme** de l'appli (rubrique Autoradio).
+
+## Ordre de choix
+
+1. **Choix manuel** dans l'appli (page Plateforme, « Choisir l'autoradio »), s'il existe encore.
+2. **Déclaration de la ROM**, dans cet ordre :
+   1. propriété `ro.librehu.platform` (et `ro.librehu.mcu` pour imposer un profil MCU) ;
+   2. surcouche RRO sur les chaînes `librehu_rom_platform` / `librehu_rom_mcu` du service ;
+   3. fichier `/vendor/etc/librehu/platform.json`, puis `/system/etc/librehu/platform.json` (profil complet).
+
+   La déclaration n'est crue que si les conditions `all` du profil (celles du SoC) tiennent : une ROM construite
+   pour un autre autoradio ne trompe pas le service.
+3. **Détection** : tous les profils dont les conditions tiennent, triés par `priority`, puis nombre de
+   conditions, puis id. Plusieurs ex aequo : le premier est pris, les autres sont affichés (« Aussi possible »).
+4. **Générique** sinon.
+
+Le résultat est gardé par empreinte (stockage « device protected », lisible avant le premier déverrouillage) : une
+nouvelle ROM refait le choix. Un choix manuel ou une nouvelle plateforme s'applique au redémarrage de la liaison.
+
+## Déclarer la plateforme dans une ROM
+
+### Propriété (méthode des ROM LibreHU)
+
+Les 12 branches de `android_device_alps_ac8257_demo` (LineageOS 16.0 à 21.0, crDroid 9.0 à 14.0) ont, dans
+`device.mk` :
+
+```make
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.librehu.platform=jancar-ujc201 \
+    ro.librehu.mcu=jancar-jac-v1
+```
+
+Le service prend alors directement le profil Jancar testé, sans détection.
+
+### Surcouche RRO
+
+Pour une ROM qui ne peut pas ajouter de propriété, un paquet de surcouche (RRO) visant `org.librehu.service` peut
+remplacer les chaînes `librehu_rom_platform` (id du profil) et `librehu_rom_mcu` (id du profil MCU, facultatif).
+Attention : une surcouche **statique** de l'arbre device (`PRODUCT_PACKAGE_OVERLAYS`) ne s'applique qu'aux paquets
+construits avec la ROM ; le service est installé à part (APK), il faut donc un vrai paquet RRO
+(`runtime_resource_overlay`, cible `org.librehu.service`). C'est pourquoi les ROM LibreHU utilisent la propriété.
+
+### Fichier de profil
+
+Un profil complet (format ci-dessous) dans `/vendor/etc/librehu/platform.json` ou
+`/system/etc/librehu/platform.json`. Il est ajouté à la liste des profils et déclaré à la fois. Fichier invalide :
+ignoré et noté dans le journal.
+
+## Format d'un profil (`librehu-platform-profile`, version 1)
+
+```json
+{
+  "format": "librehu-platform-profile",
+  "version": 1,
+  "id": "mon-autoradio",
+  "name": "Mon autoradio (SoC)",
+  "soc": "unisoc-uis7862",
+  "vendor": "fabricant",
+  "mcuProfile": "fyt-uis7862",
+  "mcuMode": "NATIVE",
+  "serial": [{"port": "/dev/ttyS2", "bauds": [115200, 38400]}],
+  "priority": 50,
+  "level": "EXPERIMENTAL",
+  "match": {
+    "all": [{"prop": "ro.board.platform", "equals": "ums512"}],
+    "any": [{"pkg": "com.syu.ms"}, {"prop": "ro.fyt.mcu_type", "matches": ".+"}]
+  },
+  "capabilities": {"mcu.link": "EXPERIMENTAL", "sound.volume": "AVAILABLE"},
+  "drivers": {},
+  "notes": "D'où viennent les informations.",
+  "sources": ["firmware analysé hors ligne", "dépôt public"]
+}
+```
+
+| Clé | Rôle |
+|---|---|
+| `id` | `[a-z0-9][a-z0-9._-]{0,63}` ; un id intégré est refusé à l'import |
+| `soc`, `vendor` | obligatoires (1 à 64 caractères) |
+| `mcuProfile` | id d'un profil MCU connu ([mcu-profiles.md](mcu-profiles.md)) ou absent |
+| `mcuMode` | `NATIVE` (LibreHU pilote la MCU), `LISTEN` (lecture du port sur demande seulement), `OFF` |
+| `serial` | ports à essayer (`/dev/tty…`) et vitesses ; plusieurs vitesses : départagées par écoute |
+| `match` | `all` : toutes vraies ; `any` : au moins une. Condition = une cible (`prop`, `file`, `pkg`, `board`) et, pour `prop` / `board`, `equals` ou `matches` (expression régulière sur toute la valeur) |
+| `level` | `OFFICIAL` (testé), `COMMUNITY` (validé par un testeur), `EXPERIMENTAL`, `GENERIC` |
+| `capabilities` | clé → `AVAILABLE`, `EXPERIMENTAL`, `NEEDS_ROOT`, `NEEDS_SYSTEM`, `BLOCKED_BY_VENDOR`, `ABSENT` (absente = `ABSENT`) |
+
+Taille maximale : 64 Kio. Import et export : page Plateforme (« Importer un profil », « Exporter l'empreinte »).
+
+## Capacités
+
+| Clé | Fonction |
+|---|---|
+| `mcu.link` | liaison avec la MCU (contact, alimentation, feux, touches) |
+| `vehicle.signals` | contact, marche arrière, frein à main, feux reçus de la MCU |
+| `sound.processor` | puce audio pilotée (BD37534, BU32107, AK7604…) |
+| `sound.volume` | volume d'Android |
+| `display.brightness` | luminosité |
+| `display.picture` | réglages d'image de la dalle |
+| `camera.reverse` | caméra de recul |
+| `camera.fast_reverse` | recul rapide (passage par le second cœur ARM2 au démarrage) |
+| `video.input` | entrée vidéo CVBS |
+| `radio.tuner` | tuner radio |
+| `radio.antenna_power` | alimentation de l'antenne |
+| `audio.amplifier` | amplificateur (sourdine) |
+| `keys.steering`, `keys.panel`, `keys.touch` | touches au volant, façade, tactiles |
+| `boot.logo` | logo de démarrage |
+| `power.quickboot` | démarrage rapide (QuickBoot) |
+| `power.standby_timer` | minuterie de veille de la MCU |
+| `usb.hub_reset` | reset du hub USB |
+| `usb.mtp` | mode MTP |
+| `car.front_led` | LED de façade |
+| `can.box` | boîtier CAN |
+| `clock.sync` | heure de la MCU |
+
+Le rapport combine le profil et les droits du moment : `boot.logo`, `power.quickboot`, `display.picture`,
+`camera.fast_reverse` et `mcu.link` demandent root (ou, pour `mcu.link`, une appli système) ; sinon
+`NEEDS_ROOT`. Le service vérifie la capacité avant de lancer une fonction propre à un fabricant (passage ARM2,
+image de la dalle, MTP, garde QuickBoot…).
+
+## Sécurité
+
+- Profil générique : le port de la MCU n'est **jamais** ouvert.
+- Liaison MCU `EXPERIMENTAL` : aucune trame avant que l'utilisateur active « Laisser LibreHU piloter la MCU ».
+- `LISTEN` : le service du fabricant garde le port ; LibreHU ne fait que lire, sur demande, pour une capture.
+- L'empreinte exportée ne contient ni numéro de série, ni IMEI, ni adresse MAC : seulement des propriétés de
+  modèle et de build, la présence de fichiers et de paquets connus.
+
+## API
+
+AIDL `ILibreHuService` (API 11) : `getPlatformInfo()` et `getCapabilities()` (Bundle), puis
+`getCarControls()` / `setCarControl(id, value)` pour la clim (voir ci-dessous). Pont téléphone : `hello` renvoie
+`platform` (`id`, `level`, `kind`).
+
+## Clim, portes et autres infos du boîtier CAN
+
+Le service lit les valeurs du boîtier CAN par rôle (`door.*`, `hvac.*`, `tpms.*`, `inside.temp`…, noms alignés
+sur COVESA VSS quand il existe un équivalent) : page **Voiture**, panneau d'état (porte ouverte, alerte si la
+voiture roule porte ouverte), diffusion `org.librehu.action.CAR_DATA`.
+
+Commandes de clim : seulement si le profil de voiture a, dans `link.commands`, des commandes **relevées sur une
+capture ou dans la doc du boîtier** (jamais inventées, voir `PORTING.md` de LibreHU-car-profiles). Noms attendus :
+
+| Commande | Effet |
+|---|---|
+| `hvac.power`, `hvac.ac`, `hvac.auto`, `hvac.recirculation`, `hvac.dual`, `hvac.defrost_front`, `hvac.defrost_rear` | valeur 1 / 0 (`{value}`) |
+| `<nom>.toggle` | inverse l'état ; envoyé seulement si l'état actuel est connu |
+| `hvac.temp_left`, `hvac.temp_right` | consigne en °C (16 à 30, pas de 0,5) |
+| `hvac.fan`, `hvac.seat_heat_left`, `hvac.seat_heat_right` | niveau (0–8, 0–3) |
+| `<nom>.up`, `<nom>.down` | un cran ; la suite de crans n'est envoyée que si la valeur actuelle est connue (28 au plus, 150 ms entre deux) |
+
+Sans ces commandes, la page Voiture affiche la clim en lecture seule. Aucun profil de voiture n'en a encore.

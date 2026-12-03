@@ -1,8 +1,10 @@
 # LibreHU-service
 
-Service libre de gestion des autoradios Jancar / Autochips AC8257 (UJC201) : MCU, alimentation, puce audio,
-radio, touches, caméra. Il vise à remplacer `com.jancar.services` (ivi-services) et à exposer une API propre
-aux apps LibreHU (MCU Toolkit, fork ViPER4Android, radio, caméra…).
+Service libre de gestion des autoradios Android : MCU, alimentation, puce audio, radio, touches, caméra, boîtier
+CAN. Né sur le Jancar / Autochips AC8257 (UJC201), où il vise à remplacer `com.jancar.services` (ivi-services), il
+reconnaît maintenant d'autres autoradios (SoC, MCU, port série) et n'active que ce qui marche sur chacun (voir
+[Autoradios reconnus](#autoradios-reconnus)). Il expose une API propre aux apps LibreHU (MCU Toolkit, fork
+ViPER4Android, radio, caméra…).
 
 État : **premières bases (v0, non testée sur l'appareil)**. Le protocole MCU et le pilote audio sont couverts par
 des tests unitaires ; le comportement réel sur l'UJC201 reste à valider.
@@ -101,10 +103,34 @@ Captures sur l'émulateur Android 11 (1280×720, 160 dpi comme l'autoradio), san
 | Données des applis | au démarrage du service (root) : dossiers de données restés à un ancien UID après un reflash ou une réinstallation (l'appli plantait à chaque démarrage : ViPER4Android au boot, donc sans effets) rendus à l'UID de l'appli (cache : groupe cache, comme installd), étiquettes SELinux restaurées, `BOOT_COMPLETED` renvoyé à l'appli réparée ; bouton dans Système | `power/AppDataRepair.kt`, Système → Données des applis |
 | Sauvegarde et migration | réglages de **toutes les applis LibreHU** installées (et ViPER4Android, Open Headunit, CarPlay, MCU Toolkit, versions d'origine comprises) dans une archive `.tar` de `Download/LibreHU` : `shared_prefs`, `files`, `databases` (stockage normal et « device protected »), `Android/data/<paquet>/files`, préréglages ViPER, et un manifeste (appareil, versions) ; sans caches ni code (root). Import : applis de l'archive cochées (celles absentes ici grisées), chacune arrêtée, dossiers remplacés, rendus à son UID sur cet appareil et réétiquetés (`restorecon`) ; LibreHU-service en dernier, par un shell root détaché qui l'arrête, le restaure et le relance. Une archive qui contient autre chose que des fichiers et dossiers ordinaires à chemin relatif (chemin absolu, `..`, lien, périphérique) est refusée avant toute extraction : root ne doit pas écrire hors de son dossier ; l'export copie donc la cible des liens, pas les liens | `backup/ConfigBackup.kt`, Système → Sauvegarde et migration |
 | Démarrage des applis | applis LibreHU lancées au démarrage d'Android (récepteurs `BOOT_COMPLETED`) activables une à une (root, `pm enable/disable`) ; **démarrage anticipé de ViPER4Android** : `BOOT_COMPLETED` est une diffusion en série qu'un récepteur Jancar lent peut bloquer une minute, le service (lancé dès `LOCKED_BOOT_COMPLETED`) envoie donc `BOOT_COMPLETED` au récepteur de ViPER dès `USER_UNLOCKED` (root), les effets arrivent avec le son ; Système, carte Démarrage | `power/BootApps.kt`, `power/EarlyStart.kt` |
-| Interface | **barre de recherche** en haut de chaque page : menus, groupes et réglages (ceux décrits à l'appli téléphone), sans tenir compte des accents ; les réglages trouvés se changent dans les résultats (interrupteur, curseur, choix), « Ouvrir » mène à leur page ; réglages façon Android Auto, rangés en 8 rubriques (barre de gauche) avec leurs pages en pastilles : **Accueil** ; **Véhicule** (véhicule et sa fiche, recul, vidéo CVBS IN / VIDEO OUT, OBD, CAN) ; **Audio** ; **Bluetooth** (Bluetooth, téléphone) ; **Android Auto** ; **Écran** (affichage, dalle tactile, lumières) ; **Système** (root, veille, démarrage des applis, watchdog ; GPS et heure ; réseau filaire) ; **Avancé** (MCU, outils MCU, diag audio, diagnostic : trafic décodé, journal, envoi de trames, accès au service) ; thème et couleur d'accent du launcher sur tous les éléments | `MainActivity`, `ui/` |
+| Interface | **Material 3 Expressive** (Material 3 1.5.0) : rubriques à gauche, page à droite comme les Paramètres d'Android 16, couleurs du fond d'écran (Android 12+) sinon palette de base, police Google Sans Flex (OFL), textes agrandis pour la voiture (corps 24 sp, rien sous 20 sp, cibles de 76 dp) ; **configuration rapide** à la première ouverture (autoradio reconnu, son avec ViPER4Android en premier, mode simple ou avancé), relançable depuis Système ; **mode simple** (pages courantes) ou **avancé** (tout) ; **recherche** des menus et réglages (ceux décrits à l'appli téléphone), réglages changés dans les résultats ; pages **Plateforme** (autoradio reconnu, capacités, choix manuel) et **Voiture** (portes, clim, pneus) ; mode nuit suivi (feux ou launcher). Les styles du launcher (usine, LHU-Link) ne s'appliquent plus qu'aux widgets | `MainActivity`, `ui/Shell.kt`, `ui/Setup.kt`, `ui/` |
 
 Ce qui manque encore (sources radio / AV de la puce audio, entrées vidéo…) : voir le tableau ci-dessous. Pas encore fait non plus : couche
 de compatibilité `com.jancar.services.*`.
+
+## Autoradios reconnus
+
+Ce que LibreHU a pu décoder, d'après le firmware des fabricants analysé hors ligne et des projets publics (détail du
+format et de l'ordre de choix : [docs/platforms.md](docs/platforms.md)). Seul le Jancar UJC201 est testé ; les
+autres profils sont **expérimentaux** : la liaison MCU ne démarre qu'après accord de l'utilisateur (page
+Plateforme), et en mode « écoute » le port n'est que lu, sur demande.
+
+| Profil | Autoradio | SoC | MCU, port, trames | LibreHU | Sources |
+|---|---|---|---|---|---|
+| `jancar-ujc201` | Jancar UJC201 | Autochips AC8257 | HK32C030 (JAC_V1), `/dev/ttyS1` 115200, trames `EE FA` | **piloté, testé** à chaque version ; déclaré par les ROM LibreHU (`ro.librehu.platform`) | autoradio du projet, ivi-services |
+| `fyt-unisoc` | FYT / Joying (aussi Mekede / DUDU 7870) | Unisoc UIS7862, UIS8581A, UIS7870 | `/dev/ttyS2`, 115200 ou 38400 (`ro.fyt.mcu_type`, sinon par écoute), trames `88 55` | expérimental : remplace `com.syu.ms` (à désactiver d'abord) | firmwares 7862 / 9863 / 7870, `com.syu.ms` décompilé |
+| `qf-unisoc` | QF / Qianfeng (Roco K706…) | Unisoc UIS7862 | port selon `ro.qf.platform` (`/dev/ttyS0`, `/dev/ttyS2`, `/dev/ttyHS3`, `/dev/ttySPRD0`), trames `FF FE FD`, ACK de chaque message | expérimental : remplace `com.qf.framework` | `QF_Framework.apk` décompilé, [mason-coks/qf-headunit-notes](https://github.com/mason-coks/qf-headunit-notes) |
+| `ksw-px6` | KSW / Witstek (écrans Android BMW, Mercedes-Benz…) | Rockchip PX6 | `/dev/ttyS3` 115200, trames `F2 00` (API KSW v2.12) | expérimental : remplace `com.wits.pms` | API KSW v2.12 (VincentZ4), KswCarProject |
+| `ksw-qualcomm` | KSW M600 et autres | Qualcomm (bengal, MSM8937, MSM8953) | `/dev/ttyHS1`, `/dev/ttyMSM1` ou `/dev/ttyHSL1`, trames `F2 00` | expérimental | kamilbrk/headunits, KswCarProject |
+| `ts-junsun` | Junsun « TS » (FF5000…) | Autochips AC8227L / AC8257 | `/dev/ttyMT2` (`/dev/ttyMT0` sur FF5000) 38400, trames `23 CMD LEN … XOR` | **écoute seulement** : bits contact / recul inconnus, `com.ts.MainUI` garde le port | [iscle/MainUI](https://github.com/iscle/MainUI) (réécriture de `libts70xhw.so`) |
+| `xy-ac8227l` | XY Auto (9211A…) | Autochips AC8227L | MCU classe STM32F030, `/dev/ttyMT2` 115200, trames `5A A5 LEN … CHK` | **écoute seulement** : le service MCU du fabricant tourne dans `system_server` | firmware 9211A (`mediatek-services.vdex`) |
+| `xy-ac8257` | XY Auto (YT7260B, YT5760D…) | Autochips AC8257 / AC8259 | `/dev/ttyS2` 115200, trames `5A A5` | écoute seulement | firmwares YT7260B et YT5760D |
+| `xy-sm4250` | XY Auto | Qualcomm SM4250 | `/dev/ttyHS1` 115200, trames `5A A5` | écoute seulement | firmware SM4250 (`services.jar`) |
+| `generic` | tout autre autoradio Android | — | port de la MCU jamais ouvert | volume, luminosité, caméra USB, boîtiers CAN par adaptateur | — |
+
+Les firmwares ne sont ni publiés ni téléchargés par le service ; seules les informations de protocole sont reprises.
+Un autoradio absent de la liste : page Plateforme, « Exporter l'empreinte » (propriétés de modèle, sans numéro de
+série ni adresse), puis écrire un profil et l'importer.
 
 ## Cartes prises en charge
 
@@ -323,6 +349,7 @@ ceux de `org/librehu/service/bt/` et `bt/BtParcels.kt`.
 
 - Analyse d'ivi-services et plan de réécriture : [docs/ivi-services/](docs/ivi-services/README.md)
 - Bluetooth (analyse d'ivi-btservice, module, installation) : [docs/bluetooth.md](docs/bluetooth.md)
+- Plateformes (autoradios reconnus, déclaration par la ROM, capacités, commandes de clim) : [docs/platforms.md](docs/platforms.md)
 - Profils de protocole MCU : [docs/mcu-profiles.md](docs/mcu-profiles.md)
 - OBD-II / ELM327 : [docs/obd.md](docs/obd.md)
 - Profils de voiture (décodage CAN) : [docs/can-vehicles.md](docs/can-vehicles.md)
