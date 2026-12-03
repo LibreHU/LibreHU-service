@@ -31,6 +31,8 @@ data class StatusOsdSettings(
     val reverse: Boolean = true,
     val handbrake: Boolean = true,
     val turnSignals: Boolean = true,
+    /** Doors, trunk and hood from the CAN box: one opening, or the car moving with one open. */
+    val doors: Boolean = true,
     /** At the top of the screen, else at the bottom. */
     val top: Boolean = true,
     val durationMs: Int = 2_000,
@@ -73,6 +75,7 @@ class StatusOsd private constructor(
                     .put("reverse", s.reverse)
                     .put("handbrake", s.handbrake)
                     .put("turn", s.turnSignals)
+                    .put("doors", s.doors)
                     .put("top", s.top)
                     .put("duration", s.durationMs)
                     .toString(),
@@ -134,6 +137,33 @@ class StatusOsd private constructor(
                     refresh()
                 }
             }
+        }
+
+    private val doorWatch = org.librehu.core.can.DoorWatch()
+
+    /** The car's values by role from the CAN box (any thread): a door that opens, or the car moving with one open. */
+    fun onCarRoles(roles: Map<String, org.librehu.core.can.CanValue>) =
+        main.post {
+            val e = doorWatch.update(roles) ?: return@post
+            val s = _settings.value
+            if (!s.enabled || !s.doors || !Settings.canDrawOverlays(app)) return@post
+            val text =
+                when {
+                    e.movingWarning -> app.getString(R.string.osd_door_moving)
+                    e.opened.size == 1 -> app.getString(doorName(e.opened.first()))
+                    else -> app.getString(R.string.osd_doors_open, e.open.size)
+                }
+            show(Item(Icon.DOOR, text, e.movingWarning))
+        }
+
+    private fun doorName(role: String): Int =
+        when (role) {
+            "door.front_left" -> R.string.osd_door_front_left
+            "door.front_right" -> R.string.osd_door_front_right
+            "door.rear_left" -> R.string.osd_door_rear_left
+            "door.rear_right" -> R.string.osd_door_rear_right
+            "door.trunk" -> R.string.osd_door_trunk
+            else -> R.string.osd_door_hood
         }
 
     /** Shows a sample (settings). */
@@ -204,12 +234,13 @@ class StatusOsd private constructor(
             reverse = o.optBoolean("reverse", d.reverse),
             handbrake = o.optBoolean("handbrake", d.handbrake),
             turnSignals = o.optBoolean("turn", d.turnSignals),
+            doors = o.optBoolean("doors", d.doors),
             top = o.optBoolean("top", d.top),
             durationMs = o.optInt("duration", d.durationMs),
         )
     }
 
-    enum class Icon { HEADLIGHT, REVERSE, HANDBRAKE, LEFT, RIGHT, HAZARD }
+    enum class Icon { HEADLIGHT, REVERSE, HANDBRAKE, LEFT, RIGHT, HAZARD, DOOR }
 
     data class Item(
         val icon: Icon,
@@ -283,6 +314,8 @@ private class OsdView(
                     StatusOsd.Icon.HANDBRAKE -> if (i.on) Color.rgb(255, 59, 48) else Color.rgb(110, 110, 115)
                     StatusOsd.Icon.LEFT, StatusOsd.Icon.RIGHT -> Color.rgb(52, 199, 89)
                     StatusOsd.Icon.HAZARD -> Color.rgb(255, 59, 48)
+                    // Orange for an opening, red when the car moves with a door open.
+                    StatusOsd.Icon.DOOR -> if (i.on) Color.rgb(255, 59, 48) else Color.rgb(255, 159, 10)
                 }
             canvas.drawCircle(cx, cy, r, badge)
             drawGlyph(canvas, i, cx, cy, r * 0.55f)
@@ -321,6 +354,20 @@ private class OsdView(
             }
 
             StatusOsd.Icon.LEFT, StatusOsd.Icon.RIGHT -> arrow(canvas, cx, cy, s, i.icon == StatusOsd.Icon.LEFT)
+
+            StatusOsd.Icon.DOOR -> {
+                // Side view of a car door: slanted window line, then the panel.
+                glyph.style = Paint.Style.STROKE
+                path.reset()
+                path.moveTo(cx - s * 0.8f, cy + s * 0.9f)
+                path.lineTo(cx - s * 0.8f, cy - s * 0.1f)
+                path.lineTo(cx - s * 0.1f, cy - s * 0.9f)
+                path.lineTo(cx + s * 0.8f, cy - s * 0.9f)
+                path.lineTo(cx + s * 0.8f, cy + s * 0.9f)
+                path.close()
+                canvas.drawPath(path, glyph)
+                canvas.drawLine(cx - s * 0.8f, cy - s * 0.1f, cx + s * 0.8f, cy - s * 0.1f, glyph)
+            }
 
             StatusOsd.Icon.HAZARD -> {
                 glyph.style = Paint.Style.STROKE

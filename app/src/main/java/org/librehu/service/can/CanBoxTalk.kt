@@ -240,6 +240,9 @@ object CanBoxTalk {
         return speed
     }
 
+    /** Names of the commands the current car profile has (`link.commands`): what [command] can send. */
+    fun commandNames(): Set<String> = linkFor?.link?.commands?.keys.orEmpty()
+
     /** Sends the profile's command [name] (a car setting, the climate…) with [value]; false when not possible now. */
     fun command(
         name: String,

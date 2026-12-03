@@ -31,6 +31,17 @@ class PrefsSettingsStore(
     private val prefs =
         context.createDeviceProtectedStorageContext().getSharedPreferences("headunit", Context.MODE_PRIVATE)
 
+    /**
+     * ViPER4Android first: while the user has not chosen, the equaliser is ViPER's whenever it is installed (the
+     * chip's tone and loudness held flat, the user's values kept). It works on every head unit, whatever its sound
+     * processor; without ViPER the chip's tone stays in use.
+     */
+    private val viperInstalled =
+        runCatching {
+            context.packageManager.getPackageInfo(VIPER_PACKAGE, 0)
+            true
+        }.getOrDefault(false)
+
     override fun load(): HeadUnitSettings {
         val d = HeadUnitSettings()
         return HeadUnitSettings(
@@ -59,7 +70,7 @@ class PrefsSettingsStore(
                 ),
             trims = List(4) { prefs.getInt("trim_$it", 0) },
             maxVolume = prefs.getInt("max_volume", d.maxVolume),
-            toneByViper = prefs.getBoolean("tone_by_viper", d.toneByViper),
+            toneByViper = prefs.getBoolean("tone_by_viper", viperInstalled),
             balance = prefs.getInt("balance", d.balance),
             fade = prefs.getInt("fade", d.fade),
             loudness = prefs.getInt("loudness", d.loudness),
@@ -109,3 +120,6 @@ class PrefsSettingsStore(
             .apply()
     }
 }
+
+/** ViPER4Android of LibreHU (its bridge provider is in the manifest's <queries>, which makes it visible). */
+const val VIPER_PACKAGE = "com.llsl.viper4android"

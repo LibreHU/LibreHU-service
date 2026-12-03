@@ -1086,6 +1086,18 @@ class LibreHuService : Service() {
                 }
             }
 
+            override fun getCarControls(): Bundle =
+                Bundle().apply {
+                    for (c in org.librehu.service.car.CarControl.available()) {
+                        putString(c.id, if (c.kind == org.librehu.core.can.CarControl.Kind.SWITCH) "SWITCH" else "LEVEL:${c.min}:${c.max}:${c.step}")
+                    }
+                }
+
+            override fun setCarControl(
+                id: String?,
+                value: Double,
+            ): Boolean = id != null && org.librehu.service.car.CarControl.set(id, value)
+
             override fun getBoardInfo(): Bundle {
                 val bp = boardProfile
                 return Bundle().apply {

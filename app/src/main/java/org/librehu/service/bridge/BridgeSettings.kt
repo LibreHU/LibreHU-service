@@ -926,6 +926,7 @@ object BridgeSettings {
             switch("osd_reverse", r(R.string.osd_reverse), get = { o.reverse }) { on -> osd.update { it.copy(reverse = on) } }
             switch("osd_handbrake", r(R.string.osd_handbrake), get = { o.handbrake }) { on -> osd.update { it.copy(handbrake = on) } }
             switch("osd_turn", r(R.string.osd_turn), r(R.string.osd_turn_hint), get = { o.turnSignals }) { on -> osd.update { it.copy(turnSignals = on) } }
+            switch("osd_doors", r(R.string.osd_doors), get = { o.doors }) { on -> osd.update { it.copy(doors = on) } }
             pick("osd_place", r(R.string.osd_title), listOf(true to r(R.string.osd_top), false to r(R.string.osd_bottom)), get = { o.top }) { t -> osd.update { it.copy(top = t) } }
             slider("osd_duration", r(R.string.osd_duration), 2..12, display = { String.format(Locale.ROOT, "%.1f s", it * 0.5) }, get = { o.durationMs / 500 }) { v ->
                 osd.update { it.copy(durationMs = v * 500) }

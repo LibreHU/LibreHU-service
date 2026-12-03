@@ -24,6 +24,7 @@ fun StatusOsdCard() {
             SwitchRow(stringResource(R.string.osd_turn), s.turnSignals, stringResource(R.string.osd_turn_hint)) { on ->
                 osd.update { it.copy(turnSignals = on) }
             }
+            SwitchRow(stringResource(R.string.osd_doors), s.doors) { on -> osd.update { it.copy(doors = on) } }
             Choices(
                 listOf(true to stringResource(R.string.osd_top), false to stringResource(R.string.osd_bottom)),
                 s.top,

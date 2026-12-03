@@ -67,6 +67,8 @@ object CarDataHub {
         val merged = data.merged()
         _values.value = merged
         broadcast(merged)
+        // Doors opening, or the car moving with one open: the status panel tells the driver.
+        app?.let { c -> org.librehu.service.overlay.StatusOsd.get(c).onCarRoles(merged.mapValues { it.value.value }) }
     }
 
     /** [LibreHu.ACTION_CAR_DATA] for other apps: at most once a second, nothing while no source gives values. */

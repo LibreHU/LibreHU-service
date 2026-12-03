@@ -161,4 +161,9 @@ interface ILibreHuService {
     Bundle getPlatformInfo();
     /** One entry per capability key (mcu.link, sound.processor…): "SUPPORT" or "SUPPORT:reason". */
     Bundle getCapabilities();
+    // What the car lets the head unit change through the CAN box (the climate), by role id ("hvac.ac", "hvac.temp_left"…):
+    // "<id>" -> "SWITCH" or "LEVEL:min:max:step". Empty when the car profile has no command (never made up).
+    Bundle getCarControls();
+    // Takes a control to a value (1 / 0 for a switch, °C, fan steps); false when not possible now.
+    boolean setCarControl(String id, double value);
 }
