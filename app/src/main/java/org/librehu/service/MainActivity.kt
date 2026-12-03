@@ -306,8 +306,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Back from Settings (overlay, system settings, the app's page): the card shows what is still missing.
+        // Back from Settings (overlay, system settings, the app's page): the card shows what is still missing. Once
+        // more a second later: canDrawOverlays can still answer false during the transition back from Settings.
         Permissions.refresh(this)
+        window.decorView.postDelayed({ if (!isDestroyed) Permissions.refresh(this) }, 1_000)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
