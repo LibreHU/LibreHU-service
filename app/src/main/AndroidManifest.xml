@@ -74,6 +74,12 @@
         tools:ignore="ProtectedPermissions" />
     <!-- Also the GPS test and the clock from GPS (time/TimeController). -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Android 12+ ignores a request for the precise location without the approximate one (perm/Permissions). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Android 10+: GPS clock while no LibreHU screen is open (the foreground service is not of type "location"). -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- Android 13+: notifications of the service (status, missing permissions). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- GPS reset (delete_aiding_data, time / XTRA injection). -->
     <uses-permission android:name="android.permission.ACCESS_LOCATION_EXTRA_COMMANDS" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
@@ -102,6 +108,11 @@
     <!-- Hotspot name of the car (car/CarName): read the hotspot settings; the change itself goes through root. -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <!-- Android 13+: hotspot and nearby Wi-Fi devices; never used to find the location. -->
+    <uses-permission
+        android:name="android.permission.NEARBY_WIFI_DEVICES"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
 
     <queries>
         <!-- Projection apps (Android 11+ package visibility). -->

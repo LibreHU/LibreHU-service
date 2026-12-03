@@ -160,6 +160,8 @@ class AppActions(
     /** Head unit page: the fingerprint saved to a file, a platform profile read from one. */
     val exportFingerprint: () -> Unit = {},
     val importPlatform: () -> Unit = {},
+    /** A missing permission: its dialog, or its page of Android's Settings (perm/Permissions). */
+    val requestPermission: (org.librehu.service.perm.PermGroup) -> Unit = {},
 )
 
 /** What the shell keeps: simple or advanced, and whether the quick setup was done (or skipped). */

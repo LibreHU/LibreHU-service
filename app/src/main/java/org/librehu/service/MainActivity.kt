@@ -2,6 +2,7 @@ package org.librehu.service
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
@@ -14,6 +15,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.librehu.service.display.DisplayController
+import org.librehu.service.perm.PermGroup
+import org.librehu.service.perm.Permissions
 import org.librehu.service.touch.TouchCalibrationActivity
 import org.librehu.service.ui.AppActions
 import org.librehu.service.ui.AppScreen
@@ -133,7 +136,57 @@ class MainActivity : ComponentActivity() {
         }
 
     private val permissions =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { client.refreshDevices() }
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+            markAsked(result.keys)
+            client.refreshDevices()
+            Permissions.refresh(this)
+        }
+
+    private fun permPrefs() = getSharedPreferences("permissions", MODE_PRIVATE)
+
+    private fun markAsked(names: Collection<String>) {
+        if (names.isEmpty()) return
+        val asked = permPrefs().getStringSet("asked", emptySet()).orEmpty() + names
+        permPrefs().edit().putStringSet("asked", asked).apply()
+    }
+
+    /** Refused for good: asked before, still refused, and Android shows no dialog any more (only Settings can grant it). */
+    private fun refusedForGood(name: String): Boolean =
+        checkSelfPermission(name) != PackageManager.PERMISSION_GRANTED &&
+            name in permPrefs().getStringSet("asked", emptySet()).orEmpty() &&
+            !shouldShowRequestPermissionRationale(name)
+
+    /**
+     * What the ROM or root did not grant, asked in one dialog when the app opens (or from the service's notification).
+     * Those refused for good, the background location and the special ones stay on the home page's card.
+     */
+    private fun askMissing() {
+        val ask = Permissions.toRequest(Permissions.refresh(this)).filterNot { refusedForGood(it) }
+        if (ask.isNotEmpty()) permissions.launch(ask.toTypedArray())
+    }
+
+    private fun requestPermission(g: PermGroup) {
+        when {
+            g.kind != PermGroup.Kind.RUNTIME -> openIntent(Permissions.settingsIntent(this, g))
+            // The background location is granted only on top of the location in use.
+            g == PermGroup.LOCATION_BACKGROUND && !Permissions.granted(this, PermGroup.LOCATION) -> requestPermission(PermGroup.LOCATION)
+            g.request.any { refusedForGood(it) } -> openIntent(Permissions.settingsIntent(this, g))
+            else -> permissions.launch(g.request.toTypedArray())
+        }
+    }
+
+    private fun openIntent(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (e: android.content.ActivityNotFoundException) {
+            // A ROM without the overlay or system settings page: the app's page of Settings instead.
+            try {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
+            } catch (e2: android.content.ActivityNotFoundException) {
+                toast(e.message ?: intent.action.orEmpty())
+            }
+        }
+    }
 
     /** The fingerprint of the head unit (properties and files, no serial number), to write a profile for it. */
     private val fingerprintLauncher =
@@ -186,10 +239,9 @@ class MainActivity : ComponentActivity() {
         theme.start()
         savedInstanceState?.getString(STATE_TAB)?.let { name -> Tab.entries.firstOrNull { it.name == name }?.let { tab.value = it } }
         openTab(intent)
-        // Android 12+ without root: the Bluetooth permissions are asked here (the service starts Bluetooth once given).
-        if (savedInstanceState == null && !org.librehu.service.bt.BtPermissions.granted(this)) {
-            permissions.launch(org.librehu.service.bt.BtPermissions.RUNTIME)
-        }
+        // Without the LibreHU ROM or root: the missing permissions are asked here (Bluetooth on Android 12+, location,
+        // notifications on Android 13+…); the service starts what waited for them once given.
+        if (savedInstanceState == null || intent?.getBooleanExtra(Permissions.EXTRA_ASK, false) == true) askMissing()
 
         val actions =
             AppActions(
@@ -199,13 +251,8 @@ class MainActivity : ComponentActivity() {
                     exportLauncher.launch(profileFileName(id))
                 },
                 requestBtPermissions = {
-                    permissions.launch(
-                        arrayOf(
-                            Manifest.permission.READ_CONTACTS,
-                            Manifest.permission.READ_CALL_LOG,
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                        ),
-                    )
+                    val groups = listOf(PermGroup.BLUETOOTH, PermGroup.CONTACTS, PermGroup.LOCATION).filter { Permissions.applies(it) }
+                    permissions.launch(Permissions.toRequest(groups))
                 },
                 openWriteSettings = { startActivity(DisplayController.get(this).writeSettingsIntent()) },
                 restartLink = { LibreHuService.start(this, restart = true) },
@@ -236,6 +283,7 @@ class MainActivity : ComponentActivity() {
                 pickLogo = { logoLauncher.launch(arrayOf("image/*")) },
                 exportFingerprint = { fingerprintLauncher.launch("librehu-fingerprint.json") },
                 importPlatform = { platformImportLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+                requestPermission = { requestPermission(it) },
             )
         setContent {
             CarTheme {
@@ -247,7 +295,19 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         openTab(intent)
+        // From the service's notification: the home page (its permissions card) and the dialog at once.
+        if (intent.getBooleanExtra(Permissions.EXTRA_ASK, false)) {
+            tab.value = Tab.HOME
+            askMissing()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Back from Settings (overlay, system settings, the app's page): the card shows what is still missing.
+        Permissions.refresh(this)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

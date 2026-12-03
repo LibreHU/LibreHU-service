@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Equalizer
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Button
@@ -125,6 +126,8 @@ fun HomeScreen(
             }
         }
         Spacer(Modifier.height(28.dp))
+        // What LibreHU still lacks first: without it some functions wait (nothing shown on the LibreHU ROM).
+        PermissionsCard(actions)
         val bt = client.btStatus
         val doorsOpen = org.librehu.core.can.DoorWatch.DOORS.count { car[it]?.value?.flag == true }
         Group(
@@ -210,9 +213,13 @@ fun platformKind(m: org.librehu.core.platform.PlatformMatch): String =
 
 // --- Quick setup: the setup wizard ---------------------------------------------------------------------------------
 
-private enum class Step { WELCOME, UNIT, SOUND, MODE, DONE }
+private enum class Step { WELCOME, PERMS, UNIT, SOUND, MODE, DONE }
 
-private val Numbered = listOf(Step.UNIT, Step.SOUND, Step.MODE)
+/**
+ * Steps of this run of the wizard: the permissions step only when something was missing when it opened (it stays
+ * for the whole run, so the step count does not change while the user grants them).
+ */
+private fun steps(withPerms: Boolean): List<Step> = Step.entries.filter { it != Step.PERMS || withPerms }
 
 /** One expressive shape and one icon per step, so each screen of the wizard is recognised at a glance. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -220,6 +227,7 @@ private val Numbered = listOf(Step.UNIT, Step.SOUND, Step.MODE)
 private fun stepMark(s: Step): Pair<Shape, ImageVector> =
     when (s) {
         Step.WELCOME -> MaterialShapes.SoftBurst.toShape() to Icons.Filled.DirectionsCar
+        Step.PERMS -> MaterialShapes.Sunny.toShape() to Icons.Filled.Security
         Step.UNIT -> MaterialShapes.Cookie9Sided.toShape() to Icons.Filled.DeveloperBoard
         Step.SOUND -> MaterialShapes.Clover4Leaf.toShape() to Icons.Filled.Equalizer
         Step.MODE -> MaterialShapes.Gem.toShape() to Icons.Filled.Tune
@@ -231,6 +239,7 @@ private fun stepTitle(s: Step): String =
     stringResource(
         when (s) {
             Step.WELCOME -> R.string.ui_qs_welcome
+            Step.PERMS -> R.string.perm_title
             Step.UNIT -> R.string.tab_platform
             Step.SOUND -> R.string.tab_audio
             Step.MODE -> R.string.ui_qs_step_mode
@@ -243,6 +252,7 @@ private fun stepSubtitle(s: Step): String =
     stringResource(
         when (s) {
             Step.WELCOME -> R.string.ui_qs_welcome_sub
+            Step.PERMS -> R.string.ui_qs_perm_sub
             Step.UNIT -> R.string.ui_qs_unit_sub
             Step.SOUND -> R.string.ui_viper_hint
             Step.MODE -> R.string.ui_qs_mode_sub
@@ -262,13 +272,17 @@ fun SetupWizard(
     onDone: () -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    val withPerms = rememberSaveable { org.librehu.service.perm.Permissions.refresh(context).isNotEmpty() }
+    val all = steps(withPerms)
+    val numbered = all.filter { it != Step.WELCOME && it != Step.DONE }
     var step by rememberSaveable { mutableStateOf(Step.WELCOME) }
-    val index = Numbered.indexOf(step)
+    val index = numbered.indexOf(step)
     val progress by animateFloatAsState(
         when (step) {
             Step.WELCOME -> 0f
             Step.DONE -> 1f
-            else -> (index + 1f) / (Numbered.size + 1f)
+            else -> (index + 1f) / (numbered.size + 1f)
         },
         MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "progress",
@@ -294,12 +308,12 @@ fun SetupWizard(
                     Text(stepTitle(s), style = MaterialTheme.typography.displaySmall, color = c.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(14.dp))
                     Text(stepSubtitle(s), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, maxLines = 5, overflow = TextOverflow.Ellipsis)
-                    if (s in Numbered) {
+                    if (s in numbered) {
                         Spacer(Modifier.height(14.dp))
-                        Text(stringResource(R.string.ui_qs_step_count, Numbered.indexOf(s) + 1, Numbered.size), style = MaterialTheme.typography.labelLarge, color = c.primary)
+                        Text(stringResource(R.string.ui_qs_step_count, numbered.indexOf(s) + 1, numbered.size), style = MaterialTheme.typography.labelLarge, color = c.primary)
                     }
                 }
-                Box(Modifier.weight(1f).fillMaxHeight()) { WizardBody(s, client, actions) }
+                Box(Modifier.weight(1f).fillMaxHeight()) { WizardBody(s, numbered, client, actions) }
             }
         }
         // Footer of the setup wizard: secondary action as text, primary as a filled button, both on the right.
@@ -308,11 +322,11 @@ fun SetupWizard(
             when (step) {
                 Step.WELCOME -> TextButton(onClick = onDone, modifier = Modifier.heightIn(min = 76.dp)) { Text(stringResource(R.string.ui_qs_skip), style = MaterialTheme.typography.labelLarge) }
                 Step.DONE -> Unit
-                else -> TextButton(onClick = { step = Step.entries[step.ordinal - 1] }, modifier = Modifier.heightIn(min = 76.dp)) { Text(stringResource(R.string.ui_qs_back), style = MaterialTheme.typography.labelLarge) }
+                else -> TextButton(onClick = { step = all[all.indexOf(step) - 1] }, modifier = Modifier.heightIn(min = 76.dp)) { Text(stringResource(R.string.ui_qs_back), style = MaterialTheme.typography.labelLarge) }
             }
             Spacer(Modifier.width(16.dp))
             Button(
-                onClick = { if (step == Step.DONE) onDone() else step = Step.entries[step.ordinal + 1] },
+                onClick = { if (step == Step.DONE) onDone() else step = all[all.indexOf(step) + 1] },
                 modifier = Modifier.heightIn(min = 76.dp).widthIn(min = 200.dp),
             ) {
                 Text(
@@ -334,6 +348,7 @@ fun SetupWizard(
 @Composable
 private fun WizardBody(
     s: Step,
+    numbered: List<Step>,
     client: ServiceClient,
     actions: AppActions,
 ) {
@@ -345,7 +360,7 @@ private fun WizardBody(
         // The steps to come, each in its own shape: the expressive moment of the wizard.
         Step.WELCOME ->
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-                Numbered.forEachIndexed { i, st ->
+                numbered.forEachIndexed { i, st ->
                     val (shape, icon) = stepMark(st)
                     val (bg, fg) =
                         when (i % 3) {
@@ -358,6 +373,15 @@ private fun WizardBody(
                         Spacer(Modifier.width(20.dp))
                         Text(stepTitle(st), style = MaterialTheme.typography.titleLarge, color = c.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
+                }
+            }
+        Step.PERMS ->
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                val missing = missingPermissions()
+                if (missing.isEmpty()) {
+                    Group(listOf { shape: Shape -> InfoRow(stringResource(R.string.perm_title), stringResource(R.string.ui_h_all_ok), shape) })
+                } else {
+                    PermissionRows(missing, actions)
                 }
             }
         Step.UNIT ->
