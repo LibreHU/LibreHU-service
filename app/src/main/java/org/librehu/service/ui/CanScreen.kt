@@ -1,5 +1,6 @@
 package org.librehu.service.ui
 
+import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -135,15 +136,15 @@ fun CanScreen(actions: AppActions) {
         Card(stringResource(R.string.can_values)) {
             if (values.isEmpty()) Hint(stringResource(R.string.can_values_none))
             for ((message, list) in values.values.groupBy { it.message }) {
-                Text(message, color = CarColors.Accent, fontSize = 16.sp)
+                Text(message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
                 val flags = list.filter { it.flag != null }
                 if (flags.isNotEmpty()) {
                     BodyText(flags.joinToString("   ") { (if (it.flag == true) "● " else "○ ") + it.label })
                 }
                 for (v in list.filter { it.flag == null }) {
                     Row {
-                        Text(v.label, color = CarColors.TextDim, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                        Text(v.display(), color = CarColors.Text, fontSize = 16.sp)
+                        Text(v.label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Text(v.display(), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -153,7 +154,7 @@ fun CanScreen(actions: AppActions) {
             for (e in byCmd.values.sortedBy { it.cmd }) {
                 Text(
                     buildAnnotatedString {
-                        withStyle(SpanStyle(color = CarColors.Accent)) { append("%02X".format(e.cmd)) }
+                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) { append("%02X".format(e.cmd)) }
                         append("  ×${e.count}  ")
                         e.data.forEachIndexed { i, b ->
                             if (i > 0) append(' ')
@@ -162,9 +163,9 @@ fun CanScreen(actions: AppActions) {
                         }
                         if (!e.checksumOk) withStyle(SpanStyle(color = Color(0xFFF44336))) { append("  CS!") }
                     },
-                    color = CarColors.Text,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodySmall,
                 )
                 e.text?.let { Row { Hint("   $it") } }
             }
@@ -258,7 +259,7 @@ internal fun CanVariantDialog(
             androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SearchField(query, { query = it }, hint = stringResource(R.string.can_variant_search))
                 val check: @Composable (Boolean) -> Unit = { on ->
-                    if (on) androidx.compose.material3.Icon(Icons.Default.Check, null, tint = CarColors.Accent)
+                    if (on) androidx.compose.material3.Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary)
                 }
                 androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 360.dp)) {
                     if (query.isBlank()) {

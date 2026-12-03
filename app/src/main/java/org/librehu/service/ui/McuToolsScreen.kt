@@ -1,5 +1,6 @@
 package org.librehu.service.ui
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -121,7 +122,7 @@ private fun Commands(
             pwm2 = v
             if (running) sender.send(JacDebug.pwm(2, v))
         }
-        Text(stringResource(R.string.tools_led), color = CarColors.Text, fontSize = 18.sp)
+        Text(stringResource(R.string.tools_led), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
         var red by remember { mutableIntStateOf(50) }
         var green by remember { mutableIntStateOf(50) }
         var blue by remember { mutableIntStateOf(50) }
@@ -258,7 +259,7 @@ private fun Simulation(
         var raw by remember { mutableStateOf("0B 01") }
         var error by remember { mutableStateOf(false) }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.tools_sim_free), color = CarColors.Text, fontSize = 17.sp)
+            Text(stringResource(R.string.tools_sim_free), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
             OutlinedTextField(value = raw, onValueChange = {
                 raw = it
                 error = false
@@ -283,7 +284,7 @@ private fun CommandRow(
     content: @Composable () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, color = CarColors.Text, fontSize = 17.sp)
+        Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
         Actions(content)
     }
 }

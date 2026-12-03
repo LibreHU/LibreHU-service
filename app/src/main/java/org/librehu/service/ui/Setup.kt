@@ -1,0 +1,371 @@
+package org.librehu.service.ui
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.draw.scale
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DeveloperBoard
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Equalizer
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.toShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.librehu.service.LibreHuService
+import org.librehu.service.R
+import org.librehu.service.ServiceState
+import org.librehu.service.car.CarDataHub
+import org.librehu.service.obd.ObdConnection
+import org.librehu.service.obd.ObdManager
+import org.librehu.service.platform.PlatformStore
+
+// --- Home: the head unit in an expressive shape, then the state of each part -----------------------------------------
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun HomeScreen(
+    client: ServiceClient,
+    actions: AppActions,
+    onTab: (Tab) -> Unit,
+) {
+    val c = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    val store = PlatformStore.get(context)
+    val match by store.match.collectAsStateWithLifecycle()
+    val link by ServiceState.link.collectAsStateWithLifecycle()
+    val obd = ObdManager.get(context)
+    val obdState by obd.state.collectAsStateWithLifecycle()
+    val obdSettings by obd.settings.collectAsStateWithLifecycle()
+    val car by CarDataHub.values.collectAsStateWithLifecycle()
+    val ok = link.state == LibreHuService.Link.RUNNING || link.state == LibreHuService.Link.NO_PLATFORM
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 24.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(168.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(c.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.DirectionsCar, null, tint = c.onPrimaryContainer, modifier = Modifier.size(80.dp))
+            }
+            Spacer(Modifier.width(32.dp))
+            Column(Modifier.weight(1f)) {
+                Text(platformKind(match), style = MaterialTheme.typography.titleLarge, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    match.profile.name,
+                    style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight(500)),
+                    color = c.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(if (ok) Icons.Filled.CheckCircle else Icons.Filled.WarningAmber, null, tint = if (ok) c.primary else warnColor, modifier = Modifier.size(26.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        if (ok) stringResource(R.string.ui_h_all_ok) else linkLabel(link.state),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = if (ok) c.primary else warnColor,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(28.dp))
+        val bt = client.btStatus
+        val doorsOpen = org.librehu.core.can.DoorWatch.DOORS.count { car[it]?.value?.flag == true }
+        Group(
+            listOf(
+                { s -> NavRow(stringResource(R.string.home_link), linkLabel(link.state) + link.detail.let { if (it.isEmpty()) "" else " — $it" }, s, Icons.Filled.DeveloperBoard) { onTab(Tab.PLATFORM) } },
+                { s -> NavRow(stringResource(R.string.tab_bluetooth), bt.deviceName.ifEmpty { stringResource(R.string.bt_no_phone) }, s, Section.BLUETOOTH.icon) { onTab(Tab.BLUETOOTH) } },
+                { s ->
+                    NavRow(
+                        stringResource(R.string.tab_car),
+                        when {
+                            car.isEmpty() -> stringResource(R.string.car_no_data)
+                            doorsOpen > 0 -> stringResource(R.string.osd_doors_open, doorsOpen)
+                            else -> stringResource(R.string.car_all_closed)
+                        },
+                        s,
+                        Icons.Filled.DirectionsCar,
+                    ) { onTab(Tab.CAR) }
+                },
+                { s -> NavRow(stringResource(R.string.tab_obd), obdLabel(obdState.connection, obdSettings.enabled), s, Tab.OBD.icon) { onTab(Tab.OBD) } },
+                { s -> NavRow(stringResource(R.string.tab_audio), stringResource(if (client.audio.toneByViper) R.string.ui_viper_open else R.string.audio_tone), s, Icons.Filled.Equalizer) { onTab(Tab.AUDIO) } },
+            ),
+        )
+        if (obdState.connection == ObdConnection.CONNECTED && obdSettings.widget.isNotEmpty()) {
+            Spacer(Modifier.height(16.dp))
+            Card(stringResource(R.string.tab_obd)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for (k in obdSettings.widget) {
+                        Tile(org.librehu.service.obd.ObdLabels.label(context, k), obdState.values[k]?.let { ObdManager.format(k, it) } ?: "—")
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+        FilledTonalButton(onClick = { UiPrefs.setSetupDone(context, false) }, modifier = Modifier.heightIn(min = 76.dp)) {
+            Icon(Icons.Filled.Tune, null, Modifier.size(26.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.ui_i_rerun_setup), style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/** How the platform was chosen, in words. */
+@Composable
+fun platformKind(m: org.librehu.core.platform.PlatformMatch): String =
+    stringResource(
+        when (m) {
+            is org.librehu.core.platform.PlatformMatch.Detected -> R.string.platform_kind_detected
+            is org.librehu.core.platform.PlatformMatch.Declared -> R.string.platform_kind_rom
+            is org.librehu.core.platform.PlatformMatch.Manual -> R.string.platform_kind_manual
+            is org.librehu.core.platform.PlatformMatch.Fallback -> R.string.platform_kind_generic
+        },
+    )
+
+// --- Quick setup: the setup wizard ---------------------------------------------------------------------------------
+
+private enum class Step { WELCOME, UNIT, SOUND, MODE, DONE }
+
+private val Numbered = listOf(Step.UNIT, Step.SOUND, Step.MODE)
+
+/** One expressive shape and one icon per step, so each screen of the wizard is recognised at a glance. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun stepMark(s: Step): Pair<Shape, ImageVector> =
+    when (s) {
+        Step.WELCOME -> MaterialShapes.SoftBurst.toShape() to Icons.Filled.DirectionsCar
+        Step.UNIT -> MaterialShapes.Cookie9Sided.toShape() to Icons.Filled.DeveloperBoard
+        Step.SOUND -> MaterialShapes.Clover4Leaf.toShape() to Icons.Filled.Equalizer
+        Step.MODE -> MaterialShapes.Gem.toShape() to Icons.Filled.Tune
+        Step.DONE -> MaterialShapes.Cookie12Sided.toShape() to Icons.Filled.Check
+    }
+
+@Composable
+private fun stepTitle(s: Step): String =
+    stringResource(
+        when (s) {
+            Step.WELCOME -> R.string.ui_qs_welcome
+            Step.UNIT -> R.string.tab_platform
+            Step.SOUND -> R.string.tab_audio
+            Step.MODE -> R.string.ui_qs_step_mode
+            Step.DONE -> R.string.ui_qs_done
+        },
+    )
+
+@Composable
+private fun stepSubtitle(s: Step): String =
+    stringResource(
+        when (s) {
+            Step.WELCOME -> R.string.ui_qs_welcome_sub
+            Step.UNIT -> R.string.ui_qs_unit_sub
+            Step.SOUND -> R.string.ui_viper_hint
+            Step.MODE -> R.string.ui_qs_mode_sub
+            Step.DONE -> R.string.ui_qs_done_sub
+        },
+    )
+
+/**
+ * First opening (and "Run the quick setup again"): the head unit LibreHU recognised, the sound (ViPER4Android first),
+ * simple or advanced. Each step applies at once; Skip keeps everything as it is.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun SetupWizard(
+    client: ServiceClient,
+    actions: AppActions,
+    onDone: () -> Unit,
+) {
+    val c = MaterialTheme.colorScheme
+    var step by rememberSaveable { mutableStateOf(Step.WELCOME) }
+    val index = Numbered.indexOf(step)
+    val progress by animateFloatAsState(
+        when (step) {
+            Step.WELCOME -> 0f
+            Step.DONE -> 1f
+            else -> (index + 1f) / (Numbered.size + 1f)
+        },
+        MaterialTheme.motionScheme.defaultSpatialSpec(),
+        label = "progress",
+    )
+    Column(Modifier.fillMaxSize().background(c.surface)) {
+        LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(horizontal = 40.dp, vertical = 20.dp))
+        val motion = MaterialTheme.motionScheme
+        AnimatedContent(
+            step,
+            Modifier.weight(1f).fillMaxWidth(),
+            transitionSpec = {
+                val dir = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                (slideInHorizontally(motion.defaultSpatialSpec()) { it / 8 * dir } + fadeIn(motion.defaultEffectsSpec())) togetherWith
+                    (slideOutHorizontally(motion.fastSpatialSpec()) { -it / 8 * dir } + fadeOut(motion.fastEffectsSpec()))
+            },
+            label = "wizard",
+        ) { s ->
+            Row(Modifier.fillMaxSize().padding(horizontal = 56.dp)) {
+                Column(Modifier.width(420.dp).padding(end = 40.dp, top = 8.dp)) {
+                    val (shape, icon) = stepMark(s)
+                    Badge(icon, c.primaryContainer, c.onPrimaryContainer, 88, shape)
+                    Spacer(Modifier.height(24.dp))
+                    Text(stepTitle(s), style = MaterialTheme.typography.displaySmall, color = c.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(14.dp))
+                    Text(stepSubtitle(s), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, maxLines = 5, overflow = TextOverflow.Ellipsis)
+                    if (s in Numbered) {
+                        Spacer(Modifier.height(14.dp))
+                        Text(stringResource(R.string.ui_qs_step_count, Numbered.indexOf(s) + 1, Numbered.size), style = MaterialTheme.typography.labelLarge, color = c.primary)
+                    }
+                }
+                Box(Modifier.weight(1f).fillMaxHeight()) { WizardBody(s, client, actions) }
+            }
+        }
+        // Footer of the setup wizard: secondary action as text, primary as a filled button, both on the right.
+        Row(Modifier.fillMaxWidth().padding(horizontal = 40.dp, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.weight(1f))
+            when (step) {
+                Step.WELCOME -> TextButton(onClick = onDone, modifier = Modifier.heightIn(min = 76.dp)) { Text(stringResource(R.string.ui_qs_skip), style = MaterialTheme.typography.labelLarge) }
+                Step.DONE -> Unit
+                else -> TextButton(onClick = { step = Step.entries[step.ordinal - 1] }, modifier = Modifier.heightIn(min = 76.dp)) { Text(stringResource(R.string.ui_qs_back), style = MaterialTheme.typography.labelLarge) }
+            }
+            Spacer(Modifier.width(16.dp))
+            Button(
+                onClick = { if (step == Step.DONE) onDone() else step = Step.entries[step.ordinal + 1] },
+                modifier = Modifier.heightIn(min = 76.dp).widthIn(min = 200.dp),
+            ) {
+                Text(
+                    stringResource(
+                        when (step) {
+                            Step.WELCOME -> R.string.ui_qs_start
+                            Step.DONE -> R.string.ui_qs_finish
+                            else -> R.string.ui_qs_next
+                        },
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun WizardBody(
+    s: Step,
+    client: ServiceClient,
+    actions: AppActions,
+) {
+    val c = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    val store = PlatformStore.get(context)
+    val match by store.match.collectAsStateWithLifecycle()
+    when (s) {
+        // The steps to come, each in its own shape: the expressive moment of the wizard.
+        Step.WELCOME ->
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+                Numbered.forEachIndexed { i, st ->
+                    val (shape, icon) = stepMark(st)
+                    val (bg, fg) =
+                        when (i % 3) {
+                            0 -> c.primaryContainer to c.onPrimaryContainer
+                            1 -> c.tertiaryContainer to c.onTertiaryContainer
+                            else -> c.secondaryContainer to c.onSecondaryContainer
+                        }
+                    Row(Modifier.fillMaxWidth().height(88.dp).graphicsLayer { translationX = (i % 2) * 48f }, verticalAlignment = Alignment.CenterVertically) {
+                        Badge(icon, bg, fg, 64, shape)
+                        Spacer(Modifier.width(20.dp))
+                        Text(stepTitle(st), style = MaterialTheme.typography.titleLarge, color = c.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        Step.UNIT ->
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                PlatformSummary(match, store)
+                Spacer(Modifier.height(16.dp))
+                PlatformChooser(store) { actions.restartLink() }
+            }
+        Step.SOUND ->
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                ViperCard(client.audio.toneByViper) { on -> client.adv("toneByViper", on) }
+            }
+        Step.MODE ->
+            Column(Modifier.fillMaxSize().selectableGroup(), verticalArrangement = Arrangement.Center) {
+                Group(
+                    listOf(
+                        Triple(false, R.string.ui_mode_simple, R.string.ui_mode_simple_desc),
+                        Triple(true, R.string.ui_mode_advanced, R.string.ui_mode_advanced_desc),
+                    ).map { (m, title, desc) ->
+                        { shape: Shape ->
+                            val on = UiPrefs.advanced == m
+                            RowBox(shape, Modifier.focusRing(c.primary, shape).selectable(on, role = Role.RadioButton) { UiPrefs.setAdvanced(context, m) }) {
+                                RadioButton(selected = on, onClick = null, modifier = Modifier.scale(1.3f))
+                                Spacer(Modifier.width(20.dp))
+                                Texts(stringResource(title), stringResource(desc))
+                            }
+                        }
+                    },
+                )
+            }
+        Step.DONE ->
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                Group(
+                    listOf(
+                        stringResource(R.string.tab_platform) to match.profile.name,
+                        stringResource(R.string.tone_by_viper) to onOff(client.audio.toneByViper),
+                        stringResource(R.string.ui_qs_step_mode) to stringResource(if (UiPrefs.advanced) R.string.ui_mode_advanced else R.string.ui_mode_simple),
+                    ).map { (k, v) -> { shape: Shape -> InfoRow(k, v, shape) } },
+                )
+            }
+    }
+}

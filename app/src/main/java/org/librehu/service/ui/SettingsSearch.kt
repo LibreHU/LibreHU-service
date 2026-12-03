@@ -31,7 +31,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.heightIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.librehu.service.R
@@ -148,29 +150,36 @@ internal fun SearchField(
     modifier: Modifier = Modifier,
     hint: String? = null,
 ) {
+    val c = MaterialTheme.colorScheme
+    // A pill on the highest container, as the search bar of Android 16 Settings; 72 dp high (target of 76 dp with
+    // its margin), text at the body size.
     OutlinedTextField(
         value = query,
         onValueChange = onQuery,
         singleLine = true,
-        placeholder = { Text(hint ?: stringResource(R.string.search_hint)) },
-        leadingIcon = { Icon(Icons.Default.Search, null, tint = CarColors.TextDim) },
+        textStyle = MaterialTheme.typography.bodyLarge,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(36.dp),
+        placeholder = { Text(hint ?: stringResource(R.string.search_hint), style = MaterialTheme.typography.bodyLarge, maxLines = 1) },
+        leadingIcon = { Icon(Icons.Default.Search, null, tint = c.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp)) },
         trailingIcon = {
             if (query.isNotEmpty()) {
-                IconButton(onClick = { onQuery("") }) { Icon(Icons.Default.Close, stringResource(R.string.search_clear), tint = CarColors.Text) }
+                IconButton(onClick = { onQuery("") }, modifier = Modifier.padding(end = 4.dp)) { Icon(Icons.Default.Close, stringResource(R.string.search_clear), tint = c.onSurface) }
             }
         },
         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Search),
         colors =
             OutlinedTextFieldDefaults.colors(
-                focusedTextColor = CarColors.Text,
-                unfocusedTextColor = CarColors.Text,
-                focusedBorderColor = CarColors.Accent,
-                unfocusedBorderColor = CarColors.TextDim,
-                cursorColor = CarColors.Accent,
-                focusedPlaceholderColor = CarColors.TextDim,
-                unfocusedPlaceholderColor = CarColors.TextDim,
+                focusedContainerColor = c.surfaceContainerHighest,
+                unfocusedContainerColor = c.surfaceContainerHighest,
+                focusedTextColor = c.onSurface,
+                unfocusedTextColor = c.onSurface,
+                focusedBorderColor = c.primary,
+                unfocusedBorderColor = Color.Transparent,
+                cursorColor = c.primary,
+                focusedPlaceholderColor = c.onSurfaceVariant,
+                unfocusedPlaceholderColor = c.onSurfaceVariant,
             ),
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().heightIn(min = 72.dp),
     )
 }
 
@@ -233,7 +242,7 @@ private fun SearchedSetting(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(e.path, color = CarColors.TextDim, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text(e.path, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Pill(stringResource(R.string.search_open)) { open() }
         }
         when (item.type) {
@@ -254,7 +263,7 @@ private fun SearchedSetting(
             }
 
             "choice" -> {
-                Text(item.label, color = CarColors.Text, fontSize = 18.sp)
+                Text(item.label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                 Choices(item.options, value?.toString().orEmpty()) { v ->
                     item.set(v)
                     changed()

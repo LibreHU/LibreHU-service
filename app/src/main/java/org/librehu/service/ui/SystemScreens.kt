@@ -1,5 +1,6 @@
 package org.librehu.service.ui
 
+import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
@@ -680,8 +681,8 @@ internal fun StandbyJournalCard() {
         } else {
             Text(
                 lines.joinToString("\n"),
-                color = CarColors.Text,
-                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.bodySmall,
                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
             )
         }

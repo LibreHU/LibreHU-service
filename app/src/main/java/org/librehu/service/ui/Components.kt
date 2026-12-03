@@ -14,16 +14,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -34,44 +45,60 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
-/** Rounded block of a settings page, Android Auto style. */
+/*
+ * The settings primitives every page is written with, drawn in the Material 3 Expressive style (Kit.kt): a card is a
+ * rounded block (24 dp) under its header, rows are 76 dp at least (Google Design for Driving: targets of 76 × 76 dp,
+ * body text 24 sp, nothing under 20 sp).
+ */
+
+private val BlockShape = RoundedCornerShape(24.dp)
+
+/** A block of a settings page: its header in the primary colour, then its rows on a rounded surface. */
 @Composable
 fun Card(
     title: String? = null,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    // LibreHU Launcher's car styles: the group as the style draws it (the launcher asks the app for them).
-    if (carStyled) return StyledCard(title, modifier, content)
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .carPanel(24.dp, CarColors.Surface)
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (title != null) Text(title, color = CarColors.Accent, fontSize = 17.sp, fontWeight = FontWeight.Medium)
-        content()
+    Column(Modifier.fillMaxWidth()) {
+        if (title != null) GroupHeader(title)
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(BlockShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .focusRing(MaterialTheme.colorScheme.primary, BlockShape)
+                    .then(modifier)
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            content = content,
+        )
     }
 }
 
+/** Secondary explanation (20 sp, never smaller in the car). */
 @Composable
-fun Hint(text: String) = Text(text, color = CarColors.TextDim, fontSize = 15.sp)
+fun Hint(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
 fun BodyText(
     text: String,
     mono: Boolean = false,
-) = Text(text, color = CarColors.Text, fontSize = if (mono) 14.sp else 17.sp, fontFamily = if (mono) FontFamily.Monospace else null)
+) = Text(
+    text,
+    style = if (mono) MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace) else MaterialTheme.typography.bodyLarge,
+    color = MaterialTheme.colorScheme.onSurface,
+)
 
+/** A switch line: the whole row toggles (TalkBack reads a switch with its state). */
 @Composable
 fun SwitchRow(
     title: String,
@@ -80,27 +107,26 @@ fun SwitchRow(
     enabled: Boolean = true,
     onChange: (Boolean) -> Unit,
 ) {
-    if (carStyled) return StyledSwitchRow(title, subtitle, checked, enabled, onChange)
+    val c = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .clip(carShape(16.dp))
-                .clickable(enabled = enabled) { onChange(!checked) }
-                .padding(vertical = 4.dp),
+                .heightIn(min = 76.dp)
+                .clip(shape)
+                .focusRing(c.primary, shape)
+                .toggleable(checked, enabled = enabled, role = Role.Switch) { onChange(it) }
+                .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, color = if (enabled) CarColors.Text else CarColors.TextDim, fontSize = 18.sp)
-            if (subtitle != null) Text(subtitle, color = CarColors.TextDim, fontSize = 14.sp)
-        }
-        Spacer(Modifier.width(16.dp))
+        Texts(title, subtitle, enabled)
         Switch(
             checked = checked,
-            onCheckedChange = onChange,
+            onCheckedChange = null,
             enabled = enabled,
-            colors = SwitchDefaults.colors(checkedTrackColor = CarColors.Accent, checkedThumbColor = CarColors.OnAccent),
+            modifier = Modifier.scale(1.25f).padding(horizontal = 8.dp),
+            thumbContent = { if (checked) Icon(Icons.Filled.Check, null, Modifier.size(SwitchDefaults.IconSize)) },
         )
     }
 }
@@ -117,9 +143,9 @@ fun SliderRow(
     var dragging by remember { mutableFloatStateOf(Float.NaN) }
     val shown = if (dragging.isNaN()) value else dragging.roundToInt()
     Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = CarColors.Text, fontSize = 18.sp, modifier = Modifier.weight(1f))
-            Text(format(shown), color = CarColors.TextDim, fontSize = 16.sp)
+        Row(Modifier.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+            Texts(title)
+            Text(format(shown), style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.primary)
         }
         Slider(
             value = shown.toFloat(),
@@ -130,24 +156,49 @@ fun SliderRow(
             },
             valueRange = range.first.toFloat()..range.last.toFloat(),
             steps = (range.last - range.first - 1).coerceIn(0, 200),
-            colors = SliderDefaults.colors(thumbColor = CarColors.Accent, activeTrackColor = CarColors.Accent),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         )
     }
 }
 
-/** Pill buttons, one selected. */
-@OptIn(ExperimentalLayoutApi::class)
+/** One choice among a few: a connected button group (Material 3 Expressive). */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun <T> Choices(
     options: List<Pair<T, String>>,
     selected: T,
     onSelect: (T) -> Unit,
 ) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        for ((value, label) in options) Pill(label, value == selected) { onSelect(value) }
+    FlowRow(
+        Modifier.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEachIndexed { i, (value, label) ->
+            val on = value == selected
+            ToggleButton(
+                checked = on,
+                onCheckedChange = { onSelect(value) },
+                modifier = Modifier.heightIn(min = 76.dp),
+                shapes =
+                    when {
+                        options.size == 1 -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        i == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        i == options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    },
+            ) {
+                if (on) {
+                    Icon(Icons.Filled.Check, null, Modifier.size(22.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
     }
 }
 
+/** An action, or a choice when [selected]: filled when selected, tonal otherwise; 76 dp high. */
 @Composable
 fun Pill(
     label: String,
@@ -156,38 +207,25 @@ fun Pill(
     icon: ImageVector? = null,
     onClick: () -> Unit,
 ) {
-    if (carStyled) return StyledPill(label, selected, icon, enabled, onClick)
-    Row(
-        modifier =
-            Modifier
-                .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(50))
-                .background(if (selected) CarColors.Accent else CarColors.SurfaceHigh)
-                .clickable(enabled = enabled, onClick = onClick)
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val color =
-            if (selected) {
-                CarColors.OnAccent
-            } else if (enabled) {
-                CarColors.Text
-            } else {
-                CarColors.TextDim
-            }
+    val body: @Composable () -> Unit = {
         if (icon != null) {
-            Icon(icon, null, tint = color, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(8.dp))
+            Icon(icon, null, Modifier.size(26.dp))
+            Spacer(Modifier.width(10.dp))
         }
-        Text(label, color = color, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+        Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+    if (selected) {
+        Button(onClick = onClick, enabled = enabled, modifier = Modifier.heightIn(min = 76.dp)) { body() }
+    } else {
+        FilledTonalButton(onClick = onClick, enabled = enabled, modifier = Modifier.heightIn(min = 76.dp)) { body() }
     }
 }
 
-/** Row of action pills. */
+/** Row of action buttons. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Actions(content: @Composable () -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
 }
 
 /** Big value with its label (dashboard tiles). */
@@ -198,45 +236,47 @@ fun Tile(
     modifier: Modifier = Modifier,
     alert: Boolean = false,
 ) {
+    val c = MaterialTheme.colorScheme
     Column(
         modifier =
             modifier
-                .widthIn(min = 140.dp)
-                .carPanel(20.dp, CarColors.SurfaceHigh)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .widthIn(min = 150.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(c.surfaceContainerHighest)
+                .padding(horizontal = 18.dp, vertical = 12.dp),
     ) {
         Text(
             value,
-            color = if (alert) Color(0xFFF44336) else CarColors.Text,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+            color = if (alert) c.error else c.onSurface,
             maxLines = 1,
         )
-        Text(label, color = CarColors.TextDim, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
-/** Status dot + text. */
+/** State dot and text; the dot is never the only sign (the text says the state). */
 @Composable
 fun StatusLine(
     text: String,
     ok: Boolean?,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    val c = MaterialTheme.colorScheme
+    Row(Modifier.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier
-                .size(12.dp)
-                .clip(RoundedCornerShape(50))
+                .size(14.dp)
+                .clip(CircleShape)
                 .background(
                     when (ok) {
-                        true -> Color(0xFF4CAF50)
-                        false -> Color(0xFFF44336)
-                        null -> CarColors.TextDim
+                        true -> c.primary
+                        false -> c.error
+                        null -> c.outline
                     },
                 ),
         )
-        Spacer(Modifier.width(10.dp))
-        Text(text, color = CarColors.Text, fontSize = 17.sp)
+        Spacer(Modifier.width(12.dp))
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = c.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -248,32 +288,40 @@ fun ListRow(
     onClick: (() -> Unit)? = null,
     trailing: @Composable () -> Unit = {},
 ) {
+    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .clip(carShape(16.dp))
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .heightIn(min = 76.dp)
+                .clip(shape)
+                .then(if (onClick != null) Modifier.focusRing(MaterialTheme.colorScheme.primary, shape).clickable(role = Role.Button, onClick = onClick) else Modifier)
                 .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, color = CarColors.Text, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (subtitle !=
-                null
-            ) {
-                Text(subtitle, color = CarColors.TextDim, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-        }
+        Texts(title, subtitle)
         trailing()
     }
 }
 
 @Composable
 fun PageTitle(text: String) {
-    Text(text, color = CarColors.Text, fontSize = 26.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(bottom = 4.dp))
+    Text(
+        text,
+        style = MaterialTheme.typography.headlineLarge,
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(bottom = 4.dp),
+    )
 }
 
 @Composable
-fun Gap() = Spacer(Modifier.height(4.dp))
+fun Gap() = Spacer(Modifier.height(8.dp))
+
+/** Warning colour readable in both themes (headunit-car-ux: #FFB74D on dark, #B45309 on light). */
+val warnColor: Color
+    @Composable get() = if (CarThemeState.dark) Color(0xFFFFB74D) else Color(0xFFB45309)
+
+/** Text size kept for the few screens drawing raw text (diagnostics). */
+val MonoSize = 20.sp

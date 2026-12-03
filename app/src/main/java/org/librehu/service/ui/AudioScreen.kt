@@ -74,266 +74,6 @@ import org.librehu.service.obd.ObdLabels
 import org.librehu.service.obd.ObdManager
 import org.librehu.service.overlay.OverlayKind
 
-/** A settings page; [Section] groups them in the rail. */
-enum class Tab(
-    val icon: ImageVector,
-    val label: Int,
-) {
-    HOME(Icons.Default.Home, R.string.tab_home),
-    VEHICLE(Icons.Default.DirectionsCar, R.string.tab_vehicle),
-    REVERSE(Icons.Default.Videocam, R.string.tab_reverse),
-    VIDEO(Icons.Default.Tv, R.string.tab_video),
-    OBD(Icons.Default.Speed, R.string.tab_obd),
-    CAN(Icons.Default.Cable, R.string.tab_can),
-    AUDIO(Icons.Default.Equalizer, R.string.tab_audio),
-    BLUETOOTH(Icons.Default.Bluetooth, R.string.tab_bluetooth),
-    PHONE(Icons.Default.Smartphone, R.string.tab_phone),
-    ANDROID_AUTO(Icons.Default.Smartphone, R.string.tab_android_auto),
-    CARPLAY(Icons.Default.PhoneIphone, R.string.tab_carplay),
-    DISPLAY(Icons.Default.Brightness6, R.string.tab_display),
-    TOUCH(Icons.Default.TouchApp, R.string.tab_touch),
-    LIGHTS(Icons.Default.Lightbulb, R.string.tab_lights),
-    SYSTEM(Icons.Default.PowerSettingsNew, R.string.tab_system),
-    GPS(Icons.Default.GpsFixed, R.string.tab_gps),
-    NETWORK(Icons.Default.Lan, R.string.tab_network),
-    TWEAKS(Icons.Default.Speed, R.string.tab_tweaks),
-    MCU(Icons.Default.Memory, R.string.tab_mcu),
-    MCU_TOOLS(Icons.Default.Build, R.string.tab_mcu_tools),
-    AUDIO_DIAG(Icons.Default.GraphicEq, R.string.tab_audio_diag),
-    DIAG(Icons.Default.BugReport, R.string.tab_diag),
-    ATC(Icons.Default.DeveloperBoard, R.string.tab_atc),
-    INFO(Icons.Default.Info, R.string.info_title),
-}
-
-/** Entries of the rail, Android Auto style; a section with several pages shows them as pills on top. */
-enum class Section(
-    val icon: ImageVector,
-    val label: Int,
-    val tabs: List<Tab>,
-) {
-    HOME(Icons.Default.Home, R.string.tab_home, listOf(Tab.HOME)),
-    VEHICLE(Icons.Default.DirectionsCar, R.string.section_vehicle, listOf(Tab.VEHICLE, Tab.REVERSE, Tab.VIDEO, Tab.OBD, Tab.CAN)),
-    AUDIO(Icons.Default.Equalizer, R.string.tab_audio, listOf(Tab.AUDIO)),
-    BLUETOOTH(Icons.Default.Bluetooth, R.string.tab_bluetooth, listOf(Tab.BLUETOOTH, Tab.PHONE)),
-    PROJECTION(Icons.Default.Smartphone, R.string.section_projection, listOf(Tab.ANDROID_AUTO, Tab.CARPLAY)),
-    DISPLAY(Icons.Default.Brightness6, R.string.section_display, listOf(Tab.DISPLAY, Tab.TOUCH, Tab.LIGHTS)),
-    SYSTEM(Icons.Default.Settings, R.string.tab_system, listOf(Tab.SYSTEM, Tab.GPS, Tab.NETWORK, Tab.TWEAKS, Tab.INFO)),
-    ADVANCED(Icons.Default.Tune, R.string.section_advanced, listOf(Tab.MCU, Tab.MCU_TOOLS, Tab.AUDIO_DIAG, Tab.ATC, Tab.DIAG)),
-    ;
-
-    companion object {
-        fun of(tab: Tab) = entries.first { tab in it.tabs }
-    }
-}
-
-/** Callbacks into the activity (pickers, Android screens). */
-class AppActions(
-    val importProfile: () -> Unit,
-    val exportProfile: (String) -> Unit,
-    val requestBtPermissions: () -> Unit,
-    val openWriteSettings: () -> Unit,
-    val restartLink: () -> Unit,
-    val openLocationSettings: () -> Unit,
-    val openDateSettings: () -> Unit,
-    val calibrateTouch: () -> Unit,
-    val exportLog: () -> Unit,
-    val importCanVehicle: () -> Unit,
-    val exportCanVehicle: (String) -> Unit,
-    /** Car file for the ELM327 (ddt4all ECU or LibreHU car); true = its ECUs added to the selected car. */
-    val importObdCar: (Boolean) -> Unit = {},
-    val exportObdCar: (String) -> Unit = {},
-    val requestAudioPermission: () -> Unit = {},
-    val openNotificationAccess: () -> Unit = {},
-    val requestCameraPermission: () -> Unit = {},
-    val pickReverseSound: () -> Unit = {},
-    val pickLogo: () -> Unit = {},
-)
-
-/** Android Auto-like layout: sections on the left, the selected page (and its sibling pages) on the right. */
-@Composable
-fun AppScreen(
-    tab: Tab,
-    onTab: (Tab) -> Unit,
-    client: ServiceClient,
-    actions: AppActions,
-) {
-    val section = Section.of(tab)
-    // Search of the menus and settings: typed text replaces the page with the results.
-    var query by rememberSaveable { mutableStateOf("") }
-    val content: @Composable () -> Unit = {
-        when (tab) {
-            Tab.HOME -> HomeScreen(client, onTab)
-            Tab.VEHICLE -> VehicleScreen()
-            Tab.REVERSE -> ReverseScreen(actions)
-            Tab.VIDEO -> VideoScreen()
-            Tab.OBD -> ObdScreen(client, actions)
-            Tab.CAN -> CanScreen(actions)
-            Tab.AUDIO -> AudioScreen(client)
-            Tab.BLUETOOTH -> BluetoothScreen(client, actions)
-            Tab.PHONE -> PhoneScreen()
-            Tab.ANDROID_AUTO -> AndroidAutoScreen()
-            Tab.CARPLAY -> CarPlayScreen()
-            Tab.DISPLAY -> DisplayScreen(actions)
-            Tab.TOUCH -> TouchScreen(actions)
-            Tab.LIGHTS -> LightsScreen(actions)
-            Tab.SYSTEM -> SystemScreen()
-            Tab.GPS -> GpsTimeScreen(actions)
-            Tab.NETWORK -> NetworkScreen()
-            Tab.TWEAKS -> TweaksScreen()
-            Tab.MCU -> McuScreen(actions)
-            Tab.MCU_TOOLS -> McuToolsScreen(client)
-            Tab.AUDIO_DIAG -> AudioDiagScreen(client, actions)
-            Tab.DIAG -> DiagScreen(client, actions)
-            Tab.ATC -> AtcScreen(actions)
-            Tab.INFO -> InfoContent()
-        }
-    }
-    // LibreHU Launcher's car styles (the launcher asks the app for them): the sections as soft keys or tabs.
-    if (carStyled) return StyledAppScreen(section, tab, onTab, query, { query = it }, content)
-    Row(Modifier.fillMaxSize().background(CarColors.Background)) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxHeight()
-                    .width(104.dp)
-                    .verticalScroll(rememberScrollState())
-                    .padding(vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            for (s in Section.entries) RailItem(s.icon, s.label, s == section) { if (s != section) onTab(s.tabs.first()) }
-        }
-        Column(Modifier.weight(1f).fillMaxHeight().padding(top = 12.dp, end = 12.dp, bottom = 12.dp)) {
-            SearchField(query, { query = it }, Modifier.padding(bottom = 12.dp))
-            if (query.isNotBlank()) {
-                SearchResults(query, onTab, { query = "" }, Modifier.weight(1f))
-                return@Column
-            }
-            if (section.tabs.size > 1) {
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    for (t in section.tabs) Pill(stringResource(t.label), selected = t == tab, icon = t.icon) { onTab(t) }
-                }
-            }
-            Box(Modifier.weight(1f).fillMaxWidth()) { content() }
-        }
-    }
-}
-
-@Composable
-private fun RailItem(
-    icon: ImageVector,
-    label: Int,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    Column(
-        modifier =
-            Modifier
-                .width(92.dp)
-                .clip(carShape(20.dp))
-                .background(if (selected) CarColors.SurfaceHigh else CarColors.Background)
-                .clickable(onClick = onClick)
-                .padding(vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            Modifier
-                .clip(RoundedCornerShape(50))
-                .background(if (selected) CarColors.Accent else CarColors.Background)
-                .padding(horizontal = 14.dp, vertical = 6.dp),
-        ) {
-            Icon(icon, null, tint = if (selected) CarColors.OnAccent else CarColors.Text, modifier = Modifier.size(28.dp))
-        }
-        Text(
-            stringResource(label),
-            color = if (selected) CarColors.Text else CarColors.TextDim,
-            fontSize = 13.sp,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-        )
-    }
-}
-
-/** Scrolling page with a title. */
-@Composable
-fun Page(
-    title: String,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        PageTitle(title)
-        content()
-    }
-}
-
-// --- Home --------------------------------------------------------------------------------------------------------
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun HomeScreen(
-    client: ServiceClient,
-    onTab: (Tab) -> Unit,
-) {
-    val link by ServiceState.link.collectAsStateWithLifecycle()
-    val v by ServiceState.vehicle.collectAsStateWithLifecycle()
-    val obd = ObdManager.get(LocalContext.current)
-    val obdState by obd.state.collectAsStateWithLifecycle()
-    val obdSettings by obd.settings.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    Page(stringResource(R.string.app_name)) {
-        Card(stringResource(R.string.home_link), Modifier.clickable { onTab(Tab.MCU) }) {
-            StatusLine(
-                linkLabel(link.state) + if (link.detail.isNotEmpty()) " — ${link.detail}" else "",
-                link.state == LibreHuService.Link.RUNNING,
-            )
-            if (link.protocol.isNotEmpty()) Hint(stringResource(R.string.home_protocol, link.protocol))
-            if (link.state == LibreHuService.Link.RUNNING) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Tile(stringResource(R.string.flag_acc), onOff(v.acc))
-                    Tile(stringResource(R.string.flag_powered), onOff(v.powered))
-                    Tile(stringResource(R.string.flag_handbrake), onOff(v.handbrake))
-                    Tile(stringResource(R.string.flag_headlight), onOff(v.headlight))
-                    Tile(stringResource(R.string.flag_reverse), onOff(v.reverse))
-                    Tile(stringResource(R.string.home_mcu_version), v.mcuVersion.ifEmpty { "—" })
-                }
-            }
-        }
-        Card(stringResource(R.string.tab_bluetooth), Modifier.clickable { onTab(Tab.BLUETOOTH) }) {
-            val s = client.btStatus
-            StatusLine(s.deviceName.ifEmpty { stringResource(R.string.bt_no_phone) }, if (s.deviceAddress.isEmpty()) null else true)
-            if (s.deviceAddress.isNotEmpty()) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Tile(stringResource(R.string.bt_battery), if (s.battery < 0) "—" else "${s.battery * 20} %")
-                    Tile(stringResource(R.string.bt_signal), if (s.signal < 0) "—" else "${s.signal}/5")
-                    Tile(stringResource(R.string.bt_operator), s.operator.ifEmpty { "—" })
-                }
-            }
-            val m = client.media
-            if (m.connected &&
-                m.title.isNotEmpty()
-            ) {
-                Hint((if (m.playing) "▶ " else "⏸ ") + listOf(m.title, m.artist).filter { it.isNotEmpty() }.joinToString(" — "))
-            }
-        }
-        Card(stringResource(R.string.tab_obd), Modifier.clickable { onTab(Tab.OBD) }) {
-            StatusLine(obdLabel(obdState.connection, obdSettings.enabled), obdState.connection == ObdConnection.CONNECTED)
-            if (obdState.connection == ObdConnection.CONNECTED) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    for (k in obdSettings.widget) {
-                        Tile(ObdLabels.label(context, k), obdState.values[k]?.let { ObdManager.format(k, it) } ?: "—")
-                    }
-                }
-            }
-        }
-    }
-}
-
 @Composable
 fun linkLabel(l: LibreHuService.Link): String =
     stringResource(
@@ -368,6 +108,31 @@ fun onOff(on: Boolean) = stringResource(if (on) R.string.on else R.string.off)
 
 // --- Audio -------------------------------------------------------------------------------------------------------
 
+/** ViPER4Android: open it, and hand it the equaliser (the chip's tone held flat). */
+@Composable
+fun ViperCard(
+    toneByViper: Boolean,
+    onTone: (Boolean) -> Unit,
+) {
+    val context = LocalContext.current
+    val launch = remember { context.packageManager.getLaunchIntentForPackage(org.librehu.service.VIPER_PACKAGE) }
+    Card("ViPER4Android") {
+        if (launch == null) {
+            Hint(stringResource(R.string.ui_viper_missing))
+            // Turned on before ViPER went away: still possible to give the tone back to the chip.
+            if (toneByViper) SwitchRow(stringResource(R.string.tone_by_viper), true, stringResource(R.string.tone_by_viper_hint), onChange = onTone)
+            return@Card
+        }
+        Hint(stringResource(R.string.ui_viper_hint))
+        SwitchRow(stringResource(R.string.tone_by_viper), toneByViper, stringResource(R.string.tone_by_viper_hint), onChange = onTone)
+        Actions {
+            Pill(stringResource(R.string.ui_viper_open), selected = true, icon = Icons.Default.GraphicEq) {
+                runCatching { context.startActivity(launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
+        }
+    }
+}
+
 @Composable
 fun AudioScreen(client: ServiceClient) {
     val a = client.audio
@@ -376,6 +141,8 @@ fun AudioScreen(client: ServiceClient) {
     val isAk = a.chip.contains("AK7604")
     val link by ServiceState.link.collectAsStateWithLifecycle()
     Page(stringResource(R.string.tab_audio)) {
+        // ViPER4Android first: the equaliser and effects of every head unit, whatever its sound processor.
+        ViperCard(a.toneByViper) { on -> client.adv("toneByViper", on) }
         if (link.state != LibreHuService.Link.RUNNING) Card { Hint(stringResource(R.string.audio_offline)) }
         Card(stringResource(R.string.section_audio)) {
             SliderRow(stringResource(R.string.volume), a.volume, 0..a.volumeLimit) { v -> client.call { it.setVolume(v) } }
@@ -412,9 +179,7 @@ fun AudioScreen(client: ServiceClient) {
         SoundOsdCard()
         if (isAk) Ak7604Card(a, client)
         if (!isAk) Card(stringResource(R.string.audio_tone)) {
-            SwitchRow(stringResource(R.string.tone_by_viper), a.toneByViper, stringResource(R.string.tone_by_viper_hint)) { on ->
-                client.adv("toneByViper", on)
-            }
+            if (a.toneByViper) Hint(stringResource(R.string.tone_by_viper_hint))
             if (!a.toneByViper) {
                 // BU32107: ±12 dB in 2 dB steps, its own frequencies (BU32107 card); BD37534: ±20 dB, frequency and Q here.
                 val toneMax = if (isBu) Bu32107.TONE_MAX_DB else 20
@@ -628,58 +393,6 @@ private fun MicrophoneCard() {
                     .update(context) { it.copy(micChannel = v) }
             }
             Hint(stringResource(R.string.mic_webrtc_hint))
-        }
-    }
-}
-
-/**
- * The settings in LibreHU Launcher's car styles. Factory (Modularer Infotainment-Baukasten): the page's name over the
- * accent line, its sibling pages as framed keys, the sections as soft keys. Ambient (LHU-Link): the sections as
- * framed tabs, the sibling pages as keys under them, the bar Back / Options.
- */
-@Composable
-private fun StyledAppScreen(
-    section: Section,
-    tab: Tab,
-    onTab: (Tab) -> Unit,
-    query: String,
-    onQuery: (String) -> Unit,
-    content: @Composable () -> Unit,
-) {
-    val pages: @Composable () -> Unit = {
-        SearchField(query, onQuery, Modifier.padding(bottom = 10.dp))
-        if (query.isBlank() && section.tabs.size > 1) {
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                for (t in section.tabs) Pill(stringResource(t.label), selected = t == tab, icon = t.icon) { onTab(t) }
-            }
-        }
-    }
-    if (RetroLook.factory) {
-        FactoryScreen(
-            title = stringResource(tab.label),
-            back = false,
-            keys = Section.entries.map { s -> SoftKey(stringResource(s.label), s.icon, s == section) { if (s != section) onTab(s.tabs.first()) } },
-        ) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp)) {
-                pages()
-                Box(Modifier.weight(1f).fillMaxWidth()) { if (query.isBlank()) content() else SearchResults(query, onTab, { onQuery("") }) }
-            }
-        }
-    } else {
-        AmbientScreen(stringResource(tab.label), keys = emptyList(), options = emptyList()) {
-            Column(Modifier.fillMaxSize()) {
-                AmbientTabs(Section.entries.map { stringResource(it.label) }, section.ordinal) { i ->
-                    val s = Section.entries[i]
-                    if (s != section) onTab(s.tabs.first())
-                }
-                Column(Modifier.fillMaxSize().padding(10.dp)) {
-                    pages()
-                    Box(Modifier.weight(1f).fillMaxWidth()) { if (query.isBlank()) content() else SearchResults(query, onTab, { onQuery("") }) }
-                }
-            }
         }
     }
 }

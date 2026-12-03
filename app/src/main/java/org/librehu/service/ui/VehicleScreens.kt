@@ -1,5 +1,7 @@
 package org.librehu.service.ui
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -384,7 +386,7 @@ private fun ColourChoices(
                     .size(44.dp)
                     .clip(CircleShape)
                     .background(colour)
-                    .border(if (c == selected) 4.dp else 1.dp, if (c == selected) CarColors.Accent else CarColors.TextDim, CircleShape)
+                    .border(if (c == selected) 4.dp else 1.dp, if (c == selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, CircleShape)
                     .clickable { onSelect(c) },
             )
         }
@@ -394,8 +396,12 @@ private fun ColourChoices(
 // --- System ------------------------------------------------------------------------------------------------------
 
 @Composable
-fun SystemScreen() {
+fun SystemScreen(onRerunSetup: (android.content.Context) -> Unit = {}) {
+    val context = LocalContext.current
     Page(stringResource(R.string.tab_system)) {
+        Card(stringResource(R.string.ui_qs_title)) {
+            Actions { Pill(stringResource(R.string.ui_i_rerun_setup), icon = androidx.compose.material.icons.Icons.Filled.Tune) { onRerunSetup(context) } }
+        }
         RootCard()
         KeepaliveCard()
         StandbyCard()

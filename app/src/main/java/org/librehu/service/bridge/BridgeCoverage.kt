@@ -33,6 +33,8 @@ object BridgeCoverage {
     val UNIT_ONLY: Map<String, String> =
         mapOf(
             "HOME" to "dashboard: the phone app has its own (values method)",
+            "CAR" to "car values: the phone app reads them (values method); the climate controls stay within the driver's reach",
+            "PLATFORM" to "chooses the platform, which decides what the service writes to the MCU",
             "MCU" to "writes the MCU and its profiles",
             "MCU_TOOLS" to "MCU diagnostics",
             "AUDIO_DIAG" to "audio diagnostics",

@@ -9,7 +9,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -18,12 +17,11 @@ import org.librehu.service.display.DisplayController
 import org.librehu.service.touch.TouchCalibrationActivity
 import org.librehu.service.ui.AppActions
 import org.librehu.service.ui.AppScreen
-import org.librehu.service.ui.CarColors
-import org.librehu.service.ui.CarPalette
 import org.librehu.service.ui.CarTheme
 import org.librehu.service.ui.ServiceClient
 import org.librehu.service.ui.Tab
 import org.librehu.service.ui.ThemeFollower
+import org.librehu.service.ui.UiPrefs
 import org.librehu.service.ui.exportCanVehicle
 import org.librehu.service.ui.exportObdCar
 import org.librehu.service.ui.exportProfile
@@ -33,8 +31,8 @@ import org.librehu.service.ui.importProfile
 import org.librehu.service.ui.profileFileName
 
 /**
- * LibreHU settings, Android Auto style: a rail of sections (home, vehicle, audio, Bluetooth, display, system, advanced),
- * each with its pages. Talks to the service through its public API.
+ * LibreHU settings in Material 3 Expressive: categories on the left, the page on the right, a quick setup at the first
+ * opening, simple or advanced mode. Talks to the service through its public API.
  */
 class MainActivity : ComponentActivity() {
     /** A click on each tap, the sound chosen in LibreHU Launcher (see KeyClick). */
@@ -137,12 +135,51 @@ class MainActivity : ComponentActivity() {
     private val permissions =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { client.refreshDevices() }
 
+    /** The fingerprint of the head unit (properties and files, no serial number), to write a profile for it. */
+    private val fingerprintLauncher =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            if (uri == null) return@registerForActivityResult
+            try {
+                val json = org.librehu.service.platform.PlatformStore.get(this).fingerprintJson()
+                contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
+                toast(getString(R.string.platform_saved))
+            } catch (e: Exception) {
+                toast(getString(R.string.mcu_import_error, e.message ?: e.javaClass.simpleName))
+            }
+        }
+
+    private val platformImportLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri == null) return@registerForActivityResult
+            lifecycleScope.launch {
+                val message =
+                    withContext(Dispatchers.IO) {
+                        try {
+                            val text =
+                                contentResolver.openInputStream(uri)?.use { input ->
+                                    // A profile is small (64 KiB at most): read one byte more to refuse a bigger file.
+                                    val bytes = input.readNBytesCompat(org.librehu.core.platform.PlatformProfiles.MAX_BYTES + 1)
+                                    require(bytes.size <= org.librehu.core.platform.PlatformProfiles.MAX_BYTES) { "file over 64 KiB" }
+                                    String(bytes, Charsets.UTF_8)
+                                } ?: error("unreadable file")
+                            val p = org.librehu.service.platform.PlatformStore.get(this@MainActivity).import(text)
+                            getString(R.string.platform_imported, p.name)
+                        } catch (e: Exception) {
+                            getString(R.string.mcu_import_error, e.message ?: e.javaClass.simpleName)
+                        }
+                    }
+                toast(message)
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         client = ServiceClient(this)
+        UiPrefs.load(this)
         theme =
-            ThemeFollower(this) { dark, accent ->
-                CarColors.palette = CarPalette.of(dark, if (accent != 0) Color(accent) else null)
+            ThemeFollower(this) { dark, _ ->
+                // Light / dark only: the colours are the wallpaper's (Material You) or the seed scheme (ui/Theme.kt).
+                org.librehu.service.ui.CarThemeState.dark = dark
             }
         theme.start()
         savedInstanceState?.getString(STATE_TAB)?.let { name -> Tab.entries.firstOrNull { it.name == name }?.let { tab.value = it } }
@@ -195,6 +232,8 @@ class MainActivity : ComponentActivity() {
                 requestCameraPermission = { permissions.launch(arrayOf(Manifest.permission.CAMERA)) },
                 pickReverseSound = { reverseSoundLauncher.launch(arrayOf("audio/*")) },
                 pickLogo = { logoLauncher.launch(arrayOf("image/*")) },
+                exportFingerprint = { fingerprintLauncher.launch("librehu-fingerprint.json") },
+                importPlatform = { platformImportLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
             )
         setContent {
             CarTheme {
@@ -236,6 +275,18 @@ class MainActivity : ComponentActivity() {
         } catch (e: android.content.ActivityNotFoundException) {
             toast(e.message ?: action)
         }
+    }
+
+    /** InputStream.readNBytes is API 33: reads up to [max] bytes on API 28. */
+    private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        while (out.size() < max) {
+            val n = read(buf, 0, minOf(buf.size, max - out.size()))
+            if (n < 0) break
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
     }
 
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
