@@ -90,6 +90,7 @@ fun HomeScreen(
     val obdState by obd.state.collectAsStateWithLifecycle()
     val obdSettings by obd.settings.collectAsStateWithLifecycle()
     val car by CarDataHub.values.collectAsStateWithLifecycle()
+    val vehicle by ServiceState.vehicle.collectAsStateWithLifecycle()
     val ok = link.state == LibreHuService.Link.RUNNING || link.state == LibreHuService.Link.NO_PLATFORM
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -146,6 +147,36 @@ fun HomeScreen(
                 { s -> NavRow(stringResource(R.string.tab_audio), stringResource(if (client.audio.toneByViper) R.string.ui_viper_open else R.string.audio_tone), s, Icons.Filled.Equalizer) { onTab(Tab.AUDIO) } },
             ),
         )
+        // What the MCU reports, as on the home page before the redesign: the link's protocol and the car's signals.
+        if (link.state == LibreHuService.Link.RUNNING) {
+            Spacer(Modifier.height(16.dp))
+            Card(stringResource(R.string.home_link)) {
+                if (link.protocol.isNotEmpty()) Hint(stringResource(R.string.home_protocol, link.protocol))
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Tile(stringResource(R.string.flag_acc), onOff(vehicle.acc))
+                    Tile(stringResource(R.string.flag_powered), onOff(vehicle.powered))
+                    Tile(stringResource(R.string.flag_handbrake), onOff(vehicle.handbrake))
+                    Tile(stringResource(R.string.flag_headlight), onOff(vehicle.headlight))
+                    Tile(stringResource(R.string.flag_reverse), onOff(vehicle.reverse))
+                    Tile(stringResource(R.string.home_mcu_version), vehicle.mcuVersion.ifEmpty { "—" })
+                }
+            }
+        }
+        // The phone connected over Bluetooth: battery, signal, operator, what it plays.
+        if (bt.deviceAddress.isNotEmpty()) {
+            Spacer(Modifier.height(16.dp))
+            Card(stringResource(R.string.tab_bluetooth)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Tile(stringResource(R.string.bt_battery), if (bt.battery < 0) "—" else "${bt.battery * 20} %")
+                    Tile(stringResource(R.string.bt_signal), if (bt.signal < 0) "—" else "${bt.signal}/5")
+                    Tile(stringResource(R.string.bt_operator), bt.operator.ifEmpty { "—" })
+                }
+                val m = client.media
+                if (m.connected && m.title.isNotEmpty()) {
+                    Hint((if (m.playing) "▶ " else "⏸ ") + listOf(m.title, m.artist).filter { it.isNotEmpty() }.joinToString(" — "))
+                }
+            }
+        }
         if (obdState.connection == ObdConnection.CONNECTED && obdSettings.widget.isNotEmpty()) {
             Spacer(Modifier.height(16.dp))
             Card(stringResource(R.string.tab_obd)) {

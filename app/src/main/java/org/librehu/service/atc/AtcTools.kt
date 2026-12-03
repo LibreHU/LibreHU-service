@@ -389,6 +389,14 @@ object AtcTools {
         uri: Uri,
         extraRotation: Int = 0,
     ): LogoResult {
+        // The logo partition's format is the Autochips one: never written on another platform (a Unisoc or MediaTek
+        // unit also has a "logo" partition, in its own format).
+        if (!org.librehu.service.platform.PlatformStore
+                .get(context)
+                .has(org.librehu.core.platform.Capability.BOOT_LOGO)
+        ) {
+            return LogoResult(false, null, "platform")
+        }
         if (!RootShell.isAvailable()) return LogoResult(false, null, "root")
         val info = screenInfo(context) ?: return LogoResult(false, null, "root")
         val plan = info.plan(extraRotation)

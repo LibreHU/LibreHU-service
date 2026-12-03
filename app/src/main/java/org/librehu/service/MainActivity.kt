@@ -177,9 +177,11 @@ class MainActivity : ComponentActivity() {
         client = ServiceClient(this)
         UiPrefs.load(this)
         theme =
-            ThemeFollower(this) { dark, _ ->
-                // Light / dark only: the colours are the wallpaper's (Material You) or the seed scheme (ui/Theme.kt).
+            ThemeFollower(this) { dark, accent ->
+                // Light / dark and the launcher's accent (ui/Theme.kt); without the launcher, the wallpaper's colours
+                // (Android 12+) or the seed scheme.
                 org.librehu.service.ui.CarThemeState.dark = dark
+                org.librehu.service.ui.CarThemeState.accent = accent
             }
         theme.start()
         savedInstanceState?.getString(STATE_TAB)?.let { name -> Tab.entries.firstOrNull { it.name == name }?.let { tab.value = it } }

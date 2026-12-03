@@ -1,5 +1,7 @@
 package org.librehu.service.ui
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
 import android.os.Build
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -191,6 +193,33 @@ internal val CarTypography =
 /** Light / dark from [ThemeFollower] (headlights → night mode, or the launcher's theme). */
 object CarThemeState {
     var dark: Boolean by mutableStateOf(true)
+
+    /** Accent chosen in LibreHU Launcher (ARGB), 0 without the launcher: then the wallpaper's or the seed colours. */
+    var accent: Int by mutableStateOf(0)
+}
+
+/**
+ * [base] with its primary roles taken from the launcher's [accent], as every LibreHU app follows it: the accent on
+ * a dark theme, a darker shade on a light one (readable text on it), containers mixed with the surface.
+ */
+internal fun withAccent(
+    base: ColorScheme,
+    accent: Int,
+    dark: Boolean,
+): ColorScheme {
+    val a = Color(accent or 0xFF000000.toInt())
+    val primary = if (dark) a else lerp(a, Color.Black, 0.35f)
+    val onPrimary = if (primary.luminance() > 0.45f) Color.Black else Color.White
+    val container = lerp(a, base.surface, if (dark) 0.62f else 0.78f)
+    val onContainer = if (dark) lerp(a, Color.White, 0.75f) else lerp(a, Color.Black, 0.7f)
+    return base.copy(
+        primary = primary,
+        onPrimary = onPrimary,
+        primaryContainer = container,
+        onPrimaryContainer = onContainer,
+        inversePrimary = if (dark) lerp(a, Color.Black, 0.35f) else a,
+        surfaceTint = primary,
+    )
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -200,13 +229,17 @@ fun CarTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val preview = LocalInspectionMode.current
     // Wallpaper colours where the system has them (crDroid / LineageOS 19+), the seed scheme on Android 9 to 11.
+    // The launcher's accent, when it gives one, wins over the wallpaper (the user chose it for all LibreHU apps).
+    val accent = CarThemeState.accent
     val scheme: ColorScheme =
-        remember(dark, preview) {
-            when {
-                Build.VERSION.SDK_INT >= 31 && !preview -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-                dark -> SeedDark
-                else -> SeedLight
-            }
+        remember(dark, preview, accent) {
+            val base =
+                when {
+                    Build.VERSION.SDK_INT >= 31 && !preview -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+                    dark -> SeedDark
+                    else -> SeedLight
+                }
+            if (accent != 0) withAccent(base, accent, dark) else base
         }
     val palette = remember(scheme, dark) { CarPalette.from(scheme, dark) }
     SideEffect { if (CarColors.palette != palette) CarColors.palette = palette }
