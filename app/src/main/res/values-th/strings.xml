@@ -15,4 +15,6 @@
     <string name="shortcut_toast_phone_connecting">กำลังเชื่อมต่อ %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">ตัดการเชื่อมต่อ %1$s แล้ว</string>
     <string name="shortcut_toast_no_phone">ไม่มีโทรศัพท์ที่จับคู่</string>
+    <string name="home_canbox_version">เวอร์ชันกล่อง CAN</string>
+    <string name="can_box_version">เวอร์ชันเฟิร์มแวร์ของกล่อง CAN (ข้อความ F0): %1$s</string>
 </resources>

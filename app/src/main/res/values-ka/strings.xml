@@ -15,4 +15,6 @@
     <string name="shortcut_toast_phone_connecting">უკავშირდება %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s გაითიშა</string>
     <string name="shortcut_toast_no_phone">დაწყვილებული ტელეფონი არ არის</string>
+    <string name="home_canbox_version">CAN ყუთის ვერსია</string>
+    <string name="can_box_version">CAN ყუთის პროგრამული უზრუნველყოფის ვერსია (შეტყობინება F0): %1$s</string>
 </resources>

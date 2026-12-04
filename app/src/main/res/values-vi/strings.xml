@@ -15,4 +15,6 @@
     <string name="shortcut_toast_phone_connecting">Đang kết nối %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">Đã ngắt kết nối %1$s</string>
     <string name="shortcut_toast_no_phone">Không có điện thoại đã ghép nối</string>
+    <string name="home_canbox_version">Phiên bản hộp CAN</string>
+    <string name="can_box_version">Phiên bản firmware của hộp CAN (thông điệp F0): %1$s</string>
 </resources>

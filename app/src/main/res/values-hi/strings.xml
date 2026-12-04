@@ -15,4 +15,6 @@
     <string name="shortcut_toast_phone_connecting">%1$s कनेक्ट हो रहा है…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s डिस्कनेक्ट हुआ</string>
     <string name="shortcut_toast_no_phone">कोई युग्मित फ़ोन नहीं</string>
+    <string name="home_canbox_version">CAN बॉक्स संस्करण</string>
+    <string name="can_box_version">CAN बॉक्स फ़र्मवेयर संस्करण (संदेश F0): %1$s</string>
 </resources>

@@ -14,7 +14,7 @@ import org.librehu.service.bt.ILibreHuBluetooth;
  * Ranges: volume 0..getMaxVolume(), tone 0..20 (10 = flat), balance/fade 0..60 (30 = centre, balance 0 = left,
  * fade 0 = front), loudness 0..20 dB, subwoofer level 0..getAudioAdvanced "subMaxLevel" (dB = "subBaseDb" + level).
  * getTone/setTone keep the 2 dB steps of API 1-9; the 1 dB gains and every other setting of the chip are in
- * getAudioAdvanced (API 10).
+ * getAudioAdvanced (API 10). The CAN box's firmware version is getCanBoxVersion (API 11).
  */
 interface ILibreHuService {
     int getApiVersion();
@@ -150,4 +150,14 @@ interface ILibreHuService {
     Bundle getAudioAdvanced();
     /** Changes the keys present in the Bundle (same keys as getAudioAdvanced, "supported" ignored). */
     void setAudioAdvanced(in Bundle values);
+
+    // --- API 11 ---
+
+    /**
+     * Firmware version the Hiworld CAN box last reported in its F0 message (ASCII, e.g. "H1N4JPF20A-220524"; the
+     * string of the head unit's own Car Info version screen), or "": the box has not sent it yet (some boxes answer
+     * only to the head unit's request, which the car profile sends), it is not a Hiworld box, or the CAN link is off.
+     * Not the head unit MCU's version: that is getMcuVersion. Kept until the box family changes.
+     */
+    String getCanBoxVersion();
 }

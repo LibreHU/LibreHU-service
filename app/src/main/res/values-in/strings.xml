@@ -15,4 +15,6 @@
     <string name="shortcut_toast_phone_connecting">Menyambungkan %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s terputus</string>
     <string name="shortcut_toast_no_phone">Tidak ada ponsel yang dipasangkan</string>
+    <string name="home_canbox_version">Versi kotak CAN</string>
+    <string name="can_box_version">Versi firmware kotak CAN (pesan F0): %1$s</string>
 </resources>

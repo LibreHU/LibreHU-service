@@ -15,4 +15,6 @@
     <string name="shortcut_toast_phone_connecting">%1$s bağlanıyor…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s bağlantısı kesildi</string>
     <string name="shortcut_toast_no_phone">Eşleştirilmiş telefon yok</string>
+    <string name="home_canbox_version">CAN kutusu sürümü</string>
+    <string name="can_box_version">CAN kutusu yazılım sürümü (F0 mesajı): %1$s</string>
 </resources>

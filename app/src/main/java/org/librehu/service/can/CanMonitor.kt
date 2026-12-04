@@ -5,6 +5,7 @@ import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.librehu.core.can.BoxVersion
 import org.librehu.core.can.CanValue
 import org.librehu.core.can.CanVehicle
 import org.librehu.core.can.CanVehicles
@@ -79,8 +80,11 @@ object CanMonitor {
         get() = current
         set(value) {
             synchronized(lock) {
-                // Another box family frames its messages its own way.
-                if (value.family != current.family) parser = value.family.parser(::onFrame)
+                // Another box family frames its messages its own way (and is another box: its version is not known yet).
+                if (value.family != current.family) {
+                    parser = value.family.parser(::onFrame)
+                    _boxVersion.value = ""
+                }
                 current = value
                 _values.value = emptyMap()
                 _roles.value = emptyMap()
@@ -99,6 +103,14 @@ object CanMonitor {
      * whatever the car profile: what LibreHU's features read.
      */
     val roles: StateFlow<Map<String, CanValue>> = _roles.asStateFlow()
+
+    private val _boxVersion = MutableStateFlow("")
+
+    /**
+     * Firmware version the Hiworld CAN box last reported in its `F0` message (e.g. `H1N4JPF20A-220524`, see
+     * [BoxVersion]), whatever the car profile; empty until it did, and for a box of another family. Not the MCU's version.
+     */
+    val boxVersion: StateFlow<String> = _boxVersion.asStateFlow()
 
     private var parser: CanBoxParser = current.family.parser(::onFrame)
 
@@ -183,6 +195,12 @@ object CanMonitor {
         val byRole = decoded.filter { it.role != null }
         if (byRole.isNotEmpty()) _roles.value = _roles.value + byRole.associateBy { it.role!! }
         if (decoded.isNotEmpty()) _values.value = _values.value + decoded.associateBy { "%02X.%s".format(f.cmd, it.key) }
+        BoxVersion.of(car.family, f)?.let {
+            if (_boxVersion.value != it) {
+                _boxVersion.value = it
+                Log.i(TAG, "CAN box version: $it")
+            }
+        }
         if (paused) return
         val old = _byCmd.value[f.cmd]
         val changed =

@@ -69,6 +69,7 @@ import org.librehu.core.audio.Bu32107Settings
 import org.librehu.service.LibreHuService
 import org.librehu.service.R
 import org.librehu.service.ServiceState
+import org.librehu.service.can.CanMonitor
 import org.librehu.service.obd.ObdConnection
 import org.librehu.service.obd.ObdLabels
 import org.librehu.service.obd.ObdManager
@@ -282,6 +283,7 @@ fun HomeScreen(
 ) {
     val link by ServiceState.link.collectAsStateWithLifecycle()
     val v by ServiceState.vehicle.collectAsStateWithLifecycle()
+    val boxVersion by CanMonitor.boxVersion.collectAsStateWithLifecycle()
     val obd = ObdManager.get(LocalContext.current)
     val obdState by obd.state.collectAsStateWithLifecycle()
     val obdSettings by obd.settings.collectAsStateWithLifecycle()
@@ -301,6 +303,8 @@ fun HomeScreen(
                     Tile(stringResource(R.string.flag_headlight), onOff(v.headlight))
                     Tile(stringResource(R.string.flag_reverse), onOff(v.reverse))
                     Tile(stringResource(R.string.home_mcu_version), v.mcuVersion.ifEmpty { "—" })
+                    // Only once the box has reported it: most cars have no CAN box, or one that never says (Raise).
+                    if (boxVersion.isNotEmpty()) Tile(stringResource(R.string.home_canbox_version), boxVersion)
                 }
             }
         }

@@ -15,4 +15,6 @@
     <string name="shortcut_toast_phone_connecting">Підключення %1$s…</string>
     <string name="shortcut_toast_phone_disconnected">%1$s відключено</string>
     <string name="shortcut_toast_no_phone">Немає спареного телефона</string>
+    <string name="home_canbox_version">Версія блока CAN</string>
+    <string name="can_box_version">Версія прошивки блока CAN (повідомлення F0): %1$s</string>
 </resources>
