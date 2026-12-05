@@ -14,6 +14,7 @@ import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.librehu.service.R
 import kotlin.math.abs
 
 data class TimeSettings(
@@ -121,7 +122,7 @@ class TimeController private constructor(
             }
         }
 
-    private val giveUp = Runnable { if (syncPending) finishSync("No GPS fix") }
+    private val giveUp = Runnable { if (syncPending) finishSync(app.getString(R.string.time_no_fix)) }
 
     fun start() {
         if (started) return
@@ -183,7 +184,7 @@ class TimeController private constructor(
             try {
                 app.getSystemService(AlarmManager::class.java).setTime(gpsNow)
             } catch (e: SecurityException) {
-                message = "SET_TIME refused"
+                message = app.getString(R.string.time_set_refused)
                 Log.w(TAG, "setTime: ${e.message}")
             }
         }
@@ -271,10 +272,10 @@ class TimeController private constructor(
             }
             _gps.value = _gps.value.copy(listening = want, satellites = if (want) _gps.value.satellites else emptyList())
         } catch (e: SecurityException) {
-            _gps.value = _gps.value.copy(message = "Location permission missing")
+            _gps.value = _gps.value.copy(message = app.getString(R.string.time_no_location_permission))
             syncPending = false
         } catch (e: IllegalArgumentException) {
-            _gps.value = _gps.value.copy(message = "No GPS provider")
+            _gps.value = _gps.value.copy(message = app.getString(R.string.time_no_gps_provider))
             syncPending = false
         }
         refreshEnabled()

@@ -6,6 +6,7 @@ import android.net.VpnService
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import org.librehu.core.relay.Ipv4Framer
+import org.librehu.service.R
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.util.concurrent.LinkedBlockingQueue
@@ -42,7 +43,7 @@ class CableVpnService : VpnService() {
         }
         val b =
             Builder()
-                .setSession("LibreHU: phone Internet over the cable")
+                .setSession(getString(R.string.cable_vpn_session))
                 .addAddress(ADDRESS, 32)
                 .addRoute("0.0.0.0", 0)
                 .addDnsServer(DNS)
