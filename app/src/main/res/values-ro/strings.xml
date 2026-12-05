@@ -19,10 +19,10 @@
     <string name="vendor_takeover_title">Serviciul producătorului</string>
     <string name="vendor_takeover_hint">%1$s controlează MCU. LibreHU îl poate înlocui (root): îl dezactivează, preia portul MCU și îl reactivează singur dacă MCU nu răspunde.</string>
     <string name="vendor_takeover">Înlocuiește-l</string>
-    <string name="vendor_takeover_confirm">Înlocuiți %1$s? Funcțiile lui pe care LibreHU nu le are încă se opresc (radio, meniuri cameră, învățarea tastelor…). Dacă MCU nu răspunde la două porniri la rând, este reactivat singur.</string>
+    <string name="vendor_takeover_confirm">Înlocuiești %1$s? Funcțiile lui pe care LibreHU nu le are încă se opresc (radio, meniuri cameră, învățarea tastelor…). Dacă MCU nu răspunde la două porniri la rând, este reactivat singur.</string>
     <string name="vendor_takeover_active">LibreHU înlocuiește %1$s.</string>
     <string name="vendor_restore">Redă-l</string>
-    <string name="vendor_restore_done">%1$s reactivat: reporniți unitatea.</string>
+    <string name="vendor_restore_done">%1$s reactivat: repornește unitatea.</string>
     <string name="vendor_proof_failed">Neînlocuit: %1$s</string>
     <string name="time_no_fix">Nicio poziție GPS</string>
     <string name="time_set_refused">Android a refuzat să seteze ora (SET_TIME)</string>

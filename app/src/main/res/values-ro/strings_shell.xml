@@ -23,9 +23,9 @@
     <string name="ui_qs_step_count">Pasul %1$d din %2$d</string>
     <string name="ui_i_rerun_setup">Rulează din nou configurarea rapidă</string>
     <string name="ui_h_all_ok">Totul funcționează</string>
-    <string name="ui_search_settings">Căutați în setări</string>
-    <string name="ui_qs_unit_sub">LibreHU a recunoscut unitatea. Verificați sau alegeți alta.</string>
+    <string name="ui_search_settings">Caută în setări</string>
+    <string name="ui_qs_unit_sub">LibreHU a recunoscut unitatea. Verifică sau alege alta.</string>
     <string name="ui_viper_open">Deschide ViPER4Android</string>
     <string name="ui_viper_hint">Egalizatorul și efectele sonore sunt în ViPER4Android: funcționează pe orice unitate.</string>
-    <string name="ui_viper_missing">ViPER4Android nu este instalat: instalați-l din LibreHU Apps pentru egalizator.</string>
+    <string name="ui_viper_missing">ViPER4Android nu este instalat: instalează-l din LibreHU Apps pentru egalizator.</string>
 </resources>

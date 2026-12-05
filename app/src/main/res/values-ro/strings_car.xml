@@ -7,7 +7,7 @@
     <string name="osd_door_rear_right">Ușa dreapta spate deschisă</string>
     <string name="osd_door_trunk">Portbagaj deschis</string>
     <string name="osd_door_hood">Capotă deschisă</string>
-    <string name="osd_door_moving">Rulați cu o ușă deschisă</string>
+    <string name="osd_door_moving">Rulezi cu o ușă deschisă</string>
     <string name="osd_doors_open">Uși deschise: %1$d</string>
     <string name="osd_doors">Uși, portbagaj și capotă</string>
     <string name="tab_car">Mașină</string>
@@ -15,7 +15,7 @@
     <string name="car_all_closed">Totul închis</string>
     <string name="car_climate">Climatizare</string>
     <string name="car_climate_read_only">Doar citire: profilul acestei mașini nu are încă comenzi de climatizare.</string>
-    <string name="car_no_data">Nicio dată de la cutia CAN. Alegeți mașina pe pagina Cutie CAN.</string>
+    <string name="car_no_data">Nicio dată de la cutia CAN. Alege mașina pe pagina Cutie CAN.</string>
     <string name="car_inside">Interior</string>
     <string name="car_outside">Exterior</string>
     <string name="car_tyres">Anvelope</string>
