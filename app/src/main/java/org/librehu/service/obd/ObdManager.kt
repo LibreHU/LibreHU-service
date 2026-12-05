@@ -22,6 +22,7 @@ import org.librehu.core.obd.ObdCarReading
 import org.librehu.core.obd.ObdCars
 import org.librehu.core.obd.ObdPid
 import org.librehu.service.LibreHu
+import org.librehu.service.R
 import org.librehu.service.car.PortBroker
 import java.io.IOException
 import java.util.concurrent.LinkedBlockingQueue
@@ -425,7 +426,7 @@ class ObdManager private constructor(
             return
         }
         if (can == null) {
-            setState { it.copy(carMessage = "Not a CAN protocol: manufacturer values need the diagnostic CAN bus") }
+            setState { it.copy(carMessage = app.getString(R.string.obd_not_can)) }
             return
         }
         val out = HashMap<String, ObdCarReading>()

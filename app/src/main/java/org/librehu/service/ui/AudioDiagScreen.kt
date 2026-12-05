@@ -155,14 +155,14 @@ fun AudioDiagScreen(
                     runCatching { am.setStreamVolume(stream, v, 0) }
                 }
             }
-            Hint(stringResource(R.string.adiag_mode, modeName(am.mode)))
+            Hint(stringResource(R.string.adiag_mode, modeName(context, am.mode)))
         }
 
         Card(stringResource(R.string.adiag_players)) {
             val players = remember(tick / 10) { am.activePlaybackConfigurations }
             if (players.isEmpty()) Hint(stringResource(R.string.adiag_no_player))
             for (p in players) {
-                ListRow(usageName(p.audioAttributes.usage), playerInfo(context, p)) {}
+                ListRow(usageName(context, p.audioAttributes.usage), playerInfo(context, p)) {}
             }
         }
 
@@ -291,45 +291,54 @@ private fun playerInfo(
     val state =
         runCatching {
             when (p.javaClass.getMethod("getPlayerState").invoke(p) as Int) {
-                2 -> "playing"
-                3 -> "paused"
-                4 -> "stopped"
-                else -> "idle"
+                2 -> context.getString(R.string.adiag_state_playing)
+                3 -> context.getString(R.string.adiag_state_paused)
+                4 -> context.getString(R.string.adiag_state_stopped)
+                else -> context.getString(R.string.adiag_state_idle)
             }
         }.getOrDefault("")
-    return listOfNotNull(app, contentName(p.audioAttributes.contentType), state.ifEmpty { null }).joinToString("  ·  ")
+    return listOfNotNull(app, contentName(context, p.audioAttributes.contentType), state.ifEmpty { null }).joinToString("  ·  ")
 }
 
-private fun usageName(u: Int) =
+private fun usageName(
+    context: android.content.Context,
+    u: Int,
+): String =
     when (u) {
-        AudioAttributes.USAGE_MEDIA -> "Media"
-        AudioAttributes.USAGE_VOICE_COMMUNICATION -> "Voice call"
-        AudioAttributes.USAGE_VOICE_COMMUNICATION_SIGNALLING -> "Call signalling"
-        AudioAttributes.USAGE_ALARM -> "Alarm"
-        AudioAttributes.USAGE_NOTIFICATION -> "Notification"
-        AudioAttributes.USAGE_NOTIFICATION_RINGTONE -> "Ringtone"
-        AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE -> "Navigation"
-        AudioAttributes.USAGE_ASSISTANCE_SONIFICATION -> "System sound"
-        AudioAttributes.USAGE_ASSISTANT -> "Assistant"
-        AudioAttributes.USAGE_GAME -> "Game"
-        else -> "Usage $u"
+        AudioAttributes.USAGE_MEDIA -> context.getString(R.string.adiag_usage_media)
+        AudioAttributes.USAGE_VOICE_COMMUNICATION -> context.getString(R.string.adiag_usage_voice)
+        AudioAttributes.USAGE_VOICE_COMMUNICATION_SIGNALLING -> context.getString(R.string.adiag_usage_signalling)
+        AudioAttributes.USAGE_ALARM -> context.getString(R.string.adiag_usage_alarm)
+        AudioAttributes.USAGE_NOTIFICATION -> context.getString(R.string.adiag_usage_notification)
+        AudioAttributes.USAGE_NOTIFICATION_RINGTONE -> context.getString(R.string.adiag_usage_ringtone)
+        AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE -> context.getString(R.string.adiag_usage_navigation)
+        AudioAttributes.USAGE_ASSISTANCE_SONIFICATION -> context.getString(R.string.adiag_usage_sonification)
+        AudioAttributes.USAGE_ASSISTANT -> context.getString(R.string.adiag_usage_assistant)
+        AudioAttributes.USAGE_GAME -> context.getString(R.string.adiag_usage_game)
+        else -> context.getString(R.string.adiag_usage_other, u)
     }
 
-private fun contentName(c: Int) =
+private fun contentName(
+    context: android.content.Context,
+    c: Int,
+): String? =
     when (c) {
-        AudioAttributes.CONTENT_TYPE_MUSIC -> "music"
-        AudioAttributes.CONTENT_TYPE_SPEECH -> "speech"
-        AudioAttributes.CONTENT_TYPE_MOVIE -> "movie"
-        AudioAttributes.CONTENT_TYPE_SONIFICATION -> "sonification"
+        AudioAttributes.CONTENT_TYPE_MUSIC -> context.getString(R.string.adiag_content_music)
+        AudioAttributes.CONTENT_TYPE_SPEECH -> context.getString(R.string.adiag_content_speech)
+        AudioAttributes.CONTENT_TYPE_MOVIE -> context.getString(R.string.adiag_content_movie)
+        AudioAttributes.CONTENT_TYPE_SONIFICATION -> context.getString(R.string.adiag_content_sonification)
         else -> null
     }
 
-private fun modeName(m: Int) =
+private fun modeName(
+    context: android.content.Context,
+    m: Int,
+): String =
     when (m) {
-        AudioManager.MODE_NORMAL -> "normal"
-        AudioManager.MODE_RINGTONE -> "ringtone"
-        AudioManager.MODE_IN_CALL -> "in call"
-        AudioManager.MODE_IN_COMMUNICATION -> "in communication"
+        AudioManager.MODE_NORMAL -> context.getString(R.string.adiag_mode_normal)
+        AudioManager.MODE_RINGTONE -> context.getString(R.string.adiag_mode_ringtone)
+        AudioManager.MODE_IN_CALL -> context.getString(R.string.adiag_mode_in_call)
+        AudioManager.MODE_IN_COMMUNICATION -> context.getString(R.string.adiag_mode_in_communication)
         else -> m.toString()
     }
 
