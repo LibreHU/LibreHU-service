@@ -101,6 +101,34 @@ class McuProfileTest {
     }
 
     @Test
+    fun tm2313BoardOfTheAc8227lProfile() {
+        fun profile(board: String) =
+            McuProfiles.fromJson(
+                """
+                {
+                  "format": "librehu-mcu-profile", "version": 1, "id": "test.ac8227l", "name": "Test",
+                  "frame": { "header": "EE FA", "lengthOffset": 2, "lengthCounts": "cmd_data", "cmdOffset": 3,
+                             "checksum": "sum8", "checksumFrom": 0 },
+                  "board": $board
+                }
+                """.trimIndent(),
+            )
+        val p = profile("""{ "audioChip": "TM2313", "audioBus": 0, "audioAndroidInput": 0, "audioAuxInput": 2 }""")
+        assertEquals("tm2313", p.board.audioChip)
+        assertEquals(0x44, p.board.audioAddress) // the TM2313's own address when none is given
+        assertEquals(2, p.board.audioAuxInput)
+        // Written back and read again unchanged.
+        assertEquals(p.board, McuProfiles.fromJson(McuProfiles.toJson(p)).board)
+        assertEquals(0x40, profile("""{ "audioChip": "bd37534" }""").board.audioAddress)
+        try {
+            profile("""{ "audioChip": "tm2313", "audioAuxInput": 3 }""")
+            fail("input 3 accepted")
+        } catch (e: ProfileException) {
+            assertTrue(e.message!!, e.message!!.contains("audioAuxInput"))
+        }
+    }
+
+    @Test
     fun invalidProfilesAreRejectedWithAReason() {
         fun fails(
             text: String,

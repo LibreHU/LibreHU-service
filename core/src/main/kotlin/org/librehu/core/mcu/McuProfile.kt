@@ -73,11 +73,20 @@ data class BoardSpec(
     val antennaGpio: Int? = null,
     /** Output pulsed low to reset the USB hub (ivi-services `resetUsbHub()`, GPIO174 on the AC8257 boards). */
     val usbHubResetGpio: Int? = null,
-    /** `bd37534` or null when the audio processor is not driven by the service. */
+    /** [AUDIO_CHIPS] entry (`bd37534`, `tm2313`) or null when the audio processor is not driven by the service. */
     val audioChip: String? = null,
     val audioBus: Int = 6,
     val audioAddress: Int = 0x40,
-)
+    /** Chip input of the SoC's audio (TM2313: 0..2 = stereo 1..3); null = the driver's default. */
+    val audioAndroidInput: Int? = null,
+    /** Chip input of the AUX / AV jack (TM2313: 0..2); null = the driver's default. */
+    val audioAuxInput: Int? = null,
+) {
+    companion object {
+        /** Sound processors a profile can name; BD37534 boards with another chip are told apart by `jancar_board_id`. */
+        val AUDIO_CHIPS = setOf("bd37534", "tm2313")
+    }
+}
 
 /**
  * A head unit model's MCU protocol, stored as JSON ("librehu-mcu-profile", version 1) so that users can add other
@@ -374,6 +383,8 @@ object McuProfiles {
                         if (p.board.audioChip == null) put("audioChip", JsonNull) else put("audioChip", p.board.audioChip)
                         put("audioBus", p.board.audioBus)
                         put("audioAddress", hex(p.board.audioAddress))
+                        p.board.audioAndroidInput?.let { put("audioAndroidInput", it) }
+                        p.board.audioAuxInput?.let { put("audioAuxInput", it) }
                     },
                 )
             },
@@ -504,9 +515,19 @@ object McuProfiles {
                 usbHubResetGpio = b?.int("usbHubResetGpio"),
                 audioChip = b?.str("audioChip")?.lowercase()?.takeIf { it.isNotBlank() },
                 audioBus = b?.int("audioBus") ?: 6,
-                audioAddress = b?.str("audioAddress")?.let { hexByte(it, "board.audioAddress") } ?: 0x40,
+                // Default address of the chip named: TM2313 0x44 (88h), BD37534 0x40 (80h).
+                audioAddress =
+                    b?.str("audioAddress")?.let { hexByte(it, "board.audioAddress") }
+                        ?: if (b?.str("audioChip")?.lowercase() == "tm2313") 0x44 else 0x40,
+                audioAndroidInput = b?.int("audioAndroidInput"),
+                audioAuxInput = b?.int("audioAuxInput"),
             )
-        if (board.audioChip != null && board.audioChip != "bd37534") throw ProfileException("Unsupported audio chip ${board.audioChip}")
+        if (board.audioChip != null && board.audioChip !in BoardSpec.AUDIO_CHIPS) throw ProfileException("Unsupported audio chip ${board.audioChip}")
+        if (board.audioChip == "tm2313") {
+            for ((name, v) in listOf("audioAndroidInput" to board.audioAndroidInput, "audioAuxInput" to board.audioAuxInput)) {
+                if (v != null && v !in 0..2) throw ProfileException("board.$name: 0 to 2 for a TM2313 (stereo inputs 1 to 3)")
+            }
+        }
         return McuProfile(
             id = id,
             name = root.str("name")?.ifBlank { null } ?: id,

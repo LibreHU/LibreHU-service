@@ -31,6 +31,6 @@
   "board": {
     "reverseGpio": null, "turnLeftGpio": null, "turnRightGpio": null, "backlightGpio": null,
     "ampMuteGpio": null, "antennaGpio": null, "usbHubResetGpio": null,
-    "audioChip": "bd37534", "audioBus": 0, "audioAddress": "40"
+    "audioChip": "tm2313", "audioBus": 0, "audioAddress": "44", "audioAndroidInput": 0, "audioAuxInput": 1
   }
 }

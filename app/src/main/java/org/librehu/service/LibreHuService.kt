@@ -404,7 +404,13 @@ class LibreHuService : Service() {
                 setLink(Link.NO_MCU, e.message ?: "")
                 return
             }
-        boardProfile = org.librehu.core.unit.BoardProfiles.current()
+        boardProfile =
+            if (profile.board.audioChip == "tm2313") {
+                // AC8227L boards have no jancar_board_id: the MCU profile names the chip and its wiring.
+                org.librehu.core.unit.BoardProfiles.tm2313(profile.board.audioBus, profile.board.audioAndroidInput, profile.board.audioAuxInput)
+            } else {
+                org.librehu.core.unit.BoardProfiles.current()
+            }
         val bp = boardProfile
         log(
             "Board ${bp.boardId ?: "unknown (${org.librehu.core.unit.BoardProfiles.readBoardAdc() ?: "no board id node"})"}: " +
@@ -415,7 +421,7 @@ class LibreHuService : Service() {
         val buOn = prefs(this).getBoolean(PREF_BU32107, false)
         val akOn = prefs(this).getBoolean(PREF_AK7604, false)
         val dsp: org.librehu.core.audio.SoundProcessor? =
-            if (profile.board.audioChip != "bd37534") {
+            if (profile.board.audioChip == null) {
                 null
             } else {
                 try {
@@ -455,6 +461,16 @@ class LibreHuService : Service() {
                                         auxGainDb = bp.auxGainDb,
                                     )
                             }
+                        }
+                        org.librehu.core.unit.AudioChip.TM2313 -> {
+                            // One command byte per transfer, no register address (Jancar's AudioTM2313::write).
+                            val dev = org.librehu.service.hw.I2cRawDevice.open(bp.i2cBus, profile.board.audioAddress)
+                            org.librehu.core.audio.Tm2313(
+                                { v -> dev.write(byteArrayOf(v.toByte())) },
+                                androidInput = bp.androidInput,
+                                auxInput = bp.auxInput,
+                                auxGainDb = bp.auxGainDb,
+                            )
                         }
                         else -> {
                             log("Audio chip ${bp.chip?.label ?: "unknown"} of board ${bp.boardId}: not driven by LibreHU yet")

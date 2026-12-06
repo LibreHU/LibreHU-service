@@ -59,7 +59,7 @@ exportable depuis l'onglet **MCU** de l'app (« Importer un profil », bouton d'
 | `outputs` | trames envoyées (`pcReady`, `muteOn`/`Off`, `ampOn`/`Off`, `antennaOn`/`Off`, `date`, `time`, `can`, `queryClock`, `watchdogOff`, `resetSoc`, `sleepTimer`, `beat`) : commande puis données, avec `{yearHi} {yearLo} {month} {day} {hour} {minute} {second} {units} {data}` (`{units}` : durée de veille de la MCU, `F1 {units}` sur Jancar). Les champs d'horloge marchent dans `date` comme dans `time` (une MCU qui règle date et heure d'une seule trame n'a que `time`). Une sortie absente n'est pas envoyée |
 | `beatMs` | période (100 à 60 000 ms) de la sortie `beat`, le battement que la MCU attend de la SoC ; 0 ou absent = aucun (service v194) |
 | `commands` | trames nommées (`"nom": "commande données"`, comme `outputs`) que l'onglet **Outils MCU** propose en boutons quand le profil en service n'est pas le Jancar (service v194) |
-| `board` | GPIO de la SoC (marche arrière, clignotants, rétroéclairage, mute ampli, antenne, `usbHubResetGpio` : reset du hub USB, impulsion basse de 20 ms) ; `null` = non câblé. `audioChip` : `bd37534` ou `null` (puce audio non pilotée) |
+| `board` | GPIO de la SoC (marche arrière, clignotants, rétroéclairage, mute ampli, antenne, `usbHubResetGpio` : reset du hub USB, impulsion basse de 20 ms) ; `null` = non câblé. `audioChip` : `bd37534`, `tm2313` ou `null` (puce audio non pilotée) ; `audioBus`, `audioAddress` (par défaut `40`, `44` pour `tm2313`) ; `audioAndroidInput`, `audioAuxInput` : entrées de la puce (TM2313 : 0 à 2 = stéréo 1 à 3) |
 
 Un profil invalide est refusé avec la raison (champ manquant, hexadécimal faux, sortie inconnue…).
 
@@ -136,9 +136,25 @@ pour JCCM, table et chaîne de comparaisons en `0x08002320` pour JCMM30 ; foncti
 Absents par rapport à `jancar-jac-v1` : relais du boîtier CAN (`10`), antenne (`43`), ampli externe (`44`), frein à
 main (`04`), feux (`0B`). Le profil ne lit donc ni CAN ni frein à main.
 
-Section `board` : seule la puce audio est renseignée, d'après la surcouche `ODMDTBO` stock (BD37534 sur `i2c0`,
-adresse `0x40`). Les GPIO (marche arrière : GPIO 43 actif bas dans le device tree stock) passent sur l'AC8227L par
-un autre pilote que `/dev/gpios_ioctl` de l'AC8257 : laissés à `null`.
+Section `board` : seule la puce audio est renseignée. La surcouche `ODMDTBO` stock déclare deux puces sur `i2c0` :
+`jancar_audio@44` (TM2313) et `bd37534@40` ; la spec Jancar AC8227L_96X V1.2 donne le choix « traitement audio
+interne, TM2313 ou CSC37534 » (gamme 960 sans, 961 avec). Le profil vise le **TM2313** (961AL de l'utilisateur, puce
+vue sur la carte JAC10003) :
+
+- pilote `core/audio/Tm2313.kt`, d'après la fiche Titan Micro TM2313 V2.4 (compatible PT2313 / TDA7313) et la classe
+  `AudioTM2313` de `libJanCarIVI.so` : un octet de commande par transfert I2C à l'adresse `0x44`, volume 0 à
+  -78,75 dB par pas de 1,25 dB (changé pas à pas comme Jancar), haut-parleurs 0 à -37,5 dB + muet, graves et aigus
+  ±14 dB par pas de 2 dB, loudness marche / arrêt, gain d'entrée 0 / 3,75 / 7,5 / 11,25 dB ;
+- pas de médium, de caisson, de mixage Android sur AUX, ni de fréquences de tonalité : l'onglet Audio les cache ;
+- le haut de la courbe de volume vaut 0 dB (la puce n'amplifie pas) : monter le gain d'entrée Android si le son
+  est trop faible ;
+- **entrées non vérifiées** : Android sur stéréo 1 (`audioAndroidInput` 0) et AUX sur stéréo 2 (`audioAuxInput` 1)
+  sont des suppositions (pas d'ivi-services AC8227L analysé). Sans son : essayer 1 ou 2 dans le profil, ou tester à
+  la main en root, par exemple `i2cset -y 0 0x44 0x5D` (stéréo 2, 0 dB, loudness arrêt), puis `0x5E` (stéréo 3).
+- Unités avec CSC37534 : `"audioChip": "bd37534", "audioAddress": "40"`. Gamme 960 (sans puce) : `null`.
+
+Les GPIO (marche arrière : GPIO 43 actif bas dans le device tree stock) passent sur l'AC8227L par un autre pilote
+que `/dev/gpios_ioctl` de l'AC8257 : laissés à `null`.
 
 **Limite** : le stock AC8227L tourne sous Android 8.1 (SDK 27) et le service demande Android 9 (minSdk 28) : il ne
 s'installe pas sur ces unités tant que l'une des deux choses ne change pas.

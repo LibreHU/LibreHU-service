@@ -9,6 +9,9 @@ enum class AudioChip(
     BD37534("ROHM BD37534"),
     BU32107("ROHM BU32107"),
     AK7604("AKM AK7604"),
+
+    /** AC8227L boards (961 range « ASP » option), named by the MCU profile: no `jancar_board_id` there. */
+    TM2313("Titan Micro TM2313"),
 }
 
 /**
@@ -123,6 +126,34 @@ object BoardProfiles {
             iviConfigSection = "Audio_A1",
             tuner = tuner(id),
         )
+
+    /**
+     * AC8227L board with a TM2313 (Jancar 961 range), from the MCU profile's `board` (stock device tree:
+     * `jancar_audio@44` on i2c0). Inputs: the profile's, else stereo 1 for Android and stereo 2 for AUX (not read from
+     * a stock AC8227L ivi-services yet). Jancar's `[Audio_D1_2313]` pre-volumes are not used.
+     */
+    fun tm2313(
+        bus: Int,
+        androidInput: Int?,
+        auxInput: Int?,
+    ) = BoardProfile(
+        boardId = null,
+        platform = "AC8227L TM2313 (MCU profile)",
+        chip = AudioChip.TM2313,
+        i2cBus = bus,
+        resetGpio = -1,
+        androidInput = androidInput ?: 0,
+        radioInput = androidInput ?: 0,
+        auxInput = auxInput ?: 1,
+        avInput = auxInput ?: 1,
+        androidGainDb = 0,
+        radioGainDb = 0,
+        auxGainDb = 0,
+        avGainDb = 0,
+        subBaseDb = null,
+        iviConfigSection = "Audio_D1_2313",
+        tuner = null,
+    )
 
     private fun tuner(id: String?): String? =
         when (id?.getOrNull(4)) {

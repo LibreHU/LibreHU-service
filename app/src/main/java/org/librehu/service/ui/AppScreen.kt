@@ -365,12 +365,17 @@ fun onOff(on: Boolean) = stringResource(if (on) R.string.on else R.string.off)
 
 // --- Audio -------------------------------------------------------------------------------------------------------
 
+/** Loudness value sent when the TM2313's on / off loudness is turned on (any value above 0 means on). */
+private const val TM_LOUDNESS_ON = 10
+
 @Composable
 fun AudioScreen(client: ServiceClient) {
     val a = client.audio
     // Board with a ROHM BU32107: its own settings, some BD37534 ones hidden.
     val isBu = a.chip.contains("BU32107")
     val isAk = a.chip.contains("AK7604")
+    // TM2313 (AC8227L): bass / treble ±14 dB only, loudness on / off, no subwoofer.
+    val isTm = a.chip.contains("TM2313")
     val link by ServiceState.link.collectAsStateWithLifecycle()
     Page(stringResource(R.string.tab_audio)) {
         if (link.state != LibreHuService.Link.RUNNING) Card { Hint(stringResource(R.string.audio_offline)) }
@@ -414,24 +419,28 @@ fun AudioScreen(client: ServiceClient) {
             }
             if (!a.toneByViper) {
                 // BU32107: ±12 dB in 2 dB steps, its own frequencies (BU32107 card); BD37534: ±20 dB, frequency and Q here.
-                val toneMax = if (isBu) Bu32107.TONE_MAX_DB else 20
+                val toneMax = if (isBu) Bu32107.TONE_MAX_DB else if (isTm) org.librehu.core.audio.Tm2313.TONE_MAX_DB else 20
                 SliderRow(stringResource(R.string.bass), a.bassDb, -toneMax..toneMax, ::signedDb) { v -> client.adv("bassDb", v) }
-                if (!isBu) ToneBand(a.bassFreq, Bd37534.BASS_FREQS, a.bassQ, Bd37534.BASS_QS, { client.adv("bassFreq", it) }) { client.adv("bassQ", it) }
-                SliderRow(stringResource(R.string.middle), a.middleDb, -toneMax..toneMax, ::signedDb) { v -> client.adv("middleDb", v) }
-                if (!isBu) {
+                if (!isBu && !isTm) ToneBand(a.bassFreq, Bd37534.BASS_FREQS, a.bassQ, Bd37534.BASS_QS, { client.adv("bassFreq", it) }) { client.adv("bassQ", it) }
+                if (!isTm) SliderRow(stringResource(R.string.middle), a.middleDb, -toneMax..toneMax, ::signedDb) { v -> client.adv("middleDb", v) }
+                if (!isBu && !isTm) {
                     ToneBand(a.middleFreq, Bd37534.MIDDLE_FREQS, a.middleQ, Bd37534.MIDDLE_QS, { client.adv("middleFreq", it) }) {
                         client.adv("middleQ", it)
                     }
                 }
                 SliderRow(stringResource(R.string.treble), a.trebleDb, -toneMax..toneMax, ::signedDb) { v -> client.adv("trebleDb", v) }
-                if (!isBu) {
+                if (!isBu && !isTm) {
                     ToneBand(a.trebleFreq, Bd37534.TREBLE_FREQS, a.trebleQ, Bd37534.TREBLE_QS, { client.adv("trebleFreq", it) }) {
                         client.adv("trebleQ", it)
                     }
                 }
                 val loudMax = if (isBu) Bu32107.LOUDNESS_MAX_DB else Bd37534.LOUDNESS_MAX
-                SliderRow(stringResource(R.string.loudness), a.loudness, 0..loudMax, { "$it dB" }) { v -> client.adv("loudness", v) }
-                if (!isBu) {
+                if (isTm) {
+                    SwitchRow(stringResource(R.string.loudness), a.loudness > 0) { on -> client.adv("loudness", if (on) TM_LOUDNESS_ON else 0) }
+                } else {
+                    SliderRow(stringResource(R.string.loudness), a.loudness, 0..loudMax, { "$it dB" }) { v -> client.adv("loudness", v) }
+                }
+                if (!isBu && !isTm) {
                     BodyText(stringResource(R.string.loudness_freq))
                     Choices(Bd37534.LOUDNESS_FREQS.map { it to hz(it) }, a.loudnessFreq) { client.adv("loudnessFreq", it) }
                     BodyText(stringResource(R.string.loudness_hicut))
@@ -452,11 +461,13 @@ fun AudioScreen(client: ServiceClient) {
             }
         }
         Card(stringResource(R.string.audio_outputs)) {
-            SwitchRow(stringResource(R.string.subwoofer), a.subwoofer) { on -> client.call { it.setSubwoofer(on, a.subLevel) } }
-            SliderRow(stringResource(R.string.sub_level), a.subLevel, 0..a.subMaxLevel, {
-                "%+d dB".format(it + a.subBaseDb)
-            }) { v -> client.call { it.setSubwoofer(a.subwoofer, v) } }
-            if (a.subwoofer && !isBu && !isAk) {
+            if (!isTm) {
+                SwitchRow(stringResource(R.string.subwoofer), a.subwoofer) { on -> client.call { it.setSubwoofer(on, a.subLevel) } }
+                SliderRow(stringResource(R.string.sub_level), a.subLevel, 0..a.subMaxLevel, {
+                    "%+d dB".format(it + a.subBaseDb)
+                }) { v -> client.call { it.setSubwoofer(a.subwoofer, v) } }
+            }
+            if (a.subwoofer && !isBu && !isAk && !isTm) {
                 Hint(stringResource(R.string.sub_tuning_hint))
                 BodyText(stringResource(R.string.sub_cutoff))
                 Choices(
