@@ -1,0 +1,36 @@
+{
+  "format": "librehu-mcu-profile",
+  "version": 1,
+  "id": "jancar-jc-8227l",
+  "name": "Jancar JC (AC8227L: JCCM10, JCCM20, JCMM30)",
+  "description": "MCU of Jancar AC8227L head units (stock V1.1.80R6): 8051 (JCCM10 / JCCM20, 2023-06-01) or Cortex-M (JCMM30, 2024-06-09). Same frame as JAC_V1, smaller command set: no CAN relay (10), no antenna (43) or external amplifier (44) outputs. Decoded from the firmware files, not tried on a unit yet.",
+  "serial": { "port": "/dev/ttyS1", "baud": 115200 },
+  "frame": {
+    "header": "EE FA",
+    "lengthOffset": 2, "lengthCounts": "cmd_data", "lengthAdd": 0,
+    "cmdOffset": 3,
+    "checksum": "sum8", "checksumFrom": 0, "checksumAdjust": 0,
+    "maxData": 130
+  },
+  "ack": { "cmd": "C0", "ackedByte": 0, "needs": ["01", "08", "1F", "80", "F1"], "timeoutMs": 500, "tries": 5 },
+  "inputs": [
+    { "signal": "acc", "cmd": "00" },
+    { "signal": "version", "cmd": "0A" },
+    { "signal": "date", "cmd": "09", "match": { "0": "00" }, "fields": { "yearHi": 1, "yearLo": 2, "month": 3, "day": 4 } },
+    { "signal": "time", "cmd": "09", "match": { "0": "01" }, "fields": { "hour": 1, "minute": 2, "second": 3 } },
+    { "signal": "key", "cmd": "20" }
+  ],
+  "outputs": {
+    "pcReady": "1F 01",
+    "muteOn": "08 01",
+    "muteOff": "08 00",
+    "date": "09 00 {yearHi} {yearLo} {month} {day}",
+    "time": "09 01 {hour} {minute} {second}",
+    "sleepTimer": "F1 {units}"
+  },
+  "board": {
+    "reverseGpio": null, "turnLeftGpio": null, "turnRightGpio": null, "backlightGpio": null,
+    "ampMuteGpio": null, "antennaGpio": null, "usbHubResetGpio": null,
+    "audioChip": "bd37534", "audioBus": 0, "audioAddress": "40"
+  }
+}

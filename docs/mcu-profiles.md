@@ -8,6 +8,9 @@ exportable depuis l'onglet **MCU** de l'app (« Importer un profil », bouton d'
   implémentation native (`JacProtocol`) ; le même profil exporté en JSON sert de modèle pour en écrire d'autres.
 - Profil intégré : **`ksw-px6`** (MCU KSW des écrans Android de BMW, Mercedes-Benz…, service v194), détaillé
   [plus bas](#ksw-ksw-px6). **Pas encore essayé sur un autoradio.**
+- Profil à importer : **`jancar-jc-8227l`** (autoradios Jancar **AC8227L**, MCU JCCM10 / JCCM20 / JCMM30), fichier
+  [mcu-profiles/jancar-jc-8227l.json](mcu-profiles/jancar-jc-8227l.json), détaillé [plus bas](#jancar-ac8227l-jancar-jc-8227l).
+  **Pas encore essayé sur un autoradio.**
 - Tout autre profil est exécuté par le moteur générique (`ProfileProtocol`). Un test unitaire vérifie que ce moteur,
   avec le profil Jancar, produit et décode exactement les mêmes trames que l'implémentation native.
 - Le profil choisi s'applique au redémarrage de la liaison (bouton « Redémarrer la liaison »).
@@ -96,3 +99,47 @@ importé peut les ajouter. Pas de puce audio ni de GPIO pilotés : la MCU KSW s'
 **Le port est aussi celui du service de KSW** (`com.wits.pms`, appli système) : comme ivi-services sur Jancar,
 un seul des deux doit lire la MCU (deux lecteurs sur un même port série se partagent les octets au hasard et
 cassent les trames des deux). Rien n'est encore essayé sur un autoradio KSW.
+
+## Jancar AC8227L (`jancar-jc-8227l`)
+
+Autoradios Jancar à SoC Autochips **AC8227L** (micrologiciel stock `JCAC10003-OC2-V1.1.80R6`, novembre 2025). Le
+paquet de mise à jour (`data.7z`, dossier `mcu/`) contient quatre micrologiciels MCU, choisis par la carte
+(`ivi-config.ini`, section `[McuUpdateDate]`) :
+
+| Fichier | Puce | Version (dans le fichier) | Profil |
+|---|---|---|---|
+| `JCCM10`, `JCCM20` | 8051 (vecteurs `LJMP`, 10 256 octets ; les deux ne diffèrent que par le nom) | `JCCM10-0-2023.06.01_09:44` | `jancar-jc-8227l` |
+| `JCMM30` | Cortex-M (application en `0x08001000`, ~1,2 Kio de RAM ; MindMotion MM32 probable) | `JCMM30-0-2024.06.09_23:12` | `jancar-jc-8227l` |
+| `JCST_8229E2_8T7` | HK32C030C8T7, même code que la MCU de l'AC8257 à 96 % (répartiteur identique) | 16/11/2024 | `jancar-jac-v1` (intégré) |
+
+Port `/dev/ttyS1` à 115200 bauds (`ivi-config.ini`, section `[Platform]`). Trame JAC_V1 : `EE FA LEN CMD D.. CS`,
+LEN = données + 1, CS = somme de tous les octets précédents.
+
+Les trois premiers partagent un même jeu de commandes, lu dans le code (répartiteur `?C?CCASE` de Keil en `0x00D9`
+pour JCCM, table et chaîne de comparaisons en `0x08002320` pour JCMM30 ; fonction d'envoi `0x20A7` / `0x08001AD8`) :
+
+| Sens | Commande | Sens lu dans le code |
+|---|---|---|
+| SoC → MCU | `1F 01` | prêt (PC_READY) |
+| | `08 xx` | mute |
+| | `09 00 SS AA MM JJ`, `09 01 hh mm ss` | règle la date (siècle, année, mois, jour), l'heure |
+| | `F1 xx` | minuterie de veille (la MCU garde `xx × 6`) |
+| | `01`, `0E`, `0F`, `11`, `21`, `45`, `52`, `80`, `F0` | reçues, sens non établi ; `80` = chargeur d'amorçage et `0E` = reset sur la famille JAC_V1 : **jamais à l'essai** |
+| | `0A` | JCMM30 seulement |
+| MCU → SoC | `C0 cmd` | acquittement : JCCM acquitte **toute** commande reçue sauf `C0` |
+| | `00 xx` | contact (ACC) |
+| | `09 00 …`, `09 01 …` | date, heure (même format que l'envoi) |
+| | `0A` + 25 octets ASCII | version |
+| | `20 canal v1..v4` (`30` en mode apprentissage) | touches : canal 2 molettes, 3 / 4 touches de façade (AD), 5 / 6 volant câblé ; `FF` de remplissage |
+| | `52 x` | état à trois niveaux tiré d'une mesure analogique (seuils `0x5C`, `0x65`, `0x86`-`0x8E`, `0xF5`), sens inconnu |
+
+Absents par rapport à `jancar-jac-v1` : relais du boîtier CAN (`10`), antenne (`43`), ampli externe (`44`), frein à
+main (`04`), feux (`0B`). Le profil ne lit donc ni CAN ni frein à main.
+
+Section `board` : seule la puce audio est renseignée, d'après la surcouche `ODMDTBO` stock (BD37534 sur `i2c0`,
+adresse `0x40`). Les GPIO (marche arrière : GPIO 43 actif bas dans le device tree stock) passent sur l'AC8227L par
+un autre pilote que `/dev/gpios_ioctl` de l'AC8257 : laissés à `null`.
+
+**Limite** : le stock AC8227L tourne sous Android 8.1 (SDK 27) et le service demande Android 9 (minSdk 28) : il ne
+s'installe pas sur ces unités tant que l'une des deux choses ne change pas.
+
