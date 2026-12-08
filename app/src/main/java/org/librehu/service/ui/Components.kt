@@ -35,6 +35,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -180,13 +181,7 @@ fun <T> Choices(
                 checked = on,
                 onCheckedChange = { onSelect(value) },
                 modifier = Modifier.heightIn(min = 76.dp),
-                shapes =
-                    when {
-                        options.size == 1 -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                        i == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                        i == options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                    },
+                shapes = connectedShapes(i, options.size),
             ) {
                 if (on) {
                     Icon(Icons.Filled.Check, null, Modifier.size(22.dp))
@@ -196,6 +191,26 @@ fun <T> Choices(
             }
         }
     }
+}
+
+/**
+ * Shapes of button [i] of a connected group of [count]: Material's own, but a checked button keeps its corners
+ * (Material turns a checked button into a pill, which in the middle of the group reads as a break in the row).
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun connectedShapes(
+    i: Int,
+    count: Int,
+): ToggleButtonShapes {
+    if (count <= 1) return ToggleButtonShapes(CircleShape, CircleShape, CircleShape)
+    val s =
+        when (i) {
+            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+            count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+        }
+    return ToggleButtonShapes(s.shape, s.pressedShape, s.shape)
 }
 
 /** An action, or a choice when [selected]: filled when selected, tonal otherwise; 76 dp high. */

@@ -396,7 +396,7 @@ private fun ModeGroup(
                 checked = on,
                 onCheckedChange = { onChange(m) },
                 modifier = Modifier.heightIn(min = 64.dp),
-                shapes = if (i == 0) ButtonGroupDefaults.connectedLeadingButtonShapes() else ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                shapes = connectedShapes(i, 2),
             ) {
                 if (on) {
                     Icon(Icons.Filled.Check, null, Modifier.size(22.dp))
@@ -426,12 +426,7 @@ private fun PageTabs(
                 checked = on,
                 onCheckedChange = { onTab(t) },
                 modifier = Modifier.heightIn(min = 64.dp),
-                shapes =
-                    when (i) {
-                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                        pages.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                    },
+                shapes = connectedShapes(i, pages.size),
             ) {
                 Icon(t.icon, null, Modifier.size(24.dp))
                 Spacer(Modifier.width(8.dp))
