@@ -60,6 +60,11 @@ data class VehicleState(
     val powered: Boolean = false,
     val handbrake: Boolean = false,
     val headlight: Boolean = false,
+    /**
+     * False until the MCU told the headlights (by itself or answering the query sent after the handshake): before,
+     * [headlight] is only the default, not the car's state.
+     */
+    val headlightKnown: Boolean = false,
     val reverse: Boolean = false,
     val turnLeft: Boolean = false,
     val turnRight: Boolean = false,
@@ -183,6 +188,7 @@ class HeadUnit(
 
     private var sender: (McuFrame) -> Unit = {}
     private var backlightTask: ScheduledFuture<*>? = null
+    private var headlightOffTask: ScheduledFuture<*>? = null
     private var mcuDate: McuEvent.Date? = null
 
     /** Input of the sound processor: the Android audio or the AUX jack (not saved: Android again at each start). */
@@ -320,6 +326,9 @@ class HeadUnit(
             applyMute(settings.muted || !state.powered || forcedMute)
         }
         listener.onHandshake(watchdogSent)
+        // The MCU reports the headlights and the handbrake only when they change: ask for them, or a
+        // link started with the headlights on kept "off" (day mode) until they were switched again.
+        protocol.queryInputs().forEach { sendIf(it) }
     }
 
     /** Mute last sent to an MCU that holds the audio ([McuProtocol.audioOnMcu]); null = not sent yet. */
@@ -466,7 +475,21 @@ class HeadUnit(
             }
 
             is McuEvent.Headlight -> {
-                update { it.copy(headlight = event.on xor (VehicleInput.HEADLIGHT in inverted())) }
+                val on = event.on xor (VehicleInput.HEADLIGHT in inverted())
+                headlightOffTask?.cancel(false)
+                headlightOffTask = null
+                if (on || !state.headlightKnown || !state.headlight) {
+                    update { it.copy(headlight = on, headlightKnown = true) }
+                } else {
+                    // Off only once it lasts: an ILL wire on a dimmed (PWM) line or a poor contact flickers,
+                    // and each flicker switched the screen and Android Auto to day. On is taken at once.
+                    headlightOffTask =
+                        executor.schedule(
+                            { update { it.copy(headlight = false, headlightKnown = true) } },
+                            HEADLIGHT_OFF_DELAY_MS,
+                            TimeUnit.MILLISECONDS,
+                        )
+                }
             }
 
             is McuEvent.Reverse -> {
@@ -806,6 +829,9 @@ class HeadUnit(
         const val SOURCE_ANDROID = 0
         const val SOURCE_AUX = 1
         const val BACKLIGHT_DELAY_MS = 800L
+
+        /** Headlights off taken into account once they stayed off this long (on: at once). */
+        const val HEADLIGHT_OFF_DELAY_MS = 3000L
 
         /** Length of the USB hub reset pulse (ivi-services: 20 ms). */
         const val USB_HUB_RESET_PULSE_MS = 20L

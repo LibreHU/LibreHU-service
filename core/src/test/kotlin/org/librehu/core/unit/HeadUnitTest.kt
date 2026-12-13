@@ -79,6 +79,33 @@ class HeadUnitTest {
         executor.shutdownNow()
     }
 
+    @Test
+    fun headlightsAskedAfterHandshakeAndOffDebounced() {
+        unit.start { sent += it }
+        settle()
+        assertEquals(false, unit.state.headlightKnown)
+        unit.onFrame(McuFrame(Mcu.CMD_VERSION, "V1".toByteArray()))
+        settle()
+        assertTrue(Mcu.query(Mcu.CMD_HEADLIGHT) in sent && Mcu.query(Mcu.CMD_HANDBRAKE) in sent)
+
+        unit.onFrame(McuFrame.of(Mcu.CMD_HEADLIGHT, 1))
+        settle()
+        assertTrue(unit.state.headlightKnown && unit.state.headlight)
+        // A short drop (dimmed ILL wire, poor contact) does not switch to day.
+        unit.onFrame(McuFrame.of(Mcu.CMD_HEADLIGHT, 0))
+        settle()
+        unit.onFrame(McuFrame.of(Mcu.CMD_HEADLIGHT, 1))
+        settle(HeadUnit.HEADLIGHT_OFF_DELAY_MS + 300)
+        assertEquals(true, unit.state.headlight)
+        // Off that lasts is taken.
+        unit.onFrame(McuFrame.of(Mcu.CMD_HEADLIGHT, 0))
+        settle()
+        assertEquals(true, unit.state.headlight)
+        settle(HeadUnit.HEADLIGHT_OFF_DELAY_MS + 300)
+        assertEquals(false, unit.state.headlight)
+        executor.shutdownNow()
+    }
+
     /** Any sound processor: counts its start-up sequences, without a supply until [supplied]. */
     private class CountingChip(
         override val chip: String,

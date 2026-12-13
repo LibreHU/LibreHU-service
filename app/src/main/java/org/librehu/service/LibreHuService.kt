@@ -655,7 +655,8 @@ class LibreHuService : Service() {
                             }
                         }
                 }
-                step("headlights") { display.onHeadlights(state.headlight) }
+                // Not before the MCU told them: the default "off" turned the night mode off at each start of the link.
+                step("headlights") { if (state.headlightKnown) display.onHeadlights(state.headlight) }
                 step("status panel") {
                     org.librehu.service.overlay.StatusOsd
                         .get(this@LibreHuService)

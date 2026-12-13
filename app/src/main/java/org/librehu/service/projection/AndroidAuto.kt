@@ -227,7 +227,7 @@ object AndroidAuto {
         return AaCarData(
             handbrake = v.handbrake.takeIf { mcu },
             reverse = v.reverse.takeIf { mcu },
-            headlight = v.headlight.takeIf { mcu },
+            headlight = v.headlight.takeIf { mcu && v.headlightKnown },
             turn =
                 if (!mcu) {
                     null

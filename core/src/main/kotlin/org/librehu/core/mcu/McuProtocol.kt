@@ -68,6 +68,12 @@ interface McuProtocol {
     /** Asks the MCU for its date and time (answered with the date and time frames). */
     fun queryClock(): McuFrame?
 
+    /**
+     * Asks the MCU for the inputs it only reports when they change (headlights, handbrake), sent once the link is up;
+     * empty = cannot be asked.
+     */
+    fun queryInputs(): List<McuFrame> = emptyList()
+
     /** True when the MCU tells its clock (time frames, asked with [queryClock] or sent by itself). KSW: no. */
     val readsClock: Boolean get() = queryClock() != null
 
@@ -190,6 +196,8 @@ object JacProtocol : McuProtocol {
     override fun canData(bytes: ByteArray) = Mcu.canData(bytes)
 
     override fun queryClock() = Mcu.query(Mcu.CMD_DATE_TIME)
+
+    override fun queryInputs() = listOf(Mcu.query(Mcu.CMD_HEADLIGHT), Mcu.query(Mcu.CMD_HANDBRAKE))
 
     override fun watchdogOff() = Mcu.watchdogOff()
 
