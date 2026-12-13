@@ -1682,4 +1682,10 @@
     <string name="bu_spdif_emphasis">პრე-ემფაზისის ალამი</string>
     <string name="bu_spdif_clock">საათის სიზუსტე</string>
     <string name="bu_spdif_category">კატეგორიის კოდი</string>
+    <string name="display_rotation">ეკრანის შემობრუნება</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">ატრიალებს გამოსახულებას და სენსორს ერთად, შემდეგი ჩართვიდან. ამ ეკრანისთვის ჩვეულებრივ 90°-ია; 270°, თუ გამოსახულება თავდაყირაა.</string>
+    <string name="display_rotation_failed">არ შეინახა: საჭიროა root წვდომა.</string>
+    <string name="display_rotation_restart_hint">გამოსაყენებლად გადატვირთეთ მაგნიტოლა.</string>
+    <string name="display_rotation_restart">ახლავე გადატვირთვა</string>
 </resources>

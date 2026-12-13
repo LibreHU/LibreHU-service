@@ -1682,4 +1682,10 @@
     <string name="bu_spdif_emphasis">Indicator de pre-accentuare</string>
     <string name="bu_spdif_clock">Precizia ceasului</string>
     <string name="bu_spdif_category">Cod de categorie</string>
+    <string name="display_rotation">Rotirea ecranului</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">Rotește imaginea și atingerea împreună, de la următoarea pornire. 90° este valoarea obișnuită pentru acest ecran; 270° dacă imaginea e cu susul în jos.</string>
+    <string name="display_rotation_failed">Nesalvat: e nevoie de acces root.</string>
+    <string name="display_rotation_restart_hint">Repornește unitatea multimedia ca să se aplice.</string>
+    <string name="display_rotation_restart">Repornește acum</string>
 </resources>

@@ -39,6 +39,17 @@ adb shell 'su -c "CLASSPATH=$(pm path org.librehu.service | cut -d: -f2) app_pro
 
 Réponse : `brightness=<index>/<plage>`, … ; `pq contrast=5` règle d'abord (`set.contrast=true`).
 
+## Rotation de l'écran (page Écran)
+
+Carte « Rotation de l'écran » : 0°, 90°, 180° ou 270° pour l'image **et** le tactile ensemble. Le service écrit
+`persist.librehu.display_rotation` (root, `setprop`) ; SurfaceFlinger et l'InputReader des ROM LineageOS de l'UJC201 la
+lisent au démarrage (correctif `frameworks_native/0001-librehu-display-rotation.patch` de
+`android_device_alps_ac8257_demo`), sinon la valeur de la ROM `ro.librehu.display_rotation` (90, dalle 720 × 1280
+montée en paysage). Prise en compte au **prochain démarrage** : la carte propose « Redémarrer maintenant ». 270° si
+l'image est à l'envers ; 0° pour une dalle déjà en paysage. La carte n'apparaît que si la ROM a
+`ro.librehu.display_rotation` (les autres ROM ne lisent pas la propriété). Même réglage dans le bridge (lanceur,
+recherche des réglages), id `rotation` de la page `display`. Code : `display/DisplayRotation.kt`.
+
 ## Pas repris : AVDD et VCOM
 Dans le firmware MCU de cette carte, `0F 02` / `0F 03` sont les deux sorties PWM de TIM1 (PA8, PB14 ; 5 à 100 %,
 60 et 50 par défaut, gardées dans la flash du MCU et non relisibles : `LibreHU/MCU-tools-app`, `docs/mcu_firmware.md`

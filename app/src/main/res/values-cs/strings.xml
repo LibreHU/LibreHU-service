@@ -1682,4 +1682,10 @@
     <string name="bu_spdif_emphasis">Příznak preemfáze</string>
     <string name="bu_spdif_clock">Přesnost hodin</string>
     <string name="bu_spdif_category">Kód kategorie</string>
+    <string name="display_rotation">Otočení obrazovky</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">Otočí obraz i dotyk současně, od příštího spuštění. Pro tuto obrazovku je obvyklých 90°; 270°, pokud je obraz vzhůru nohama.</string>
+    <string name="display_rotation_failed">Neuloženo: je potřeba přístup root.</string>
+    <string name="display_rotation_restart_hint">Pro použití restartujte autorádio.</string>
+    <string name="display_rotation_restart">Restartovat nyní</string>
 </resources>

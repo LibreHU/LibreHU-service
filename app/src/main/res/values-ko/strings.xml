@@ -1682,4 +1682,10 @@
     <string name="bu_spdif_emphasis">프리엠퍼시스 플래그</string>
     <string name="bu_spdif_clock">클록 정확도</string>
     <string name="bu_spdif_category">카테고리 코드</string>
+    <string name="display_rotation">화면 회전</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">다음 시작부터 화면과 터치를 함께 회전합니다. 이 화면은 보통 90°이며, 화면이 뒤집혀 있으면 270°를 선택하세요.</string>
+    <string name="display_rotation_failed">저장되지 않음: 루트 권한이 필요합니다.</string>
+    <string name="display_rotation_restart_hint">적용하려면 헤드 유닛을 다시 시작하세요.</string>
+    <string name="display_rotation_restart">지금 다시 시작</string>
 </resources>

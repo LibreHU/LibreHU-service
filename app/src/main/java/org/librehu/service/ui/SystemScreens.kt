@@ -40,6 +40,7 @@ import org.librehu.service.config.ServiceConfig
 import org.librehu.service.mcu.VendorTakeover
 import org.librehu.service.display.DarkMode
 import org.librehu.service.display.DisplayController
+import org.librehu.service.display.DisplayRotation
 import org.librehu.service.display.PanelPicture
 import org.librehu.service.mcu.ProfileStore
 import org.librehu.service.overlay.OverlayKind
@@ -95,10 +96,53 @@ fun DisplayScreen(actions: AppActions) {
                 Actions { Pill(stringResource(R.string.display_grant), onClick = actions.openWriteSettings) }
             }
         }
+        DisplayRotationCard()
         PanelPictureCard()
         StatusOsdCard()
         LevelOverlayCard(OverlayKind.BRIGHTNESS) { o ->
             o.show(Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, 128), 255, force = true)
+        }
+    }
+}
+
+/** Rotation of the picture and of the touch, on the ROMs that read it ([DisplayRotation]); nothing elsewhere. */
+@Composable
+private fun DisplayRotationCard() {
+    val scope = rememberCoroutineScope()
+    var rom by remember { mutableStateOf<Int?>(null) }
+    var angle by remember { mutableStateOf<Int?>(null) }
+    var changed by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            rom = DisplayRotation.romDefault()
+            angle = DisplayRotation.next()
+        }
+    }
+    val romAngle = rom ?: return
+    Card(stringResource(R.string.display_rotation)) {
+        Choices(
+            DisplayRotation.ANGLES.map { a -> a to if (a == romAngle) stringResource(R.string.display_rotation_rom, a) else "$a°" },
+            angle ?: romAngle,
+        ) { a ->
+            scope.launch {
+                val ok = withContext(Dispatchers.IO) { DisplayRotation.set(a) }
+                failed = !ok
+                if (ok) {
+                    changed = changed || a != angle
+                    angle = a
+                }
+            }
+        }
+        Hint(stringResource(R.string.display_rotation_hint))
+        if (failed) Hint(stringResource(R.string.display_rotation_failed))
+        if (changed) {
+            Hint(stringResource(R.string.display_rotation_restart_hint))
+            Actions {
+                Pill(stringResource(R.string.display_rotation_restart)) {
+                    scope.launch(Dispatchers.IO) { org.librehu.service.bridge.BridgeTools.reboot("normal") }
+                }
+            }
         }
     }
 }

@@ -1682,4 +1682,10 @@
     <string name="bu_spdif_emphasis">แฟล็กพรีเอมฟาซิส</string>
     <string name="bu_spdif_clock">ความแม่นยำของนาฬิกา</string>
     <string name="bu_spdif_category">รหัสหมวดหมู่</string>
+    <string name="display_rotation">การหมุนหน้าจอ</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">หมุนภาพและระบบสัมผัสไปพร้อมกัน ตั้งแต่การเปิดเครื่องครั้งถัดไป หน้าจอนี้ปกติใช้ 90° ใช้ 270° หากภาพกลับหัว</string>
+    <string name="display_rotation_failed">ไม่ได้บันทึก: ต้องใช้สิทธิ์ root</string>
+    <string name="display_rotation_restart_hint">รีสตาร์ทจอติดรถยนต์เพื่อใช้งาน</string>
+    <string name="display_rotation_restart">รีสตาร์ทเดี๋ยวนี้</string>
 </resources>

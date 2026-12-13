@@ -1682,4 +1682,10 @@
     <string name="bu_spdif_emphasis">Флаг предыскажения</string>
     <string name="bu_spdif_clock">Точность тактовой частоты</string>
     <string name="bu_spdif_category">Код категории</string>
+    <string name="display_rotation">Поворот экрана</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">Поворачивает изображение и сенсор вместе, со следующего запуска. Для этого экрана обычно 90°; 270°, если изображение перевёрнуто.</string>
+    <string name="display_rotation_failed">Не сохранено: нужен root-доступ.</string>
+    <string name="display_rotation_restart_hint">Перезапустите магнитолу, чтобы применить.</string>
+    <string name="display_rotation_restart">Перезапустить сейчас</string>
 </resources>

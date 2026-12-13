@@ -1682,4 +1682,10 @@
     <string name="bu_spdif_emphasis">Penanda pre-emphasis</string>
     <string name="bu_spdif_clock">Akurasi clock</string>
     <string name="bu_spdif_category">Kode kategori</string>
+    <string name="display_rotation">Rotasi layar</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">Memutar gambar dan sentuhan bersamaan, mulai dari penyalaan berikutnya. 90° adalah nilai biasa untuk layar ini; 270° jika gambar terbalik.</string>
+    <string name="display_rotation_failed">Tidak tersimpan: perlu akses root.</string>
+    <string name="display_rotation_restart_hint">Mulai ulang head unit untuk menerapkannya.</string>
+    <string name="display_rotation_restart">Mulai ulang sekarang</string>
 </resources>

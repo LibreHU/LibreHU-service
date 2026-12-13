@@ -1682,4 +1682,10 @@
     <string name="bu_spdif_emphasis">Ön vurgu bayrağı</string>
     <string name="bu_spdif_clock">Saat doğruluğu</string>
     <string name="bu_spdif_category">Kategori kodu</string>
+    <string name="display_rotation">Ekran döndürme</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">Görüntüyü ve dokunmatiği birlikte döndürür, bir sonraki açılıştan itibaren. Bu ekran için olağan değer 90°; görüntü ters ise 270°.</string>
+    <string name="display_rotation_failed">Kaydedilmedi: root erişimi gerekli.</string>
+    <string name="display_rotation_restart_hint">Uygulamak için multimedya ünitesini yeniden başlatın.</string>
+    <string name="display_rotation_restart">Şimdi yeniden başlat</string>
 </resources>

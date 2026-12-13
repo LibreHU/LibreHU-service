@@ -1682,4 +1682,10 @@
     <string name="bu_spdif_emphasis">प्री-एम्फ़ेसिस फ़्लैग</string>
     <string name="bu_spdif_clock">क्लॉक सटीकता</string>
     <string name="bu_spdif_category">श्रेणी कोड</string>
+    <string name="display_rotation">स्क्रीन रोटेशन</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">अगली बार चालू होने से तस्वीर और टच दोनों को एक साथ घुमाता है। इस स्क्रीन के लिए 90° सामान्य है; अगर तस्वीर उल्टी हो तो 270°।</string>
+    <string name="display_rotation_failed">सेव नहीं हुआ: रूट एक्सेस चाहिए।</string>
+    <string name="display_rotation_restart_hint">लागू करने के लिए हेड यूनिट को रीस्टार्ट करें।</string>
+    <string name="display_rotation_restart">अभी रीस्टार्ट करें</string>
 </resources>

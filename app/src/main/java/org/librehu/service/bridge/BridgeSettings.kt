@@ -43,6 +43,7 @@ import org.librehu.service.car.WidgetLive
 import org.librehu.service.config.ServiceConfig
 import org.librehu.service.display.DarkMode
 import org.librehu.service.display.DisplayController
+import org.librehu.service.display.DisplayRotation
 import org.librehu.service.net.UsbNet
 import org.librehu.service.net.cable.CableInternet
 import org.librehu.service.obd.BatteryWatch
@@ -917,6 +918,17 @@ object BridgeSettings {
         switch("dim", r(R.string.display_dim), r(R.string.display_dim_hint), get = { s.dimWithHeadlights }) { on -> display.update { it.copy(dimWithHeadlights = on) } }
         slider("day", r(R.string.display_day), 10..255, display = { "${it * 100 / 255} %" }, get = { s.dayBrightness }) { v -> display.update { it.copy(dayBrightness = v) } }
         slider("night", r(R.string.display_night), 10..255, display = { "${it * 100 / 255} %" }, get = { s.nightBrightness }) { v -> display.update { it.copy(nightBrightness = v) } }
+        // Only on the ROMs that read it; applied at the next start of the head unit.
+        DisplayRotation.romDefault()?.let { rom ->
+            section(r(R.string.display_rotation))
+            pick(
+                "rotation",
+                r(R.string.display_rotation),
+                DisplayRotation.ANGLES.map { a -> a to if (a == rom) r(R.string.display_rotation_rom).format(a) else "$a°" },
+                r(R.string.display_rotation_hint) + " " + r(R.string.display_rotation_restart_hint),
+                get = { DisplayRotation.next() ?: rom },
+            ) { a -> DisplayRotation.set(a) }
+        }
         section(r(R.string.osd_title))
         val osd = StatusOsd.get(app)
         val o = osd.settings.value

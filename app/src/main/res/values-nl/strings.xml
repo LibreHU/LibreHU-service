@@ -1682,4 +1682,10 @@
     <string name="adiag_mode_ringtone">beltoon</string>
     <string name="adiag_mode_in_call">in gesprek</string>
     <string name="adiag_mode_in_communication">in communicatie (VoIP)</string>
+    <string name="display_rotation">Schermrotatie</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">Draait beeld en aanraking samen, vanaf de volgende start. 90° is gebruikelijk voor dit scherm; 270° als het beeld ondersteboven staat.</string>
+    <string name="display_rotation_failed">Niet opgeslagen: root-toegang is nodig.</string>
+    <string name="display_rotation_restart_hint">Herstart de autoradio om het toe te passen.</string>
+    <string name="display_rotation_restart">Nu herstarten</string>
 </resources>

@@ -1682,4 +1682,10 @@
     <string name="adiag_mode_ringtone">suoneria</string>
     <string name="adiag_mode_in_call">in chiamata</string>
     <string name="adiag_mode_in_communication">in comunicazione (VoIP)</string>
+    <string name="display_rotation">Rotazione dello schermo</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">Ruota insieme l\'immagine e il tocco, dal prossimo avvio. 90° è il valore abituale di questo schermo; 270° se l\'immagine è capovolta.</string>
+    <string name="display_rotation_failed">Non salvato: serve l\'accesso root.</string>
+    <string name="display_rotation_restart_hint">Riavvia l\'autoradio per applicarla.</string>
+    <string name="display_rotation_restart">Riavvia ora</string>
 </resources>

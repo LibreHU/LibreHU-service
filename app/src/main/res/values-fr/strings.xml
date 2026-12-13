@@ -1705,4 +1705,10 @@ Appels %3$s · Musique %4$s · Répertoire %5$s</string>
     <string name="adiag_mode_ringtone">sonnerie</string>
     <string name="adiag_mode_in_call">en appel</string>
     <string name="adiag_mode_in_communication">en communication (VoIP)</string>
+    <string name="display_rotation">Rotation de l\'écran</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">Tourne l\'image et le tactile ensemble, au prochain démarrage. 90° est la valeur habituelle de cet écran ; 270° si l\'image est à l\'envers.</string>
+    <string name="display_rotation_failed">Non enregistré : l\'accès root est nécessaire.</string>
+    <string name="display_rotation_restart_hint">Redémarrez l\'autoradio pour l\'appliquer.</string>
+    <string name="display_rotation_restart">Redémarrer maintenant</string>
 </resources>

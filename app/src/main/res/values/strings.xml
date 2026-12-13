@@ -1705,4 +1705,10 @@ Calls %3$s · Music %4$s · Phone book %5$s</string>
     <string name="adiag_mode_ringtone">ringtone</string>
     <string name="adiag_mode_in_call">in call</string>
     <string name="adiag_mode_in_communication">in communication (VoIP)</string>
+    <string name="display_rotation">Screen rotation</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">Turns the picture and the touch together, from the next start. 90° is the usual one for this screen; 270° if the picture is upside down.</string>
+    <string name="display_rotation_failed">Not saved: root access is needed.</string>
+    <string name="display_rotation_restart_hint">Restart the head unit to apply it.</string>
+    <string name="display_rotation_restart">Restart now</string>
 </resources>

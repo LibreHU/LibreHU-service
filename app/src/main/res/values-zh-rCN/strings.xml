@@ -1682,4 +1682,10 @@
     <string name="bu_spdif_emphasis">预加重标志</string>
     <string name="bu_spdif_clock">时钟精度</string>
     <string name="bu_spdif_category">类别代码</string>
+    <string name="display_rotation">屏幕旋转</string>
+    <string name="display_rotation_rom">%1$d°（ROM）</string>
+    <string name="display_rotation_hint">从下次启动起，同时旋转画面和触摸。此屏幕通常为 90°；画面上下颠倒时选 270°。</string>
+    <string name="display_rotation_failed">未保存：需要 root 权限。</string>
+    <string name="display_rotation_restart_hint">重启车机后生效。</string>
+    <string name="display_rotation_restart">立即重启</string>
 </resources>

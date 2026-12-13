@@ -1682,4 +1682,10 @@
     <string name="adiag_mode_ringtone">toque</string>
     <string name="adiag_mode_in_call">em chamada</string>
     <string name="adiag_mode_in_communication">em comunicação (VoIP)</string>
+    <string name="display_rotation">Rotação da tela</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">Gira a imagem e o toque juntos, a partir da próxima inicialização. 90° é o normal para esta tela; 270° se a imagem estiver de cabeça para baixo.</string>
+    <string name="display_rotation_failed">Não salvo: é preciso acesso root.</string>
+    <string name="display_rotation_restart_hint">Reinicie a central multimídia para aplicar.</string>
+    <string name="display_rotation_restart">Reiniciar agora</string>
 </resources>

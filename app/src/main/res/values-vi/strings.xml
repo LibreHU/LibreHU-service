@@ -1682,4 +1682,10 @@
     <string name="bu_spdif_emphasis">Cờ pre-emphasis</string>
     <string name="bu_spdif_clock">Độ chính xác xung nhịp</string>
     <string name="bu_spdif_category">Mã danh mục</string>
+    <string name="display_rotation">Xoay màn hình</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">Xoay hình ảnh và cảm ứng cùng lúc, từ lần khởi động tiếp theo. Màn hình này thường dùng 90°; chọn 270° nếu hình bị lộn ngược.</string>
+    <string name="display_rotation_failed">Chưa lưu: cần quyền root.</string>
+    <string name="display_rotation_restart_hint">Khởi động lại màn hình ô tô để áp dụng.</string>
+    <string name="display_rotation_restart">Khởi động lại ngay</string>
 </resources>

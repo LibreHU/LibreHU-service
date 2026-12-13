@@ -1682,4 +1682,10 @@
     <string name="adiag_mode_ringtone">toque</string>
     <string name="adiag_mode_in_call">em chamada</string>
     <string name="adiag_mode_in_communication">em comunicação (VoIP)</string>
+    <string name="display_rotation">Rotação do ecrã</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">Roda a imagem e o toque em conjunto, a partir do próximo arranque. 90° é o habitual neste ecrã; 270° se a imagem estiver de pernas para o ar.</string>
+    <string name="display_rotation_failed">Não guardado: é necessário acesso root.</string>
+    <string name="display_rotation_restart_hint">Reinicie o autorrádio para aplicar.</string>
+    <string name="display_rotation_restart">Reiniciar agora</string>
 </resources>

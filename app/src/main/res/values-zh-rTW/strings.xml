@@ -1682,4 +1682,10 @@
     <string name="bu_spdif_emphasis">預強調旗標</string>
     <string name="bu_spdif_clock">時脈精確度</string>
     <string name="bu_spdif_category">類別代碼</string>
+    <string name="display_rotation">螢幕旋轉</string>
+    <string name="display_rotation_rom">%1$d°（ROM）</string>
+    <string name="display_rotation_hint">從下次啟動起，同時旋轉畫面與觸控。此螢幕通常為 90°；畫面上下顛倒時選 270°。</string>
+    <string name="display_rotation_failed">未儲存：需要 root 權限。</string>
+    <string name="display_rotation_restart_hint">重新啟動車機後生效。</string>
+    <string name="display_rotation_restart">立即重新啟動</string>
 </resources>

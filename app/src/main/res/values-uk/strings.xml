@@ -1682,4 +1682,10 @@
     <string name="bu_spdif_emphasis">Прапорець предискажень</string>
     <string name="bu_spdif_clock">Точність тактування</string>
     <string name="bu_spdif_category">Код категорії</string>
+    <string name="display_rotation">Поворот екрана</string>
+    <string name="display_rotation_rom">%1$d° (ROM)</string>
+    <string name="display_rotation_hint">Повертає зображення й сенсор разом, з наступного запуску. Для цього екрана зазвичай 90°; 270°, якщо зображення перевернуте.</string>
+    <string name="display_rotation_failed">Не збережено: потрібен root-доступ.</string>
+    <string name="display_rotation_restart_hint">Перезапустіть магнітолу, щоб застосувати.</string>
+    <string name="display_rotation_restart">Перезапустити зараз</string>
 </resources>
