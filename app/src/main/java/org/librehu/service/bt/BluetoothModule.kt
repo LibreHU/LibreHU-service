@@ -433,8 +433,13 @@ class BluetoothModule(
         if (activeMode()) {
             when (variant) {
                 BluetoothDevice.PAIRING_VARIANT_PIN -> {
-                    device.setPin(pin().toByteArray())
-                    return
+                    // The head unit's PIN only for a phone. Anything else (an ELM327 OBD adapter: 1234, 6789…) has
+                    // its own code: answered with ours first, Android dropped the PIN the user typed afterwards
+                    // ("BTM_PINCodeReply() - Wrong State: 2") and the pairing failed. It is asked for instead.
+                    if (isPhone(device)) {
+                        device.setPin(pin().toByteArray())
+                        return
+                    }
                 }
 
                 PAIRING_VARIANT_PASSKEY_CONFIRMATION, PAIRING_VARIANT_CONSENT -> {
@@ -447,6 +452,14 @@ class BluetoothModule(
         val name = device.name.orEmpty()
         each { it.onPairingRequest(device.address, name, variant, passkey) }
     }
+
+    /** A phone by its Bluetooth class; an unknown class is not one. */
+    private fun isPhone(device: BluetoothDevice): Boolean =
+        try {
+            device.bluetoothClass?.majorDeviceClass == android.bluetooth.BluetoothClass.Device.Major.PHONE
+        } catch (e: SecurityException) {
+            false
+        }
 
     private fun confirm(
         device: BluetoothDevice,
