@@ -1,0 +1,18 @@
+{
+  "format": "librehu-unit-fingerprint",
+  "version": 1,
+  "props": {
+    "ro.board.platform": "ac8227l",
+    "ro.product.device": "8227l_demo",
+    "ro.build.version.release": "8.1.0",
+    "ro.lineage.device": "8227l_demo",
+    "ro.librehu.platform": "jancar-jcac10003",
+    "ro.librehu.mcu": "jancar-jc-8227l"
+  },
+  "files": [
+    "/jancar/config/ivi-config.ini",
+    "/dev/ttyMT1"
+  ],
+  "packages": [],
+  "sdk": 27
+}

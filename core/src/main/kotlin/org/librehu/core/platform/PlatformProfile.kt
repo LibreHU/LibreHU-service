@@ -96,6 +96,7 @@ object PlatformProfiles {
     val BUILT_IN_IDS =
         listOf(
             "jancar-ujc201",
+            "jancar-jcac10003",
             "fyt-unisoc",
             "qf-unisoc",
             "ksw-px6",

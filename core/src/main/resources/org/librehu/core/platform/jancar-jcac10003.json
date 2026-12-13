@@ -1,0 +1,58 @@
+{
+  "format": "librehu-platform-profile",
+  "version": 1,
+  "id": "jancar-jcac10003",
+  "name": "Jancar JCAC10003 (Autochips AC8227L)",
+  "soc": "autochips-ac8227l",
+  "vendor": "jancar",
+  "mcuProfile": "jancar-jc-8227l",
+  "mcuMode": "NATIVE",
+  "serial": [
+    {
+      "port": "/dev/ttyMT1",
+      "bauds": [
+        115200
+      ]
+    }
+  ],
+  "priority": 100,
+  "level": "EXPERIMENTAL",
+  "match": {
+    "all": [
+      {
+        "prop": "ro.board.platform",
+        "equals": "ac8227l"
+      }
+    ],
+    "any": [
+      {
+        "file": "/jancar/config/ivi-config.ini"
+      },
+      {
+        "pkg": "com.jancar.services"
+      },
+      {
+        "pkg": "com.jancar.settings"
+      },
+      {
+        "file": "/sys/devices/virtual/mtk-adc-cali/mtk-adc-cali/jancar_board_id"
+      },
+      {
+        "prop": "ro.lineage.device",
+        "equals": "8227l_demo"
+      }
+    ]
+  },
+  "capabilities": {
+    "mcu.link": "EXPERIMENTAL",
+    "sound.volume": "AVAILABLE",
+    "display.brightness": "AVAILABLE",
+    "power.standby_timer": "EXPERIMENTAL",
+    "clock.sync": "EXPERIMENTAL"
+  },
+  "notes": "Jancar AC8227L head units (PCB JAC10003, stock V1.1.21R7 / V1.1.80R6), MCU JCCM10 / JCCM20 / JCMM30 on /dev/ttyMT1 at 115200 with JAC_V1 frames (EE FA). Port, speed and frames checked on a unit by LibreHU's TWRP (MCU version JCMM30-0-2024.06.09_23:12, ignition), the service itself not tried there yet. Audio processor TM2313 and the front keys learned by the stock firmware (ivi-studykey.ini) are not driven by the service yet. LibreHU's LineageOS 15.1 / 16.0 / 17.1 for this unit declare it (ro.librehu.platform).",
+  "sources": [
+    "A JCAC10003 unit with LibreHU's TWRP, and the stock firmware files (vault: plans/ac8227l-jcac10003)",
+    "android_device_alps_8227l_demo"
+  ]
+}

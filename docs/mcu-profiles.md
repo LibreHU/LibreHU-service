@@ -14,6 +14,12 @@ exportable depuis l'onglet **MCU** de l'app (« Importer un profil », bouton d'
   repris du framework de QF (`QfProtocol`) ; FYT : démarrage et veille repris de `com.syu.ms` (`FytProtocol`) ; pour
   **remplacer** ces services (voir [Remplacer le service du fabricant](#remplacer-le-service-du-fabricant)). **Jamais essayés sur un
   autoradio** ; sur leur ROM d'origine, le port de la MCU est tenu par le service du fabricant.
+- Profil intégré **expérimental** `jancar-jc-8227l` (Jancar AC8227L, carte JAC10003, MCU JCCM10 / JCCM20 / JCMM30) :
+  mêmes trames que `jancar-jac-v1` (`EE FA`), jeu de commandes réduit (contact, version, date / heure, touches ;
+  sorties PC_READY, sourdine, horloge, minuterie de veille ; pas de relais CAN `10`, d'antenne `43` ni d'ampli `44`).
+  Port `/dev/ttyMT1` à 115200, vérifié avec le TWRP LibreHU (version du MCU et contact lus). Moteur générique ; le
+  processeur audio TM2313 n'est pas piloté par ce profil. Sur le firmware d'origine, `com.jancar.services` tient le
+  port. **Service pas encore essayé sur l'unité.**
 - Tout autre profil est exécuté par le moteur générique (`ProfileProtocol`). Un test unitaire vérifie que ce moteur,
   avec le profil Jancar, produit et décode exactement les mêmes trames que l'implémentation native.
 - Le profil choisi s'applique au redémarrage de la liaison (bouton « Redémarrer la liaison »).

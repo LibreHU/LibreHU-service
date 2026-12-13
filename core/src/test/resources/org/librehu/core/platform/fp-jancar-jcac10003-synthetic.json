@@ -1,0 +1,17 @@
+{
+  "format": "librehu-unit-fingerprint",
+  "version": 1,
+  "props": {
+    "ro.board.platform": "ac8227l",
+    "ro.build.version.release": "8.1.0"
+  },
+  "files": [
+    "/jancar/config/ivi-config.ini",
+    "/dev/ttyMT1"
+  ],
+  "packages": [
+    "com.jancar.services",
+    "com.jancar.settings"
+  ],
+  "sdk": 27
+}

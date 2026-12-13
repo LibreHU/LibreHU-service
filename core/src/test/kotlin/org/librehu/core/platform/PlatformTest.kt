@@ -121,6 +121,20 @@ class PlatformProfileTest {
     }
 
     @Test
+    fun jancarAc8227lUsesItsOwnMcuOnTtyMT1() {
+        val p = PlatformProfiles.BUILT_IN.first { it.id == "jancar-jcac10003" }
+        assertEquals(McuMode.NATIVE, p.mcuMode)
+        assertEquals("jancar-jc-8227l", p.mcuProfile)
+        assertEquals(SupportLevel.EXPERIMENTAL, p.level)
+        assertEquals(Support.EXPERIMENTAL, p.support(Capability.MCU_LINK))
+        assertEquals("/dev/ttyMT1", p.serial.single().port)
+        val mcu = McuProfiles.BUILT_IN.first { it.id == "jancar-jc-8227l" }
+        assertEquals("/dev/ttyMT1", mcu.serial.port)
+        assertEquals(listOf("com.jancar.services"), mcu.vendorPackages)
+        assertNull(mcu.board.audioChip)
+    }
+
+    @Test
     fun rejectsWrongFormatOrVersion() {
         assertThrows(ProfileException::class.java) { PlatformProfiles.fromJson(json(format = "x")) }
         assertThrows(ProfileException::class.java) { PlatformProfiles.fromJson(json(version = 2)) }
@@ -182,6 +196,30 @@ class PlatformMatcherTest {
     @Test
     fun libreHuLineageWithoutDeclarationIsStillDetected() {
         assertEquals("jancar-ujc201", detect("fp-jancar-los-undeclared.json").profile.id)
+    }
+
+    @Test
+    fun jancarAc8227lStockIsDetected() {
+        val m = detect("fp-jancar-jcac10003-synthetic.json")
+        assertTrue(m is PlatformMatch.Detected)
+        assertEquals("jancar-jcac10003", m.profile.id)
+        assertEquals("jancar-jc-8227l", m.mcuProfileId)
+    }
+
+    @Test
+    fun libreHuLineage8227lIsDeclaredByTheRom() {
+        val m = detect("fp-jancar-jcac10003-los.json")
+        assertTrue(m is PlatformMatch.Declared)
+        assertEquals("jancar-jcac10003", m.profile.id)
+        assertEquals(RomDeclaration.PROP_PLATFORM, (m as PlatformMatch.Declared).source)
+        assertEquals("jancar-jc-8227l", m.mcuProfileId)
+    }
+
+    @Test
+    fun jancarAc8227lDeclarationIsNotBelievedOnAnotherSoc() {
+        val f = fp("fp-jancar-ujc201.json")
+        val m = PlatformMatcher.resolve(f, PlatformProfiles.BUILT_IN, rom = RomDeclaration("jancar-jcac10003", source = "overlay"))
+        assertEquals("jancar-ujc201", m.profile.id)
     }
 
     @Test

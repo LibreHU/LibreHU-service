@@ -41,6 +41,11 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 Le service prend alors directement le profil Jancar testé, sans détection.
 
+Les 3 branches de `android_device_alps_8227l_demo` (LineageOS 15.1, 16.0, 17.1 pour le Jancar JCAC10003, AC8227L)
+déclarent de la même façon `ro.librehu.platform=jancar-jcac10003` et `ro.librehu.mcu=jancar-jc-8227l`. Ce profil est
+**expérimental** : le service le prend sans détection, mais la liaison MCU (`/dev/ttyMT1`, 115200) attend la
+confirmation de l'utilisateur sur la page Plateforme, tant qu'il n'a pas été essayé sur l'unité.
+
 ### Surcouche RRO
 
 Pour une ROM qui ne peut pas ajouter de propriété, un paquet de surcouche (RRO) visant `org.librehu.service` peut

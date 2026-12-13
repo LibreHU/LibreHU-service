@@ -241,6 +241,73 @@ object McuProfiles {
         )
 
     /**
+     * Jancar AC8227L units (PCB JAC10003): MCU JCCM10 / JCCM20 (8051) or JCMM30 (Cortex-M), JAC_V1 frames with a
+     * smaller command set (no CAN relay 10, no antenna 43 or amplifier 44 outputs), decoded from the stock MCU
+     * firmware files. The MCU answers on /dev/ttyMT1 at 115200 (LibreHU's TWRP read its version and the ignition).
+     * Run by the generic engine. The audio processor (TM2313) is not driven by this profile.
+     */
+    val JANCAR_JC_8227L =
+        McuProfile(
+            id = "jancar-jc-8227l",
+            name = "Jancar JC (AC8227L: JCCM10, JCCM20, JCMM30)",
+            description =
+                "MCU of Jancar AC8227L head units (JCAC10003): same frame as JAC_V1, smaller command set (no CAN relay, " +
+                    "antenna or amplifier outputs). /dev/ttyMT1 at 115200, checked with LibreHU's TWRP; the service " +
+                    "itself not tried on a unit yet. On the stock firmware ivi-services holds the port.",
+            serial = SerialConfig("/dev/ttyMT1", 115200),
+            frame =
+                FrameSpec(
+                    header = listOf(0xEE, 0xFA),
+                    lengthOffset = 2,
+                    lengthCounts = LengthCounts.CMD_DATA,
+                    cmdOffset = 3,
+                    checksum = ChecksumType.SUM8,
+                    checksumFrom = 0,
+                    maxData = JacFrame.MAX_DATA,
+                ),
+            ack = AckSpec(cmd = JacFrame.CMD_ACK, ackedByte = 0, needs = Mcu.NEEDS_ACK, timeoutMs = 500, tries = 5),
+            inputs =
+                listOf(
+                    InputSpec(Signal.ACC, Mcu.CMD_ACC),
+                    InputSpec(Signal.VERSION, Mcu.CMD_VERSION),
+                    InputSpec(
+                        Signal.DATE,
+                        Mcu.CMD_DATE_TIME,
+                        match = mapOf(0 to 0),
+                        fields =
+                            mapOf(
+                                "yearHi" to 1,
+                                "yearLo" to 2,
+                                "month" to 3,
+                                "day" to 4,
+                            ),
+                    ),
+                    InputSpec(
+                        Signal.TIME,
+                        Mcu.CMD_DATE_TIME,
+                        match = mapOf(0 to 1),
+                        fields =
+                            mapOf(
+                                "hour" to 1,
+                                "minute" to 2,
+                                "second" to 3,
+                            ),
+                    ),
+                    InputSpec(Signal.KEY, Mcu.CMD_KEY),
+                ),
+            outputs =
+                mapOf(
+                    "pcReady" to "1F 01",
+                    "muteOn" to "08 01",
+                    "muteOff" to "08 00",
+                    "date" to "09 00 {yearHi} {yearLo} {month} {day}",
+                    "time" to "09 01 {hour} {minute} {second}",
+                    "sleepTimer" to "F1 {units}",
+                ),
+            vendorPackages = listOf("com.jancar.services"),
+        )
+
+    /**
      * KSW, the MCU of the Android screens that sit in front of the car's own system (BMW, Mercedes-Benz…): frames
      * `F2 00 CMD LEN DATA SUM`, SUM = (bytes 1 to the last data byte) xor 0xFF, the same both ways. From VincentZ4's
      * « KSW API – Commands » v2.12 (PX6, Android 9, BMW F1x CIC: port, framing, commands 60-79), McuCommunicator
@@ -487,7 +554,7 @@ object McuProfiles {
     /** XY Auto: the MCU's state message (`12 st`). */
     const val XY_STATE = 0x12
 
-    val BUILT_IN = listOf(JANCAR_JAC_V1, KSW_PX6, QF_UIS7862, FYT_UIS7862, TS_JUNSUN, XY_AUTO)
+    val BUILT_IN = listOf(JANCAR_JAC_V1, JANCAR_JC_8227L, KSW_PX6, QF_UIS7862, FYT_UIS7862, TS_JUNSUN, XY_AUTO)
 
     /** Protocol to run for [profile]: the native one for Jancar, the generic engine otherwise. */
     fun protocolFor(profile: McuProfile): McuProtocol =
