@@ -78,6 +78,12 @@ class PhoneTest {
         assertTrue(PhoneNumbers.isDialable("*#06#"))
         assertFalse(PhoneNumbers.isDialable("06 12 ab"))
         assertFalse(PhoneNumbers.isDialable("  "))
+        // Phone books shared over Bluetooth come in the US format.
+        assertEquals("0612345678", PhoneNumbers.dialString("061-234-5678"))
+        assertEquals("+33612345678", PhoneNumbers.dialString("tel:+33 (6) 12.34.56.78"))
+        assertEquals("0612345678", PhoneNumbers.dialString("06\u00a012\u00a034\u00a056\u00a078"))
+        assertEquals("*#06#", PhoneNumbers.dialString("*#06#"))
+        assertTrue(PhoneNumbers.isDialable(PhoneNumbers.dialString("061-234-5678")))
         assertTrue(PhoneNumbers.isDtmf('#'))
         assertFalse(PhoneNumbers.isDtmf('x'))
     }

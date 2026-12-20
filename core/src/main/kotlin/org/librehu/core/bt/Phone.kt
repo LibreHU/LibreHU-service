@@ -126,6 +126,17 @@ object PhoneNumbers {
     /** Characters a dial string may contain (`BluetoothHeadsetClient.dial`). */
     fun isDialable(number: String): Boolean = number.isNotBlank() && number.all { it.isDigit() || it in "+*#,;pwPW " }
 
+    /**
+     * [number] as the phone dials it: digits, a leading `+`, `*` `#` and the pauses `, ; p w`; spaces, dashes, dots
+     * and brackets go. Android phones share their phone book over Bluetooth in the US format (`061-234-5678`, AOSP
+     * vCard `VCardUtils.getPhoneNumberFormat` = `FORMAT_NANP`): those dashes made [isDialable] refuse the number.
+     */
+    fun dialString(number: String): String {
+        val t = number.trim().removePrefix("tel:").trim()
+        val kept = t.filter { it.isDigit() || it in "*#,;pwPW" }
+        return if (t.startsWith("+")) "+$kept" else kept
+    }
+
     /** DTMF keys accepted by `AT+VTS`. */
     fun isDtmf(c: Char): Boolean = c in "0123456789*#ABCD"
 

@@ -900,11 +900,17 @@ class BluetoothModule(
 
             override fun dial(number: String?) =
                 post {
-                    val n = number?.trim().orEmpty()
-                    val d = hfpDevice() ?: return@post
+                    val n = PhoneNumbers.dialString(number.orEmpty())
+                    val d =
+                        hfpDevice() ?: run {
+                            Log.w(TAG, "dial: no phone connected (HFP)")
+                            return@post
+                        }
                     if (PhoneNumbers.isDialable(n)) {
                         prefs.edit().putString(KEY_LAST_DIALED, n).apply()
-                        profiles?.dial(d, n)
+                        if (profiles?.dial(d, n) != true) Log.w(TAG, "dial: refused by the Bluetooth stack")
+                    } else {
+                        Log.w(TAG, "dial: not a dialable number (${n.length} characters)")
                     }
                 }
 
