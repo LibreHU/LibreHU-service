@@ -81,9 +81,9 @@
     <string name="bt_auto_answer">รับสายอัตโนมัติหลัง 5 วินาที</string>
     <string name="bt_scan">ค้นหา</string>
     <string name="bt_discoverable">มองเห็นได้ 2 นาที</string>
-    <string name="bt_permissions">สิทธิ์</string>
-    <string name="bt_rename">ชื่อ</string>
-    <string name="bt_pin">PIN</string>
+    <string name="bt_permissions">อนุญาต</string>
+    <string name="bt_rename">เปลี่ยนชื่อ</string>
+    <string name="bt_pin">เปลี่ยน PIN</string>
     <string name="bt_paired">โทรศัพท์ที่จับคู่แล้ว</string>
     <string name="bt_found">อุปกรณ์ที่พบ</string>
     <string name="bt_calls">การโทร</string>
@@ -110,7 +110,7 @@
     <string name="bt_disconnect">ตัดการเชื่อมต่อ</string>
     <string name="bt_unpair">ลืม</string>
     <string name="bt_pair">จับคู่</string>
-    <string name="bt_none">ไม่มี</string>
+    <string name="bt_none">ไม่มีอุปกรณ์ที่จับคู่</string>
     <string name="bt_contacts">%1$d หมายเลข</string>
     <string name="bt_pairing_title">จับคู่กับ %1$s หรือไม่</string>
     <string name="bt_pairing_code">ตรวจดูว่าโทรศัพท์แสดง %1$s</string>

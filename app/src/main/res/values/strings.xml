@@ -29,9 +29,9 @@
     <string name="bt_auto_answer">Answer calls automatically after 5 s</string>
     <string name="bt_scan">Search</string>
     <string name="bt_discoverable">Visible 2 min</string>
-    <string name="bt_permissions">Permissions</string>
-    <string name="bt_rename">Name</string>
-    <string name="bt_pin">PIN</string>
+    <string name="bt_permissions">Allow</string>
+    <string name="bt_rename">Change name</string>
+    <string name="bt_pin">Change PIN</string>
     <string name="bt_paired">Paired phones</string>
     <string name="bt_found">Devices found</string>
     <string name="bt_calls">Calls</string>
@@ -58,7 +58,7 @@
     <string name="bt_disconnect">Disconnect</string>
     <string name="bt_unpair">Forget</string>
     <string name="bt_pair">Pair</string>
-    <string name="bt_none">None</string>
+    <string name="bt_none">No paired device</string>
     <string name="bt_contacts">%1$d phone numbers</string>
     <string name="bt_pairing_title">Pair with %1$s?</string>
     <string name="bt_pairing_code">Check that the phone shows %1$s</string>

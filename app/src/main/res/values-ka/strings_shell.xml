@@ -23,9 +23,16 @@
     <string name="ui_qs_step_count">ნაბიჯი %1$d / %2$d</string>
     <string name="ui_i_rerun_setup">სწრაფი დაყენების ხელახლა გაშვება</string>
     <string name="ui_h_all_ok">ყველაფერი მუშაობს</string>
-    <string name="ui_search_settings">პარამეტრების ძიება</string>
+    <string name="ui_search_settings">ძიება</string>
     <string name="ui_qs_unit_sub">LibreHU-მ ამოიცნო თქვენი მოწყობილობა. შეამოწმეთ ან აირჩიეთ სხვა.</string>
     <string name="ui_viper_open">ViPER4Android-ის გახსნა</string>
     <string name="ui_viper_hint">ეკვალაიზერი და ხმის ეფექტები ViPER4Android-შია: ის ყველა მოწყობილობაზე მუშაობს.</string>
     <string name="ui_viper_missing">ViPER4Android არ არის დაყენებული: ეკვალაიზერისთვის დააყენეთ LibreHU Apps-იდან.</string>
+    <!-- UX audit 20/12/2026 -->
+    <string name="ui_h_perms_missing">აკლია ნებართვები: %1$d</string>
+    <string name="ui_more">მეტი დეტალი</string>
+    <string name="ui_less">ნაკლები დეტალი</string>
+    <string name="car_pick">მანქანის არჩევა</string>
+    <string name="atc_tools_absent">ამ ROM-ში არ არის: %1$s</string>
+    <string name="ui_install">დაყენება</string>
 </resources>

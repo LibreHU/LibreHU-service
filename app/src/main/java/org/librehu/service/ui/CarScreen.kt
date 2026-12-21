@@ -66,7 +66,7 @@ fun CarScreen(onTab: (Tab) -> Unit) {
             // Empty state: the action that fixes it, not a path to follow.
             Card {
                 Hint(stringResource(R.string.car_no_data))
-                Actions { Pill(stringResource(R.string.tab_can), selected = true, icon = Icons.Filled.SettingsInputComponent) { onTab(Tab.CAN) } }
+                Actions { Pill(stringResource(R.string.car_pick), selected = true, icon = Icons.Filled.SettingsInputComponent) { onTab(Tab.CAN) } }
             }
             return@Page
         }

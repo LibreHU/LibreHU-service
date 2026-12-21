@@ -52,9 +52,9 @@
     <string name="bt_auto_answer">Responder llamadas automáticamente tras 5 s</string>
     <string name="bt_scan">Buscar</string>
     <string name="bt_discoverable">Visible 2 min</string>
-    <string name="bt_permissions">Permisos</string>
-    <string name="bt_rename">Nombre</string>
-    <string name="bt_pin">PIN</string>
+    <string name="bt_permissions">Permitir</string>
+    <string name="bt_rename">Cambiar nombre</string>
+    <string name="bt_pin">Cambiar PIN</string>
     <string name="bt_paired">Teléfonos emparejados</string>
     <string name="bt_found">Dispositivos encontrados</string>
     <string name="bt_calls">Llamadas</string>
@@ -81,7 +81,7 @@
     <string name="bt_disconnect">Desconectar</string>
     <string name="bt_unpair">Olvidar</string>
     <string name="bt_pair">Emparejar</string>
-    <string name="bt_none">Ninguno</string>
+    <string name="bt_none">Ningún dispositivo vinculado</string>
     <string name="bt_contacts">%1$d números de teléfono</string>
     <string name="bt_pairing_title">¿Emparejar con %1$s?</string>
     <string name="bt_pairing_code">Comprueba que el teléfono muestra %1$s</string>

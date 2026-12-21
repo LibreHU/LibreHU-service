@@ -55,13 +55,16 @@ private fun AtcToolsCard() {
     val scope = rememberCoroutineScope()
     Card(stringResource(R.string.atc_tools_title)) {
         Hint(stringResource(R.string.atc_tools_hint))
+        // Only the tools this ROM has; the others named once, instead of grey buttons without a reason.
         Actions {
             for ((c, label) in tools) {
-                Pill(stringResource(label), enabled = c in present) {
-                    scope.launch(Dispatchers.IO) { AtcTools.launch(context, c) }
+                if (c in present) {
+                    Pill(stringResource(label)) { scope.launch(Dispatchers.IO) { AtcTools.launch(context, c) } }
                 }
             }
         }
+        val absent = tools.filter { it.first !in present }.map { stringResource(it.second) }
+        if (absent.isNotEmpty()) Hint(stringResource(R.string.atc_tools_absent, absent.joinToString(", ")))
     }
 }
 

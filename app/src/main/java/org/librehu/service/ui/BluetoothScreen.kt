@@ -43,7 +43,8 @@ fun BluetoothScreen(
                 s.deviceName.ifEmpty { stringResource(R.string.bt_no_phone) },
                 if (s.deviceAddress.isEmpty()) null else true,
             )
-            Hint(
+            // The profiles one by one (passive mode, HFP / A2DP / PBAP): for the advanced mode only.
+            if (UiPrefs.advanced) Hint(
                 stringResource(
                     R.string.bt_status_short,
                     s.name.ifEmpty { "—" },

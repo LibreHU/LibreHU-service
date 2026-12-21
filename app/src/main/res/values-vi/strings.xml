@@ -81,9 +81,9 @@
     <string name="bt_auto_answer">Tự động nghe máy sau 5 s</string>
     <string name="bt_scan">Tìm</string>
     <string name="bt_discoverable">Hiển thị 2 phút</string>
-    <string name="bt_permissions">Quyền</string>
-    <string name="bt_rename">Tên</string>
-    <string name="bt_pin">PIN</string>
+    <string name="bt_permissions">Cho phép</string>
+    <string name="bt_rename">Đổi tên</string>
+    <string name="bt_pin">Đổi PIN</string>
     <string name="bt_paired">Điện thoại đã ghép đôi</string>
     <string name="bt_found">Thiết bị tìm thấy</string>
     <string name="bt_calls">Cuộc gọi</string>
@@ -110,7 +110,7 @@
     <string name="bt_disconnect">Ngắt kết nối</string>
     <string name="bt_unpair">Quên</string>
     <string name="bt_pair">Ghép đôi</string>
-    <string name="bt_none">Không có</string>
+    <string name="bt_none">Không có thiết bị đã ghép nối</string>
     <string name="bt_contacts">%1$d số điện thoại</string>
     <string name="bt_pairing_title">Ghép đôi với %1$s?</string>
     <string name="bt_pairing_code">Kiểm tra điện thoại hiện %1$s</string>

@@ -81,9 +81,9 @@
     <string name="bt_auto_answer">5 秒后自动接听来电</string>
     <string name="bt_scan">搜索</string>
     <string name="bt_discoverable">可见 2 分钟</string>
-    <string name="bt_permissions">权限</string>
-    <string name="bt_rename">名称</string>
-    <string name="bt_pin">PIN 码</string>
+    <string name="bt_permissions">允许</string>
+    <string name="bt_rename">更改名称</string>
+    <string name="bt_pin">更改 PIN 码</string>
     <string name="bt_paired">已配对的手机</string>
     <string name="bt_found">找到的设备</string>
     <string name="bt_calls">通话</string>
@@ -110,7 +110,7 @@
     <string name="bt_disconnect">断开</string>
     <string name="bt_unpair">忘记</string>
     <string name="bt_pair">配对</string>
-    <string name="bt_none">无</string>
+    <string name="bt_none">没有已配对的设备</string>
     <string name="bt_contacts">%1$d 个电话号码</string>
     <string name="bt_pairing_title">与 %1$s 配对？</string>
     <string name="bt_pairing_code">请确认手机显示 %1$s</string>

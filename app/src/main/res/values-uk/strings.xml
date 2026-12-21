@@ -81,9 +81,9 @@
     <string name="bt_auto_answer">Автоматично відповідати на дзвінки через 5 с</string>
     <string name="bt_scan">Пошук</string>
     <string name="bt_discoverable">Видимий 2 хв</string>
-    <string name="bt_permissions">Дозволи</string>
-    <string name="bt_rename">Назва</string>
-    <string name="bt_pin">PIN</string>
+    <string name="bt_permissions">Дозволити</string>
+    <string name="bt_rename">Змінити назву</string>
+    <string name="bt_pin">Змінити PIN</string>
     <string name="bt_paired">З\'єднані телефони</string>
     <string name="bt_found">Знайдені пристрої</string>
     <string name="bt_calls">Дзвінки</string>
@@ -110,7 +110,7 @@
     <string name="bt_disconnect">Від\'єднати</string>
     <string name="bt_unpair">Забути</string>
     <string name="bt_pair">З\'єднати</string>
-    <string name="bt_none">Немає</string>
+    <string name="bt_none">Немає спарених пристроїв</string>
     <string name="bt_contacts">Номерів телефонів: %1$d</string>
     <string name="bt_pairing_title">З\'єднати з %1$s?</string>
     <string name="bt_pairing_code">Переконайтеся, що телефон показує %1$s</string>

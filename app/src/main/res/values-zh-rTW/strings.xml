@@ -81,9 +81,9 @@
     <string name="bt_auto_answer">5 秒後自動接聽來電</string>
     <string name="bt_scan">搜尋</string>
     <string name="bt_discoverable">可見 2 分鐘</string>
-    <string name="bt_permissions">權限</string>
-    <string name="bt_rename">名稱</string>
-    <string name="bt_pin">PIN 碼</string>
+    <string name="bt_permissions">允許</string>
+    <string name="bt_rename">變更名稱</string>
+    <string name="bt_pin">變更 PIN 碼</string>
     <string name="bt_paired">已配對的手機</string>
     <string name="bt_found">找到的裝置</string>
     <string name="bt_calls">通話</string>
@@ -110,7 +110,7 @@
     <string name="bt_disconnect">中斷連線</string>
     <string name="bt_unpair">取消配對</string>
     <string name="bt_pair">配對</string>
-    <string name="bt_none">無</string>
+    <string name="bt_none">沒有已配對的裝置</string>
     <string name="bt_contacts">%1$d 個電話號碼</string>
     <string name="bt_pairing_title">要與 %1$s 配對嗎？</string>
     <string name="bt_pairing_code">請確認手機顯示 %1$s</string>

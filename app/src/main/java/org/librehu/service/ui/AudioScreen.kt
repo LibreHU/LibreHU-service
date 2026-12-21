@@ -119,6 +119,7 @@ fun ViperCard(
     Card("ViPER4Android") {
         if (launch == null) {
             Hint(stringResource(R.string.ui_viper_missing))
+            InstallFromApps(org.librehu.service.VIPER_PACKAGE)
             // Turned on before ViPER went away: still possible to give the tone back to the chip.
             if (toneByViper) SwitchRow(stringResource(R.string.tone_by_viper), true, stringResource(R.string.tone_by_viper_hint), onChange = onTone)
             return@Card

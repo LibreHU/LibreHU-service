@@ -81,9 +81,9 @@
     <string name="bt_auto_answer">Автоматически отвечать на звонки через 5 с</string>
     <string name="bt_scan">Поиск</string>
     <string name="bt_discoverable">Виден 2 мин</string>
-    <string name="bt_permissions">Разрешения</string>
-    <string name="bt_rename">Имя</string>
-    <string name="bt_pin">PIN</string>
+    <string name="bt_permissions">Разрешить</string>
+    <string name="bt_rename">Изменить имя</string>
+    <string name="bt_pin">Изменить PIN</string>
     <string name="bt_paired">Сопряжённые телефоны</string>
     <string name="bt_found">Найденные устройства</string>
     <string name="bt_calls">Звонки</string>
@@ -110,7 +110,7 @@
     <string name="bt_disconnect">Отключить</string>
     <string name="bt_unpair">Забыть</string>
     <string name="bt_pair">Сопрячь</string>
-    <string name="bt_none">Нет</string>
+    <string name="bt_none">Нет сопряжённых устройств</string>
     <string name="bt_contacts">Номеров телефонов: %1$d</string>
     <string name="bt_pairing_title">Сопрячь с %1$s?</string>
     <string name="bt_pairing_code">Убедитесь, что телефон показывает %1$s</string>

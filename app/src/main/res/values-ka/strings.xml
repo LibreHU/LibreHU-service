@@ -81,9 +81,9 @@
     <string name="bt_auto_answer">ზარებზე ავტომატური პასუხი 5 წმ-ში</string>
     <string name="bt_scan">ძიება</string>
     <string name="bt_discoverable">ხილული 2 წთ</string>
-    <string name="bt_permissions">ნებართვები</string>
-    <string name="bt_rename">სახელი</string>
-    <string name="bt_pin">PIN</string>
+    <string name="bt_permissions">დაშვება</string>
+    <string name="bt_rename">სახელის შეცვლა</string>
+    <string name="bt_pin">PIN-ის შეცვლა</string>
     <string name="bt_paired">დაწყვილებული ტელეფონები</string>
     <string name="bt_found">ნაპოვნი მოწყობილობები</string>
     <string name="bt_calls">ზარები</string>
@@ -110,7 +110,7 @@
     <string name="bt_disconnect">გათიშვა</string>
     <string name="bt_unpair">დავიწყება</string>
     <string name="bt_pair">დაწყვილება</string>
-    <string name="bt_none">არცერთი</string>
+    <string name="bt_none">დაწყვილებული მოწყობილობა არ არის</string>
     <string name="bt_contacts">%1$d ტელეფონის ნომერი</string>
     <string name="bt_pairing_title">დავწყვილდეთ %1$s-თან?</string>
     <string name="bt_pairing_code">დარწმუნდით, რომ ტელეფონზე ჩანს %1$s</string>

@@ -81,9 +81,9 @@
     <string name="bt_auto_answer">Automaticky přijímat hovory po 5 s</string>
     <string name="bt_scan">Hledat</string>
     <string name="bt_discoverable">Viditelný 2 min</string>
-    <string name="bt_permissions">Oprávnění</string>
-    <string name="bt_rename">Název</string>
-    <string name="bt_pin">PIN</string>
+    <string name="bt_permissions">Povolit</string>
+    <string name="bt_rename">Změnit název</string>
+    <string name="bt_pin">Změnit PIN</string>
     <string name="bt_paired">Spárované telefony</string>
     <string name="bt_found">Nalezená zařízení</string>
     <string name="bt_calls">Hovory</string>
@@ -110,7 +110,7 @@
     <string name="bt_disconnect">Odpojit</string>
     <string name="bt_unpair">Zapomenout</string>
     <string name="bt_pair">Spárovat</string>
-    <string name="bt_none">Žádné</string>
+    <string name="bt_none">Žádné spárované zařízení</string>
     <string name="bt_contacts">Telefonní čísla: %1$d</string>
     <string name="bt_pairing_title">Spárovat s %1$s?</string>
     <string name="bt_pairing_code">Zkontrolujte, že telefon zobrazuje %1$s</string>

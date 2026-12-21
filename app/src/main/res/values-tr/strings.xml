@@ -81,9 +81,9 @@
     <string name="bt_auto_answer">Aramaları 5 sn sonra otomatik yanıtla</string>
     <string name="bt_scan">Tara</string>
     <string name="bt_discoverable">2 dk görünür</string>
-    <string name="bt_permissions">İzinler</string>
-    <string name="bt_rename">Ad</string>
-    <string name="bt_pin">PIN</string>
+    <string name="bt_permissions">İzin ver</string>
+    <string name="bt_rename">Adı değiştir</string>
+    <string name="bt_pin">PIN\'i değiştir</string>
     <string name="bt_paired">Eşlenmiş telefonlar</string>
     <string name="bt_found">Bulunan cihazlar</string>
     <string name="bt_calls">Aramalar</string>
@@ -110,7 +110,7 @@
     <string name="bt_disconnect">Bağlantıyı kes</string>
     <string name="bt_unpair">Unut</string>
     <string name="bt_pair">Eşle</string>
-    <string name="bt_none">Yok</string>
+    <string name="bt_none">Eşlenmiş cihaz yok</string>
     <string name="bt_contacts">%1$d telefon numarası</string>
     <string name="bt_pairing_title">%1$s ile eşlensin mi?</string>
     <string name="bt_pairing_code">Telefonun %1$s gösterdiğini kontrol edin</string>

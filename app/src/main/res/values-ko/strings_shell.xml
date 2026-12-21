@@ -23,9 +23,16 @@
     <string name="ui_qs_step_count">%2$d단계 중 %1$d단계</string>
     <string name="ui_i_rerun_setup">빠른 설정 다시 실행</string>
     <string name="ui_h_all_ok">모두 정상 작동</string>
-    <string name="ui_search_settings">설정 검색</string>
+    <string name="ui_search_settings">검색</string>
     <string name="ui_qs_unit_sub">LibreHU가 헤드 유닛을 인식했습니다. 확인하거나 다른 것을 선택하세요.</string>
     <string name="ui_viper_open">ViPER4Android 열기</string>
     <string name="ui_viper_hint">이퀄라이저와 음향 효과는 ViPER4Android에 있으며 모든 헤드 유닛에서 작동합니다.</string>
     <string name="ui_viper_missing">ViPER4Android가 설치되지 않았습니다. 이퀄라이저를 쓰려면 LibreHU Apps에서 설치하세요.</string>
+    <!-- UX audit 20/12/2026 -->
+    <string name="ui_h_perms_missing">누락된 권한: %1$d</string>
+    <string name="ui_more">자세히 보기</string>
+    <string name="ui_less">간단히 보기</string>
+    <string name="car_pick">차량 선택</string>
+    <string name="atc_tools_absent">이 ROM에 없음: %1$s</string>
+    <string name="ui_install">설치</string>
 </resources>

@@ -75,6 +75,23 @@ import org.librehu.service.platform.PlatformStore
 
 // --- Home: the head unit in an expressive shape, then the state of each part -----------------------------------------
 
+/**
+ * One line for the whole head unit, the same on the home page and under "Home" in the categories: the link's state
+ * when it does not run, else the permissions still missing, else "Everything works". Never a fixed text.
+ * Second value: true = all good.
+ */
+@Composable
+fun homeStatus(client: ServiceClient): Pair<String, Boolean> {
+    val link by ServiceState.link.collectAsStateWithLifecycle()
+    val missing = missingPermissions()
+    val ok = link.state == LibreHuService.Link.RUNNING || link.state == LibreHuService.Link.NO_PLATFORM
+    return when {
+        !ok -> linkLabel(link.state) to false
+        missing.isNotEmpty() -> stringResource(R.string.ui_h_perms_missing, missing.size) to false
+        else -> stringResource(R.string.ui_h_all_ok) to true
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HomeScreen(
@@ -112,13 +129,14 @@ fun HomeScreen(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(6.dp))
+                val (statusText, allGood) = homeStatus(client)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (ok) Icons.Filled.CheckCircle else Icons.Filled.WarningAmber, null, tint = if (ok) c.primary else warnColor, modifier = Modifier.size(26.dp))
+                    Icon(if (allGood) Icons.Filled.CheckCircle else Icons.Filled.WarningAmber, null, tint = if (allGood) c.primary else warnColor, modifier = Modifier.size(26.dp))
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        if (ok) stringResource(R.string.ui_h_all_ok) else linkLabel(link.state),
+                        statusText,
                         style = MaterialTheme.typography.titleSmall,
-                        color = if (ok) c.primary else warnColor,
+                        color = if (allGood) c.primary else warnColor,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -327,7 +345,8 @@ fun SetupWizard(
             Spacer(Modifier.width(16.dp))
             Button(
                 onClick = { if (step == Step.DONE) onDone() else step = all[all.indexOf(step) + 1] },
-                modifier = Modifier.heightIn(min = 76.dp).widthIn(min = 200.dp),
+                // First focus of each step for the wheel and front keys: the main button.
+                modifier = Modifier.initialFocus(step).heightIn(min = 76.dp).widthIn(min = 200.dp),
             ) {
                 Text(
                     stringResource(

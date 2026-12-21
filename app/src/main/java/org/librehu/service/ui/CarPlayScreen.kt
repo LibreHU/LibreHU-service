@@ -34,6 +34,7 @@ fun CarPlayScreen() {
                 CarPlay.UPSTREAM -> StatusLine(stringResource(R.string.cp_app_upstream), true)
                 else -> StatusLine(stringResource(R.string.cp_app_none), false)
             }
+            if (app == null) InstallFromApps(CarPlay.PACKAGE)
             if (app == CarPlay.PACKAGE) {
                 val state =
                     when (session.state) {

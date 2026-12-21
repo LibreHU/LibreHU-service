@@ -23,9 +23,16 @@
     <string name="ui_qs_step_count">第 %1$d 步，共 %2$d 步</string>
     <string name="ui_i_rerun_setup">重新進行快速設定</string>
     <string name="ui_h_all_ok">一切正常</string>
-    <string name="ui_search_settings">搜尋設定</string>
+    <string name="ui_search_settings">搜尋</string>
     <string name="ui_qs_unit_sub">LibreHU 已識別你的主機。請確認，或選擇其他主機。</string>
     <string name="ui_viper_open">開啟 ViPER4Android</string>
     <string name="ui_viper_hint">等化器和音效位於 ViPER4Android 中：適用於所有主機。</string>
     <string name="ui_viper_missing">未安裝 ViPER4Android：請從 LibreHU Apps 安裝以使用等化器。</string>
+    <!-- UX audit 20/12/2026 -->
+    <string name="ui_h_perms_missing">缺少的權限：%1$d</string>
+    <string name="ui_more">更多詳細資訊</string>
+    <string name="ui_less">收合詳細資訊</string>
+    <string name="car_pick">選擇車輛</string>
+    <string name="atc_tools_absent">此 ROM 中沒有：%1$s</string>
+    <string name="ui_install">安裝</string>
 </resources>

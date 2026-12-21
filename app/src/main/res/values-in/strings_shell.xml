@@ -23,9 +23,16 @@
     <string name="ui_qs_step_count">Langkah %1$d dari %2$d</string>
     <string name="ui_i_rerun_setup">Jalankan lagi penyiapan cepat</string>
     <string name="ui_h_all_ok">Semua berfungsi</string>
-    <string name="ui_search_settings">Telusuri setelan</string>
+    <string name="ui_search_settings">Cari</string>
     <string name="ui_qs_unit_sub">LibreHU mengenali head unit Anda. Periksa, atau pilih yang lain.</string>
     <string name="ui_viper_open">Buka ViPER4Android</string>
     <string name="ui_viper_hint">Equalizer dan efek suara ada di ViPER4Android: berfungsi di semua head unit.</string>
     <string name="ui_viper_missing">ViPER4Android belum terpasang: pasang dari LibreHU Apps untuk equalizer.</string>
+    <!-- UX audit 20/12/2026 -->
+    <string name="ui_h_perms_missing">Izin yang kurang: %1$d</string>
+    <string name="ui_more">Detail lainnya</string>
+    <string name="ui_less">Lebih sedikit detail</string>
+    <string name="car_pick">Pilih mobil</string>
+    <string name="atc_tools_absent">Tidak ada di ROM ini: %1$s</string>
+    <string name="ui_install">Pasang</string>
 </resources>

@@ -29,9 +29,9 @@
     <string name="bt_auto_answer">Décrocher automatiquement après 5 s</string>
     <string name="bt_scan">Rechercher</string>
     <string name="bt_discoverable">Visible 2 min</string>
-    <string name="bt_permissions">Permissions</string>
-    <string name="bt_rename">Nom</string>
-    <string name="bt_pin">Code PIN</string>
+    <string name="bt_permissions">Autoriser</string>
+    <string name="bt_rename">Changer le nom</string>
+    <string name="bt_pin">Changer le code PIN</string>
     <string name="bt_paired">Téléphones appairés</string>
     <string name="bt_found">Appareils trouvés</string>
     <string name="bt_calls">Appels</string>
@@ -58,7 +58,7 @@
     <string name="bt_disconnect">Déconnecter</string>
     <string name="bt_unpair">Oublier</string>
     <string name="bt_pair">Appairer</string>
-    <string name="bt_none">Aucun</string>
+    <string name="bt_none">Aucun appareil appairé</string>
     <string name="bt_contacts">%1$d numéros</string>
     <string name="bt_pairing_title">Appairer %1$s ?</string>
     <string name="bt_pairing_code">Vérifiez que le téléphone affiche %1$s</string>
@@ -1101,7 +1101,7 @@ Appels %3$s · Musique %4$s · Répertoire %5$s</string>
     <string name="cp_open_on_iphone_hint">L\'appli CarPlay ne se connecte que si son écran est ouvert : le service l\'ouvre quand un appareil USB Apple apparaît (une fois par branchement, pas pendant une session).</string>
     <string name="cp_night_hint">Nuit quand les phares sont allumés, jour sinon ; désactivé : le mode sombre du launcher décide.</string>
     <string name="cp_integration_hint">L\'appli CarPlay suit aussi le mode clair / sombre et la couleur d\'accent du launcher.</string>
-    <string name="tab_tweaks">Tweaks</string>
+    <string name="tab_tweaks">Optimisations</string>
     <string name="tw_title">Réglages du noyau</string>
     <string name="tw_boot">Appliquer au démarrage</string>
     <string name="tw_touch_boost">Accélérer le processeur au toucher</string>

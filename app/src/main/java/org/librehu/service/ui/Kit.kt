@@ -107,7 +107,7 @@ fun RowBox(
     )
 }
 
-/** Title (body 24 sp, medium) and supporting text (22 sp), two lines each at most. */
+/** Title (body 24 sp, medium, two lines at most) and supporting text (22 sp, whole). */
 @Composable
 fun RowScope.Texts(
     title: String,
@@ -124,7 +124,8 @@ fun RowScope.Texts(
             overflow = TextOverflow.Ellipsis,
         )
         if (!supporting.isNullOrEmpty()) {
-            Text(supporting, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            // Never cut with "…": a long text is shortened by its caller (splitLong), not lost here.
+            Text(supporting, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
         }
     }
 }

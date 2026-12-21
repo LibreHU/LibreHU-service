@@ -23,9 +23,16 @@
     <string name="ui_qs_step_count">Шаг %1$d из %2$d</string>
     <string name="ui_i_rerun_setup">Запустить быструю настройку снова</string>
     <string name="ui_h_all_ok">Всё работает</string>
-    <string name="ui_search_settings">Поиск настроек</string>
+    <string name="ui_search_settings">Поиск</string>
     <string name="ui_qs_unit_sub">LibreHU распознал вашу магнитолу. Проверьте или выберите другую.</string>
     <string name="ui_viper_open">Открыть ViPER4Android</string>
     <string name="ui_viper_hint">Эквалайзер и звуковые эффекты — в ViPER4Android: он работает на любой магнитоле.</string>
     <string name="ui_viper_missing">ViPER4Android не установлен: установите его из LibreHU Apps для эквалайзера.</string>
+    <!-- UX audit 20/12/2026 -->
+    <string name="ui_h_perms_missing">Не хватает разрешений: %1$d</string>
+    <string name="ui_more">Подробнее</string>
+    <string name="ui_less">Свернуть</string>
+    <string name="car_pick">Выбрать автомобиль</string>
+    <string name="atc_tools_absent">Нет в этой прошивке: %1$s</string>
+    <string name="ui_install">Установить</string>
 </resources>

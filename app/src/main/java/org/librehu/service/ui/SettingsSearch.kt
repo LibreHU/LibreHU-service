@@ -151,8 +151,8 @@ internal fun SearchField(
     hint: String? = null,
 ) {
     val c = MaterialTheme.colorScheme
-    // A pill on the highest container, as the search bar of Android 16 Settings; 72 dp high (target of 76 dp with
-    // its margin), text at the body size.
+    // A pill on the highest container, as the search bar of Android 16 Settings; 76 dp high (Design for Driving
+    // target), text at the body size.
     OutlinedTextField(
         value = query,
         onValueChange = onQuery,
@@ -179,7 +179,7 @@ internal fun SearchField(
                 focusedPlaceholderColor = c.onSurfaceVariant,
                 unfocusedPlaceholderColor = c.onSurfaceVariant,
             ),
-        modifier = modifier.fillMaxWidth().heightIn(min = 72.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 76.dp),
     )
 }
 

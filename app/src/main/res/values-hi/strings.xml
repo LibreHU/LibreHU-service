@@ -81,9 +81,9 @@
     <string name="bt_auto_answer">5 से. बाद कॉल का अपने-आप जवाब दें</string>
     <string name="bt_scan">खोजें</string>
     <string name="bt_discoverable">2 मिनट दृश्यमान</string>
-    <string name="bt_permissions">अनुमतियाँ</string>
-    <string name="bt_rename">नाम</string>
-    <string name="bt_pin">PIN</string>
+    <string name="bt_permissions">अनुमति दें</string>
+    <string name="bt_rename">नाम बदलें</string>
+    <string name="bt_pin">PIN बदलें</string>
     <string name="bt_paired">पेयर किए गए फ़ोन</string>
     <string name="bt_found">मिले डिवाइस</string>
     <string name="bt_calls">कॉल</string>
@@ -110,7 +110,7 @@
     <string name="bt_disconnect">डिस्कनेक्ट करें</string>
     <string name="bt_unpair">भूल जाएँ</string>
     <string name="bt_pair">पेयर करें</string>
-    <string name="bt_none">कोई नहीं</string>
+    <string name="bt_none">कोई पेयर किया गया डिवाइस नहीं</string>
     <string name="bt_contacts">%1$d फ़ोन नंबर</string>
     <string name="bt_pairing_title">%1$s से पेयर करें?</string>
     <string name="bt_pairing_code">जाँचें कि फ़ोन पर %1$s दिख रहा है</string>

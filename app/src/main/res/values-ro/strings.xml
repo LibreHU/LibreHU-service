@@ -81,9 +81,9 @@
     <string name="bt_auto_answer">Răspunde automat la apeluri după 5 s</string>
     <string name="bt_scan">Caută</string>
     <string name="bt_discoverable">Vizibil 2 min</string>
-    <string name="bt_permissions">Permisiuni</string>
-    <string name="bt_rename">Nume</string>
-    <string name="bt_pin">PIN</string>
+    <string name="bt_permissions">Permite</string>
+    <string name="bt_rename">Schimbă numele</string>
+    <string name="bt_pin">Schimbă PIN-ul</string>
     <string name="bt_paired">Telefoane asociate</string>
     <string name="bt_found">Dispozitive găsite</string>
     <string name="bt_calls">Apeluri</string>
@@ -110,7 +110,7 @@
     <string name="bt_disconnect">Deconectează</string>
     <string name="bt_unpair">Uită</string>
     <string name="bt_pair">Asociază</string>
-    <string name="bt_none">Niciunul</string>
+    <string name="bt_none">Niciun dispozitiv asociat</string>
     <string name="bt_contacts">%1$d numere de telefon</string>
     <string name="bt_pairing_title">Asociezi cu %1$s?</string>
     <string name="bt_pairing_code">Verifică dacă telefonul afișează %1$s</string>

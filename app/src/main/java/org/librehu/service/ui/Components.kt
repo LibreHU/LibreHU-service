@@ -85,9 +85,9 @@ fun Card(
     }
 }
 
-/** Secondary explanation (20 sp, never smaller in the car). */
+/** Secondary explanation (20 sp, never smaller in the car); a long one opens on demand ([LongText]). */
 @Composable
-fun Hint(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+fun Hint(text: String) = LongText(text, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
 fun BodyText(
@@ -110,6 +110,8 @@ fun SwitchRow(
 ) {
     val c = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(16.dp)
+    // A long subtitle: its first sentence in the row, the rest under it on demand (the row itself toggles).
+    val (head, rest) = remember(subtitle) { subtitle?.let(::splitLong) ?: (null to null) }
     Row(
         modifier =
             Modifier
@@ -121,7 +123,7 @@ fun SwitchRow(
                 .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Texts(title, subtitle, enabled)
+        Texts(title, head, enabled)
         Switch(
             checked = checked,
             onCheckedChange = null,
@@ -130,6 +132,7 @@ fun SwitchRow(
             thumbContent = { if (checked) Icon(Icons.Filled.Check, null, Modifier.size(SwitchDefaults.IconSize)) },
         )
     }
+    if (rest != null) MoreText(rest)
 }
 
 /** Slider sending its value when the finger is lifted (each step is an I2C write or a Settings write). */
@@ -156,32 +159,31 @@ fun SliderRow(
                 dragging = Float.NaN
             },
             valueRange = range.first.toFloat()..range.last.toFloat(),
-            steps = (range.last - range.first - 1).coerceIn(0, 200),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            // Stop marks only for a few values: 40 dots in a row read as noise (the value is rounded anyway).
+            steps = (range.last - range.first - 1).let { if (it in 0..19) it else 0 },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp),
         )
     }
 }
 
-/** One choice among a few: a connected button group (Material 3 Expressive). */
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
+/** One choice among a few: a connected button group (Material 3 Expressive), separate buttons when it does not fit. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun <T> Choices(
     options: List<Pair<T, String>>,
     selected: T,
     onSelect: (T) -> Unit,
 ) {
-    FlowRow(
-        Modifier.selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        options.forEachIndexed { i, (value, label) ->
+    FitGroup(options.size, Modifier.selectableGroup()) { i, connected ->
+        val (value, label) = options[i]
+        run {
             val on = value == selected
             ToggleButton(
                 checked = on,
                 onCheckedChange = { onSelect(value) },
                 modifier = Modifier.heightIn(min = 76.dp),
-                shapes = connectedShapes(i, options.size),
+                shapes = if (connected) connectedShapes(i, options.size) else connectedShapes(0, 1),
+                colors = choiceColors(),
             ) {
                 if (on) {
                     Icon(Icons.Filled.Check, null, Modifier.size(22.dp))

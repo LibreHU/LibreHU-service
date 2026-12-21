@@ -52,9 +52,9 @@
     <string name="bt_auto_answer">Oproepen na 5 s automatisch beantwoorden</string>
     <string name="bt_scan">Zoeken</string>
     <string name="bt_discoverable">2 min zichtbaar</string>
-    <string name="bt_permissions">Rechten</string>
-    <string name="bt_rename">Naam</string>
-    <string name="bt_pin">Pincode</string>
+    <string name="bt_permissions">Toestaan</string>
+    <string name="bt_rename">Naam wijzigen</string>
+    <string name="bt_pin">Pincode wijzigen</string>
     <string name="bt_paired">Gekoppelde telefoons</string>
     <string name="bt_found">Gevonden apparaten</string>
     <string name="bt_calls">Oproepen</string>
@@ -81,7 +81,7 @@
     <string name="bt_disconnect">Loskoppelen</string>
     <string name="bt_unpair">Vergeten</string>
     <string name="bt_pair">Koppelen</string>
-    <string name="bt_none">Geen</string>
+    <string name="bt_none">Geen gekoppeld apparaat</string>
     <string name="bt_contacts">%1$d telefoonnummers</string>
     <string name="bt_pairing_title">Koppelen met %1$s?</string>
     <string name="bt_pairing_code">Controleer of de telefoon %1$s toont</string>
@@ -1113,7 +1113,7 @@
     <string name="cp_open_on_iphone_hint">De CarPlay-app verbindt alleen zolang het scherm ervan open is: de service opent hem als er een Apple-USB-apparaat verschijnt (één keer per aansluiting, niet tijdens een sessie).</string>
     <string name="cp_night_hint">Nacht als de koplampen aan zijn, anders dag; uit: de donkere modus van de launcher beslist.</string>
     <string name="cp_integration_hint">De CarPlay-app volgt ook de lichte / donkere modus en de accentkleur van de launcher.</string>
-    <string name="tab_tweaks">Tweaks</string>
+    <string name="tab_tweaks">Optimalisaties</string>
     <string name="tw_title">Kerneltweaks</string>
     <string name="tw_boot">Toepassen bij het opstarten</string>
     <string name="tw_touch_boost">CPU-boost bij aanraking</string>

@@ -81,9 +81,9 @@
     <string name="bt_auto_answer">Jawab panggilan otomatis setelah 5 detik</string>
     <string name="bt_scan">Cari</string>
     <string name="bt_discoverable">Terlihat 2 mnt</string>
-    <string name="bt_permissions">Izin</string>
-    <string name="bt_rename">Nama</string>
-    <string name="bt_pin">PIN</string>
+    <string name="bt_permissions">Izinkan</string>
+    <string name="bt_rename">Ubah nama</string>
+    <string name="bt_pin">Ubah PIN</string>
     <string name="bt_paired">Ponsel yang dipasangkan</string>
     <string name="bt_found">Perangkat ditemukan</string>
     <string name="bt_calls">Panggilan</string>
@@ -110,7 +110,7 @@
     <string name="bt_disconnect">Putuskan</string>
     <string name="bt_unpair">Lupakan</string>
     <string name="bt_pair">Pasangkan</string>
-    <string name="bt_none">Tidak ada</string>
+    <string name="bt_none">Tidak ada perangkat yang dipasangkan</string>
     <string name="bt_contacts">%1$d nomor telepon</string>
     <string name="bt_pairing_title">Pasangkan dengan %1$s?</string>
     <string name="bt_pairing_code">Pastikan ponsel menampilkan %1$s</string>

@@ -81,9 +81,9 @@
     <string name="bt_auto_answer">5초 후 자동으로 전화 받기</string>
     <string name="bt_scan">검색</string>
     <string name="bt_discoverable">2분간 표시</string>
-    <string name="bt_permissions">권한</string>
-    <string name="bt_rename">이름</string>
-    <string name="bt_pin">PIN</string>
+    <string name="bt_permissions">허용</string>
+    <string name="bt_rename">이름 변경</string>
+    <string name="bt_pin">PIN 변경</string>
     <string name="bt_paired">페어링된 휴대전화</string>
     <string name="bt_found">찾은 기기</string>
     <string name="bt_calls">통화</string>
@@ -110,7 +110,7 @@
     <string name="bt_disconnect">연결 해제</string>
     <string name="bt_unpair">등록 해제</string>
     <string name="bt_pair">페어링</string>
-    <string name="bt_none">없음</string>
+    <string name="bt_none">페어링된 기기 없음</string>
     <string name="bt_contacts">전화번호 %1$d개</string>
     <string name="bt_pairing_title">%1$s와(과) 페어링할까요?</string>
     <string name="bt_pairing_code">휴대전화에 %1$s이(가) 표시되는지 확인하세요</string>

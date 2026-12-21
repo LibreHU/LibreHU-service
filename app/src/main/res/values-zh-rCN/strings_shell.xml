@@ -23,9 +23,16 @@
     <string name="ui_qs_step_count">第 %1$d 步，共 %2$d 步</string>
     <string name="ui_i_rerun_setup">重新进行快速设置</string>
     <string name="ui_h_all_ok">一切正常</string>
-    <string name="ui_search_settings">搜索设置</string>
+    <string name="ui_search_settings">搜索</string>
     <string name="ui_qs_unit_sub">LibreHU 已识别你的主机。请确认，或选择其他主机。</string>
     <string name="ui_viper_open">打开 ViPER4Android</string>
     <string name="ui_viper_hint">均衡器和音效位于 ViPER4Android 中：适用于所有主机。</string>
     <string name="ui_viper_missing">未安装 ViPER4Android：请从 LibreHU Apps 安装以使用均衡器。</string>
+    <!-- UX audit 20/12/2026 -->
+    <string name="ui_h_perms_missing">缺少的权限：%1$d</string>
+    <string name="ui_more">更多详情</string>
+    <string name="ui_less">收起详情</string>
+    <string name="car_pick">选择车辆</string>
+    <string name="atc_tools_absent">此 ROM 中没有：%1$s</string>
+    <string name="ui_install">安装</string>
 </resources>

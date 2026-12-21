@@ -194,7 +194,11 @@ private fun Meter(
     val accent = MaterialTheme.colorScheme.primary
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(170.dp))
+        // The output's own level under its name; the measured level alone on the right, on one line.
+        Column(Modifier.width(170.dp)) {
+            Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+            if (right.isNotEmpty()) Text(right, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        }
         Canvas(Modifier.weight(1f).height(18.dp)) {
             val f = ((db - FLOOR_DB) / -FLOOR_DB).coerceIn(0f, 1f)
             drawRoundRect(track, size = size, cornerRadius = CornerRadius(6.dp.toPx()))
@@ -206,8 +210,7 @@ private fun Meter(
             if (w > redX) drawRect(RED, topLeft = Offset(redX, 0f), size = Size(w - redX, size.height))
         }
         Column(Modifier.width(120.dp), horizontalAlignment = Alignment.End) {
-            Text(if (db <= FLOOR_DB) "—" else "%.0f dB".format(db), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            if (right.isNotEmpty()) Text(right, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Text(if (db <= FLOOR_DB) "—" else "%.0f dB".format(db), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1)
         }
     }
 }

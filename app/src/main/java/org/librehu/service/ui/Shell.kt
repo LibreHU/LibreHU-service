@@ -6,8 +6,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.Brightness6
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Build
@@ -62,7 +66,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -76,6 +82,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
 import org.librehu.service.R
 
 /** A settings page; a [Section] (category of the left pane) groups them. */
@@ -94,7 +102,7 @@ enum class Tab(
     CAN(Icons.Default.Cable, R.string.tab_can),
     AUDIO(Icons.Default.Equalizer, R.string.tab_audio, true),
     BLUETOOTH(Icons.Default.Bluetooth, R.string.tab_bluetooth, true),
-    PHONE(Icons.Default.Smartphone, R.string.tab_phone, true),
+    PHONE(Icons.Default.Call, R.string.tab_phone, true),
     ANDROID_AUTO(Icons.Default.Smartphone, R.string.tab_android_auto),
     CARPLAY(Icons.Default.PhoneIphone, R.string.tab_carplay),
     DISPLAY(Icons.Default.Brightness6, R.string.tab_display, true),
@@ -103,13 +111,13 @@ enum class Tab(
     SYSTEM(Icons.Default.PowerSettingsNew, R.string.tab_system),
     GPS(Icons.Default.GpsFixed, R.string.tab_gps),
     NETWORK(Icons.Default.Lan, R.string.tab_network),
-    TWEAKS(Icons.Default.Speed, R.string.tab_tweaks),
+    TWEAKS(Icons.Default.Bolt, R.string.tab_tweaks),
     PLATFORM(Icons.Default.DeveloperBoard, R.string.tab_platform),
     MCU(Icons.Default.Memory, R.string.tab_mcu),
     MCU_TOOLS(Icons.Default.Build, R.string.tab_mcu_tools),
     AUDIO_DIAG(Icons.Default.GraphicEq, R.string.tab_audio_diag),
     DIAG(Icons.Default.BugReport, R.string.tab_diag),
-    ATC(Icons.Default.DeveloperBoard, R.string.tab_atc),
+    ATC(Icons.Default.Handyman, R.string.tab_atc),
     INFO(Icons.Default.Info, R.string.info_title),
 }
 
@@ -221,28 +229,31 @@ fun AppScreen(
         val paneWidth = if (maxWidth < 1100.dp) 360.dp else 440.dp
         Row(Modifier.fillMaxSize()) {
             Column(Modifier.width(paneWidth).fillMaxHeight().padding(start = 16.dp, top = 20.dp, bottom = 16.dp)) {
-                Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(R.string.app_name),
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    ModeGroup(advanced) { UiPrefs.setAdvanced(context, it) }
-                }
-                Spacer(Modifier.height(16.dp))
+                // The app's name on its own line (beside the mode buttons it was cut to "Li…" on 1024 × 600).
+                Text(
+                    stringResource(R.string.app_name),
+                    Modifier.padding(start = 16.dp, end = 8.dp),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    // Smaller rather than cut on a narrow pane (1024 × 600), never under the title size.
+                    autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = MaterialTheme.typography.headlineMedium.fontSize),
+                )
+                Spacer(Modifier.height(12.dp))
+                ModeGroup(advanced, Modifier.padding(end = 8.dp)) { UiPrefs.setAdvanced(context, it) }
+                Spacer(Modifier.height(12.dp))
                 SearchField(query, { query = it }, Modifier.padding(end = 8.dp), stringResource(R.string.ui_search_settings))
                 Spacer(Modifier.height(12.dp))
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberScrollState()).selectableGroup(),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
+                    val home = homeStatus(client)
                     for (s in Section.entries) {
                         val pages = s.tabs(advanced)
                         if (pages.isEmpty() && s != section) continue
-                        CategoryRow(s, s == section && query.isBlank(), summary(s, advanced)) {
+                        CategoryRow(s, s == section && query.isBlank(), if (s == Section.HOME) home.first else summary(s, advanced)) {
                             query = ""
                             if (s != section) onTab((pages.ifEmpty { s.tabs }).first())
                         }
@@ -312,7 +323,11 @@ private fun PageContent(
         Tab.AUDIO_DIAG -> AudioDiagScreen(client, actions)
         Tab.DIAG -> DiagScreen(client, actions)
         Tab.ATC -> AtcScreen(actions)
-        Tab.INFO -> InfoContent()
+        Tab.INFO ->
+            Column(Modifier.fillMaxSize()) {
+                PageTitle(stringResource(Tab.INFO.label))
+                InfoContent(Modifier.weight(1f))
+            }
     }
 }
 
@@ -334,11 +349,10 @@ private fun summary(
     s: Section,
     advanced: Boolean,
 ): String =
-    if (s == Section.HOME) {
-        stringResource(R.string.ui_h_all_ok)
-    } else {
-        s.tabs(advanced).ifEmpty { s.tabs }.take(3).map { stringResource(it.label) }.distinct().joinToString(", ")
-    }
+    s.tabs(advanced).ifEmpty { s.tabs }.take(3).map { stringResource(it.label) }.distinct()
+        // A category with one page of its own name (Audio): no summary repeating the title.
+        .filter { it != stringResource(s.label) }
+        .joinToString(", ")
 
 @Composable
 private fun CategoryRow(
@@ -349,10 +363,15 @@ private fun CategoryRow(
 ) {
     val c = MaterialTheme.colorScheme
     val (bg, fg) = badge(s)
+    // The selected category: scrolled into view, and the first focus for the wheel and front keys.
+    val view = remember { BringIntoViewRequester() }
+    LaunchedEffect(selected) { if (selected) runCatching { view.bringIntoView() } }
     Row(
         Modifier
             .fillMaxWidth()
             .padding(end = 8.dp)
+            .bringIntoViewRequester(view)
+            .then(if (selected) Modifier.initialFocus(s) else Modifier)
             .heightIn(min = 88.dp)
             .clip(CircleShape)
             .background(if (selected) c.secondaryContainer else Color.Transparent)
@@ -371,7 +390,7 @@ private fun CategoryRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
+            if (summary.isNotEmpty()) Text(
                 summary,
                 style = MaterialTheme.typography.bodySmall,
                 color = if (selected) c.onSecondaryContainer else c.onSurfaceVariant,
@@ -387,15 +406,17 @@ private fun CategoryRow(
 @Composable
 private fun ModeGroup(
     advanced: Boolean,
+    modifier: Modifier = Modifier,
     onChange: (Boolean) -> Unit,
 ) {
-    Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+    Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
         listOf(false to R.string.ui_mode_simple, true to R.string.ui_mode_advanced).forEachIndexed { i, (m, label) ->
             val on = advanced == m
             ToggleButton(
                 checked = on,
                 onCheckedChange = { onChange(m) },
-                modifier = Modifier.heightIn(min = 64.dp),
+                modifier = Modifier.weight(1f).heightIn(min = 76.dp),
+                colors = choiceColors(),
                 shapes = connectedShapes(i, 2),
             ) {
                 if (on) {
@@ -416,17 +437,18 @@ private fun PageTabs(
     tab: Tab,
     onTab: (Tab) -> Unit,
 ) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 16.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    ) {
-        pages.forEachIndexed { i, t ->
+    // All the pages visible: one connected row when they fit, several lines of separate buttons otherwise
+    // (a scrolled row hid the last ones on 1280 × 720 and 1024 × 600).
+    FitGroup(pages.size, Modifier.fillMaxWidth().padding(bottom = 16.dp).selectableGroup()) { i, connected ->
+        val t = pages[i]
+        run {
             val on = t == tab
             ToggleButton(
                 checked = on,
                 onCheckedChange = { onTab(t) },
-                modifier = Modifier.heightIn(min = 64.dp),
-                shapes = connectedShapes(i, pages.size),
+                modifier = Modifier.heightIn(min = 76.dp),
+                shapes = if (connected) connectedShapes(i, pages.size) else connectedShapes(0, 1),
+                colors = choiceColors(),
             ) {
                 Icon(t.icon, null, Modifier.size(24.dp))
                 Spacer(Modifier.width(8.dp))

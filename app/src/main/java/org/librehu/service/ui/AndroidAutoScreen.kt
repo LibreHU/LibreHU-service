@@ -45,6 +45,7 @@ fun AndroidAutoScreen() {
                 HeadunitApp.UPSTREAM -> StatusLine(stringResource(R.string.aa_app_upstream), true)
                 null -> StatusLine(stringResource(R.string.aa_app_none), false)
             }
+            if (app == null) InstallFromApps("org.librehu.headunit")
             if (app != null) {
                 val state =
                     when (session.state) {

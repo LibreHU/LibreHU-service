@@ -23,9 +23,16 @@
     <string name="ui_qs_step_count">ขั้นที่ %1$d จาก %2$d</string>
     <string name="ui_i_rerun_setup">เรียกใช้การตั้งค่าด่วนอีกครั้ง</string>
     <string name="ui_h_all_ok">ทุกอย่างทำงานปกติ</string>
-    <string name="ui_search_settings">ค้นหาการตั้งค่า</string>
+    <string name="ui_search_settings">ค้นหา</string>
     <string name="ui_qs_unit_sub">LibreHU จดจำเครื่องเสียงของคุณได้แล้ว ตรวจสอบหรือเลือกเครื่องอื่น</string>
     <string name="ui_viper_open">เปิด ViPER4Android</string>
     <string name="ui_viper_hint">อีควอไลเซอร์และเอฟเฟกต์เสียงอยู่ใน ViPER4Android ใช้ได้กับเครื่องเสียงทุกรุ่น</string>
     <string name="ui_viper_missing">ยังไม่ได้ติดตั้ง ViPER4Android: ติดตั้งจาก LibreHU Apps เพื่อใช้อีควอไลเซอร์</string>
+    <!-- UX audit 20/12/2026 -->
+    <string name="ui_h_perms_missing">สิทธิ์ที่ขาด: %1$d</string>
+    <string name="ui_more">รายละเอียดเพิ่มเติม</string>
+    <string name="ui_less">ซ่อนรายละเอียด</string>
+    <string name="car_pick">เลือกรถ</string>
+    <string name="atc_tools_absent">ไม่มีใน ROM นี้: %1$s</string>
+    <string name="ui_install">ติดตั้ง</string>
 </resources>

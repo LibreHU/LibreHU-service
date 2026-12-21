@@ -23,9 +23,16 @@
     <string name="ui_qs_step_count">Adım %1$d / %2$d</string>
     <string name="ui_i_rerun_setup">Hızlı kurulumu yeniden çalıştır</string>
     <string name="ui_h_all_ok">Her şey çalışıyor</string>
-    <string name="ui_search_settings">Ayarlarda ara</string>
+    <string name="ui_search_settings">Ara</string>
     <string name="ui_qs_unit_sub">LibreHU ünitenizi tanıdı. Kontrol edin ya da başka birini seçin.</string>
     <string name="ui_viper_open">ViPER4Android\'i aç</string>
     <string name="ui_viper_hint">Ekolayzer ve ses efektleri ViPER4Android\'de: her ünitede çalışır.</string>
     <string name="ui_viper_missing">ViPER4Android yüklü değil: ekolayzer için LibreHU Apps\'ten yükleyin.</string>
+    <!-- UX audit 20/12/2026 -->
+    <string name="ui_h_perms_missing">Eksik izinler: %1$d</string>
+    <string name="ui_more">Daha fazla ayrıntı</string>
+    <string name="ui_less">Daha az ayrıntı</string>
+    <string name="car_pick">Aracı seç</string>
+    <string name="atc_tools_absent">Bu ROM\'da yok: %1$s</string>
+    <string name="ui_install">Yükle</string>
 </resources>

@@ -52,9 +52,9 @@
     <string name="bt_auto_answer">Rispondi da solo alle chiamate dopo 5 s</string>
     <string name="bt_scan">Cerca</string>
     <string name="bt_discoverable">Visibile 2 min</string>
-    <string name="bt_permissions">Autorizzazioni</string>
-    <string name="bt_rename">Nome</string>
-    <string name="bt_pin">PIN</string>
+    <string name="bt_permissions">Consenti</string>
+    <string name="bt_rename">Cambia nome</string>
+    <string name="bt_pin">Cambia PIN</string>
     <string name="bt_paired">Telefoni associati</string>
     <string name="bt_found">Dispositivi trovati</string>
     <string name="bt_calls">Chiamate</string>
@@ -81,7 +81,7 @@
     <string name="bt_disconnect">Disconnetti</string>
     <string name="bt_unpair">Dimentica</string>
     <string name="bt_pair">Associa</string>
-    <string name="bt_none">Nessuno</string>
+    <string name="bt_none">Nessun dispositivo associato</string>
     <string name="bt_contacts">%1$d numeri di telefono</string>
     <string name="bt_pairing_title">Associare %1$s?</string>
     <string name="bt_pairing_code">Verifica che il telefono mostri %1$s</string>

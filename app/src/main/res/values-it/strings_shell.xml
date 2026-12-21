@@ -23,9 +23,16 @@
     <string name="ui_qs_step_count">Passo %1$d di %2$d</string>
     <string name="ui_i_rerun_setup">Ripeti la configurazione rapida</string>
     <string name="ui_h_all_ok">Tutto funziona</string>
-    <string name="ui_search_settings">Cerca nelle impostazioni</string>
+    <string name="ui_search_settings">Cerca</string>
     <string name="ui_qs_unit_sub">LibreHU ha riconosciuto la tua autoradio. Controlla o scegline un\'altra.</string>
     <string name="ui_viper_open">Apri ViPER4Android</string>
     <string name="ui_viper_hint">L\'equalizzatore e gli effetti sonori sono in ViPER4Android: funziona su ogni autoradio.</string>
     <string name="ui_viper_missing">ViPER4Android non è installato: installalo da LibreHU Apps per l\'equalizzatore.</string>
+    <!-- UX audit 20/12/2026 -->
+    <string name="ui_h_perms_missing">Autorizzazioni mancanti: %1$d</string>
+    <string name="ui_more">Più dettagli</string>
+    <string name="ui_less">Meno dettagli</string>
+    <string name="car_pick">Scegli l\'auto</string>
+    <string name="atc_tools_absent">Assenti in questa ROM: %1$s</string>
+    <string name="ui_install">Installa</string>
 </resources>
