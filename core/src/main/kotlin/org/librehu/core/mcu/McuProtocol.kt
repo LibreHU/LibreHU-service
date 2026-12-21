@@ -69,10 +69,17 @@ interface McuProtocol {
     fun queryClock(): McuFrame?
 
     /**
-     * Asks the MCU for the inputs it only reports when they change (headlights, handbrake), sent once the link is up;
-     * empty = cannot be asked.
+     * Asks the MCU for the inputs it only reports when they change (headlights, handbrake), sent once the link is up
+     * and at each ignition on, again while the headlights are not answered; empty = cannot be asked.
      */
     fun queryInputs(): List<McuFrame> = emptyList()
+
+    /**
+     * True when the MCU's headlights mean "ILL and the SoC running" (Jancar JCST, MCU-tools-app mcu_firmware.md 6.3 /
+     * 6.5): it sends "off" when the ignition goes off, headlights on or not. Such an "off" with the ignition off is
+     * not taken; the headlights are asked again at the ignition on.
+     */
+    val headlightNeedsIgnition: Boolean get() = false
 
     /** True when the MCU tells its clock (time frames, asked with [queryClock] or sent by itself). KSW: no. */
     val readsClock: Boolean get() = queryClock() != null
@@ -198,6 +205,8 @@ object JacProtocol : McuProtocol {
     override fun queryClock() = Mcu.query(Mcu.CMD_DATE_TIME)
 
     override fun queryInputs() = listOf(Mcu.query(Mcu.CMD_HEADLIGHT), Mcu.query(Mcu.CMD_HANDBRAKE))
+
+    override val headlightNeedsIgnition = true
 
     override fun watchdogOff() = Mcu.watchdogOff()
 

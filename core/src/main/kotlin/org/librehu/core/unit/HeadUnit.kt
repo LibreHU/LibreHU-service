@@ -189,6 +189,13 @@ class HeadUnit(
     private var sender: (McuFrame) -> Unit = {}
     private var backlightTask: ScheduledFuture<*>? = null
     private var headlightOffTask: ScheduledFuture<*>? = null
+
+    /** Ignition as the MCU last told it; null = not told yet (an MCU that never reports it changes nothing below). */
+    private var mcuAcc: Boolean? = null
+
+    /** Asking the headlights and the handbrake, again while no headlights frame came ([askInputs]). */
+    private var inputsTask: ScheduledFuture<*>? = null
+    private var headlightHeard = false
     private var mcuDate: McuEvent.Date? = null
 
     /** Input of the sound processor: the Android audio or the AUX jack (not saved: Android again at each start). */
@@ -328,7 +335,35 @@ class HeadUnit(
         listener.onHandshake(watchdogSent)
         // The MCU reports the headlights and the handbrake only when they change: ask for them, or a
         // link started with the headlights on kept "off" (day mode) until they were switched again.
-        protocol.queryInputs().forEach { sendIf(it) }
+        askInputs()
+    }
+
+    /**
+     * Asks the MCU for the headlights and the handbrake after [delayMs], again every [INPUTS_ANSWER_MS] while no
+     * headlights frame comes ([INPUTS_TRIES] times in all): one lost answer left them unknown, or wrong, until the
+     * lights were switched again.
+     */
+    private fun askInputs(
+        delayMs: Long = 0,
+        tries: Int = INPUTS_TRIES,
+    ) {
+        val frames = protocol.queryInputs()
+        if (frames.isEmpty()) return
+        inputsTask?.cancel(false)
+        inputsTask =
+            executor.schedule({
+                headlightHeard = false
+                log("MCU: headlights and handbrake asked (${INPUTS_TRIES - tries + 1}/$INPUTS_TRIES)")
+                frames.forEach { sendIf(it) }
+                inputsTask =
+                    executor.schedule({
+                        when {
+                            headlightHeard -> Unit
+                            tries > 1 -> askInputs(0, tries - 1)
+                            else -> log("MCU: no answer about the headlights")
+                        }
+                    }, INPUTS_ANSWER_MS, TimeUnit.MILLISECONDS)
+            }, delayMs, TimeUnit.MILLISECONDS)
     }
 
     /** Mute last sent to an MCU that holds the audio ([McuProtocol.audioOnMcu]); null = not sent yet. */
@@ -467,6 +502,20 @@ class HeadUnit(
         if (!state.mcuOnline) update { it.copy(mcuOnline = true) }
         when (event) {
             is McuEvent.Acc -> {
+                val before = mcuAcc
+                mcuAcc = event.on
+                if (protocol.headlightNeedsIgnition) {
+                    if (!event.on) {
+                        // The "off" the MCU sends with the ignition off (just before or after this) means "SoC
+                        // stopped", not "headlights off": a pending one is dropped.
+                        if (headlightOffTask?.cancel(false) == true) log("Headlights: off at the ignition off ignored")
+                        headlightOffTask = null
+                    } else if (before == false && handshakeDone) {
+                        // Ignition back without a new handshake (engine start, short stop): the MCU's own frame can be
+                        // lost, so the headlights are asked again once its inputs settled.
+                        askInputs(INPUTS_AFTER_ACC_MS)
+                    }
+                }
                 onAccInput(event.on)
             }
 
@@ -475,7 +524,14 @@ class HeadUnit(
             }
 
             is McuEvent.Headlight -> {
+                headlightHeard = true
+                if (!event.on && mcuAcc == false && protocol.headlightNeedsIgnition) {
+                    // ILL and "SoC running" for this MCU: 0 with the ignition off says nothing about the headlights.
+                    log("Headlights: 0 from the MCU with the ignition off, ignored")
+                    return
+                }
                 val on = event.on xor (VehicleInput.HEADLIGHT in inverted())
+                if (!state.headlightKnown || on != state.headlight) log("Headlights from the MCU: ${if (on) "on" else "off"}")
                 headlightOffTask?.cancel(false)
                 headlightOffTask = null
                 if (on || !state.headlightKnown || !state.headlight) {
@@ -832,6 +888,16 @@ class HeadUnit(
 
         /** Headlights off taken into account once they stayed off this long (on: at once). */
         const val HEADLIGHT_OFF_DELAY_MS = 3000L
+
+        /** Headlights and handbrake asked this many times at most while unanswered, this long apart. */
+        const val INPUTS_TRIES = 3
+        const val INPUTS_ANSWER_MS = 1000L
+
+        /**
+         * Wait before asking them at the ignition on: the MCU filters its inputs over 200 ms and runs its power state
+         * every 100 ms (MCU-tools-app mcu_firmware.md 3 and 5).
+         */
+        const val INPUTS_AFTER_ACC_MS = 500L
 
         /** Length of the USB hub reset pulse (ivi-services: 20 ms). */
         const val USB_HUB_RESET_PULSE_MS = 20L
