@@ -269,6 +269,8 @@ class LibreHuService : Service() {
             org.librehu.service.display.PanelPicture
                 .restoreLater(this, ::log)
         }
+        // Boot loader's counter back to 0 once Android has started, as Jancar's Android does (UJC201 and JCAC10003).
+        if (platform.has(Capability.BOOT_COUNTER)) org.librehu.service.atc.BootCounterReset.start(this)
         org.librehu.service.power.Standby.get(this).apply {
             sleepTimer = { units -> unit?.setSleepTimer(units) }
             handshake = { unit?.wake() }

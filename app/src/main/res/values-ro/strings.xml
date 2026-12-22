@@ -1688,4 +1688,14 @@
     <string name="display_rotation_failed">Nesalvat: e nevoie de acces root.</string>
     <string name="display_rotation_restart_hint">Repornește unitatea multimedia ca să se aplice.</string>
     <string name="display_rotation_restart">Repornește acum</string>
+    <string name="atc_bc_title">Contor de porniri</string>
+    <string name="atc_bc_value">Valoare curentă</string>
+    <string name="atc_bc_found">La această pornire: %1$d</string>
+    <string name="atc_bc_auto">Resetează la 0 după fiecare pornire</string>
+    <string name="atc_bc_why_ujc">Altfel, una din șase porniri caută o actualizare (jac.upd) pe cardul de memorie, apoi pe USB.</string>
+    <string name="atc_bc_why_jcac">Altfel, a șasea pornire deschide recovery în loc de Android.</string>
+    <string name="atc_bc_reset">Resetează la 0</string>
+    <string name="atc_bc_unsupported">Nu este acceptat pe acest autoradio: doar pe Jancar UJC201 (AC8257) și JCAC10003 (AC8227L).</string>
+    <string name="atc_bc_unexpected">Valoare neașteptată: %1$d. Nu s-a schimbat nimic.</string>
+    <string name="atc_bc_failed">Contor inaccesibil (%1$s)</string>
 </resources>

@@ -29,12 +29,13 @@ import org.librehu.service.atc.CameraFormat
 import org.librehu.service.atc.MtpMode
 import org.librehu.service.atc.Mtz
 
-/** Autochips features of the stock ROM: hidden tools, USB mode, ARM2 fast reverse, boot logo. */
+/** Autochips features of the stock ROM: hidden tools, USB mode, boot counter, ARM2 fast reverse, boot logo. */
 @Composable
 fun AtcScreen(actions: AppActions) {
     Page(stringResource(R.string.tab_atc)) {
         AtcToolsCard()
         UsbModeCard()
+        BootCounterCard()
         FastReverseCard()
         LogoCard(actions)
     }

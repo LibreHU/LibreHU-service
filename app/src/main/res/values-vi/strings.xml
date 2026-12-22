@@ -1688,4 +1688,14 @@
     <string name="display_rotation_failed">Chưa lưu: cần quyền root.</string>
     <string name="display_rotation_restart_hint">Khởi động lại màn hình ô tô để áp dụng.</string>
     <string name="display_rotation_restart">Khởi động lại ngay</string>
+    <string name="atc_bc_title">Bộ đếm khởi động</string>
+    <string name="atc_bc_value">Giá trị hiện tại</string>
+    <string name="atc_bc_found">Ở lần khởi động này: %1$d</string>
+    <string name="atc_bc_auto">Đặt về 0 sau mỗi lần khởi động</string>
+    <string name="atc_bc_why_ujc">Nếu không, cứ sáu lần khởi động thì một lần tìm bản cập nhật (jac.upd) trên thẻ nhớ, rồi trên USB.</string>
+    <string name="atc_bc_why_jcac">Nếu không, lần khởi động thứ sáu sẽ mở recovery thay vì Android.</string>
+    <string name="atc_bc_reset">Đặt về 0</string>
+    <string name="atc_bc_unsupported">Không hỗ trợ trên đầu máy này: chỉ có trên Jancar UJC201 (AC8257) và JCAC10003 (AC8227L).</string>
+    <string name="atc_bc_unexpected">Giá trị bất thường: %1$d. Không có gì thay đổi.</string>
+    <string name="atc_bc_failed">Không truy cập được bộ đếm (%1$s)</string>
 </resources>

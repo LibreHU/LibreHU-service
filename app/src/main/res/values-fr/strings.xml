@@ -1711,4 +1711,14 @@ Appels %3$s · Musique %4$s · Répertoire %5$s</string>
     <string name="display_rotation_failed">Non enregistré : l\'accès root est nécessaire.</string>
     <string name="display_rotation_restart_hint">Redémarrez l\'autoradio pour l\'appliquer.</string>
     <string name="display_rotation_restart">Redémarrer maintenant</string>
+    <string name="atc_bc_title">Compteur de démarrages</string>
+    <string name="atc_bc_value">Valeur actuelle</string>
+    <string name="atc_bc_found">À ce démarrage : %1$d</string>
+    <string name="atc_bc_auto">Remettre à 0 après chaque démarrage</string>
+    <string name="atc_bc_why_ujc">Sinon, un démarrage sur six cherche une mise à jour (jac.upd) sur la carte mémoire, puis en USB.</string>
+    <string name="atc_bc_why_jcac">Sinon, le sixième démarrage ouvre le recovery au lieu d\'Android.</string>
+    <string name="atc_bc_reset">Remettre à 0</string>
+    <string name="atc_bc_unsupported">Pas pris en charge sur cet autoradio : seulement sur Jancar UJC201 (AC8257) et JCAC10003 (AC8227L).</string>
+    <string name="atc_bc_unexpected">Valeur inattendue : %1$d. Rien n\'a été modifié.</string>
+    <string name="atc_bc_failed">Compteur inaccessible (%1$s)</string>
 </resources>

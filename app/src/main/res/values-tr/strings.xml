@@ -1688,4 +1688,14 @@
     <string name="display_rotation_failed">Kaydedilmedi: root erişimi gerekli.</string>
     <string name="display_rotation_restart_hint">Uygulamak için multimedya ünitesini yeniden başlatın.</string>
     <string name="display_rotation_restart">Şimdi yeniden başlat</string>
+    <string name="atc_bc_title">Açılış sayacı</string>
+    <string name="atc_bc_value">Geçerli değer</string>
+    <string name="atc_bc_found">Bu açılışta: %1$d</string>
+    <string name="atc_bc_auto">Her açılıştan sonra sıfırla</string>
+    <string name="atc_bc_why_ujc">Yoksa her altıncı açılışta önce hafıza kartında, sonra USB\'de güncelleme (jac.upd) aranır.</string>
+    <string name="atc_bc_why_jcac">Yoksa altıncı açılışta Android yerine recovery açılır.</string>
+    <string name="atc_bc_reset">Sıfırla</string>
+    <string name="atc_bc_unsupported">Bu ünitede desteklenmiyor: yalnızca Jancar UJC201 (AC8257) ve JCAC10003 (AC8227L).</string>
+    <string name="atc_bc_unexpected">Beklenmeyen değer: %1$d. Hiçbir şey değiştirilmedi.</string>
+    <string name="atc_bc_failed">Sayaca erişilemiyor (%1$s)</string>
 </resources>

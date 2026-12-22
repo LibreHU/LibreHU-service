@@ -56,4 +56,5 @@
     <string name="cap_car_front_led">Đèn LED mặt trước</string>
     <string name="cap_can_box">Hộp CAN</string>
     <string name="cap_clock_sync">Đồng hồ từ MCU</string>
+    <string name="cap_boot_counter">Bộ đếm khởi động</string>
 </resources>

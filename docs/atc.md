@@ -17,6 +17,7 @@ Les classes Autochips sont dans `/system/framework/autochips.jar` (dans le `BOOT
 | `arm2ready` | `getArm2Status(int[])`, puis si ≠ 2 `sendReadyToArm2()` et attente du statut 2 : `before=`, `ready=`, `after=` |
 | `logo <fichier>` | `AtcLogo.writelogo(2, 0, taille, données)` |
 | `pq [clé=index]…` | moteur d'image de MediaTek par la `libPQjni.so` de la ROM (`Filter.nativeSet…` / `nativeGet…`) : `set.<clé>=`, puis `<clé>=<index>/<plage>` ; voir [panel-picture.md](panel-picture.md) |
+| `bootcount <framework\|ioctl> [reset]` | compteur de démarrages : `before=`, puis avec `reset` et une valeur de 1 à 5, remise à 0 et relecture `after=` ; voir [Compteur de démarrages](#compteur-de-démarrages) |
 
 Si `su -c` est refusé avec « invalid uid/gid », le `su` est le vieux `su` d'Android
 ([celui d'AOSP](https://android.googlesource.com/platform/system/extras/+/refs/heads/main/su/su.cpp) :
@@ -86,6 +87,33 @@ plus (`RootShell.waitAvailable()`, `89757b3`, 17/11/2026) ; avant, ils abandonna
 | 66018 | valeur capteur de Jancar : 0 AHD 720p25, 1 1080p25, 2 720p30, 3 1080p30 |
 | 65608 / 65611 | 360 rapide / 360 sur CVBS |
 | 65616 | port USB 0 : 2 hôte, 1 périphérique |
+| 65954 | compteur de démarrages du chargeur (0x101A2), voir plus bas |
+
+## Compteur de démarrages
+Le chargeur de démarrage (LK) de Jancar ajoute 1 à l'adresse 65954 (0x101A2) à chaque démarrage, et l'Android de
+Jancar la remet à 0 une fois démarré. Un autre Android ne le fait pas : le compte monte jusqu'à 5, et le démarrage
+suivant, le sixième, ne se passe pas comme les autres.
+
+| Autoradio | Sixième démarrage | Ensuite |
+|---|---|---|
+| Jancar UJC201 (AC8257) | cherche `jac.upd` sur la carte mémoire, puis en USB, et l'installe s'il le trouve ; sinon Android démarre | le compte repart de 0 |
+| Jancar JCAC10003 (AC8227L) | ouvre le recovery au lieu d'Android | le compte reste à 5 : recovery à chaque démarrage tant que rien ne le remet à 0 |
+
+Comportement lu dans le code de ces chargeurs, pas mesuré sur un autoradio.
+
+- **Remise à 0 automatique** (active par défaut, `atc/BootCounterReset.kt`) : une fois par démarrage d'Android, après
+  `sys.boot_completed` et l'arrivée du root. Une valeur trouvée supérieure à 1 veut dire que des démarrages d'avant
+  ne sont pas allés jusque-là : elle est notée dans le journal de veille.
+- **Carte « Compteur de démarrages »** de la page Autochips : valeur actuelle, valeur trouvée à ce démarrage,
+  interrupteur, bouton « Remettre à 0 » (affiché seulement si la valeur n'est pas 0).
+- **Seulement sur ces deux autoradios**, choisis dans la configuration rapide (page Plateforme), déclarés par la ROM,
+  ou détectés puis confirmés par la fin de cette configuration (`BootCounter.allowed`, capacité `boot.counter`). Sur un
+  autre autoradio, la carte est grisée avec la raison et l'adresse n'est ni lue ni écrite : elle peut y servir à autre
+  chose, même avec la même puce.
+- **Valeur inattendue** (autre que 0 à 5) : affichée, jamais écrasée. Rien n'est écrit sans une lecture réussie avant.
+- **AC8227L** : ses ROM n'ont pas `autochips.jar`. L'assistant tourne en 32 bits (`app_process32`) et appelle le pilote
+  `/dev/mtz` par `librehu_hw` (`NativeHw.mtzRead` / `mtzWrite`) ; `LD_LIBRARY_PATH` lui indique la bibliothèque de
+  l'APK. Le service demande Android 9 : sur l'Android 8.1 d'origine du JCAC10003, c'est Jancar qui remet le compte à 0.
 
 ## Second écran LVDS (65550, `METAZONE_OPEN_EXT_DISP_INDEX` = 0x1000E)
 Lu au démarrage par le chargeur (`/proc/pl_lk` : `g_open_ext_disp:1`) et par le noyau (`lcm_driver_common.c`

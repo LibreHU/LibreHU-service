@@ -1688,4 +1688,14 @@
     <string name="display_rotation_failed">Не збережено: потрібен root-доступ.</string>
     <string name="display_rotation_restart_hint">Перезапустіть магнітолу, щоб застосувати.</string>
     <string name="display_rotation_restart">Перезапустити зараз</string>
+    <string name="atc_bc_title">Лічильник запусків</string>
+    <string name="atc_bc_value">Поточне значення</string>
+    <string name="atc_bc_found">Під час цього запуску: %1$d</string>
+    <string name="atc_bc_auto">Скидати після кожного запуску</string>
+    <string name="atc_bc_why_ujc">Інакше кожен шостий запуск шукає оновлення (jac.upd) на карті пам\'яті, потім на USB.</string>
+    <string name="atc_bc_why_jcac">Інакше шостий запуск відкриє recovery замість Android.</string>
+    <string name="atc_bc_reset">Скинути</string>
+    <string name="atc_bc_unsupported">Не підтримується на цій магнітолі: лише на Jancar UJC201 (AC8257) і JCAC10003 (AC8227L).</string>
+    <string name="atc_bc_unexpected">Неочікуване значення: %1$d. Нічого не змінено.</string>
+    <string name="atc_bc_failed">Лічильник недоступний (%1$s)</string>
 </resources>

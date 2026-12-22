@@ -1688,4 +1688,14 @@
     <string name="display_rotation_failed">Niet opgeslagen: root-toegang is nodig.</string>
     <string name="display_rotation_restart_hint">Herstart de autoradio om het toe te passen.</string>
     <string name="display_rotation_restart">Nu herstarten</string>
+    <string name="atc_bc_title">Opstartteller</string>
+    <string name="atc_bc_value">Huidige waarde</string>
+    <string name="atc_bc_found">Bij deze start: %1$d</string>
+    <string name="atc_bc_auto">Na elke start op 0 zetten</string>
+    <string name="atc_bc_why_ujc">Anders zoekt één op de zes starts een update (jac.upd) op de geheugenkaart en daarna op USB.</string>
+    <string name="atc_bc_why_jcac">Anders opent de zesde start de recovery in plaats van Android.</string>
+    <string name="atc_bc_reset">Op 0 zetten</string>
+    <string name="atc_bc_unsupported">Niet ondersteund op deze autoradio: alleen op Jancar UJC201 (AC8257) en JCAC10003 (AC8227L).</string>
+    <string name="atc_bc_unexpected">Onverwachte waarde: %1$d. Er is niets gewijzigd.</string>
+    <string name="atc_bc_failed">Teller niet bereikbaar (%1$s)</string>
 </resources>

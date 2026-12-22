@@ -124,8 +124,9 @@ Taille maximale : 64 Kio. Import et export : page Plateforme (« Importer un pro
 | `car.front_led` | LED de façade |
 | `can.box` | boîtier CAN |
 | `clock.sync` | heure de la MCU |
+| `boot.counter` | compteur de démarrages du chargeur, remis à 0 après chaque démarrage (Jancar UJC201 et JCAC10003 seulement, voir [atc.md](atc.md#compteur-de-démarrages)) |
 
-Le rapport combine le profil et les droits du moment : `boot.logo`, `power.quickboot`, `display.picture`,
+Le rapport combine le profil et les droits du moment : `boot.logo`, `boot.counter`, `power.quickboot`, `display.picture`,
 `camera.fast_reverse` et `mcu.link` demandent root (ou, pour `mcu.link`, une appli système) ; sinon
 `NEEDS_ROOT`. Le service vérifie la capacité avant de lancer une fonction propre à un fabricant (passage ARM2,
 image de la dalle, MTP, garde QuickBoot…).

@@ -56,4 +56,5 @@
     <string name="cap_car_front_led">LED frontal</string>
     <string name="cap_can_box">Caixa CAN</string>
     <string name="cap_clock_sync">Relógio da MCU</string>
+    <string name="cap_boot_counter">Contador de inicializações</string>
 </resources>

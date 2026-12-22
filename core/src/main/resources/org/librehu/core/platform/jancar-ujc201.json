@@ -58,7 +58,8 @@
     "usb.mtp": "AVAILABLE",
     "car.front_led": "AVAILABLE",
     "can.box": "AVAILABLE",
-    "clock.sync": "AVAILABLE"
+    "clock.sync": "AVAILABLE",
+    "boot.counter": "AVAILABLE"
   },
   "notes": "Reference platform, tested on the unit at each version: MCU HK32C030 (JAC_V1, EE FA frames), boards A0_AN / A1 (BD37534, BU32107, AK7604). LibreHU's LineageOS declares it (ro.librehu.platform).",
   "sources": [

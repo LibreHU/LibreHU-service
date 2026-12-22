@@ -222,4 +222,5 @@ fun capabilityLabel(c: Capability): Int =
         Capability.FRONT_LED -> R.string.cap_car_front_led
         Capability.CAN_BOX -> R.string.cap_can_box
         Capability.CLOCK_SYNC -> R.string.cap_clock_sync
+        Capability.BOOT_COUNTER -> R.string.cap_boot_counter
     }

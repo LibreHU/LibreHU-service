@@ -12,8 +12,10 @@ import android.graphics.Paint
 import android.graphics.Point
 import android.graphics.Rect
 import android.net.Uri
+import android.os.Build
 import android.util.Log
 import android.view.WindowManager
+import org.librehu.core.unit.BootCounter
 import org.librehu.service.root.RootShell
 import java.io.File
 import java.nio.ByteBuffer
@@ -126,17 +128,24 @@ object AtcTools {
             RootShell.isAvailable() && RootShell.run("am start -n ${RootShell.quote(c.flattenToShortString())}") != null
         }
 
-    /** Lines `key=value` of [AtcHelper]; null without root. [bits32]: in the 32-bit app_process (32-bit-only libraries). */
+    /**
+     * Lines `key=value` of [AtcHelper]; null without root. [bits32]: in the 32-bit app_process (32-bit-only libraries).
+     * [ownLibs]: this app's native libraries can be loaded there too: app_process looks for them in LD_LIBRARY_PATH
+     * only, and they may be inside the APK (`<apk>!/lib/<abi>`, as Android itself names them).
+     */
     private fun helper(
         context: Context,
         args: String,
         bits32: Boolean = false,
+        ownLibs: Boolean = false,
     ): Map<String, String>? {
         if (!RootShell.isAvailable()) return null
         val apk = context.applicationInfo.sourceDir
         val runtime = if (bits32) "app_process32" else "app_process"
+        val abi = (if (bits32) Build.SUPPORTED_32_BIT_ABIS else Build.SUPPORTED_ABIS).firstOrNull()
+        val libs = if (ownLibs) "LD_LIBRARY_PATH='${context.applicationInfo.nativeLibraryDir}:$apk!/lib/$abi' " else ""
         val out =
-            RootShell.run("CLASSPATH='$apk' $runtime /system/bin ${AtcHelper::class.java.name} $args", timeoutS = 40) ?: return null
+            RootShell.run("${libs}CLASSPATH='$apk' $runtime /system/bin ${AtcHelper::class.java.name} $args", timeoutS = 40) ?: return null
         return out
             .lineSequence()
             .mapNotNull { line ->
@@ -235,6 +244,22 @@ object AtcTools {
 
     /** The helper ended without a line (a crash in the native library, or a refusal of su after all). */
     private val PQ_STOPPED = mapOf("error" to "the root helper stopped without an answer")
+
+    /**
+     * The boot loader's counter of [unit], set back to 0 with [reset]. One helper for the reading and the write: a
+     * value that is not a count is never overwritten. See [BootCounterReset].
+     */
+    fun bootCounter(
+        context: Context,
+        unit: BootCounter.JancarUnit,
+        reset: Boolean,
+    ): BootCounter.Reading {
+        val driver = unit == BootCounter.JancarUnit.JCAC10003
+        if (!RootShell.isAvailable()) return BootCounter.Reading.NoRoot
+        val args = "bootcount ${unit.access}" + if (reset) " reset" else ""
+        // Root is there: no answer at all is a failure of the helper, not a missing root.
+        return BootCounter.parse(helper(context, args, bits32 = driver, ownLibs = driver) ?: emptyMap())
+    }
 
     /** The ARM2 (fast reverse before Android) takes the metazone settings. */
     fun applyArm2(context: Context): String? {

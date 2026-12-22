@@ -1688,4 +1688,14 @@
     <string name="display_rotation_failed">未儲存：需要 root 權限。</string>
     <string name="display_rotation_restart_hint">重新啟動車機後生效。</string>
     <string name="display_rotation_restart">立即重新啟動</string>
+    <string name="atc_bc_title">啟動計數器</string>
+    <string name="atc_bc_value">目前數值</string>
+    <string name="atc_bc_found">本次啟動時：%1$d</string>
+    <string name="atc_bc_auto">每次啟動後歸零</string>
+    <string name="atc_bc_why_ujc">否則每六次啟動就有一次先在記憶卡、再在 USB 上尋找更新（jac.upd）。</string>
+    <string name="atc_bc_why_jcac">否則第六次啟動會進入 recovery，而不是 Android。</string>
+    <string name="atc_bc_reset">歸零</string>
+    <string name="atc_bc_unsupported">此車機不支援：僅支援 Jancar UJC201（AC8257）和 JCAC10003（AC8227L）。</string>
+    <string name="atc_bc_unexpected">非預期的數值：%1$d。未做任何變更。</string>
+    <string name="atc_bc_failed">無法存取計數器（%1$s）</string>
 </resources>

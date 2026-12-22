@@ -1711,4 +1711,14 @@ Calls %3$s · Music %4$s · Phone book %5$s</string>
     <string name="display_rotation_failed">Not saved: root access is needed.</string>
     <string name="display_rotation_restart_hint">Restart the head unit to apply it.</string>
     <string name="display_rotation_restart">Restart now</string>
+    <string name="atc_bc_title">Boot counter</string>
+    <string name="atc_bc_value">Current value</string>
+    <string name="atc_bc_found">At this start: %1$d</string>
+    <string name="atc_bc_auto">Reset after each start</string>
+    <string name="atc_bc_why_ujc">Otherwise one start in six looks for an update (jac.upd) on the memory card, then on USB.</string>
+    <string name="atc_bc_why_jcac">Otherwise the sixth start opens the recovery instead of Android.</string>
+    <string name="atc_bc_reset">Reset to 0</string>
+    <string name="atc_bc_unsupported">Not supported on this head unit: only on Jancar UJC201 (AC8257) and JCAC10003 (AC8227L).</string>
+    <string name="atc_bc_unexpected">Unexpected value: %1$d. Nothing was changed.</string>
+    <string name="atc_bc_failed">Counter not reachable (%1$s)</string>
 </resources>

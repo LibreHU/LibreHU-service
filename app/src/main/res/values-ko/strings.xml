@@ -1688,4 +1688,14 @@
     <string name="display_rotation_failed">저장되지 않음: 루트 권한이 필요합니다.</string>
     <string name="display_rotation_restart_hint">적용하려면 헤드 유닛을 다시 시작하세요.</string>
     <string name="display_rotation_restart">지금 다시 시작</string>
+    <string name="atc_bc_title">부팅 횟수</string>
+    <string name="atc_bc_value">현재 값</string>
+    <string name="atc_bc_found">이번 부팅 시: %1$d</string>
+    <string name="atc_bc_auto">부팅할 때마다 0으로 초기화</string>
+    <string name="atc_bc_why_ujc">그러지 않으면 여섯 번에 한 번은 메모리 카드, 이어서 USB에서 업데이트(jac.upd)를 찾습니다.</string>
+    <string name="atc_bc_why_jcac">그러지 않으면 여섯 번째 부팅에서 Android 대신 리커버리가 열립니다.</string>
+    <string name="atc_bc_reset">0으로 초기화</string>
+    <string name="atc_bc_unsupported">이 헤드 유닛에서는 지원되지 않습니다. Jancar UJC201 (AC8257)과 JCAC10003 (AC8227L)에서만 지원됩니다.</string>
+    <string name="atc_bc_unexpected">예상 밖의 값: %1$d. 아무것도 변경하지 않았습니다.</string>
+    <string name="atc_bc_failed">카운터에 접근할 수 없음 (%1$s)</string>
 </resources>

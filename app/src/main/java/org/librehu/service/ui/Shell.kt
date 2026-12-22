@@ -187,6 +187,9 @@ object UiPrefs {
         setupDone = p.getBoolean("setup_done", false)
     }
 
+    /** Quick setup done, read from the storage (false while it is still locked): for the service, without the screen. */
+    fun isSetupDone(c: Context): Boolean = runCatching { prefs(c).getBoolean("setup_done", false) }.getOrDefault(false)
+
     fun setAdvanced(
         c: Context,
         on: Boolean,

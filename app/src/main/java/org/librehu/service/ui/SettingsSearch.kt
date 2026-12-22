@@ -96,6 +96,9 @@ internal object SettingsIndex {
             val title = r(tab.label)
             out += SearchEntry(tab, title, r(Section.of(tab).label), null, normalise(title + " " + r(Section.of(tab).label)), "tab:${tab.name}")
         }
+        // Not a setting of the phone pages.
+        val counter = r(R.string.atc_bc_title)
+        out += SearchEntry(Tab.ATC, counter, where(Tab.ATC), null, normalise(counter + " " + where(Tab.ATC)), "group:atc/boot_counter")
         // A group named like another page belongs to that page (the phone shows Phone, Network, Touch… together).
         val byLabel = Tab.entries.associateBy { r(it.label) } + (r(R.string.can_keys) to Tab.CAN)
         val pages = runCatching { BridgeSettings.pages(context) }.getOrDefault(emptyList())

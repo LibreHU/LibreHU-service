@@ -1688,4 +1688,14 @@
     <string name="display_rotation_failed">არ შეინახა: საჭიროა root წვდომა.</string>
     <string name="display_rotation_restart_hint">გამოსაყენებლად გადატვირთეთ მაგნიტოლა.</string>
     <string name="display_rotation_restart">ახლავე გადატვირთვა</string>
+    <string name="atc_bc_title">ჩართვების მრიცხველი</string>
+    <string name="atc_bc_value">მიმდინარე მნიშვნელობა</string>
+    <string name="atc_bc_found">ამ ჩართვისას: %1$d</string>
+    <string name="atc_bc_auto">ყოველი ჩართვის შემდეგ განულება</string>
+    <string name="atc_bc_why_ujc">სხვა შემთხვევაში ყოველი მეექვსე ჩართვა განახლებას (jac.upd) ეძებს მეხსიერების ბარათზე, შემდეგ USB-ზე.</string>
+    <string name="atc_bc_why_jcac">სხვა შემთხვევაში მეექვსე ჩართვა Android-ის ნაცვლად recovery-ს ხსნის.</string>
+    <string name="atc_bc_reset">განულება</string>
+    <string name="atc_bc_unsupported">ამ მოწყობილობაზე მხარდაჭერილი არ არის: მხოლოდ Jancar UJC201 (AC8257) და JCAC10003 (AC8227L).</string>
+    <string name="atc_bc_unexpected">მოულოდნელი მნიშვნელობა: %1$d. არაფერი შეცვლილა.</string>
+    <string name="atc_bc_failed">მრიცხველი მიუწვდომელია (%1$s)</string>
 </resources>

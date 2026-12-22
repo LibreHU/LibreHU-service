@@ -13,6 +13,7 @@ object CapabilityReport {
     val NEEDS: Map<Capability, Support> =
         mapOf(
             Capability.BOOT_LOGO to Support.NEEDS_ROOT,
+            Capability.BOOT_COUNTER to Support.NEEDS_ROOT,
             Capability.QUICK_BOOT to Support.NEEDS_ROOT,
             Capability.PICTURE to Support.NEEDS_ROOT,
             Capability.FAST_REVERSE to Support.NEEDS_ROOT,

@@ -1688,4 +1688,14 @@
     <string name="display_rotation_failed">सेव नहीं हुआ: रूट एक्सेस चाहिए।</string>
     <string name="display_rotation_restart_hint">लागू करने के लिए हेड यूनिट को रीस्टार्ट करें।</string>
     <string name="display_rotation_restart">अभी रीस्टार्ट करें</string>
+    <string name="atc_bc_title">बूट काउंटर</string>
+    <string name="atc_bc_value">वर्तमान मान</string>
+    <string name="atc_bc_found">इस बार चालू होने पर: %1$d</string>
+    <string name="atc_bc_auto">हर बार चालू होने के बाद 0 करें</string>
+    <string name="atc_bc_why_ujc">नहीं तो हर छठी बार यूनिट मेमोरी कार्ड, फिर USB पर अपडेट (jac.upd) खोजती है।</string>
+    <string name="atc_bc_why_jcac">नहीं तो छठी बार Android की जगह recovery खुलती है।</string>
+    <string name="atc_bc_reset">0 करें</string>
+    <string name="atc_bc_unsupported">इस हेड यूनिट पर उपलब्ध नहीं: केवल Jancar UJC201 (AC8257) और JCAC10003 (AC8227L) पर।</string>
+    <string name="atc_bc_unexpected">अनपेक्षित मान: %1$d। कुछ नहीं बदला गया।</string>
+    <string name="atc_bc_failed">काउंटर तक पहुँच नहीं (%1$s)</string>
 </resources>

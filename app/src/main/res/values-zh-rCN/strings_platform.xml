@@ -56,4 +56,5 @@
     <string name="cap_car_front_led">面板 LED</string>
     <string name="cap_can_box">CAN 盒</string>
     <string name="cap_clock_sync">MCU 时钟</string>
+    <string name="cap_boot_counter">启动计数器</string>
 </resources>

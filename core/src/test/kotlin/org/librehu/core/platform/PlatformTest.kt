@@ -30,7 +30,7 @@ class CapabilityTest {
         assertEquals(Capability.MCU_LINK, Capability.fromKey("mcu.link"))
         assertEquals(Capability.FAST_REVERSE, Capability.fromKey("camera.fast_reverse"))
         assertNull(Capability.fromKey("mcu.Link"))
-        assertEquals(23, Capability.entries.size)
+        assertEquals(24, Capability.entries.size)
     }
 
     @Test

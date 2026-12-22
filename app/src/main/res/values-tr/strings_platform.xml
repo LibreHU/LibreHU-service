@@ -56,4 +56,5 @@
     <string name="cap_car_front_led">Ön LED</string>
     <string name="cap_can_box">CAN kutusu</string>
     <string name="cap_clock_sync">MCU saati</string>
+    <string name="cap_boot_counter">Açılış sayacı</string>
 </resources>

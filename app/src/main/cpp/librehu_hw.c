@@ -6,6 +6,10 @@
  * 0x6B03 = read level (returned by ioctl). Reading therefore switches the pin to input first.
  *
  * I2C: like libJanCarIVI I2C::open/write: I2C_SLAVE_FORCE then I2C_RDWR transfers.
+ *
+ * MetaZone (/dev/mtz) of the AC8227L head units, whose ROMs have no Autochips framework class for it: 32-bit only, the
+ * argument block is laid out as the AC8227L kernel driver reads it (each buffer followed by its size). The AC8257
+ * driver has another order (both sizes first) and its ROMs have the framework class: never used there.
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -13,6 +17,7 @@
 #include <linux/i2c.h>
 #include <linux/i2c-dev.h>
 #include <poll.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/ioctl.h>
@@ -24,6 +29,11 @@
 #define GPIO_LOW 0x6B01
 #define GPIO_INPUT 0x6B02
 #define GPIO_READ 0x6B03
+
+#define MTZ_DEV "/dev/mtz"
+#define MTZ_READ_VALUE 0x220804
+#define MTZ_WRITE_VALUE 0x220808
+#define MTZ_FLUSH 0x220824
 
 #define JNI_FN(name) Java_org_librehu_service_hw_NativeHw_##name
 
@@ -221,3 +231,60 @@ JNIEXPORT jbyteArray JNICALL JNI_FN(i2cTransfer)(JNIEnv *env, jclass clazz, jint
     return result;
 }
 
+#if !defined(__LP64__)
+struct mtz_args {
+    void *in;
+    uint32_t in_size;
+    void *out;
+    uint32_t out_size;
+    uint32_t *returned;
+};
+_Static_assert(sizeof(struct mtz_args) == 20, "argument block of the 32-bit MetaZone driver");
+
+/* One request to the MetaZone driver, which answers 0 or a negative value. Returns 0 or -errno. */
+static int mtz_request(int fd, int request, void *in, uint32_t in_size, void *out, uint32_t out_size) {
+    uint32_t returned = 0;
+    struct mtz_args args = {.in = in, .in_size = in_size, .out = out, .out_size = out_size, .returned = &returned};
+    return ioctl(fd, request, &args) < 0 ? -errno : 0;
+}
+#endif
+
+/* Value at a MetaZone address, as an unsigned 32-bit number, or -errno (a value never written is an error). */
+JNIEXPORT jlong JNICALL JNI_FN(mtzRead)(JNIEnv *env, jclass clazz, jint address) {
+    (void) env;
+    (void) clazz;
+#if defined(__LP64__)
+    (void) address;
+    return -ENOSYS;
+#else
+    int fd = open(MTZ_DEV, O_RDWR | O_CLOEXEC);
+    if (fd < 0) return -errno;
+    uint32_t index = (uint32_t) address;
+    uint32_t value = 0;
+    int err = mtz_request(fd, MTZ_READ_VALUE, &index, sizeof(index), &value, sizeof(value));
+    close(fd);
+    return err != 0 ? err : (jlong) value;
+#endif
+}
+
+/* Writes a value at a MetaZone address, then saves the MetaZone to the eMMC. Returns 0 or -errno. */
+JNIEXPORT jint JNICALL JNI_FN(mtzWrite)(JNIEnv *env, jclass clazz, jint address, jint value) {
+    (void) env;
+    (void) clazz;
+#if defined(__LP64__)
+    (void) address;
+    (void) value;
+    return -ENOSYS;
+#else
+    int fd = open(MTZ_DEV, O_RDWR | O_CLOEXEC);
+    if (fd < 0) return -errno;
+    uint32_t pair[2] = {(uint32_t) address, (uint32_t) value};
+    int err = mtz_request(fd, MTZ_WRITE_VALUE, pair, sizeof(pair), NULL, 0);
+    if (err == 0) {
+        uint32_t wait = 1;
+        err = mtz_request(fd, MTZ_FLUSH, &wait, sizeof(wait), NULL, 0);
+    }
+    close(fd);
+    return err;
+#endif
+}

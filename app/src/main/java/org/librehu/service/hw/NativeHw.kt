@@ -63,6 +63,15 @@ object NativeHw {
         register: Int,
         data: ByteArray,
     ): Int
+
+    /** Value at a MetaZone address of an AC8227L (0 to 0xFFFFFFFF), 32-bit process and root only. */
+    @JvmStatic external fun mtzRead(address: Int): Long
+
+    /** Writes a value in the MetaZone of an AC8227L and saves it to the eMMC. */
+    @JvmStatic external fun mtzWrite(
+        address: Int,
+        value: Int,
+    ): Int
 }
 
 /** MCU serial port (`/dev/ttyS1`, 115200 8N1). */

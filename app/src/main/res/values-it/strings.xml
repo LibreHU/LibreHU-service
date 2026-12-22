@@ -1688,4 +1688,14 @@
     <string name="display_rotation_failed">Non salvato: serve l\'accesso root.</string>
     <string name="display_rotation_restart_hint">Riavvia l\'autoradio per applicarla.</string>
     <string name="display_rotation_restart">Riavvia ora</string>
+    <string name="atc_bc_title">Contatore degli avvii</string>
+    <string name="atc_bc_value">Valore attuale</string>
+    <string name="atc_bc_found">A questo avvio: %1$d</string>
+    <string name="atc_bc_auto">Azzera dopo ogni avvio</string>
+    <string name="atc_bc_why_ujc">Altrimenti un avvio su sei cerca un aggiornamento (jac.upd) sulla scheda di memoria, poi su USB.</string>
+    <string name="atc_bc_why_jcac">Altrimenti il sesto avvio apre la recovery invece di Android.</string>
+    <string name="atc_bc_reset">Azzera</string>
+    <string name="atc_bc_unsupported">Non supportato su questa autoradio: solo su Jancar UJC201 (AC8257) e JCAC10003 (AC8227L).</string>
+    <string name="atc_bc_unexpected">Valore inatteso: %1$d. Non è stato modificato nulla.</string>
+    <string name="atc_bc_failed">Contatore non accessibile (%1$s)</string>
 </resources>

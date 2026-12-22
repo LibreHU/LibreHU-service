@@ -1688,4 +1688,14 @@
     <string name="display_rotation_failed">Не сохранено: нужен root-доступ.</string>
     <string name="display_rotation_restart_hint">Перезапустите магнитолу, чтобы применить.</string>
     <string name="display_rotation_restart">Перезапустить сейчас</string>
+    <string name="atc_bc_title">Счётчик запусков</string>
+    <string name="atc_bc_value">Текущее значение</string>
+    <string name="atc_bc_found">При этом запуске: %1$d</string>
+    <string name="atc_bc_auto">Сбрасывать после каждого запуска</string>
+    <string name="atc_bc_why_ujc">Иначе каждый шестой запуск ищет обновление (jac.upd) на карте памяти, затем на USB.</string>
+    <string name="atc_bc_why_jcac">Иначе шестой запуск откроет recovery вместо Android.</string>
+    <string name="atc_bc_reset">Сбросить</string>
+    <string name="atc_bc_unsupported">Не поддерживается на этой магнитоле: только на Jancar UJC201 (AC8257) и JCAC10003 (AC8227L).</string>
+    <string name="atc_bc_unexpected">Неожиданное значение: %1$d. Ничего не изменено.</string>
+    <string name="atc_bc_failed">Счётчик недоступен (%1$s)</string>
 </resources>

@@ -56,4 +56,5 @@
     <string name="cap_car_front_led">ไฟ LED หน้าเครื่อง</string>
     <string name="cap_can_box">กล่อง CAN</string>
     <string name="cap_clock_sync">นาฬิกาจาก MCU</string>
+    <string name="cap_boot_counter">ตัวนับการเริ่มระบบ</string>
 </resources>

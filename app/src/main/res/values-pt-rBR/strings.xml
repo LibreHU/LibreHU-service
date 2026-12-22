@@ -1688,4 +1688,14 @@
     <string name="display_rotation_failed">Não salvo: é preciso acesso root.</string>
     <string name="display_rotation_restart_hint">Reinicie a central multimídia para aplicar.</string>
     <string name="display_rotation_restart">Reiniciar agora</string>
+    <string name="atc_bc_title">Contador de inicializações</string>
+    <string name="atc_bc_value">Valor atual</string>
+    <string name="atc_bc_found">Nesta inicialização: %1$d</string>
+    <string name="atc_bc_auto">Zerar após cada inicialização</string>
+    <string name="atc_bc_why_ujc">Senão, uma em cada seis inicializações procura uma atualização (jac.upd) no cartão de memória e depois no USB.</string>
+    <string name="atc_bc_why_jcac">Senão, a sexta inicialização abre o recovery em vez do Android.</string>
+    <string name="atc_bc_reset">Zerar</string>
+    <string name="atc_bc_unsupported">Não compatível com esta central: só com Jancar UJC201 (AC8257) e JCAC10003 (AC8227L).</string>
+    <string name="atc_bc_unexpected">Valor inesperado: %1$d. Nada foi alterado.</string>
+    <string name="atc_bc_failed">Contador inacessível (%1$s)</string>
 </resources>

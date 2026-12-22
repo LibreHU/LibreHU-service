@@ -1688,4 +1688,14 @@
     <string name="display_rotation_failed">ไม่ได้บันทึก: ต้องใช้สิทธิ์ root</string>
     <string name="display_rotation_restart_hint">รีสตาร์ทจอติดรถยนต์เพื่อใช้งาน</string>
     <string name="display_rotation_restart">รีสตาร์ทเดี๋ยวนี้</string>
+    <string name="atc_bc_title">ตัวนับการเริ่มระบบ</string>
+    <string name="atc_bc_value">ค่าปัจจุบัน</string>
+    <string name="atc_bc_found">เมื่อเริ่มระบบครั้งนี้: %1$d</string>
+    <string name="atc_bc_auto">รีเซ็ตเป็น 0 หลังเริ่มระบบทุกครั้ง</string>
+    <string name="atc_bc_why_ujc">มิฉะนั้นทุกการเริ่มครั้งที่หกจะค้นหาอัปเดต (jac.upd) ในการ์ดหน่วยความจำ แล้วจึงค้นใน USB</string>
+    <string name="atc_bc_why_jcac">มิฉะนั้นการเริ่มครั้งที่หกจะเปิด recovery แทน Android</string>
+    <string name="atc_bc_reset">รีเซ็ตเป็น 0</string>
+    <string name="atc_bc_unsupported">ไม่รองรับในเครื่องนี้: รองรับเฉพาะ Jancar UJC201 (AC8257) และ JCAC10003 (AC8227L)</string>
+    <string name="atc_bc_unexpected">ค่าไม่ปกติ: %1$d ไม่มีการเปลี่ยนแปลงใด ๆ</string>
+    <string name="atc_bc_failed">เข้าถึงตัวนับไม่ได้ (%1$s)</string>
 </resources>

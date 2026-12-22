@@ -76,6 +76,9 @@ enum class Capability(
 
     /** Clock from / to the MCU. */
     CLOCK_SYNC("clock.sync"),
+
+    /** Boot counter of Jancar's boot loader ([org.librehu.core.unit.BootCounter]). */
+    BOOT_COUNTER("boot.counter"),
     ;
 
     companion object {

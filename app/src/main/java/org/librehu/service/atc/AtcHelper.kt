@@ -2,7 +2,10 @@ package org.librehu.service.atc
 
 import android.os.Looper
 import com.mediatek.galleryfeature.pq.filter.Filter
+import org.librehu.core.unit.BootCounter
+import org.librehu.service.hw.NativeHw
 import java.io.File
+import java.io.IOException
 
 /**
  * Runs as root in its own process (`CLASSPATH=<LibreHU apk> app_process / org.librehu.service.atc.AtcHelper …`, see
@@ -19,6 +22,9 @@ import java.io.File
  * - `pq [<key>=<index>]…` → MediaTek's picture quality engine ([Filter], the ROM's libPQjni.so, what Jancar's
  *   com.jancar.tftdisplay uses): `set.<key>=true|false` for each pair given, then `<key>=<index>/<range>` for each
  *   setting ([PQ_KEYS])
+ * - `bootcount <access> [reset]` → `before=<count>` of the boot loader's counter ([BootCounter]); with `reset`, a count
+ *   from 1 to 5 is set back to 0, saved, and read again: `after=<count>`. <access> comes from the head unit's profile
+ *   ([BootCounter.JancarUnit]), never from a trial: `framework` (AtcMetazone) or `ioctl` (the AC8227L driver)
  */
 object AtcHelper {
     private const val METAZONE = "com.autochips.metazone.AtcMetazone"
@@ -97,8 +103,10 @@ object AtcHelper {
 
                 "pq" -> pq(args.drop(1))
 
+                "bootcount" -> bootCount(args[1], reset = args.getOrNull(2) == "reset")
+
                 else -> {
-                    println("error=usage: get|set|arm2|arm2ready|logo|pq")
+                    println("error=usage: get|set|arm2|arm2ready|logo|pq|bootcount")
                 }
             }
         } catch (e: Throwable) {
@@ -111,6 +119,77 @@ object AtcHelper {
                 }
             println("error=${cause.javaClass.simpleName}: ${cause.message?.replace('\n', ' ')}")
         }
+    }
+
+    /** The MetaZone; a refusal of the driver throws, so that it is never taken for a value. */
+    private interface Metazone {
+        fun read(address: Int): Int
+
+        /** Writes and saves to the eMMC. */
+        fun write(
+            address: Int,
+            value: Int,
+        )
+    }
+
+    private class FrameworkMetazone : Metazone {
+        private val c = cls(METAZONE)
+        private val int = Int::class.javaPrimitiveType
+
+        override fun read(address: Int): Int {
+            val out = IntArray(4)
+            check("read", c.getMethod("readval", int, IntArray::class.java).invoke(null, address, out))
+            return out[0]
+        }
+
+        override fun write(
+            address: Int,
+            value: Int,
+        ) {
+            check("write", c.getMethod("writeval", int, int).invoke(null, address, value))
+            check("flush", c.getMethod("flush", Boolean::class.javaPrimitiveType).invoke(null, true))
+        }
+
+        /** AtcMetazone's methods return 0 when done. */
+        private fun check(
+            what: String,
+            status: Any?,
+        ) {
+            if (status != 0) throw IOException("$what: status $status")
+        }
+    }
+
+    private class DriverMetazone : Metazone {
+        override fun read(address: Int): Int {
+            val v = NativeHw.mtzRead(address)
+            if (v < 0) throw IOException("read: errno ${-v}")
+            return v.toInt()
+        }
+
+        override fun write(
+            address: Int,
+            value: Int,
+        ) {
+            val r = NativeHw.mtzWrite(address, value)
+            if (r < 0) throw IOException("write: errno ${-r}")
+        }
+    }
+
+    private fun bootCount(
+        access: String,
+        reset: Boolean,
+    ) {
+        val metazone =
+            when (access) {
+                BootCounter.JancarUnit.UJC201.access -> FrameworkMetazone()
+                BootCounter.JancarUnit.JCAC10003.access -> DriverMetazone()
+                else -> throw IllegalArgumentException("access $access")
+            }
+        val before = metazone.read(BootCounter.ADDRESS)
+        println("before=$before")
+        if (!reset || !BootCounter.needsReset(before)) return
+        metazone.write(BootCounter.ADDRESS, 0)
+        println("after=${metazone.read(BootCounter.ADDRESS)}")
     }
 
     /** Keys of the `pq` settings, in the order they are printed. */
