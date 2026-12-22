@@ -187,6 +187,22 @@ internal val CarTypography =
         labelLarge = style(22, 28, 500),
         labelMedium = style(20, 26, 500),
         labelSmall = style(20, 26, 500),
+        // M3E emphasized styles at the same car sizes (titles, key actions), weight one step up.
+        displayLargeEmphasized = style(72, 80, 500),
+        displayMediumEmphasized = style(60, 68, 500),
+        displaySmallEmphasized = style(52, 60, 500),
+        headlineLargeEmphasized = style(44, 52, 500),
+        headlineMediumEmphasized = style(36, 44, 500),
+        headlineSmallEmphasized = style(30, 38, 500),
+        titleLargeEmphasized = style(28, 36, 700),
+        titleMediumEmphasized = style(26, 32, 700),
+        titleSmallEmphasized = style(24, 30, 700),
+        bodyLargeEmphasized = style(24, 32, 500),
+        bodyMediumEmphasized = style(22, 30, 500),
+        bodySmallEmphasized = style(20, 28, 500),
+        labelLargeEmphasized = style(22, 28, 700),
+        labelMediumEmphasized = style(20, 26, 700),
+        labelSmallEmphasized = style(20, 26, 700),
     )
 
 /** Light / dark from [ThemeFollower] (headlights → night mode, or the launcher's theme). */
