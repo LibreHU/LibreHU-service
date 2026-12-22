@@ -426,6 +426,43 @@ class HeadUnitTest {
 
     /** KSW: version request, heartbeat every second, car frames copied to the CAN engine, date and time in one frame. */
     @Test
+    fun mcuClockTakenOnlyWhenItWasSet() {
+        val clocks = CopyOnWriteArrayList<LocalDateTime>()
+        val logs = CopyOnWriteArrayList<String>()
+        val u =
+            HeadUnit(
+                gpio,
+                chip,
+                store,
+                executor,
+                object : HeadUnit.Listener {
+                    override fun onMcuClock(time: LocalDateTime) {
+                        clocks += time
+                    }
+
+                    override fun onLog(message: String) {
+                        logs += message
+                    }
+                },
+            )
+        u.start { sent += it }
+        settle()
+        // After a power cut the MCU counts from 2000-01-01: Android's clock is kept.
+        u.onFrame(McuFrame.of(0x09, 0, 20, 0, 1, 1))
+        u.onFrame(McuFrame.of(0x09, 1, 0, 0, 49))
+        settle()
+        assertTrue(clocks.isEmpty())
+        assertTrue(logs.any { "MCU clock not set" in it })
+        // A real date is taken, here when it is asked again.
+        u.pullClockFromMcu()
+        settle()
+        u.onFrame(McuFrame.of(0x09, 0, 20, 26, 11, 21))
+        u.onFrame(McuFrame.of(0x09, 1, 20, 22, 17))
+        settle()
+        assertEquals(listOf(LocalDateTime.of(2026, 11, 21, 20, 22, 17)), clocks.toList())
+    }
+
+    @Test
     fun kswHeartbeatCanCopyAndClock() {
         val ksw = McuProfiles.protocolFor(McuProfiles.KSW_PX6)
         val can = CopyOnWriteArrayList<ByteArray>()
