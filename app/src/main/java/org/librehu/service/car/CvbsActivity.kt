@@ -33,7 +33,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
@@ -46,8 +45,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import kotlin.math.abs
 import kotlinx.coroutines.launch
 import org.librehu.service.MainActivity
 import org.librehu.service.R
@@ -55,7 +56,6 @@ import org.librehu.service.ServiceState
 import org.librehu.service.ui.CarColors
 import org.librehu.service.ui.CarTheme
 import org.librehu.service.ui.Pill
-import kotlin.math.abs
 
 /**
  * CVBS IN 1 / 2 full screen (video only: these RCAs have no sound), like Jancar's AV app: the video switch on the
@@ -296,7 +296,7 @@ class CvbsActivity : ComponentActivity() {
 
     @Composable
     private fun Screen() {
-        val settings by CvbsInput.get(this).collectAsState()
+        val settings by CvbsInput.get(this).collectAsStateWithLifecycle()
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             AndroidView(
                 factory = { c ->

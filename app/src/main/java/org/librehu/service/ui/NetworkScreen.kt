@@ -2,14 +2,13 @@ package org.librehu.service.ui
 
 import android.content.Intent
 import android.net.VpnService
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -81,7 +81,7 @@ fun NetworkScreen() {
         }
 
         // The phone's Internet over the cable while it runs wired Android Auto (adb, net/cable/CableInternet).
-        val cable by CableInternet.status.collectAsState()
+        val cable by CableInternet.status.collectAsStateWithLifecycle()
         Card(stringResource(R.string.cable_title)) {
             var on by remember { mutableStateOf(CableInternet.enabled(context)) }
             SwitchRow(stringResource(R.string.cable_switch), on, stringResource(R.string.cable_switch_hint)) {
