@@ -204,7 +204,23 @@ object RootShell {
         } catch (_: Exception) {
         }
         if (!isAvailable()) return false
-        return run("cat > '$path'", stdin = text.toByteArray()) != null
+        val bytes = text.toByteArray()
+        return run(writeCommand(path, bytes.size), stdin = bytes) != null
+    }
+
+    /**
+     * Command writing its input ([size] bytes) to [path]. A file of a partition is only replaced once the whole text is
+     * beside it (full disk, input cut short: the old one stays), then in place, so that it keeps its owner and SELinux
+     * label. Driver nodes (`/proc`, `/sys`, `/dev`) take the text directly.
+     */
+    internal fun writeCommand(
+        path: String,
+        size: Int,
+    ): String {
+        val f = quote(path)
+        if (listOf("/proc/", "/sys/", "/dev/").any { path.startsWith(it) }) return "cat > $f"
+        val n = quote("$path.librehu-new")
+        return "cat > $n && [ \"\$(wc -c < $n)\" -eq $size ] && cat $n > $f && [ \"\$(wc -c < $f)\" -eq $size ]; r=\$?; rm -f $n; exit \$r"
     }
 
     /**

@@ -9,8 +9,8 @@ import java.io.File
  * [AtcTools]): calls Autochips' framework (`/system/framework/autochips.jar`, on the boot class path) where the app's
  * SELinux domain cannot reach the metazone (`/dev/mtz`) nor the logo partition. One line per result on stdout.
  *
- * - `get <addr>…` → `<addr>=<value>` (`AtcMetazone.readval`)
- * - `set <addr>=<value>…` → writes them, then `AtcMetazone.flush(true)`
+ * - `get <addr>…` → `<addr>=<value>` (`AtcMetazone.readval`), `fail.<addr>=<status>` when the driver refuses
+ * - `set <addr>=<value>…` → writes them, then `AtcMetazone.flush(true)`: `<addr>=<status>` for each, 0 = written
  * - `arm2` → `new BackCar().updateArm2MdpSetting()`: the ARM2 fast reverse takes the metazone settings
  * - `arm2ready` → `before=<status>`, then when the ARM2 has not handed the display over (status 2):
  *   `ready=<BackCar.sendReadyToArm2()>` and `after=<status>` once it is 2 or after [ARM2_WAIT_MS] (what Jancar's
@@ -37,8 +37,9 @@ object AtcHelper {
                     val read = cls(METAZONE).getMethod("readval", Int::class.javaPrimitiveType, IntArray::class.java)
                     for (a in args.drop(1)) {
                         val out = IntArray(4)
-                        read.invoke(null, a.toInt(), out)
-                        println("$a=${out[0]}")
+                        // 0 = read; a refusal gives no line, never a 0 that would pass for the value.
+                        val status = read.invoke(null, a.toInt(), out)
+                        println(if (status == 0) "$a=${out[0]}" else "fail.$a=$status")
                     }
                 }
 

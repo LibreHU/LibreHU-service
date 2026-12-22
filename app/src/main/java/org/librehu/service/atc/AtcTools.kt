@@ -165,8 +165,28 @@ object AtcTools {
         addresses: List<Int>,
     ): Result {
         val r = helper(context, "get " + addresses.joinToString(" ")) ?: return Result.NoRoot
+        return parseRead(r, addresses)
+    }
+
+    /** An address the driver refused has no value: left out, never taken for a 0. All refused: an error. */
+    internal fun parseRead(
+        r: Map<String, String>,
+        addresses: List<Int>,
+    ): Result {
         r["error"]?.let { return Result.Error(it) }
-        return Result.Values(addresses.associateWith { r[it.toString()]?.toIntOrNull() ?: 0 })
+        val values = addresses.mapNotNull { a -> r[a.toString()]?.toIntOrNull()?.let { a to it } }.toMap()
+        if (values.isEmpty() && addresses.isNotEmpty()) return Result.Error("metazone: no answer")
+        return Result.Values(values)
+    }
+
+    /** Null when every address of [addresses] was written (status 0), else the first refusal. */
+    internal fun parseWrite(
+        r: Map<String, String>,
+        addresses: Collection<Int>,
+    ): String? {
+        r["error"]?.let { return it }
+        val refused = addresses.firstOrNull { r[it.toString()] != "0" } ?: return null
+        return "metazone $refused: ${r[refused.toString()] ?: "no answer"}"
     }
 
     /**
@@ -201,7 +221,7 @@ object AtcTools {
     ): String? {
         if (values.isEmpty()) return null
         val r = helper(context, "set " + values.entries.joinToString(" ") { "${it.key}=${it.value}" }) ?: return "root"
-        return r["error"]
+        return parseWrite(r, values.keys)
     }
 
     /** The 32-bit app_process loaded the ROM's libPQjni.so where the default one could not; null until known. */
