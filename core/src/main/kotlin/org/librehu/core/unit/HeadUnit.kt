@@ -508,6 +508,12 @@ class HeadUnit(
         val forced = forcePull
         forcePull = false
         if (!clockFromMcu() && !forced) return
+        if (d.year < MCU_CLOCK_MIN_YEAR) {
+            // Power cut: the MCU counts again from 2000-01-01. Android's clock (ROM build date, network, GPS) is never
+            // worse, and the GPS refuses its orbit data while the date is 2000. The MCU gets Android's clock next.
+            log("MCU clock not set ($d): Android's kept")
+            return
+        }
         try {
             listener.onMcuClock(LocalDateTime.of(d.year, d.month, d.day, t.hour, t.minute, t.second))
         } catch (e: java.time.DateTimeException) {
@@ -802,6 +808,9 @@ class HeadUnit(
         const val SOURCE_ANDROID = 0
         const val SOURCE_AUX = 1
         const val BACKLIGHT_DELAY_MS = 800L
+
+        /** An MCU date before this year is a clock that lost its power, not a date. */
+        const val MCU_CLOCK_MIN_YEAR = 2024
 
         /** Headlights off taken into account once they stayed off this long (on: at once). */
         const val HEADLIGHT_OFF_DELAY_MS = 3000L

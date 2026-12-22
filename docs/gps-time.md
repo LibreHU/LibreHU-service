@@ -12,7 +12,7 @@ premier fix. Demande `ACCESS_FINE_LOCATION` (bouton « Permissions »).
 
 | Réglage | Effet | Défaut |
 |---|---|---|
-| Heure Android depuis la MCU | au démarrage de la liaison, heure Android ← RTC de la MCU (`09 00` / `09 01`) | oui |
+| Heure Android depuis la MCU | au démarrage de la liaison, heure Android ← RTC de la MCU (`09 00` / `09 01`) ; une date d'avant 2024 est ignorée (après une coupure de courant, la MCU repart du 01/01/2000, et le GPS refuse alors ses données d'orbites) | oui |
 | Horloge MCU depuis Android | chaque minute, Android → MCU (affichage de veille) | oui |
 | Heure depuis le GPS | au démarrage puis toutes les 15 min / 1 h / 4 h / 12 h ; attend un fix 5 min max ; corrige l'âge du fix (`elapsedRealtimeNanos`) ; ne change l'heure que si l'écart dépasse 2 s, puis l'envoie à la MCU ; permission de localisation accordée par root si elle manque | **oui** (activé une fois sur les installations existantes) |
 
