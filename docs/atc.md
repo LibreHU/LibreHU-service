@@ -11,8 +11,8 @@ Les classes Autochips sont dans `/system/framework/autochips.jar` (dans le `BOOT
 
 | Commande | Appel |
 |---|---|
-| `get <adresse>…` | `AtcMetazone.readval(adresse, int[4])` |
-| `set <adresse>=<valeur>…` | `AtcMetazone.writeval`, puis `AtcMetazone.flush(true)` |
+| `get <adresse>…` | `AtcMetazone.readval(adresse, int[4])` ; lecture refusée : `fail.<adresse>=<code>`, jamais 0 |
+| `set <adresse>=<valeur>…` | `AtcMetazone.writeval`, puis `AtcMetazone.flush(true)` ; réponse `<adresse>=0` = écrit, sinon une erreur est affichée |
 | `arm2` | `new BackCar().updateArm2MdpSetting()` (« generate MDP ») |
 | `arm2ready` | `getArm2Status(int[])`, puis si ≠ 2 `sendReadyToArm2()` et attente du statut 2 : `before=`, `ready=`, `after=` |
 | `logo <fichier>` | `AtcLogo.writelogo(2, 0, taille, données)` |
