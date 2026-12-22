@@ -223,6 +223,11 @@ class LibreHuService : Service() {
             }
             unitSet = { v -> unit?.changeSettings { it.copy(volume = v, muted = false) } }
         }
+        // Composed once the start of the head unit is over: the first volume key then shows the panel at once.
+        Handler(Looper.getMainLooper()).postDelayed({
+            org.librehu.service.overlay.SoundOsd.get(this).let { if (it.settings.value.enabled) it.prepare() else LevelOverlay.volume(this).prepare() }
+            org.librehu.service.overlay.StatusOsd.get(this).prepare()
+        }, PANEL_PREPARE_MS)
         // Steering wheel keys of the CAN box (Hiworld 0x11) → the same actions as the touch keys.
         val wheelKeys = CanWheelKeys.get(this)
         // The box's messages: acknowledged and answered (car type) while the service holds the MCU, then the keys.
@@ -1376,6 +1381,9 @@ class LibreHuService : Service() {
         const val PREF_AK7604 = "ak7604_driver"
         const val PREF_INVERTED = "inverted_inputs"
         private const val REBOOT_DELAY_MS = 500L
+
+        /** After the start: the panels over the apps are composed once, hidden. */
+        private const val PANEL_PREPARE_MS = 20_000L
 
         /** Inputs reported the other way round (settings of the MCU tab). */
         fun invertedInputs(context: Context): Set<VehicleInput> =

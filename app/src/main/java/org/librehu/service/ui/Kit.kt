@@ -41,7 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /*
- * Building blocks of the Material 3 Expressive pages (vault mock-up, flavor aosp): settings grouped in rounded blocks
+ * Building blocks of the Material 3 Expressive pages: settings grouped in rounded blocks
  * (24 dp outer corners, 4 dp inside, 2 dp between rows) as the grouped lists of Android 16 Settings, rows of 88 dp,
  * a visible focus ring for the steering wheel and front keys (BtnRemap sends them as Android keys).
  */

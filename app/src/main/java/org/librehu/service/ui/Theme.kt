@@ -1,7 +1,6 @@
 package org.librehu.service.ui
 
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.lerp
+import android.content.Context
 import android.os.Build
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -31,7 +30,7 @@ import org.librehu.service.R
 
 /*
  * The service's look: a page of Android's own Settings in the Material 3 Expressive style, sized for a car (rows of
- * 88 dp, body text at 24 sp, nothing under 20 sp), from the vault's mock-up (prototypes/service-designs, flavor aosp).
+ * 88 dp, body text at 24 sp, nothing under 20 sp).
  * Wallpaper colours (Material You) on Android 12 and later, a blue seed scheme below (stock Android 9 and LineageOS
  * 16 / 17); dark with the headlights (night mode of Android, or LibreHU Launcher's theme). Google Sans Flex (SIL OFL
  * 1.1, third_party/GoogleSansFlex-OFL.txt).
@@ -199,49 +198,47 @@ object CarThemeState {
 }
 
 /**
- * [base] with its primary roles taken from the launcher's [accent], as every LibreHU app follows it: the accent on
- * a dark theme, a darker shade on a light one (readable text on it), containers mixed with the surface.
+ * Colours for [dark] and the launcher's [accent] (ARGB, 0 = none): the launcher's colour on every role
+ * ([accentScheme]), else the wallpaper's where the system has them (Android 12+: crDroid, LineageOS 19+), else the
+ * seed scheme (Android 9 to 11). The accent wins over the wallpaper: the user chose it for all LibreHU apps.
  */
-internal fun withAccent(
-    base: ColorScheme,
-    accent: Int,
+private fun carScheme(
+    context: Context,
     dark: Boolean,
+    accent: Int,
+    preview: Boolean,
 ): ColorScheme {
-    val a = Color(accent or 0xFF000000.toInt())
-    val primary = if (dark) a else lerp(a, Color.Black, 0.35f)
-    val onPrimary = if (primary.luminance() > 0.45f) Color.Black else Color.White
-    val container = lerp(a, base.surface, if (dark) 0.62f else 0.78f)
-    val onContainer = if (dark) lerp(a, Color.White, 0.75f) else lerp(a, Color.Black, 0.7f)
-    return base.copy(
-        primary = primary,
-        onPrimary = onPrimary,
-        primaryContainer = container,
-        onPrimaryContainer = onContainer,
-        inversePrimary = if (dark) lerp(a, Color.Black, 0.35f) else a,
-        surfaceTint = primary,
-    )
+    val seed = if (dark) SeedDark else SeedLight
+    return when {
+        accent != 0 -> accentScheme(seed, Color(accent), dark)
+        Build.VERSION.SDK_INT >= 31 && !preview -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        else -> seed
+    }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CarTheme(content: @Composable () -> Unit) {
+    val scheme = rememberCarScheme(CarThemeState.dark, CarThemeState.accent)
     val dark = CarThemeState.dark
-    val context = LocalContext.current
-    val preview = LocalInspectionMode.current
-    // Wallpaper colours where the system has them (crDroid / LineageOS 19+), the seed scheme on Android 9 to 11.
-    // The launcher's accent, when it gives one, wins over the wallpaper (the user chose it for all LibreHU apps).
-    val accent = CarThemeState.accent
-    val scheme: ColorScheme =
-        remember(dark, preview, accent) {
-            val base =
-                when {
-                    Build.VERSION.SDK_INT >= 31 && !preview -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-                    dark -> SeedDark
-                    else -> SeedLight
-                }
-            if (accent != 0) withAccent(base, accent, dark) else base
-        }
     val palette = remember(scheme, dark) { CarPalette.from(scheme, dark) }
     SideEffect { if (CarColors.palette != palette) CarColors.palette = palette }
-    MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(), typography = CarTypography, content = content)
+    CarMaterial(scheme, content)
 }
+
+@Composable
+internal fun rememberCarScheme(
+    dark: Boolean,
+    accent: Int,
+): ColorScheme {
+    val context = LocalContext.current
+    val preview = LocalInspectionMode.current
+    return remember(dark, preview, accent) { carScheme(context, dark, accent, preview) }
+}
+
+/** The Material 3 Expressive theme of the app and of its panels over the other apps. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun CarMaterial(
+    scheme: ColorScheme,
+    content: @Composable () -> Unit,
+) = MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(), typography = CarTypography, content = content)

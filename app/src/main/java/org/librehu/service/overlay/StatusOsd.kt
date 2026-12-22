@@ -1,20 +1,13 @@
 package org.librehu.service.overlay
 
-import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.PixelFormat
-import android.graphics.RectF
-import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
-import android.view.View
-import android.view.WindowManager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,22 +33,26 @@ data class StatusOsdSettings(
 
 /**
  * Small indicator over every app when a vehicle input changes: headlights on / off, reverse gear, parking brake, and
- * the turn signals (shown as long as they blink). Display over other apps; nothing is touchable.
+ * the turn signals (shown as long as they blink). Display over other apps, in Material 3 Expressive ([StatusPills]).
+ * Nothing in it is touchable: a touch anywhere closes it, and still reaches the app below.
  */
 class StatusOsd private constructor(
     context: Context,
 ) {
     private val app = context.applicationContext
     private val prefs = LibreHuService.prefs(app)
-    private val wm = app.getSystemService(WindowManager::class.java)
     private val main = Handler(Looper.getMainLooper())
     private val _settings = MutableStateFlow(load())
     val settings: StateFlow<StatusOsdSettings> = _settings.asStateFlow()
 
     private var last: VehicleState? = null
-    private var view: OsdView? = null
     private var message: Item? = null
     private var turn: Item? = null
+
+    /** The turn signal shown was closed by a touch: back with the next one. */
+    private var turnClosed = false
+    private var shown by mutableStateOf<List<Item>>(emptyList())
+    private val window = OverlayWindow(app, "status panel", onOutside = ::close, onHeld = {}) { StatusPills(shown) }
     private val hideMessage =
         Runnable {
             message = null
@@ -134,6 +131,7 @@ class StatusOsd private constructor(
                     }
                 if (t?.icon != turn?.icon) {
                     turn = t
+                    turnClosed = false
                     refresh()
                 }
             }
@@ -153,7 +151,7 @@ class StatusOsd private constructor(
                     e.opened.size == 1 -> app.getString(doorName(e.opened.first()))
                     else -> app.getString(R.string.osd_doors_open, e.open.size)
                 }
-            show(Item(Icon.DOOR, text, e.movingWarning))
+            show(Item(Icon.DOOR, text, e.movingWarning, urgent = e.movingWarning))
         }
 
     private fun doorName(role: String): Int =
@@ -180,50 +178,35 @@ class StatusOsd private constructor(
     }
 
     private fun refresh() {
-        val items = listOfNotNull(turn, message)
+        val items = listOfNotNull(turn.takeIf { !turnClosed }, message)
         if (items.isEmpty()) {
             remove()
             return
         }
-        val v = view ?: attach() ?: return
-        v.items = items
-        v.requestLayout()
-        v.invalidate()
-    }
-
-    private fun attach(): OsdView? {
-        if (!Settings.canDrawOverlays(app)) return null
+        shown = items
         val s = _settings.value
-        val v = OsdView(app)
-        val lp =
-            WindowManager
-                .LayoutParams(
-                    WindowManager.LayoutParams.WRAP_CONTENT,
-                    WindowManager.LayoutParams.WRAP_CONTENT,
-                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                    PixelFormat.TRANSLUCENT,
-                ).apply {
-                    gravity = (if (s.top) Gravity.TOP else Gravity.BOTTOM) or Gravity.CENTER_HORIZONTAL
-                    y = (24 * app.resources.displayMetrics.density).roundToInt()
-                    windowAnimations = android.R.style.Animation_Toast
-                }
-        return try {
-            wm.addView(v, lp)
-            view = v
-            v
-        } catch (e: Exception) {
-            android.util.Log.w("LibreHU", "status OSD: ${e.message}")
-            null
+        window.show(touchable = false) {
+            gravity = (if (s.top) Gravity.TOP else Gravity.BOTTOM) or Gravity.CENTER_HORIZONTAL
+            y = (24 * app.resources.displayMetrics.density).roundToInt()
         }
     }
 
-    private fun remove() {
-        view?.let { runCatching { wm.removeView(it) } }
-        view = null
+    /** A touch on the screen. The car moving with a door open keeps its time on screen: it is a safety warning. */
+    private fun close() {
+        if (message?.urgent != true) {
+            main.removeCallbacks(hideMessage)
+            message = null
+        }
+        turnClosed = true
+        refresh()
     }
+
+    /** Composes the panel ahead of its first use (the slow part on the head unit), when it is on. */
+    fun prepare() {
+        main.post { if (_settings.value.enabled) window.prepare() }
+    }
+
+    private fun remove() = window.hide()
 
     private fun load(): StatusOsdSettings {
         val d = StatusOsdSettings()
@@ -246,6 +229,8 @@ class StatusOsd private constructor(
         val icon: Icon,
         val text: String,
         val on: Boolean,
+        /** Stays when the screen is touched. */
+        val urgent: Boolean = false,
     )
 
     companion object {
@@ -258,147 +243,5 @@ class StatusOsd private constructor(
             instance ?: synchronized(this) {
                 instance ?: StatusOsd(context.applicationContext).also { instance = it }
             }
-    }
-}
-
-/** Rounded pills side by side: a coloured badge with the symbol, then the text. */
-@SuppressLint("ViewConstructor")
-private class OsdView(
-    context: Context,
-) : View(context) {
-    var items: List<StatusOsd.Item> = emptyList()
-    private val d = resources.displayMetrics.density
-    private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(225, 32, 33, 36) }
-    private val badge = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val glyph =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            strokeWidth = 3 * d
-            strokeCap = Paint.Cap.ROUND
-            strokeJoin = Paint.Join.ROUND
-        }
-    private val text =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            textSize = 20 * d
-            typeface = Typeface.DEFAULT_BOLD
-        }
-    private val rect = RectF()
-    private val path = Path()
-    private val pillH = 52 * d
-    private val gap = 12 * d
-
-    private fun pillWidth(i: StatusOsd.Item) = pillH + text.measureText(i.text) + 22 * d
-
-    override fun onMeasure(
-        widthMeasureSpec: Int,
-        heightMeasureSpec: Int,
-    ) {
-        val w = items.sumOf { pillWidth(it).toDouble() } + gap * (items.size - 1).coerceAtLeast(0)
-        setMeasuredDimension(w.roundToInt().coerceAtLeast(1), pillH.roundToInt())
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        var x = 0f
-        for (i in items) {
-            val w = pillWidth(i)
-            rect.set(x, 0f, x + w, pillH)
-            canvas.drawRoundRect(rect, pillH / 2, pillH / 2, bg)
-            val cx = x + pillH / 2
-            val cy = pillH / 2
-            val r = pillH / 2 - 6 * d
-            badge.color =
-                when (i.icon) {
-                    StatusOsd.Icon.HEADLIGHT -> if (i.on) Color.rgb(52, 199, 89) else Color.rgb(110, 110, 115)
-                    StatusOsd.Icon.REVERSE -> if (i.on) Color.rgb(255, 255, 255) else Color.rgb(110, 110, 115)
-                    StatusOsd.Icon.HANDBRAKE -> if (i.on) Color.rgb(255, 59, 48) else Color.rgb(110, 110, 115)
-                    StatusOsd.Icon.LEFT, StatusOsd.Icon.RIGHT -> Color.rgb(52, 199, 89)
-                    StatusOsd.Icon.HAZARD -> Color.rgb(255, 59, 48)
-                    // Orange for an opening, red when the car moves with a door open.
-                    StatusOsd.Icon.DOOR -> if (i.on) Color.rgb(255, 59, 48) else Color.rgb(255, 159, 10)
-                }
-            canvas.drawCircle(cx, cy, r, badge)
-            drawGlyph(canvas, i, cx, cy, r * 0.55f)
-            canvas.drawText(i.text, x + pillH + 4 * d, cy - (text.ascent() + text.descent()) / 2, text)
-            x += w + gap
-        }
-    }
-
-    private fun drawGlyph(
-        canvas: Canvas,
-        i: StatusOsd.Item,
-        cx: Float,
-        cy: Float,
-        s: Float,
-    ) {
-        glyph.color = if (i.icon == StatusOsd.Icon.REVERSE && i.on) Color.BLACK else Color.WHITE
-        when (i.icon) {
-            StatusOsd.Icon.HEADLIGHT -> {
-                // Lamp (half disc) with its beams.
-                glyph.style = Paint.Style.FILL
-                rect.set(cx - s * 0.2f, cy - s * 0.7f, cx + s * 1.0f, cy + s * 0.7f)
-                canvas.drawArc(rect, 90f, 180f, true, glyph)
-                glyph.style = Paint.Style.STROKE
-                for (k in -1..1) canvas.drawLine(cx - s * 0.4f, cy + k * s * 0.5f, cx - s * 1.1f, cy + k * s * 0.5f, glyph)
-            }
-
-            StatusOsd.Icon.REVERSE, StatusOsd.Icon.HANDBRAKE -> {
-                glyph.style = Paint.Style.FILL
-                val t =
-                    Paint(text).apply {
-                        color = glyph.color
-                        textSize = s * 2f
-                        textAlign = Paint.Align.CENTER
-                    }
-                canvas.drawText(if (i.icon == StatusOsd.Icon.REVERSE) "R" else "P", cx, cy - (t.ascent() + t.descent()) / 2, t)
-            }
-
-            StatusOsd.Icon.LEFT, StatusOsd.Icon.RIGHT -> arrow(canvas, cx, cy, s, i.icon == StatusOsd.Icon.LEFT)
-
-            StatusOsd.Icon.DOOR -> {
-                // Side view of a car door: slanted window line, then the panel.
-                glyph.style = Paint.Style.STROKE
-                path.reset()
-                path.moveTo(cx - s * 0.8f, cy + s * 0.9f)
-                path.lineTo(cx - s * 0.8f, cy - s * 0.1f)
-                path.lineTo(cx - s * 0.1f, cy - s * 0.9f)
-                path.lineTo(cx + s * 0.8f, cy - s * 0.9f)
-                path.lineTo(cx + s * 0.8f, cy + s * 0.9f)
-                path.close()
-                canvas.drawPath(path, glyph)
-                canvas.drawLine(cx - s * 0.8f, cy - s * 0.1f, cx + s * 0.8f, cy - s * 0.1f, glyph)
-            }
-
-            StatusOsd.Icon.HAZARD -> {
-                glyph.style = Paint.Style.STROKE
-                path.reset()
-                path.moveTo(cx, cy - s)
-                path.lineTo(cx + s * 0.95f, cy + s * 0.7f)
-                path.lineTo(cx - s * 0.95f, cy + s * 0.7f)
-                path.close()
-                canvas.drawPath(path, glyph)
-            }
-        }
-    }
-
-    private fun arrow(
-        canvas: Canvas,
-        cx: Float,
-        cy: Float,
-        s: Float,
-        left: Boolean,
-    ) {
-        val k = if (left) -1 else 1
-        glyph.style = Paint.Style.FILL
-        path.reset()
-        path.moveTo(cx + k * s, cy)
-        path.lineTo(cx, cy - s * 0.8f)
-        path.lineTo(cx, cy - s * 0.3f)
-        path.lineTo(cx - k * s * 0.9f, cy - s * 0.3f)
-        path.lineTo(cx - k * s * 0.9f, cy + s * 0.3f)
-        path.lineTo(cx, cy + s * 0.3f)
-        path.lineTo(cx, cy + s * 0.8f)
-        path.close()
-        canvas.drawPath(path, glyph)
     }
 }

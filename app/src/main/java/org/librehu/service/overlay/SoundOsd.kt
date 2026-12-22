@@ -1,26 +1,18 @@
 package org.librehu.service.overlay
 
-import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.PixelFormat
-import android.graphics.RectF
-import android.graphics.Typeface
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
-import android.view.MotionEvent
-import android.view.View
-import android.view.WindowManager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.librehu.service.R
-import org.librehu.service.ui.ThemeFollower
 import kotlin.math.roundToInt
 
 /** A volume the sound menu can change: the audio chip's (all the sound of the head unit) or one of Android's streams. */
@@ -54,8 +46,9 @@ data class SoundOsdSettings(
 /**
  * Advanced sound menu (option of LibreHU-service, off by default): the volume keys open a panel listing the volumes
  * (head unit, Android media, calls, ring, notifications, alarm, system); while it shows, ▶▶ / ◀◀ (the wheel, the knob)
- * choose the volume and the volume keys change it; ▶‖ or a few seconds without a key close it. Touch: a row chooses,
- * a drag on its bar sets the level. Over every app (TYPE_APPLICATION_OVERLAY), colours of LibreHU Launcher.
+ * choose the volume and the volume keys change it; ▶‖, a touch elsewhere on the screen or a few seconds without a key
+ * close it. Touch: a row chooses, a drag on its bar sets the level. Over every app (TYPE_APPLICATION_OVERLAY), in
+ * Material 3 Expressive ([SoundMenu]) with the colours of LibreHU Launcher.
  */
 class SoundOsd private constructor(
     context: Context,
@@ -63,7 +56,6 @@ class SoundOsd private constructor(
     private val app = context.applicationContext
     private val prefs = app.createDeviceProtectedStorageContext().getSharedPreferences("sound_osd", Context.MODE_PRIVATE)
     private val audio = app.getSystemService(AudioManager::class.java)
-    private val wm = app.getSystemService(WindowManager::class.java)
     private val main = Handler(Looper.getMainLooper())
     private val _settings = MutableStateFlow(load())
     val settings: StateFlow<SoundOsdSettings> = _settings.asStateFlow()
@@ -79,22 +71,32 @@ class SoundOsd private constructor(
     @Volatile
     var unitSet: ((Int) -> Unit)? = null
 
-    private var selected = SoundChannel.UNIT
-    private var view: OsdView? = null
-    private var dark = true
-    private var accent = 0
-    private var themeStarted = false
-    private val theme =
-        ThemeFollower(app) { d, a ->
-            main.post {
-                dark = d
-                accent = a
-                view?.setColors(d, a)
-            }
-        }
+    private var selected by mutableStateOf(SoundChannel.UNIT)
+    private var rows by mutableStateOf<List<SoundRow>>(emptyList())
     private val hide = Runnable { remove() }
+    private val window =
+        OverlayWindow(app, "sound menu", onOutside = { hideIn(OverlayWindow.OUTSIDE_DELAY_MS) }, onHeld = ::held) {
+            SoundMenu(
+                rows,
+                selected,
+                onChoose = {
+                    selected = it
+                    refresh()
+                },
+                onLevel = { c, v ->
+                    selected = c
+                    set(c, v)
+                    // At once under the finger: the audio chip answers a little later.
+                    rows = rows.map { if (it.channel == c) it.copy(level = it.level.copy(value = v, muted = false)) else it }
+                    LevelOverlay.volume(app).quiet(settings.value.timeoutMs)
+                },
+            )
+        }
 
-    val visible: Boolean get() = view != null
+    /** Asked by the key threads too. */
+    @Volatile
+    var visible = false
+        private set
 
     fun update(transform: (SoundOsdSettings) -> SoundOsdSettings) {
         val s = transform(_settings.value)
@@ -119,7 +121,7 @@ class SoundOsd private constructor(
         val s = _settings.value
         if (!s.enabled || !Settings.canDrawOverlays(app)) return false
         main.post {
-            if (view == null && s.backToUnit) selected = SoundChannel.UNIT
+            if (!visible && s.backToUnit) selected = SoundChannel.UNIT
             if (selected !in channels()) selected = SoundChannel.UNIT
             change(selected, step)
             show()
@@ -131,14 +133,14 @@ class SoundOsd private constructor(
     fun open() {
         if (!Settings.canDrawOverlays(app)) return
         main.post {
-            if (view == null && _settings.value.backToUnit) selected = SoundChannel.UNIT
+            if (!visible && _settings.value.backToUnit) selected = SoundChannel.UNIT
             show()
         }
     }
 
     /** ▶▶ / ◀◀ while the menu shows: the next / previous volume. False when it does not show. */
     fun navKey(delta: Int): Boolean {
-        if (view == null) return false
+        if (!visible) return false
         main.post {
             val list = channels()
             val i = list.indexOf(selected).coerceAtLeast(0)
@@ -150,7 +152,7 @@ class SoundOsd private constructor(
 
     /** ▶‖ while the menu shows: closes it. False when it does not show. */
     fun closeKey(): Boolean {
-        if (view == null) return false
+        if (!visible) return false
         main.post { remove() }
         return true
     }
@@ -172,11 +174,11 @@ class SoundOsd private constructor(
         runCatching { audio.adjustStreamVolume(c.stream, dir, 0) }
     }
 
-    private fun level(c: SoundChannel): Triple<Int, Int, Boolean> =
+    private fun level(c: SoundChannel): Level =
         if (c == SoundChannel.UNIT) {
-            unitLevel?.invoke() ?: Triple(0, 1, false)
+            unitLevel?.invoke()?.let { (v, max, muted) -> Level(v, max, muted) } ?: Level()
         } else {
-            Triple(audio.getStreamVolume(c.stream), audio.getStreamMaxVolume(c.stream).coerceAtLeast(1), audio.isStreamMute(c.stream))
+            Level(audio.getStreamVolume(c.stream), audio.getStreamMaxVolume(c.stream).coerceAtLeast(1), audio.isStreamMute(c.stream))
         }
 
     private fun set(
@@ -186,64 +188,49 @@ class SoundOsd private constructor(
         if (c == SoundChannel.UNIT) unitSet?.invoke(value) else runCatching { audio.setStreamVolume(c.stream, value, 0) }
     }
 
-    private fun show() {
-        if (!themeStarted) {
-            themeStarted = true
-            theme.start()
-        }
-        val list = channels()
-        val v = view ?: attach(list.size) ?: return
-        v.rows = list.map { c -> Row(app.getString(c.label), level(c), c == selected) }
-        v.invalidate()
-        main.removeCallbacks(hide)
-        main.postDelayed(hide, _settings.value.timeoutMs)
-        // The plain volume panel would show over it
-        LevelOverlay.volume(app).quiet(_settings.value.timeoutMs)
+    private fun refresh() {
+        rows = channels().map { c -> SoundRow(c, level(c)) }
     }
 
-    private fun attach(rows: Int): OsdView? {
-        val dm = app.resources.displayMetrics
-        val d = dm.density
-        val v = OsdView(app, d)
-        v.setColors(dark, accent)
-        v.onRow = { i ->
-            channels().getOrNull(i)?.let { selected = it }
-            show()
-        }
-        v.onLevel = { i, f ->
-            channels().getOrNull(i)?.let { c ->
-                selected = c
-                set(c, (f * level(c).second).roundToInt())
+    private fun show() {
+        refresh()
+        val timeout = _settings.value.timeoutMs
+        val shown =
+            window.show {
+                gravity = Gravity.END or Gravity.CENTER_VERTICAL
+                x = (24 * app.resources.displayMetrics.density).roundToInt()
             }
-            show()
+        if (!shown) return
+        visible = true
+        hideIn(timeout)
+        // The plain volume panel would show over it
+        LevelOverlay.volume(app).quiet(timeout)
+    }
+
+    /** Composes the menu ahead of its first use (the slow part on the head unit), when it is on. */
+    fun prepare() {
+        main.post {
+            if (!_settings.value.enabled) return@post
+            refresh()
+            window.prepare()
         }
-        val lp =
-            WindowManager
-                .LayoutParams(
-                    (380 * d).roundToInt(),
-                    ((24 + rows * 52) * d).roundToInt(),
-                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                    PixelFormat.TRANSLUCENT,
-                ).apply {
-                    gravity = Gravity.END or Gravity.CENTER_VERTICAL
-                    x = (24 * d).roundToInt()
-                    windowAnimations = android.R.style.Animation_Toast
-                }
-        return try {
-            wm.addView(v, lp)
-            view = v
-            v
-        } catch (e: Exception) {
-            android.util.Log.w("LibreHU", "sound menu: ${e.message}")
-            null
-        }
+    }
+
+    private fun hideIn(ms: Long) {
+        main.removeCallbacks(hide)
+        main.postDelayed(hide, ms)
+    }
+
+    /** A finger on the menu keeps it open, whatever the time it takes. */
+    private fun held(down: Boolean) {
+        if (down) main.removeCallbacks(hide) else hideIn(_settings.value.timeoutMs)
+        LevelOverlay.volume(app).quiet(_settings.value.timeoutMs)
     }
 
     private fun remove() {
         main.removeCallbacks(hide)
-        view?.let { runCatching { wm.removeView(it) } }
-        view = null
+        window.hide()
+        visible = false
     }
 
     private fun load(): SoundOsdSettings {
@@ -258,91 +245,6 @@ class SoundOsd private constructor(
             backToUnit = prefs.getBoolean("back_to_unit", d.backToUnit),
             timeoutMs = prefs.getLong("timeout", d.timeoutMs),
         )
-    }
-
-    private class Row(
-        val label: String,
-        val level: Triple<Int, Int, Boolean>,
-        val selected: Boolean,
-    )
-
-    /** Rows of the menu: name, bar and value, the chosen one in the accent colour. */
-    @SuppressLint("ViewConstructor")
-    private class OsdView(
-        context: Context,
-        private val d: Float,
-    ) : View(context) {
-        var rows: List<Row> = emptyList()
-        var onRow: ((Int) -> Unit)? = null
-        var onLevel: ((Int, Float) -> Unit)? = null
-        private val bg = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val sel = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val track = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 17 * d }
-        private val value =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                textSize = 15 * d
-                textAlign = Paint.Align.RIGHT
-                typeface = Typeface.DEFAULT_BOLD
-            }
-        private var accentColor = 0
-
-        fun setColors(
-            dark: Boolean,
-            accentArgb: Int,
-        ) {
-            accentColor = if (accentArgb != 0) accentArgb else if (dark) 0xFF8AB4F8.toInt() else 0xFF1A73E8.toInt()
-            bg.color = if (dark) 0xF2202124.toInt() else 0xF2FFFFFF.toInt()
-            sel.color = (accentColor and 0x00FFFFFF) or 0x33000000
-            track.color = if (dark) 0xFF3C4043.toInt() else 0xFFDADCE0.toInt()
-            fill.color = accentColor
-            text.color = if (dark) 0xFFE8EAED.toInt() else 0xFF202124.toInt()
-            value.color = text.color
-            bg.setShadowLayer(8 * d, 0f, 2 * d, Color.argb(90, 0, 0, 0))
-            setLayerType(LAYER_TYPE_SOFTWARE, bg)
-            invalidate()
-        }
-
-        private fun rowTop(i: Int) = 12 * d + i * 52 * d
-
-        private fun barLeft() = width * 0.42f
-
-        private fun barRight() = width - 64 * d
-
-        override fun onDraw(canvas: Canvas) {
-            val r = 20 * d
-            canvas.drawRoundRect(RectF(4 * d, 4 * d, width - 4 * d, height - 4 * d), r, r, bg)
-            for ((i, row) in rows.withIndex()) {
-                val top = rowTop(i)
-                val mid = top + 26 * d
-                if (row.selected) canvas.drawRoundRect(RectF(10 * d, top + 2 * d, width - 10 * d, top + 50 * d), 14 * d, 14 * d, sel)
-                text.color = if (row.selected) accentColor else value.color
-                text.typeface = if (row.selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                canvas.drawText(row.label, 22 * d, mid + 6 * d, text)
-                val (lv, max, muted) = row.level
-                val l = barLeft()
-                val rr = barRight()
-                val h = 6 * d
-                canvas.drawRoundRect(RectF(l, mid - h / 2, rr, mid + h / 2), h, h, track)
-                val f = if (muted) 0f else (lv.toFloat() / max).coerceIn(0f, 1f)
-                if (f > 0f) canvas.drawRoundRect(RectF(l, mid - h / 2, l + (rr - l) * f, mid + h / 2), h, h, fill)
-                canvas.drawText(if (muted) "—" else lv.toString(), width - 22 * d, mid + 5 * d, value)
-            }
-        }
-
-        @SuppressLint("ClickableViewAccessibility")
-        override fun onTouchEvent(e: MotionEvent): Boolean {
-            val i = ((e.y - 12 * d) / (52 * d)).toInt()
-            if (i !in rows.indices) return true
-            val onBar = e.x >= barLeft() - 12 * d
-            when (e.action) {
-                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE ->
-                    if (onBar) onLevel?.invoke(i, ((e.x - barLeft()) / (barRight() - barLeft())).coerceIn(0f, 1f))
-                MotionEvent.ACTION_UP -> if (!onBar) onRow?.invoke(i)
-            }
-            return true
-        }
     }
 
     companion object {

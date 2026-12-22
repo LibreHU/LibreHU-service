@@ -336,7 +336,7 @@ fun PageTitle(text: String) {
 @Composable
 fun Gap() = Spacer(Modifier.height(8.dp))
 
-/** Warning colour readable in both themes (headunit-car-ux: #FFB74D on dark, #B45309 on light). */
+/** Warning colour readable in both themes (#FFB74D on dark, #B45309 on light). */
 val warnColor: Color
     @Composable get() = if (CarThemeState.dark) Color(0xFFFFB74D) else Color(0xFFB45309)
 

@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.dp
 import org.librehu.service.R
 
 /*
- * Helpers from the UX audit of 20/12/2026 (vault: audits/ux-betas-20261220, skill librehu-ui-checklist): the same
+ * Helpers from the UX audit of 20/12/2026: the same
  * ones are meant for every LibreHU app.
  */
 
