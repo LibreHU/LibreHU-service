@@ -10,15 +10,12 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -28,6 +25,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import org.librehu.service.ui.CarMaterial
+import org.librehu.service.ui.CarTouchTargets
 import org.librehu.service.ui.ThemeFollower
 import org.librehu.service.ui.rememberCarScheme
 
@@ -52,7 +50,7 @@ internal object OverlayColors {
 @Composable
 internal fun OverlayTheme(content: @Composable () -> Unit) =
     CarMaterial(rememberCarScheme(OverlayColors.dark, OverlayColors.accent)) {
-        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 76.dp, content = content)
+        CarTouchTargets(content)
     }
 
 /**

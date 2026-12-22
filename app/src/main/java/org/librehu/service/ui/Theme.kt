@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
@@ -12,6 +13,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,11 +22,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.librehu.service.R
 
@@ -258,3 +264,26 @@ internal fun CarMaterial(
     scheme: ColorScheme,
     content: @Composable () -> Unit,
 ) = MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(), typography = CarTypography, content = content)
+
+/**
+ * Touch areas of 76 dp (car) around components that keep their Material size. Two settings are needed: material3
+ * only keeps the place free around a smaller component, Compose itself decides how far a touch still reaches it (48 dp
+ * by default: a touch in the rest of that place was lost).
+ */
+@Composable
+internal fun CarTouchTargets(content: @Composable () -> Unit) {
+    val base = LocalViewConfiguration.current
+    val car =
+        remember(base) {
+            object : ViewConfiguration by base {
+                override val minimumTouchTargetSize = DpSize(CAR_TOUCH, CAR_TOUCH)
+            }
+        }
+    CompositionLocalProvider(
+        LocalMinimumInteractiveComponentSize provides CAR_TOUCH,
+        LocalViewConfiguration provides car,
+        content = content,
+    )
+}
+
+private val CAR_TOUCH = 76.dp
