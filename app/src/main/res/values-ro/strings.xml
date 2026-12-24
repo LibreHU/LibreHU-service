@@ -1708,4 +1708,5 @@
     <string name="mcu_port_refused">Acest ROM păstrează %1$s pentru el: LibreHU are nevoie de root sau de un ROM care îi deschide portul.</string>
     <string name="mcu_port_dead">%1$s nu se deschide pe această unitate. Alege alt port sau Automat.</string>
     <string name="mcu_port_later">Folosit la următoarea pornire a legăturii cu MCU.</string>
+    <string name="no_sound_chip">Această unitate nu are procesor de sunet: Android reglează volumul, iar ViPER4Android tonul.</string>
 </resources>

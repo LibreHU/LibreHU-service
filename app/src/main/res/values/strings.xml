@@ -1731,4 +1731,5 @@ Calls %3$s · Music %4$s · Phone book %5$s</string>
     <string name="mcu_port_refused">This ROM keeps %1$s for itself: LibreHU needs root, or a ROM that opens the port to it.</string>
     <string name="mcu_port_dead">%1$s does not open on this head unit. Choose another port, or Automatic.</string>
     <string name="mcu_port_later">Used at the next start of the MCU link.</string>
+    <string name="no_sound_chip">This head unit has no sound processor: Android sets the volume, ViPER4Android the tone.</string>
 </resources>

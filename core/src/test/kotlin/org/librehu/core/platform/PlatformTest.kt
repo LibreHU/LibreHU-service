@@ -131,7 +131,8 @@ class PlatformProfileTest {
         val mcu = McuProfiles.BUILT_IN.first { it.id == "jancar-jc-8227l" }
         assertEquals("/dev/ttyMT1", mcu.serial.port)
         assertEquals(listOf("com.jancar.services"), mcu.vendorPackages)
-        assertNull(mcu.board.audioChip)
+        // Sound processor found by the service at each start: several boards share this head unit's name.
+        assertEquals("ac8227l", mcu.board.audioChip)
     }
 
     @Test

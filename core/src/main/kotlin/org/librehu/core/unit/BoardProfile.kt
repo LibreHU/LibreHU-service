@@ -2,13 +2,16 @@ package org.librehu.core.unit
 
 import java.io.File
 
-/** Sound processor of a UJC201 (AC8257) board. */
+/** Sound processor of a Jancar board (UJC201 / AC8257, JCAC10003 / AC8227L). */
 enum class AudioChip(
     val label: String,
 ) {
     BD37534("ROHM BD37534"),
     BU32107("ROHM BU32107"),
     AK7604("AKM AK7604"),
+
+    /** AC8227L boards only (961 range « ASP » option), see [BoardProfiles.forAc8227l]. */
+    TM2313("Titan Micro TM2313"),
 }
 
 /**
@@ -41,6 +44,8 @@ data class BoardProfile(
     val iviConfigSection: String?,
     /** Tuner from the 5th character: "T", "W" or null (no tuner chip, MediaTek FM). */
     val tuner: String?,
+    /** False when the service knows the chip but does not drive it on this board (AC8227L BU32107 and AK7604). */
+    val driven: Boolean = chip != null,
 ) {
     /** The board id was read and is in the kernel's table (else defaults of the most common board). */
     val known: Boolean get() = boardId != null
@@ -124,6 +129,99 @@ object BoardProfiles {
             tuner = tuner(id),
         )
 
+    /** Sound processor bus of the AC8227L boards: `/dev/i2c-3` (the AK7604 alone sits on bus 1). */
+    const val AC8227L_BUS = 3
+
+    /**
+     * AC8227L board with a TM2313. Inputs default to those of Jancar's `Platform_AutoChips_8227l_8229B`: Android 0,
+     * AUX and AV 2. Jancar's `[Audio_D1_2313]` pre-volumes are not used.
+     */
+    fun tm2313(
+        bus: Int = AC8227L_BUS,
+        androidInput: Int? = null,
+        auxInput: Int? = null,
+        radioInput: Int? = null,
+        id: String? = null,
+        platform: String = "AC8227L TM2313 (MCU profile)",
+    ) = BoardProfile(
+        boardId = id,
+        platform = platform,
+        chip = AudioChip.TM2313,
+        i2cBus = bus,
+        resetGpio = -1,
+        androidInput = androidInput ?: 0,
+        radioInput = radioInput ?: androidInput ?: 0,
+        auxInput = auxInput ?: 2,
+        avInput = auxInput ?: 2,
+        androidGainDb = 0,
+        radioGainDb = 0,
+        auxGainDb = 0,
+        avGainDb = 0,
+        subBaseDb = null,
+        iviConfigSection = "Audio_D1_2313",
+        tuner = tuner(id),
+    )
+
+    private fun ac8227lBd37534(
+        id: String,
+        platform: String,
+        auxInput: Int,
+        avInput: Int,
+        gains: IntArray,
+        subBase: Int?,
+        section: String?,
+    ) = bd37534(id, platform, gains[0], gains[1], 0, "").copy(
+        i2cBus = AC8227L_BUS,
+        resetGpio = -1,
+        auxInput = auxInput,
+        avInput = avInput,
+        auxGainDb = gains[2],
+        avGainDb = gains[3],
+        subBaseDb = subBase,
+        iviConfigSection = section,
+    )
+
+    /**
+     * Profile of a JCAC10003 (AC8227L) board, with the rule of the stock ivi-services (`Platform.identifyBoardType` and
+     * the `Platform_AutoChips_8227l_*` classes, ivi-services 3.0.0 of firmware JCAC10003 V1.1.21R7, disassembled
+     * 24/12/2026). These boards exist with four sound processors or none, and share the MCU port (`/dev/ttyMT1`) and
+     * the amplifier mute pin (GPIO 26). By the first two characters of the board id:
+     * - E0 (4th character E: BU32107, F: AK7604), E1, D1, AA: BD37534;
+     * - D0, 30, M1 to M4: TM2313;
+     * - anything else, an unreadable id included: the TM2313 when it answers on the bus ([tm2313Answers], asked only
+     *   then), else no sound processor (the SoC's own output).
+     *
+     * The BU32107 and the AK7604 are recognised but not driven here: their power and reset pins on these boards are
+     * not sure. D1 gains are those of the boards with an NXP tuner, the lower ones.
+     */
+    fun forAc8227l(
+        raw: String?,
+        tm2313Answers: () -> Boolean,
+    ): BoardProfile {
+        val id = raw?.trim()?.takeIf { it.length >= 4 && it != "NULL" && it != "00_NULL" }
+        val cls = "Platform_AutoChips_8227l_"
+        return when (id?.substring(0, 2)) {
+            "E0" ->
+                when (id[3]) {
+                    'E' -> bu32107(id, cls + "8229E0_BU32107").copy(i2cBus = AC8227L_BUS, resetGpio = -1, iviConfigSection = "Audio_E0", driven = false)
+                    'F' -> ak7604(id).copy(platform = cls + "8229E0_AK7604", i2cBus = 1, resetGpio = -1, iviConfigSection = "Audio_E0", driven = false)
+                    else -> ac8227lBd37534(id, cls + "8229E", 0, 0, intArrayOf(3, 8, 3, 3), -5, "Audio_E0")
+                }
+            "E1" -> ac8227lBd37534(id, cls + "8229E1", 1, 0, IntArray(4), null, null)
+            "D1" -> ac8227lBd37534(id, cls + "8229D1", 0, 1, intArrayOf(5, 4, 8, 8), -5, "Audio_D1_NXP")
+            "AA" -> ac8227lBd37534(id, cls + "BaiHangXin4745", 0, 1, intArrayOf(6, 12, 6, 6), null, null)
+            "D0" -> tm2313(radioInput = 1, id = id, platform = cls + "8229D")
+            "30" -> tm2313(radioInput = 1, id = id, platform = cls + "8230").copy(iviConfigSection = "Audio8230")
+            "M1", "M2", "M3", "M4" -> tm2313(id = id, platform = cls + "M17")
+            else ->
+                if (tm2313Answers()) {
+                    tm2313(id = id, platform = cls + "8229B")
+                } else {
+                    tm2313(id = id, platform = cls + "8229").copy(chip = null, iviConfigSection = null, driven = false)
+                }
+        }
+    }
+
     private fun tuner(id: String?): String? =
         when (id?.getOrNull(4)) {
             'T' -> "T"
@@ -146,7 +244,7 @@ object BoardProfiles {
             "A1" ->
                 when (chip) {
                     'A' -> bd37534(id, "Platform_AutoChips_8257A1_37534", 5, 13, -5, "Audio_A1")
-                    'B' -> bd37534(id, "none", 4, 2, -10, "Audio_A0_AN").copy(chip = null)
+                    'B' -> bd37534(id, "none", 4, 2, -10, "Audio_A0_AN").copy(chip = null, driven = false)
                     else -> ak7604(id)
                 }
             "D0" ->

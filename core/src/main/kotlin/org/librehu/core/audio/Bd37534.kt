@@ -33,6 +33,8 @@ class Bd37534(
      * A1 boards (fader 2Ch = base + level, as libJanCarIVI `AudioBD37534::setSubWoofer`).
      */
     val subBaseDb: Int = SUB_BASE_DB,
+    /** Input of the AUX / AV jack: 0 on the AC8257 boards, 1 on the AC8227L E1 ones. */
+    val auxInput: Int = INPUT_AUX,
 ) : SoundProcessor {
     override val chip = "BD37534"
 
@@ -96,7 +98,7 @@ class Bd37534(
 
     override fun selectAndroid(gainDb: Int): Boolean = setInput(INPUT_ANDROID, gainDb)
 
-    override fun selectAux(): Boolean = setInput(INPUT_AUX, AUX_GAIN_DB)
+    override fun selectAux(): Boolean = setInput(auxInput, AUX_GAIN_DB)
 
     private fun writeInputGain() = w(INPUT_GAIN, (if (muted) 0x80 else 0) or inputGainDb)
 

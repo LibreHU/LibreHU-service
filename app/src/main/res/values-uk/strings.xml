@@ -1708,4 +1708,5 @@
     <string name="mcu_port_refused">Ця прошивка тримає %1$s для себе: LibreHU потрібен root або прошивка, що відкриває йому порт.</string>
     <string name="mcu_port_dead">%1$s не відкривається на цій магнітолі. Виберіть інший порт або «Автоматично».</string>
     <string name="mcu_port_later">Застосується під час наступного запуску зв\'язку з MCU.</string>
+    <string name="no_sound_chip">У цій магнітолі немає аудіопроцесора: гучністю керує Android, тембром — ViPER4Android.</string>
 </resources>

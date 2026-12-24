@@ -1708,4 +1708,5 @@
     <string name="mcu_port_refused">ROM นี้สงวน %1$s ไว้ใช้เอง: LibreHU ต้องมีรูท หรือ ROM ที่เปิดพอร์ตให้</string>
     <string name="mcu_port_dead">%1$s เปิดไม่ได้บนเครื่องนี้ เลือกพอร์ตอื่นหรืออัตโนมัติ</string>
     <string name="mcu_port_later">จะใช้เมื่อเริ่มการเชื่อมต่อ MCU ครั้งถัดไป</string>
+    <string name="no_sound_chip">เครื่องนี้ไม่มีชิปประมวลผลเสียง: Android ปรับระดับเสียง และ ViPER4Android ปรับโทนเสียง</string>
 </resources>

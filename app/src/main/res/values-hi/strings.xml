@@ -1708,4 +1708,5 @@
     <string name="mcu_port_refused">यह ROM %1$s को अपने लिए रखता है: LibreHU को root चाहिए, या ऐसा ROM जो यह पोर्ट उसके लिए खोले।</string>
     <string name="mcu_port_dead">%1$s इस हेड यूनिट पर नहीं खुलता। दूसरा पोर्ट या स्वचालित चुनें।</string>
     <string name="mcu_port_later">MCU लिंक के अगली बार शुरू होने पर इस्तेमाल होगा।</string>
+    <string name="no_sound_chip">इस हेड यूनिट में साउंड प्रोसेसर नहीं है: वॉल्यूम Android और टोन ViPER4Android सेट करता है।</string>
 </resources>

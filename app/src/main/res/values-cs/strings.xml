@@ -1708,4 +1708,5 @@
     <string name="mcu_port_refused">Tato ROM si %1$s nechává pro sebe: LibreHU potřebuje root, nebo ROM, která mu port zpřístupní.</string>
     <string name="mcu_port_dead">%1$s se na tomto autorádiu neotevře. Vyberte jiný port, nebo Automaticky.</string>
     <string name="mcu_port_later">Použije se při příštím spuštění spojení s MCU.</string>
+    <string name="no_sound_chip">Toto autorádio nemá zvukový procesor: hlasitost řídí Android, tón ViPER4Android.</string>
 </resources>

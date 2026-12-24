@@ -1708,4 +1708,5 @@
     <string name="mcu_port_refused">ეს ROM %1$s-ს თავისთვის ინახავს: LibreHU-ს სჭირდება root ან ROM, რომელიც პორტს გაუხსნის.</string>
     <string name="mcu_port_dead">%1$s ამ მოწყობილობაზე არ იხსნება. აირჩიეთ სხვა პორტი ან „ავტომატური“.</string>
     <string name="mcu_port_later">გამოყენებული იქნება MCU-სთან კავშირის შემდეგ გაშვებაზე.</string>
+    <string name="no_sound_chip">ამ მაგნიტოლას ხმის პროცესორი არ აქვს: ხმის სიმაღლეს Android არეგულირებს, ტემბრს კი ViPER4Android.</string>
 </resources>

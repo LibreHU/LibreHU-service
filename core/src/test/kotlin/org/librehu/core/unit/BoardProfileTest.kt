@@ -34,6 +34,7 @@ class BoardProfileTest {
         assertEquals(16, ak.androidInput)
         assertEquals("W", ak.tuner)
         assertNull(BoardProfiles.forBoardId("A1_BN").chip)
+        assertFalse(BoardProfiles.forBoardId("A1_BN").driven)
     }
 
     @Test
@@ -55,5 +56,52 @@ class BoardProfileTest {
             assertEquals(4, p.androidGainDb)
             assertFalse(p.known)
         }
+    }
+
+    /** Every group of ids of the AC8227L table; the bus is asked only when the id does not name the chip. */
+    @Test
+    fun ac8227lBoardsByTheirId() {
+        fun chip(id: String) = BoardProfiles.forAc8227l(id) { throw AssertionError("bus asked for $id") }
+        for (id in listOf("E0_DDCN", "E1_DDCN", "D1_CDAW", "AA_XXXX")) {
+            val p = chip(id)
+            assertEquals(id, AudioChip.BD37534, p.chip)
+            assertEquals(id, 3, p.i2cBus)
+            assertEquals(id, 11, p.androidInput)
+            assertTrue(id, p.driven)
+        }
+        assertEquals(1, chip("E1_DDCN").auxInput)
+        assertEquals(0, chip("D1_CDAW").auxInput)
+        assertEquals(-5, chip("E0_DDCN").subBaseDb)
+        for (id in listOf("D0_CDCN", "30_CDAW", "M1_CDAN", "M4_CDAN")) {
+            val p = chip(id)
+            assertEquals(id, AudioChip.TM2313, p.chip)
+            assertEquals(id, listOf(3, 0, 2), listOf(p.i2cBus, p.androidInput, p.auxInput))
+            assertTrue(id, p.driven)
+        }
+    }
+
+    @Test
+    fun ac8227lChipsKnownButNotDriven() {
+        val bu = BoardProfiles.forAc8227l("E0_EDCN") { true }
+        assertEquals(AudioChip.BU32107, bu.chip)
+        assertFalse(bu.driven)
+        val ak = BoardProfiles.forAc8227l("E0_FDAT") { true }
+        assertEquals(AudioChip.AK7604, ak.chip)
+        assertEquals(1, ak.i2cBus)
+        assertFalse(ak.driven)
+    }
+
+    /** B1_CDAN, ids missing from Jancar's switch (M5, 32, G0), no id at all: the bus decides. */
+    @Test
+    fun ac8227lOtherBoardsAskTheBus() {
+        for (id in listOf("B1_CDAN", "M5_CDAW", "32_CDCN", "G0_ADCU", "00_NULL", "NULL", "", null)) {
+            val with = BoardProfiles.forAc8227l(id) { true }
+            assertEquals("$id", AudioChip.TM2313, with.chip)
+            assertTrue("$id", with.driven)
+            val without = BoardProfiles.forAc8227l(id) { false }
+            assertNull("$id", without.chip)
+            assertFalse("$id", without.driven)
+        }
+        assertNull(BoardProfiles.forAc8227l("00_NULL") { true }.boardId)
     }
 }

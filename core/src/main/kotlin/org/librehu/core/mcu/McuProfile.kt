@@ -90,11 +90,26 @@ data class BoardSpec(
     val antennaGpio: Int? = null,
     /** Output pulsed low to reset the USB hub (ivi-services `resetUsbHub()`, GPIO174 on the AC8257 boards). */
     val usbHubResetGpio: Int? = null,
-    /** `bd37534` or null when the audio processor is not driven by the service. */
+    /**
+     * [AUDIO_CHIPS] entry (`bd37534`, `tm2313`, or [AUDIO_AC8227L]: found by the service at each start) or null when the
+     * audio processor is not driven by the service.
+     */
     val audioChip: String? = null,
     val audioBus: Int = 6,
     val audioAddress: Int = 0x40,
-)
+    /** Chip input of the SoC's audio (TM2313: 0..2 = stereo 1..3); null = the driver's default. */
+    val audioAndroidInput: Int? = null,
+    /** Chip input of the AUX / AV jack (TM2313: 0..2); null = the driver's default. */
+    val audioAuxInput: Int? = null,
+) {
+    companion object {
+        /** Sound processors a profile can name; BD37534 boards with another chip are told apart by `jancar_board_id`. */
+        val AUDIO_CHIPS = setOf("bd37534", "tm2313", "ac8227l")
+
+        /** Chip, bus and inputs taken from the board id and the bus: [org.librehu.core.unit.BoardProfiles.forAc8227l]. */
+        const val AUDIO_AC8227L = "ac8227l"
+    }
+}
 
 /**
  * A head unit model's MCU protocol, stored as JSON ("librehu-mcu-profile", version 1) so that users can add other
@@ -244,7 +259,8 @@ object McuProfiles {
      * Jancar AC8227L units (PCB JAC10003): MCU JCCM10 / JCCM20 (8051) or JCMM30 (Cortex-M), JAC_V1 frames with a
      * smaller command set (no CAN relay 10, no antenna 43 or amplifier 44 outputs), decoded from the stock MCU
      * firmware files. The MCU answers on /dev/ttyMT1 at 115200 (LibreHU's TWRP read its version and the ignition).
-     * Run by the generic engine. The audio processor (TM2313) is not driven by this profile.
+     * Run by the generic engine. These boards exist with several sound processors or none: the service finds which one
+     * at each start. Amplifier mute: GPIO 26 (1 = muted) on every AC8227L board of the stock ivi-services.
      */
     val JANCAR_JC_8227L =
         McuProfile(
@@ -252,7 +268,7 @@ object McuProfiles {
             name = "Jancar JC (AC8227L: JCCM10, JCCM20, JCMM30)",
             description =
                 "MCU of Jancar AC8227L head units (JCAC10003): same frame as JAC_V1, smaller command set (no CAN relay, " +
-                    "antenna or amplifier outputs). /dev/ttyMT1 at 115200, checked with LibreHU's TWRP; the service " +
+                    "antenna or amplifier outputs). Sound processor found at start (TM2313, BD37534 or none). /dev/ttyMT1 at 115200, checked with LibreHU's TWRP; the service " +
                     "itself not tried on a unit yet. On the stock firmware ivi-services holds the port.",
             serial = SerialConfig("/dev/ttyMT1", 115200),
             frame =
@@ -304,6 +320,7 @@ object McuProfiles {
                     "time" to "09 01 {hour} {minute} {second}",
                     "sleepTimer" to "F1 {units}",
                 ),
+            board = BoardSpec(ampMuteGpio = 26, audioChip = BoardSpec.AUDIO_AC8227L, audioBus = 3),
             vendorPackages = listOf("com.jancar.services"),
         )
 
@@ -661,6 +678,8 @@ object McuProfiles {
                         if (p.board.audioChip == null) put("audioChip", JsonNull) else put("audioChip", p.board.audioChip)
                         put("audioBus", p.board.audioBus)
                         put("audioAddress", hex(p.board.audioAddress))
+                        p.board.audioAndroidInput?.let { put("audioAndroidInput", it) }
+                        p.board.audioAuxInput?.let { put("audioAuxInput", it) }
                     },
                 )
             },
@@ -811,10 +830,21 @@ object McuProfiles {
                 antennaGpio = b?.int("antennaGpio"),
                 usbHubResetGpio = b?.int("usbHubResetGpio"),
                 audioChip = b?.str("audioChip")?.lowercase()?.takeIf { it.isNotBlank() },
-                audioBus = b?.int("audioBus") ?: 6,
-                audioAddress = b?.str("audioAddress")?.let { hexByte(it, "board.audioAddress") } ?: 0x40,
+                // Default bus: 3 on the AC8227L boards, 6 on the AC8257 ones.
+                audioBus = b?.int("audioBus") ?: if (b?.str("audioChip")?.lowercase() in setOf("tm2313", BoardSpec.AUDIO_AC8227L)) 3 else 6,
+                // Default address of the chip named: TM2313 0x44 (88h), BD37534 0x40 (80h).
+                audioAddress =
+                    b?.str("audioAddress")?.let { hexByte(it, "board.audioAddress") }
+                        ?: if (b?.str("audioChip")?.lowercase() == "tm2313") 0x44 else 0x40,
+                audioAndroidInput = b?.int("audioAndroidInput"),
+                audioAuxInput = b?.int("audioAuxInput"),
             )
-        if (board.audioChip != null && board.audioChip != "bd37534") throw ProfileException("Unsupported audio chip ${board.audioChip}")
+        if (board.audioChip != null && board.audioChip !in BoardSpec.AUDIO_CHIPS) throw ProfileException("Unsupported audio chip ${board.audioChip}")
+        if (board.audioChip == "tm2313") {
+            for ((name, v) in listOf("audioAndroidInput" to board.audioAndroidInput, "audioAuxInput" to board.audioAuxInput)) {
+                if (v != null && v !in 0..2) throw ProfileException("board.$name: 0 to 2 for a TM2313 (stereo inputs 1 to 3)")
+            }
+        }
         return McuProfile(
             id = id,
             name = root.str("name")?.ifBlank { null } ?: id,

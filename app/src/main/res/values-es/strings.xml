@@ -1708,4 +1708,5 @@
     <string name="mcu_port_refused">Esta ROM se reserva %1$s: LibreHU necesita root, o una ROM que le abra el puerto.</string>
     <string name="mcu_port_dead">%1$s no se abre en esta radio. Elige otro puerto o Automático.</string>
     <string name="mcu_port_later">Se usará en el próximo inicio del enlace con la MCU.</string>
+    <string name="no_sound_chip">Esta radio no tiene procesador de sonido: Android controla el volumen y ViPER4Android el tono.</string>
 </resources>

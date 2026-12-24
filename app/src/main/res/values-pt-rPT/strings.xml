@@ -1708,4 +1708,5 @@
     <string name="mcu_port_refused">Esta ROM reserva %1$s para si: o LibreHU precisa de root, ou de uma ROM que lhe abra a porta.</string>
     <string name="mcu_port_dead">%1$s não abre neste autorrádio. Escolha outra porta ou Automática.</string>
     <string name="mcu_port_later">Usada no próximo arranque da ligação à MCU.</string>
+    <string name="no_sound_chip">Este autorrádio não tem processador de som: o Android controla o volume e o ViPER4Android o tom.</string>
 </resources>

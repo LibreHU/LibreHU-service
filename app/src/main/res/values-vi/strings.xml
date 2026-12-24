@@ -1708,4 +1708,5 @@
     <string name="mcu_port_refused">ROM này giữ %1$s cho riêng nó: LibreHU cần root, hoặc một ROM mở cổng này.</string>
     <string name="mcu_port_dead">%1$s không mở được trên đầu máy này. Chọn cổng khác hoặc Tự động.</string>
     <string name="mcu_port_later">Được dùng khi liên kết MCU khởi động lần tới.</string>
+    <string name="no_sound_chip">Đầu xe này không có chip xử lý âm thanh: Android chỉnh âm lượng, ViPER4Android chỉnh âm sắc.</string>
 </resources>

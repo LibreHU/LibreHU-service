@@ -1708,4 +1708,5 @@
     <string name="mcu_port_refused">此 ROM 自行占用 %1$s：LibreHU 需要 root，或向其开放该端口的 ROM。</string>
     <string name="mcu_port_dead">%1$s 在此车机上无法打开。请选择其他端口或“自动”。</string>
     <string name="mcu_port_later">下次启动 MCU 连接时使用。</string>
+    <string name="no_sound_chip">此车机没有音频处理器：音量由 Android 调节，音调由 ViPER4Android 调节。</string>
 </resources>

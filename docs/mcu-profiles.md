@@ -17,8 +17,10 @@ exportable depuis l'onglet **MCU** de l'app (« Importer un profil », bouton d'
 - Profil intégré **expérimental** `jancar-jc-8227l` (Jancar AC8227L, carte JAC10003, MCU JCCM10 / JCCM20 / JCMM30) :
   mêmes trames que `jancar-jac-v1` (`EE FA`), jeu de commandes réduit (contact, version, date / heure, touches ;
   sorties PC_READY, sourdine, horloge, minuterie de veille ; pas de relais CAN `10`, d'antenne `43` ni d'ampli `44`).
-  Port `/dev/ttyMT1` à 115200, vérifié avec le TWRP LibreHU (version du MCU et contact lus). Moteur générique ; le
-  processeur audio TM2313 n'est pas piloté par ce profil. Sur le firmware d'origine, `com.jancar.services` tient le
+  Port `/dev/ttyMT1` à 115200, vérifié avec le TWRP LibreHU et sous LineageOS (version du MCU, contact et heure lus ;
+  réponse réelle dans `McuProfileTest`) ; droits de ce port sur une ROM : voir [platforms.md](platforms.md). Moteur
+  générique ; puce de son cherchée à chaque démarrage, sourdine de l'ampli sur le GPIO 26, voir
+  [Son des cartes AC8227L](#son-des-cartes-ac8227l). Sur le firmware d'origine, `com.jancar.services` tient le
   port. **Service pas encore essayé sur l'unité.**
 - Tout autre profil est exécuté par le moteur générique (`ProfileProtocol`). Un test unitaire vérifie que ce moteur,
   avec le profil Jancar, produit et décode exactement les mêmes trames que l'implémentation native.
@@ -93,7 +95,7 @@ Vérifié par des tests et des rendus d'écran. **Pas encore essayé sur un auto
 | `beatMs` | période (100 à 60 000 ms) de la sortie `beat`, le battement que la MCU attend de la SoC ; 0 ou absent = aucun (service v194) |
 | `vendorPackages` | paquets du fabricant qui tiennent le port de la MCU sur la ROM d'origine (QF `com.qf.framework`, FYT `com.syu.ms`, KSW `com.wits.pms`) : tant que l'un d'eux est actif, le lien attend (« le service du fabricant tient la MCU ») ; voir [Remplacer le service du fabricant](#remplacer-le-service-du-fabricant) |
 | `commands` | trames nommées (`"nom": "commande données"`, comme `outputs`) que l'onglet **Outils MCU** propose en boutons quand le profil en service n'est pas le Jancar (service v194) |
-| `board` | GPIO de la SoC (marche arrière, clignotants, rétroéclairage, mute ampli, antenne, `usbHubResetGpio` : reset du hub USB, impulsion basse de 20 ms) ; `null` = non câblé. `audioChip` : `bd37534` ou `null` (puce audio non pilotée) |
+| `board` | GPIO de la SoC (marche arrière, clignotants, rétroéclairage, mute ampli, antenne, `usbHubResetGpio` : reset du hub USB, impulsion basse de 20 ms) ; `null` = non câblé. `audioChip` : `bd37534`, `tm2313`, `ac8227l` (puce trouvée au démarrage, voir [Son des cartes AC8227L](#son-des-cartes-ac8227l)) ou `null` (puce audio non pilotée) ; `audioBus` (par défaut 6, 3 pour `tm2313` et `ac8227l`), `audioAddress` (par défaut `40`, `44` pour `tm2313`) ; `audioAndroidInput`, `audioAuxInput` : entrées de la puce (TM2313 : 0 à 2 = stéréo 1 à 3) |
 
 Un profil invalide est refusé avec la raison (champ manquant, hexadécimal faux, sortie inconnue…).
 
@@ -133,6 +135,33 @@ importé peut les ajouter. Pas de puce audio ni de GPIO pilotés : la MCU KSW s'
 **Le port est aussi celui du service de KSW** (`com.wits.pms`, appli système) : comme ivi-services sur Jancar,
 un seul des deux doit lire la MCU (deux lecteurs sur un même port série se partagent les octets au hasard et
 cassent les trames des deux). Rien n'est encore essayé sur un autoradio KSW.
+
+## Son des cartes AC8227L
+
+Il existe beaucoup de cartes JCAC10003 différentes, avec quatre puces de son possibles ou aucune. Le service choisit donc
+à chaque démarrage, avec la règle de l'appli d'origine (ivi-services 3.0.0 du firmware V1.1.21R7) : d'abord
+l'identifiant de carte donné par le noyau (`jancar_board_id`), puis, s'il ne suffit pas, la puce qui répond sur le bus.
+
+| Identifiant | Puce | Bus | Entrées Android / AUX | Pilotée par LibreHU |
+|---|---|---|---|---|
+| `E0…` (sauf `E0_E`, `E0_F`) | BD37534 (`0x40`) | `/dev/i2c-3` | 11 / 0 | oui |
+| `E1…` | BD37534 | `/dev/i2c-3` | 11 / 1 | oui |
+| `D1…`, `AA…` | BD37534 | `/dev/i2c-3` | 11 / 0 | oui |
+| `D0…`, `30…`, `M1` à `M4` | TM2313 (`0x44`) | `/dev/i2c-3` | 0 / 2 | oui |
+| `E0_E…` | BU32107 | `/dev/i2c-3` | 16 / 4 | non (broche d'alimentation à confirmer) |
+| `E0_F…` | AK7604 | `/dev/i2c-1` | 16 / 1 | non (broche de reset à confirmer) |
+| tout le reste, ou illisible | TM2313 s'il répond, sinon aucune | `/dev/i2c-3` | 0 / 2 | oui / son d'Android seul |
+
+- Sourdine de l'ampli : GPIO 26 (1 = coupé) sur toutes ces cartes.
+- TM2313, pilote `core/audio/Tm2313.kt` (fiche Titan Micro TM2313 V2.4 et appli d'origine) : volume 0 à -78,75 dB par
+  pas de 1,25 dB, haut-parleurs 0 à -37,5 dB, graves et aigus ±14 dB, loudness marche / arrêt, gain d'entrée jusqu'à
+  +11,25 dB. Pas de médium, de caisson, de mixage ni de fréquences de tonalité : l'onglet Audio les cache. La puce
+  n'amplifie pas : monter le gain d'entrée Android si le son est trop faible.
+- Aucune puce ne répond, ou puce pas encore pilotée : le service n'envoie rien. Les touches de volume règlent alors le
+  volume d'Android, et l'onglet Audio ne montre que ce qui marche encore.
+- La ROM doit laisser le service ouvrir `/dev/i2c-3` et `/dev/gpios_ioctl`, voir [platforms.md](platforms.md).
+- Pour forcer une puce : importer un profil avec `"audioChip": "tm2313"` ou `"bd37534"` et son `audioBus`.
+- **Pas encore essayé sur un autoradio** : règle et câblage lus dans l'appli d'origine.
 
 ## Autres autoradios (`qf-uis7862`, `fyt-uis7862`, `ts-junsun`)
 

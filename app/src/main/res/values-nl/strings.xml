@@ -1708,4 +1708,5 @@
     <string name="mcu_port_refused">Deze ROM houdt %1$s voor zichzelf: LibreHU heeft root nodig, of een ROM die de poort openstelt.</string>
     <string name="mcu_port_dead">%1$s gaat niet open op deze autoradio. Kies een andere poort, of Automatisch.</string>
     <string name="mcu_port_later">Wordt gebruikt bij de volgende start van de MCU-verbinding.</string>
+    <string name="no_sound_chip">Deze autoradio heeft geen geluidsprocessor: Android regelt het volume, ViPER4Android de toon.</string>
 </resources>

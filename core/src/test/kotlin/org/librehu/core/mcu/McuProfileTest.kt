@@ -27,6 +27,28 @@ class McuProfileTest {
         assertArrayEquals(hex("EE FA 02 1F 01 0A"), generic.encode(Mcu.pcReady()))
     }
 
+    /** Answer of a JCMM30 MCU (Jancar AC8227L) on /dev/ttyMT1 at 115200 to PC_READY, read over adb under LineageOS. */
+    @Test
+    fun jancarAc8227lReadsARealAnswer() {
+        val answer =
+            hex(
+                "EE FA 02 C0 1F C9 " +
+                    "EE FA 1A 0A 4A 43 4D 4D 33 30 2D 30 2D 32 30 32 34 2E 30 36 2E 30 39 5F 32 33 3A 31 32 74 " +
+                    "EE FA 02 00 01 EB EE FA 06 09 00 14 15 02 02 24 EE FA 06 09 01 06 31 1D 00 4C",
+            )
+        val protocol = ProfileProtocol(McuProfiles.JANCAR_JC_8227L)
+        assertArrayEquals(hex("EE FA 02 1F 01 0A"), protocol.encode(Mcu.pcReady()))
+        val frames = mutableListOf<McuFrame>()
+        protocol.newParser { frames += it }.feed(answer)
+        assertEquals(listOf(0xC0, 0x0A, 0x00, 0x09, 0x09), frames.map { it.cmd })
+        val events = frames.map { protocol.decode(it) }
+        assertEquals("JCMM30-0-2024.06.09_23:12", (events[1] as McuEvent.Version).text.take(25))
+        assertEquals(McuEvent.Acc(true), events[2])
+        // Clock never set on that unit: the service ignores a date before 2024 (HeadUnit.MCU_CLOCK_MIN_YEAR).
+        assertEquals(McuEvent.Date(2021, 2, 2), events[3])
+        assertEquals(McuEvent.Time(6, 49, 29), events[4])
+    }
+
     @Test
     fun genericEngineParsesLikeTheNativeJancarProtocol() {
         val stream =
@@ -98,6 +120,40 @@ class McuProfileTest {
         assertEquals(listOf(McuFrame.of(0x11, 5)), got)
         // First matching input wins: ACC (bit 0).
         assertEquals(McuEvent.Acc(true), proto.decode(got[0]))
+    }
+
+    @Test
+    fun tm2313BoardOfTheAc8227lProfile() {
+        fun profile(board: String) =
+            McuProfiles.fromJson(
+                """
+                {
+                  "format": "librehu-mcu-profile", "version": 1, "id": "test.ac8227l", "name": "Test",
+                  "frame": { "header": "EE FA", "lengthOffset": 2, "lengthCounts": "cmd_data", "cmdOffset": 3,
+                             "checksum": "sum8", "checksumFrom": 0 },
+                  "board": $board
+                }
+                """.trimIndent(),
+            )
+        val p = profile("""{ "audioChip": "TM2313", "audioAndroidInput": 0, "audioAuxInput": 2 }""")
+        assertEquals("tm2313", p.board.audioChip)
+        assertEquals(0x44, p.board.audioAddress) // the TM2313's own address when none is given
+        assertEquals(2, p.board.audioAuxInput)
+        // Written back and read again unchanged.
+        assertEquals(p.board, McuProfiles.fromJson(McuProfiles.toJson(p)).board)
+        assertEquals(3, p.board.audioBus)
+        assertEquals(0x40, profile("""{ "audioChip": "bd37534" }""").board.audioAddress)
+        assertEquals(6, profile("""{ "audioChip": "bd37534" }""").board.audioBus)
+        // The built-in profile: chip found by the service, amplifier mute on GPIO 26.
+        val jc = McuProfiles.JANCAR_JC_8227L.board
+        assertEquals(listOf(BoardSpec.AUDIO_AC8227L, 3, 26), listOf(jc.audioChip, jc.audioBus, jc.ampMuteGpio))
+        assertEquals(jc, McuProfiles.fromJson(McuProfiles.toJson(McuProfiles.JANCAR_JC_8227L)).board)
+        try {
+            profile("""{ "audioChip": "tm2313", "audioAuxInput": 3 }""")
+            fail("input 3 accepted")
+        } catch (e: ProfileException) {
+            assertTrue(e.message!!, e.message!!.contains("audioAuxInput"))
+        }
     }
 
     @Test

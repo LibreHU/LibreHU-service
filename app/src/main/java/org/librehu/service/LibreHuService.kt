@@ -402,9 +402,13 @@ class LibreHuService : Service() {
 
     // --- Hardware ------------------------------------------------------------------------------------------------
 
-    /** Volume of the audio chip from the front panel touch keys: +1 / -1 step, 0 = mute toggle. */
+    /**
+     * Volume of the audio chip from the front panel touch keys: +1 / -1 step, 0 = mute toggle. False on a board whose
+     * sound processor is absent or not driven: the key then changes Android's volume.
+     */
     private fun changeVolume(step: Int): Boolean {
         val u = unit ?: return false
+        if (soundProcessor == null && !boardProfile.driven) return false
         u.changeSettings { s -> if (step == 0) s.copy(muted = !s.muted) else s.copy(volume = s.volume + step, muted = false) }
         return true
     }
@@ -491,7 +495,19 @@ class LibreHuService : Service() {
                 return
             }
         ServiceState.updateMcuPort { ServiceState.McuPort(auto.port, serial.port, ServiceState.PortState.WAITING) }
-        boardProfile = org.librehu.core.unit.BoardProfiles.current()
+        // AC8227L boards have their own table, and their sound processor may have to be looked for on the bus.
+        val ac8227l = profile.board.audioChip == org.librehu.core.mcu.BoardSpec.AUDIO_AC8227L
+        boardProfile =
+            when {
+                ac8227l ->
+                    org.librehu.core.unit.BoardProfiles.forAc8227l(org.librehu.core.unit.BoardProfiles.readBoardId()) {
+                        tm2313Answers(profile.board.audioBus)
+                    }
+                profile.board.audioChip == "tm2313" ->
+                    org.librehu.core.unit.BoardProfiles
+                        .tm2313(profile.board.audioBus, profile.board.audioAndroidInput, profile.board.audioAuxInput)
+                else -> org.librehu.core.unit.BoardProfiles.current()
+            }
         val bp = boardProfile
         log(
             "Board ${bp.boardId ?: "unknown (${org.librehu.core.unit.BoardProfiles.readBoardAdc() ?: "no board id node"})"}: " +
@@ -502,7 +518,13 @@ class LibreHuService : Service() {
         val buOn = prefs(this).getBoolean(PREF_BU32107, false)
         val akOn = prefs(this).getBoolean(PREF_AK7604, false)
         val dsp: org.librehu.core.audio.SoundProcessor? =
-            if (profile.board.audioChip != "bd37534") {
+            if (profile.board.audioChip == null) {
+                null
+            } else if (bp.chip == null) {
+                log("No sound processor on this board: volume and tone stay with Android")
+                null
+            } else if (!bp.driven) {
+                log("${bp.chip?.label} of board ${bp.boardId}: known, not driven by LibreHU on this board yet")
                 null
             } else {
                 try {
@@ -511,7 +533,13 @@ class LibreHuService : Service() {
                             // Jancar's subwoofer base of the board (A0 -10 dB, A1 -5 dB); old levels moved once.
                             val subBase = bp.subBaseDb ?: Bd37534.SUB_BASE_DB
                             migrateSubwooferBase(this, subBase)
-                            Bd37534(I2cDevice.open(profile.board.audioBus, profile.board.audioAddress), subBaseDb = subBase)
+                            val dev =
+                                if (ac8227l) {
+                                    I2cDevice.open(bp.i2cBus, Bd37534.I2C_ADDRESS)
+                                } else {
+                                    I2cDevice.open(profile.board.audioBus, profile.board.audioAddress)
+                                }
+                            Bd37534(dev, subBaseDb = subBase, auxInput = if (ac8227l) bp.auxInput else Bd37534.INPUT_AUX)
                         }
                         org.librehu.core.unit.AudioChip.BU32107 ->
                             if (buOn) {
@@ -542,6 +570,17 @@ class LibreHuService : Service() {
                                         auxGainDb = bp.auxGainDb,
                                     )
                             }
+                        }
+                        org.librehu.core.unit.AudioChip.TM2313 -> {
+                            // One command byte per transfer, no register address (Jancar's AudioTM2313::write).
+                            val address = if (ac8227l) org.librehu.core.audio.Tm2313.I2C_ADDRESS else profile.board.audioAddress
+                            val dev = org.librehu.service.hw.I2cRawDevice.open(bp.i2cBus, address)
+                            org.librehu.core.audio.Tm2313(
+                                { v -> dev.write(byteArrayOf(v.toByte())) },
+                                androidInput = bp.androidInput,
+                                auxInput = bp.auxInput,
+                                auxGainDb = bp.auxGainDb,
+                            )
                         }
                         else -> {
                             log("Audio chip ${bp.chip?.label ?: "unknown"} of board ${bp.boardId}: not driven by LibreHU yet")
@@ -1150,7 +1189,7 @@ class LibreHuService : Service() {
                     // A driver exists (the BU32107 one is experimental and off until turned on).
                     putBoolean(
                         "supported",
-                        bp.chip != null,
+                        bp.driven,
                     )
                     putInt("jancarAndroidGain", bp.androidGainDb)
                     putString("iviConfigSection", bp.iviConfigSection.orEmpty())
@@ -1301,6 +1340,28 @@ class LibreHuService : Service() {
         fromMcu: Boolean,
     ): String = if (jancar) "$f   ${JacDebug.describe(f, fromMcu)}" else f.toString()
 
+    /**
+     * True when a TM2313 acknowledges a write on `/dev/i2c-<bus>`: the way ivi-services tells the AC8227L boards that
+     * have one from those without any sound processor. The byte sent is the first one of the chip's own start-up.
+     */
+    private fun tm2313Answers(bus: Int): Boolean {
+        val address = org.librehu.core.audio.Tm2313.I2C_ADDRESS
+        val hw = org.librehu.service.hw.NativeHw
+        val fd = hw.i2cOpen(bus, address)
+        if (fd < 0) {
+            log("Sound processor: /dev/i2c-$bus cannot be opened (errno ${-fd})")
+            return false
+        }
+        try {
+            repeat(PROBE_TRIES) {
+                if (hw.i2cTransfer(fd, address, byteArrayOf(org.librehu.core.audio.Tm2313.PROBE.toByte()), 0) != null) return true
+            }
+            return false
+        } finally {
+            hw.close(fd)
+        }
+    }
+
     private fun log(message: String) {
         Log.i(TAG, message)
         ServiceState.addLog(message)
@@ -1358,6 +1419,9 @@ class LibreHuService : Service() {
         /** Suspended at least this long since the last screen on: the sound processor is set up again. */
         private const val SUSPENDED_REINIT_MS = 1_000L
         const val ACTION_RESTART = "org.librehu.service.RESTART"
+
+        /** Writes tried before a sound processor is taken for absent. */
+        private const val PROBE_TRIES = 3
 
         /** A port that exists but that Android keeps from this app (EPERM, EACCES). */
         private val REFUSED_ERRNOS = setOf(android.system.OsConstants.EPERM, android.system.OsConstants.EACCES)

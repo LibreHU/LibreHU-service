@@ -27,6 +27,13 @@
         android:protectionLevel="signature" />
     <uses-permission android:name="org.librehu.permission.ROOT_REQUEST" />
 
+    <!-- Serial port of the MCU, on a ROM where its device node is not open to every app: the ROM gives the holder of
+         this permission the group of that node (/system/etc/permissions, docs/platforms.md). This service only. -->
+    <permission
+        android:name="org.librehu.permission.MCU_PORT"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="org.librehu.permission.MCU_PORT" />
+
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- SoC kept awake while the ignition is on (power/Standby: a screen off with the ignition on must not suspend). -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />

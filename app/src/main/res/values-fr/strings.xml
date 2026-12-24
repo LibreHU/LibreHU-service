@@ -1731,4 +1731,5 @@ Appels %3$s · Musique %4$s · Répertoire %5$s</string>
     <string name="mcu_port_refused">Cette ROM garde %1$s pour elle : il faut le root, ou une ROM qui ouvre ce port à LibreHU.</string>
     <string name="mcu_port_dead">%1$s ne s\'ouvre pas sur cet autoradio. Choisissez un autre port, ou Automatique.</string>
     <string name="mcu_port_later">Utilisé au prochain démarrage de la liaison MCU.</string>
+    <string name="no_sound_chip">Cet autoradio n\'a pas de puce de son : Android règle le volume, ViPER4Android la tonalité.</string>
 </resources>

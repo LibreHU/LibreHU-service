@@ -46,6 +46,33 @@ déclarent de la même façon `ro.librehu.platform=jancar-jcac10003` et `ro.libr
 **expérimental** : le service le prend sans détection, mais la liaison MCU (`/dev/ttyMT1`, 115200) attend la
 confirmation de l'utilisateur sur la page Plateforme, tant qu'il n'a pas été essayé sur l'unité.
 
+### Droit d'ouvrir le port de la MCU
+
+Le service n'est pas une appli `system` : si le port de la MCU est réservé au système (`0660 system system`), la liaison
+échoue avec « errno 13 ». La ROM donne alors à ce port un groupe à lui, et accorde ce groupe au service par
+l'autorisation `org.librehu.permission.MCU_PORT` (niveau signature, demandée par le service seul), sans root :
+
+```
+# init .rc, après les droits posés par le vendor
+chown system oem_2950 /dev/ttyMT1
+chmod 0660 /dev/ttyMT1
+```
+
+```xml
+<!-- /system/etc/permissions/librehu-mcu-port.xml -->
+<permissions>
+    <permission name="org.librehu.permission.MCU_PORT">
+        <group gid="oem_2950"/>
+    </permission>
+</permissions>
+```
+
+Même groupe pour la puce de son et la sourdine de l'ampli des cartes AC8227L : `/dev/i2c-3` et `/dev/gpios_ioctl`, sans
+retirer l'accès de ceux qui les utilisent déjà (la puce d'authentification Apple est aussi sur `/dev/i2c-3`).
+
+Le service doit être dans l'image système (`/system/priv-app`) : Android ne garde ce groupe pour une autorisation
+déclarée par une appli que si c'est une appli du système.
+
 ### Surcouche RRO
 
 Pour une ROM qui ne peut pas ajouter de propriété, un paquet de surcouche (RRO) visant `org.librehu.service` peut

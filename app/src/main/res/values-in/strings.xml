@@ -1708,4 +1708,5 @@
     <string name="mcu_port_refused">ROM ini menyimpan %1$s untuk dirinya: LibreHU perlu root, atau ROM yang membuka port itu.</string>
     <string name="mcu_port_dead">%1$s tidak dapat dibuka di head unit ini. Pilih port lain, atau Otomatis.</string>
     <string name="mcu_port_later">Dipakai saat tautan MCU dimulai berikutnya.</string>
+    <string name="no_sound_chip">Head unit ini tidak punya prosesor suara: volume diatur Android, nada diatur ViPER4Android.</string>
 </resources>

@@ -322,7 +322,17 @@ object BridgeSettings {
     ) = page("audio", r(R.string.tab_audio), "volume") {
         val api = LibreHuService.api
         if (api == null) info("offline", r(R.string.audio_offline)) { "" }
-        if (api != null) {
+        // No sound processor, or one LibreHU does not drive on this board: only what still works is shown.
+        val driven = api?.boardInfo?.getBoolean("supported", true) ?: false
+        if (api != null && !driven) {
+            section(r(R.string.section_audio))
+            val chip = api.boardInfo.getString("chip").orEmpty()
+            val board = api.boardInfo.getString("boardId").orEmpty().ifEmpty { "?" }
+            info("no_chip", if (chip.isEmpty()) r(R.string.no_sound_chip) else String.format(Locale.ROOT, r(R.string.chip_not_supported), chip, board)) { "" }
+            switch("mute", r(R.string.mute), get = { api.isMuted }) { api.isMuted = it }
+            switch("external_amp", r(R.string.external_amp), r(R.string.external_amp_hint), get = { api.isExternalAmpEnabled }) { api.isExternalAmpEnabled = it }
+        }
+        if (api != null && driven) {
             section(r(R.string.section_audio))
             val limit = api.audioAdvanced.getInt("maxVolume", api.maxVolume)
             slider("volume", r(R.string.volume), 0..limit, get = { api.volume }) { api.volume = it }
@@ -336,8 +346,10 @@ object BridgeSettings {
             }) { api.audioSource = it }
         }
         val mix = AuxMix.get(app).value
-        switch("aux_mix", r(R.string.aux_mix), r(R.string.aux_mix_hint), get = { mix.enabled }) { on -> AuxMix.update(app) { it.copy(enabled = on) } }
-        if (mix.enabled) {
+        // A TM2313 has no mixing input.
+        val mixes = api == null || (driven && !api.boardInfo.getString("chip").orEmpty().contains("TM2313"))
+        if (mixes) switch("aux_mix", r(R.string.aux_mix), r(R.string.aux_mix_hint), get = { mix.enabled }) { on -> AuxMix.update(app) { it.copy(enabled = on) } }
+        if (mixes && mix.enabled) {
             slider("aux_mix_level", r(R.string.aux_mix_level), -30..7, display = { "${if (it > 0) "+" else ""}$it dB" }, get = { mix.offsetDb }) { v ->
                 AuxMix.update(app) { it.copy(offsetDb = v) }
             }
@@ -374,11 +386,13 @@ object BridgeSettings {
                 get = { mic.micChannel },
             ) { v -> Microphone.update(app) { it.copy(micChannel = v) } }
         }
-        if (api != null) {
+        if (api != null && driven) {
             val a = api.audioAdvanced
             val isBu = api.boardInfo.getString("chip").orEmpty().contains("BU32107")
             // AK7604: Jancar's equaliser and loudness are not decoded, no tone section.
             val isAk = api.boardInfo.getString("chip").orEmpty().contains("AK7604")
+            // TM2313 (AC8227L): bass / treble ±14 dB, loudness on / off, no middle band, no subwoofer.
+            val isTm = api.boardInfo.getString("chip").orEmpty().contains("TM2313")
             if (!isAk) {
             section(r(R.string.audio_tone))
             switch("tone_by_viper", r(R.string.tone_by_viper), r(R.string.tone_by_viper_hint), get = { api.audioAdvanced.getBoolean("toneByViper") }) { on ->
@@ -390,8 +404,10 @@ object BridgeSettings {
                     Band("middle", R.string.middle, Bd37534.MIDDLE_FREQS, Bd37534.MIDDLE_QS),
                     Band("treble", R.string.treble, Bd37534.TREBLE_FREQS, Bd37534.TREBLE_QS),
                 )) {
-                    slider(key, r(label), -20..20, display = ::signed, get = { api.audioAdvanced.getInt("${key}Db") }) { v -> adv(api) { putInt("${key}Db", v) } }
-                    if (isBu) continue
+                    if (isTm && key == "middle") continue
+                    val toneMax = if (isTm) org.librehu.core.audio.Tm2313.TONE_MAX_DB else 20
+                    slider(key, r(label), -toneMax..toneMax, display = ::signed, get = { api.audioAdvanced.getInt("${key}Db") }) { v -> adv(api) { putInt("${key}Db", v) } }
+                    if (isBu || isTm) continue
                     pick("${key}_freq", "${r(label)} · ${r(R.string.tone_freq)}", freqs.map { it to hz(it) }, get = {
                         api.audioAdvanced.getInt("${key}Freq")
                     }) { v -> adv(api) { putInt("${key}Freq", v) } }
@@ -399,8 +415,12 @@ object BridgeSettings {
                         adv(api) { putInt("${key}Q", v) }
                     }
                 }
-                slider("loudness", r(R.string.loudness), 0..Bd37534.LOUDNESS_MAX, display = { "$it dB" }, get = { api.loudness }) { api.loudness = it }
-                if (!isBu) {
+                if (isTm) {
+                    switch("loudness", r(R.string.loudness), get = { api.loudness > 0 }) { on -> api.loudness = if (on) 10 else 0 }
+                } else {
+                    slider("loudness", r(R.string.loudness), 0..Bd37534.LOUDNESS_MAX, display = { "$it dB" }, get = { api.loudness }) { api.loudness = it }
+                }
+                if (!isBu && !isTm) {
                     pick("loudness_freq", r(R.string.loudness_freq), Bd37534.LOUDNESS_FREQS.map { it to hz(it) }, get = {
                         api.audioAdvanced.getInt("loudnessFreq")
                     }) { v -> adv(api) { putInt("loudnessFreq", v) } }
@@ -424,20 +444,22 @@ object BridgeSettings {
                 }
             }
             section(r(R.string.audio_outputs))
+            if (!isTm) {
             switch("subwoofer", r(R.string.subwoofer), get = { api.isSubwooferOn }) { on -> api.setSubwoofer(on, api.subwooferLevel) }
             val subBase = a.getInt("subBaseDb", Bd37534.SUB_BASE_DB)
             slider("sub_level", r(R.string.sub_level), 0..Bd37534.SUB_MAX_LEVEL, display = { String.format(Locale.ROOT, "%+d dB", it + subBase) }, get = {
                 api.subwooferLevel
             }) { v -> api.setSubwoofer(api.isSubwooferOn, v) }
-            if (!isBu && !isAk) {
+            }
+            if (!isBu && !isAk && !isTm) {
                 pick("sub_cutoff", r(R.string.sub_cutoff), Bd37534.SUB_CUTOFFS.map { it to hz(it) } + (0 to r(R.string.sub_cutoff_off)), r(R.string.sub_tuning_hint), get = {
                     api.audioAdvanced.getInt("subCutoff")
                 }) { v -> adv(api) { putInt("subCutoff", v) } }
             }
-            pick("sub_phase", r(R.string.sub_phase), listOf(0 to "0°", 1 to "180°"), get = { if (api.audioAdvanced.getBoolean("subPhase180")) 1 else 0 }) { v ->
+            if (!isTm) pick("sub_phase", r(R.string.sub_phase), listOf(0 to "0°", 1 to "180°"), get = { if (api.audioAdvanced.getBoolean("subPhase180")) 1 else 0 }) { v ->
                 adv(api) { putBoolean("subPhase180", v == 1) }
             }
-            if (!isBu && !isAk) {
+            if (!isBu && !isAk && !isTm) {
                 pick(
                     "sub_output",
                     r(R.string.sub_output),

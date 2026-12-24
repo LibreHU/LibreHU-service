@@ -1708,4 +1708,5 @@
     <string name="mcu_port_refused">Bu ROM %1$s bağlantı noktasını kendine ayırıyor: LibreHU için root veya bunu açan bir ROM gerekir.</string>
     <string name="mcu_port_dead">%1$s bu cihazda açılmıyor. Başka bir bağlantı noktası veya Otomatik seçin.</string>
     <string name="mcu_port_later">MCU bağlantısı bir sonraki başlatılışında kullanılır.</string>
+    <string name="no_sound_chip">Bu ünitede ses işlemcisi yok: ses düzeyini Android, tonu ViPER4Android ayarlar.</string>
 </resources>

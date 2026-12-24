@@ -1708,4 +1708,5 @@
     <string name="mcu_port_refused">이 ROM은 %1$s을(를) 자체적으로 사용합니다. LibreHU에 루트 권한이나 포트를 열어 주는 ROM이 필요합니다.</string>
     <string name="mcu_port_dead">이 헤드유닛에서 %1$s이(가) 열리지 않습니다. 다른 포트나 자동을 선택하세요.</string>
     <string name="mcu_port_later">다음에 MCU 연결이 시작될 때 사용됩니다.</string>
+    <string name="no_sound_chip">이 헤드유닛에는 사운드 프로세서가 없습니다. 볼륨은 Android, 음색은 ViPER4Android에서 조절합니다.</string>
 </resources>
