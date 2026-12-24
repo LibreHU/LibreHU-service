@@ -22,12 +22,12 @@ data class TouchSample(
 )
 
 /**
- * Decoder of the binary `struct input_event` stream of `/dev/input/eventN` (Linux input subsystem): 24-byte records
- * on 64-bit kernels (AC8257), 16-byte on 32-bit ones. Follows the first finger (multi-touch slot 0, or the single-touch
- * axes) and emits one [TouchSample] per report.
+ * Decoder of the binary `struct input_event` stream of `/dev/input/eventN` (Linux input subsystem). The record size has
+ * no default: it depends on the process that reads the device ([Companion.recordSize]). Follows the first finger
+ * (multi-touch slot 0, or the single-touch axes) and emits one [TouchSample] per report.
  */
 class InputEventParser(
-    private val recordSize: Int = 24,
+    private val recordSize: Int,
     private val onSample: (TouchSample) -> Unit,
 ) {
     private val buf = ByteArray(recordSize)
@@ -134,6 +134,12 @@ class InputEventParser(
         const val ABS_MT_POSITION_X = 0x35
         const val ABS_MT_POSITION_Y = 0x36
         const val ABS_MT_TRACKING_ID = 0x39
+
+        /**
+         * Bytes of one record: 8 after a `timeval`, which takes 16 bytes in a 64-bit process (AC8257 units) and 8 in a
+         * 32-bit one (AC8227L units; also a 32-bit process of a 64-bit kernel, which converts the records for it).
+         */
+        fun recordSize(reader64Bit: Boolean): Int = if (reader64Bit) 24 else 16
 
         /** `eventN` handler of the input device named [name] in `/proc/bus/input/devices`. */
         fun findHandler(

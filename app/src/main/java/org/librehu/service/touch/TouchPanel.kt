@@ -198,6 +198,8 @@ class TouchPanel private constructor(
             Thread({
                 try {
                     val path = devicePath() ?: throw IllegalStateException("touch panel \"$DEVICE_NAME\" not found")
+                    // Size of the records: that of the process reading the device, this one or root's cat
+                    var reader64Bit = android.os.Process.is64Bit()
                     val input: InputStream =
                         if (File(path).canRead()) {
                             FileInputStream(path)
@@ -207,15 +209,18 @@ class TouchPanel private constructor(
                             if (!RootShell.waitAvailable()) throw IllegalStateException("root needed to read $path")
                             val s = RootShell.stream(path) ?: throw IllegalStateException("root needed to read $path")
                             process = s.first
+                            reader64Bit = android.os.Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()
                             s.second
                         }
                     _readerError.value = ""
+                    val recordSize = InputEventParser.recordSize(reader64Bit)
+                    Log.i(TAG, "Touch reader: $path, records of $recordSize bytes")
                     val parser =
-                        InputEventParser { s ->
+                        InputEventParser(recordSize) { s ->
                             _last.value = s
                             for (l in listeners) l(s)
                         }
-                    val buf = ByteArray(24 * 32)
+                    val buf = ByteArray(recordSize * 32)
                     input.use {
                         while (!Thread.currentThread().isInterrupted) {
                             val n = it.read(buf)

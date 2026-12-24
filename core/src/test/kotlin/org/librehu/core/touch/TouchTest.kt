@@ -105,7 +105,7 @@ class TouchTest {
     @Test
     fun inputEventsGiveSamples() {
         val got = mutableListOf<TouchSample>()
-        val p = InputEventParser { got += it }
+        val p = InputEventParser(InputEventParser.recordSize(reader64Bit = true)) { got += it }
         val stream =
             event(3, 0x39, 7) + event(3, 0x35, 1080) + event(3, 0x36, 20) + event(1, 0x14A, 1) + event(0, 0, 0, usec = 5000) +
                 event(3, 0x35, 1082) + event(0, 0, 0, usec = 9000) +
@@ -116,6 +116,47 @@ class TouchTest {
         assertEquals(TouchSample(true, 1080, 20, 1005), got[0])
         assertEquals(1082, got[1].x)
         assertEquals(false, got[2].down)
+    }
+
+    /** The same event as a 32-bit process reads it: the time in two 32-bit words. */
+    private fun event32(
+        type: Int,
+        code: Int,
+        value: Int,
+        sec: Int = 1,
+        usec: Int = 0,
+    ): ByteArray =
+        ByteBuffer
+            .allocate(16)
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .putInt(sec)
+            .putInt(usec)
+            .putShort(type.toShort())
+            .putShort(code.toShort())
+            .putInt(value)
+            .array()
+
+    /** One finger down then up on a panel without slots (GT928 driver: BTN_TOUCH, position, SYN_MT_REPORT, SYN_REPORT). */
+    private fun tap32(
+        x: Int,
+        y: Int,
+    ): ByteArray =
+        event32(3, 0x30, 40) + event32(3, 0x39, 0) + event32(1, 0x14A, 1) + event32(3, 0x35, x) + event32(3, 0x36, y) +
+            event32(0, 2, 0) + event32(0, 0, 0) + event32(1, 0x14A, 0) + event32(0, 2, 0) + event32(0, 0, 0, usec = 90_000)
+
+    /** AC8227L units run a 32-bit Android: read with the size of a 64-bit one, no front panel button answered. */
+    @Test
+    fun frontButtonsOfA32BitUnit() {
+        val done = mutableListOf<TouchAction>()
+        val engine = TouchZoneEngine(JancarTouchKeys.parse(JancarTouchKeys.UJC201)) { _, a -> done += a.action }
+        val parser = InputEventParser(InputEventParser.recordSize(reader64Bit = false)) { engine.onSample(it) }
+        for ((x, y) in listOf(580 to -55, 505 to -50, 395 to -50, 305 to -50, 220 to -50)) {
+            tap32(x, y).toList().chunked(7).forEach { parser.feed(it.toByteArray()) }
+        }
+        assertEquals(
+            listOf(TouchAction.MUTE, TouchAction.HOME, TouchAction.BACK, TouchAction.VOLUME_UP, TouchAction.VOLUME_DOWN),
+            done,
+        )
     }
 
     @Test

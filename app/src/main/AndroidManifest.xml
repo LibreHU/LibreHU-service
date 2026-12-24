@@ -112,6 +112,7 @@
         <package android:name="com.android.bluetooth" />
         <!-- Root managers (root/RootShell). -->
         <package android:name="com.rifsxd.ksunext" />
+        <package android:name="org.librehu.ksunext" />
         <package android:name="me.weishu.kernelsu" />
         <package android:name="com.topjohnwu.magisk" />
         <package android:name="io.github.vvb2060.magisk" />

@@ -43,6 +43,11 @@ Les boutons sérigraphiés autour de l'écran sont des zones de la dalle **hors 
 appuis, il faut lire `/dev/input/eventN` directement (`su -c cat`). Chaque zone : position brute, rayon, action
 d'appui court, action d'appui long **ou** répétition tant qu'on appuie (volume).
 
+**Taille des enregistrements** : 24 octets pour un programme 64 bits (AC8257), 16 pour un programme 32 bits (AC8227L)
+([`struct input_event`](https://github.com/torvalds/linux/blob/master/include/uapi/linux/input.h)). Jusqu'au 24/12/2026
+le service lisait toujours 24 octets : aucune touche de façade ne répondait sur les autoradios 32 bits. Le journal dit la
+taille prise : `LibreHU-Touch: Touch reader: /dev/input/event2, records of 16 bytes`.
+
 Actions : accueil, retour, applis récentes, volume ± / muet (puce audio via le service, sinon volume média
 d'Android), lecture / pause, suivant, précédent, éteindre l'écran, ouvrir une appli, code de touche Android
 quelconque. Retour / récentes / écran / code de touche passent par `input keyevent` en root (`INJECT_EVENTS` est

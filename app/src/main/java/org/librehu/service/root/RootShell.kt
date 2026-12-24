@@ -88,6 +88,8 @@ object RootShell {
     private val MANAGERS =
         listOf(
             "com.rifsxd.ksunext" to "KernelSU Next",
+            // LibreHU's 32-bit build (AC8227L units: the official app is 64-bit only)
+            "org.librehu.ksunext" to "KernelSU Next",
             "me.weishu.kernelsu" to "KernelSU",
             "com.topjohnwu.magisk" to "Magisk",
             "io.github.vvb2060.magisk" to "Magisk Alpha",
