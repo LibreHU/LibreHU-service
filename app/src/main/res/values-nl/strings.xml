@@ -1714,5 +1714,5 @@
     <string name="lock_panels_hint">Volume, helderheid, geluidsmenu, voertuigindicatoren en achteruitrijbeeld. Ook over de screensaver.</string>
     <string name="lock_panels_permission">Nog niet actief. Zet ‘%1$s’ aan in de toegankelijkheidsinstellingen van Android.</string>
     <string name="lock_panels_service">LibreHU-panelen op het vergrendelscherm</string>
-    <string name="lock_panels_service_description">Toont volume, helderheid, voertuigindicatoren en achteruitrijbeeld over het vergrendelscherm. Deze service leest het scherm niet en ontvangt geen gebeurtenissen van apps.</string>
+    <string name="lock_panels_service_description">Toont volume, helderheid, voertuigindicatoren en achteruitrijbeeld over het vergrendelscherm. Deze service leest het scherm niet en ontvangt geen gebeurtenissen van apps. Zonder root verzorgt de service ook de knoppen Terug, recente apps en aan/uit-menu.</string>
 </resources>

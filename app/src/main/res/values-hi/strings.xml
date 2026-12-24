@@ -1714,5 +1714,5 @@
     <string name="lock_panels_hint">वॉल्यूम, चमक, साउंड मेनू, वाहन संकेतक और रियर व्यू। स्क्रीन सेवर के ऊपर भी।</string>
     <string name="lock_panels_permission">अभी सक्रिय नहीं है। Android की सुलभता सेटिंग में “%1$s” चालू करें।</string>
     <string name="lock_panels_service">लॉक स्क्रीन पर LibreHU पैनल</string>
-    <string name="lock_panels_service_description">लॉक स्क्रीन के ऊपर वॉल्यूम, चमक, वाहन संकेतक और रियर व्यू दिखाता है। यह सेवा स्क्रीन नहीं पढ़ती और ऐप से कोई इवेंट नहीं लेती।</string>
+    <string name="lock_panels_service_description">लॉक स्क्रीन के ऊपर वॉल्यूम, चमक, वाहन संकेतक और रियर व्यू दिखाता है। यह सेवा स्क्रीन नहीं पढ़ती और ऐप से कोई इवेंट नहीं लेती। रूट के बिना, यह वापस, हाल के ऐप और पावर मेन्यू बटन भी चलाती है।</string>
 </resources>

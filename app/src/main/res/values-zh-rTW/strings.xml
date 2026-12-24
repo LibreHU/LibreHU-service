@@ -1714,5 +1714,5 @@
     <string name="lock_panels_hint">音量、亮度、聲音選單、車輛指示和倒車影像。也會顯示在螢幕保護程式上方。</string>
     <string name="lock_panels_permission">尚未啟用。請在 Android 無障礙設定中開啟「%1$s」。</string>
     <string name="lock_panels_service">鎖定畫面上的 LibreHU 面板</string>
-    <string name="lock_panels_service_description">在鎖定畫面上方顯示音量、亮度、車輛指示和倒車影像。此服務不會讀取畫面內容，也不會接收應用程式事件。</string>
+    <string name="lock_panels_service_description">在鎖定畫面上方顯示音量、亮度、車輛指示和倒車影像。此服務不會讀取畫面內容，也不會接收應用程式事件。沒有 root 時，它也會執行返回、最近使用的應用程式和電源選單按鈕。</string>
 </resources>

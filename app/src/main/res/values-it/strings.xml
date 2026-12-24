@@ -1714,5 +1714,5 @@
     <string name="lock_panels_hint">Volume, luminosità, menu audio, spie del veicolo e retrocamera. Anche sopra il salvaschermo.</string>
     <string name="lock_panels_permission">Non ancora attivo. Attiva «%1$s» nelle impostazioni di accessibilità di Android.</string>
     <string name="lock_panels_service">Pannelli LibreHU nella schermata di blocco</string>
-    <string name="lock_panels_service_description">Mostra volume, luminosità, spie del veicolo e retrocamera sopra la schermata di blocco. Questo servizio non legge lo schermo e non riceve eventi dalle app.</string>
+    <string name="lock_panels_service_description">Mostra volume, luminosità, spie del veicolo e retrocamera sopra la schermata di blocco. Questo servizio non legge lo schermo e non riceve eventi dalle app. Senza root, gestisce anche i pulsanti Indietro, app recenti e menu di spegnimento.</string>
 </resources>

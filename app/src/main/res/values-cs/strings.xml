@@ -1714,5 +1714,5 @@
     <string name="lock_panels_hint">Hlasitost, jas, zvuková nabídka, kontrolky vozu a couvací kamera. Také přes spořič obrazovky.</string>
     <string name="lock_panels_permission">Zatím neaktivní. Zapněte „%1$s“ v nastavení usnadnění přístupu Androidu.</string>
     <string name="lock_panels_service">Panely LibreHU na zamykací obrazovce</string>
-    <string name="lock_panels_service_description">Zobrazuje hlasitost, jas, kontrolky vozu a couvací kameru přes zamykací obrazovku. Tato služba nečte obrazovku a nedostává žádné události z aplikací.</string>
+    <string name="lock_panels_service_description">Zobrazuje hlasitost, jas, kontrolky vozu a couvací kameru přes zamykací obrazovku. Tato služba nečte obrazovku a nedostává žádné události z aplikací. Bez rootu obsluhuje také tlačítka Zpět, poslední aplikace a nabídku napájení.</string>
 </resources>

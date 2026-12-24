@@ -1714,5 +1714,5 @@
     <string name="lock_panels_hint">Volume, brilho, menu de som, indicadores do veículo e visão traseira. Também sobre o protetor de tela.</string>
     <string name="lock_panels_permission">Ainda não está ativo. Ative “%1$s” nas configurações de acessibilidade do Android.</string>
     <string name="lock_panels_service">Painéis do LibreHU na tela de bloqueio</string>
-    <string name="lock_panels_service_description">Mostra volume, brilho, indicadores do veículo e visão traseira sobre a tela de bloqueio. Este serviço não lê a tela e não recebe eventos dos apps.</string>
+    <string name="lock_panels_service_description">Mostra volume, brilho, indicadores do veículo e visão traseira sobre a tela de bloqueio. Este serviço não lê a tela e não recebe eventos dos apps. Sem root, ele também executa os botões Voltar, apps recentes e menu de energia.</string>
 </resources>

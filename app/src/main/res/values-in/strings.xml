@@ -1714,5 +1714,5 @@
     <string name="lock_panels_hint">Volume, kecerahan, menu suara, indikator kendaraan, dan tampilan belakang. Juga di atas screensaver.</string>
     <string name="lock_panels_permission">Belum aktif. Aktifkan “%1$s” di setelan aksesibilitas Android.</string>
     <string name="lock_panels_service">Panel LibreHU di layar kunci</string>
-    <string name="lock_panels_service_description">Menampilkan volume, kecerahan, indikator kendaraan, dan tampilan belakang di atas layar kunci. Layanan ini tidak membaca layar dan tidak menerima peristiwa dari aplikasi.</string>
+    <string name="lock_panels_service_description">Menampilkan volume, kecerahan, indikator kendaraan, dan tampilan belakang di atas layar kunci. Layanan ini tidak membaca layar dan tidak menerima peristiwa dari aplikasi. Tanpa root, layanan ini juga menjalankan tombol Kembali, aplikasi terbaru, dan menu daya.</string>
 </resources>

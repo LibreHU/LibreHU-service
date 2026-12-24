@@ -1714,5 +1714,5 @@
     <string name="lock_panels_hint">Volum, luminozitate, meniu de sunet, indicatorii vehiculului și camera din spate. Și peste economizorul de ecran.</string>
     <string name="lock_panels_permission">Încă nu este activ. Activați „%1$s” în setările de accesibilitate Android.</string>
     <string name="lock_panels_service">Panourile LibreHU pe ecranul de blocare</string>
-    <string name="lock_panels_service_description">Afișează volumul, luminozitatea, indicatorii vehiculului și camera din spate peste ecranul de blocare. Acest serviciu nu citește ecranul și nu primește evenimente de la aplicații.</string>
+    <string name="lock_panels_service_description">Afișează volumul, luminozitatea, indicatorii vehiculului și camera din spate peste ecranul de blocare. Acest serviciu nu citește ecranul și nu primește evenimente de la aplicații. Fără root, execută și butoanele Înapoi, aplicații recente și meniul de pornire.</string>
 </resources>

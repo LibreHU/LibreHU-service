@@ -1714,5 +1714,5 @@
     <string name="lock_panels_hint">Ses, parlaklık, ses menüsü, araç göstergeleri ve geri görüş. Ekran koruyucunun üzerinde de.</string>
     <string name="lock_panels_permission">Henüz etkin değil. Android erişilebilirlik ayarlarında “%1$s” hizmetini açın.</string>
     <string name="lock_panels_service">Kilit ekranında LibreHU panelleri</string>
-    <string name="lock_panels_service_description">Ses, parlaklık, araç göstergeleri ve geri görüşü kilit ekranının üzerinde gösterir. Bu hizmet ekranı okumaz ve uygulamalardan olay almaz.</string>
+    <string name="lock_panels_service_description">Ses, parlaklık, araç göstergeleri ve geri görüşü kilit ekranının üzerinde gösterir. Bu hizmet ekranı okumaz ve uygulamalardan olay almaz. Root yoksa Geri, son uygulamalar ve güç menüsü düğmelerini de çalıştırır.</string>
 </resources>

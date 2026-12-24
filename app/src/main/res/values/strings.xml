@@ -1737,5 +1737,5 @@ Calls %3$s · Music %4$s · Phone book %5$s</string>
     <string name="lock_panels_hint">Volume, brightness, sound menu, vehicle indicators and rear view. Also over the screen saver.</string>
     <string name="lock_panels_permission">Not active yet. Turn on “%1$s” in Android\'s accessibility settings.</string>
     <string name="lock_panels_service">LibreHU panels on the lock screen</string>
-    <string name="lock_panels_service_description">Shows the volume, brightness, vehicle indicators and rear view over the lock screen. This service does not read the screen and receives no event from the apps.</string>
+    <string name="lock_panels_service_description">Shows the volume, brightness, vehicle indicators and rear view over the lock screen. This service does not read the screen and receives no event from the apps. Without root, it also does the Back, recent apps and power menu buttons.</string>
 </resources>

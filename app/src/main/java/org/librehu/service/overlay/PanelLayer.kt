@@ -55,6 +55,10 @@ object PanelLayer {
     @Volatile
     private var usual: Layer? = null
 
+    /** The accessibility service itself, while Android keeps it connected. */
+    @Volatile
+    private var service: AccessibilityService? = null
+
     private var loaded = false
     private val _onLockScreen = MutableStateFlow(true)
 
@@ -87,8 +91,14 @@ object PanelLayer {
 
     /** [layer] took no window (service being stopped): the usual one from now on. */
     fun refused(layer: Layer) {
-        if (layer === top) disconnected()
+        if (layer === top) dropTop()
     }
+
+    /**
+     * Back, recent apps, power menu… (`AccessibilityService.GLOBAL_ACTION_*`): Android does them for an accessibility
+     * service, without root. False when the service is not connected or Android refused. Any thread.
+     */
+    fun globalAction(action: Int): Boolean = service?.performGlobalAction(action) == true
 
     /** Told, on the main thread, each time [current] may have changed. */
     fun onChange(listener: () -> Unit) {
@@ -96,6 +106,7 @@ object PanelLayer {
     }
 
     internal fun connected(service: AccessibilityService) {
+        this.service = service
         // Connected again: its windows were in the layer before, gone with it.
         top?.gone = true
         top = Layer(service.getSystemService(WindowManager::class.java), WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
@@ -105,6 +116,11 @@ object PanelLayer {
 
     /** Android has already removed the windows of the service: their views are dropped by the listeners. */
     internal fun disconnected() {
+        service = null
+        dropTop()
+    }
+
+    private fun dropTop() {
         val old = top ?: return
         old.gone = true
         top = null
@@ -166,8 +182,9 @@ object PanelLayer {
 }
 
 /**
- * Accessibility service that only lends its window layer to the panels ([PanelLayer]): it asks for no event and cannot
- * read the screen (res/xml/panel_layer_service.xml).
+ * Accessibility service that lends its window layer to the panels ([PanelLayer]) and does the Back, recent apps and power
+ * menu buttons of a unit without root ([PanelLayer.globalAction]): it asks for no event and cannot read the screen
+ * (res/xml/panel_layer_service.xml).
  */
 class PanelLayerService : AccessibilityService() {
     override fun onServiceConnected() = PanelLayer.connected(this)

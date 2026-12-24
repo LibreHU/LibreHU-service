@@ -1737,5 +1737,5 @@ Appels %3$s · Musique %4$s · Répertoire %5$s</string>
     <string name="lock_panels_hint">Volume, luminosité, menu son, voyants du véhicule et vue de recul. Aussi par-dessus l\'économiseur d\'écran.</string>
     <string name="lock_panels_permission">Pas encore actif. Activez « %1$s » dans les réglages d\'accessibilité d\'Android.</string>
     <string name="lock_panels_service">Panneaux LibreHU sur l\'écran verrouillé</string>
-    <string name="lock_panels_service_description">Affiche le volume, la luminosité, les voyants du véhicule et la vue de recul par-dessus l\'écran verrouillé. Ce service ne lit pas l\'écran et ne reçoit aucun évènement des applis.</string>
+    <string name="lock_panels_service_description">Affiche le volume, la luminosité, les voyants du véhicule et la vue de recul par-dessus l\'écran verrouillé. Ce service ne lit pas l\'écran et ne reçoit aucun évènement des applis. Sans root, il fait aussi les boutons Retour, applis récentes et menu d\'arrêt.</string>
 </resources>

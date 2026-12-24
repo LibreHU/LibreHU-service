@@ -1714,5 +1714,5 @@
     <string name="lock_panels_hint">Âm lượng, độ sáng, menu âm thanh, đèn báo xe và hình lùi xe. Cả trên trình bảo vệ màn hình.</string>
     <string name="lock_panels_permission">Chưa hoạt động. Hãy bật “%1$s” trong phần cài đặt trợ năng của Android.</string>
     <string name="lock_panels_service">Bảng LibreHU trên màn hình khóa</string>
-    <string name="lock_panels_service_description">Hiện âm lượng, độ sáng, đèn báo xe và hình lùi xe trên màn hình khóa. Dịch vụ này không đọc màn hình và không nhận sự kiện từ ứng dụng.</string>
+    <string name="lock_panels_service_description">Hiện âm lượng, độ sáng, đèn báo xe và hình lùi xe trên màn hình khóa. Dịch vụ này không đọc màn hình và không nhận sự kiện từ ứng dụng. Khi không có root, dịch vụ này cũng thực hiện các nút Quay lại, ứng dụng gần đây và menu nguồn.</string>
 </resources>

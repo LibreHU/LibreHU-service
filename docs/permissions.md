@@ -39,8 +39,9 @@ et `canBeHiddenByKeyguardLw` masque tout ce qui est sous l'écran verrouillé.
 
 Le seul type au-dessus qu'une appli puisse utiliser sans la signature d'Android est
 [`TYPE_ACCESSIBILITY_OVERLAY`](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#TYPE_ACCESSIBILITY_OVERLAY)
-(niveau 30), réservé à un service d'accessibilité. Le service en déclare un, `overlay/PanelLayerService`, qui ne sert
-qu'à ça : aucun évènement demandé, contenu de l'écran non lisible (`res/xml/panel_layer_service.xml`).
+(niveau 30), réservé à un service d'accessibilité. Le service en déclare un, `overlay/PanelLayerService` : aucun
+évènement demandé, contenu de l'écran non lisible (`res/xml/panel_layer_service.xml`). Il sert aussi, sans root, aux
+touches Retour, accueil, applis récentes et menu power (`docs/touch.md`).
 
 - **Option** : Affichage → Écran verrouillé, active par défaut (aussi dans l'appli du téléphone). Désactivée, les
   panneaux reprennent le type habituel.

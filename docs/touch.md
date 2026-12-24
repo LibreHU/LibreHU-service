@@ -1,7 +1,8 @@
 # Dalle tactile : calibration et touches de façade
 
-Onglet **Dalle tactile** de l'app LibreHU. Les deux fonctions demandent le **root** (`su`) : le nœud de calibration
-et le périphérique d'entrée brut ne sont pas accessibles à une app normale.
+Onglet **Dalle tactile** de l'app LibreHU. La calibration demande le **root** (`su`). Les touches de façade aussi quand
+Android refuse le périphérique d'entrée brut à l'appli ; la ROM LineageOS de l'AC8227L (JCAC10003) le laisse lire, sans
+root.
 
 ## Matériel
 
@@ -40,13 +41,25 @@ lecture des touches de façade (`TouchPanel.recoverIfMissing()`). Android prend 
 ## Touches de façade
 
 Les boutons sérigraphiés autour de l'écran sont des zones de la dalle **hors de l'affichage** : Android ignore ces
-appuis, il faut lire `/dev/input/eventN` directement (`su -c cat`). Chaque zone : position brute, rayon, action
+appuis, il faut lire `/dev/input/eventN` directement (ou par `su -c cat`). Chaque zone : position brute, rayon, action
 d'appui court, action d'appui long **ou** répétition tant qu'on appuie (volume).
+
+**Taille des enregistrements** : 24 octets pour un programme 64 bits (AC8257), 16 pour un programme 32 bits (AC8227L)
+([`struct input_event`](https://github.com/torvalds/linux/blob/master/include/uapi/linux/input.h)). Jusqu'au 24/12/2026
+le service lisait toujours 24 octets : aucune touche de façade ne répondait sur les autoradios 32 bits. Le journal dit la
+taille prise : `LibreHU-Touch: Touch reader: /dev/input/event2, records of 16 bytes`.
 
 Actions : accueil, retour, applis récentes, volume ± / muet (puce audio via le service, sinon volume média
 d'Android), lecture / pause, suivant, précédent, éteindre l'écran, ouvrir une appli, code de touche Android
 quelconque. Retour / récentes / écran / code de touche passent par `input keyevent` en root (`INJECT_EVENTS` est
 une permission système).
+
+**Sans root** (ROM de l'AC8227L) : retour, accueil, applis récentes et menu power d'Android passent par le service
+d'accessibilité `PanelLayerService`
+([`performGlobalAction`](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService#performGlobalAction(int))),
+que la ROM active elle-même. Éteindre l'écran et les codes de touche quelconques demandent toujours le root. C'est voulu
+pour l'écran : la dalle de l'AC8227L s'endort avec lui, aucune touche ne pourrait le rallumer. Refus au journal :
+`LibreHU-Touch: Key N not sent: no root`.
 
 Actions de LibreHU Launcher (par intent, le launcher les déclare) : menu power (`org.librehu.action.POWER_MENU`),
 tiroir d'applis (`ALL_APPS`), écran de verrouillage (`LOCK`), horloge de veille (`STANDBY_CLOCK`). Luminosité ± :

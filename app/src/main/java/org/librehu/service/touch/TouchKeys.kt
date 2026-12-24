@@ -9,6 +9,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
+import android.util.Log
 import android.view.KeyEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +21,7 @@ import org.librehu.core.touch.TouchZone
 import org.librehu.core.touch.TouchZoneEngine
 import org.librehu.core.touch.ZoneAction
 import org.librehu.service.LibreHuService
+import org.librehu.service.overlay.PanelLayer
 import org.librehu.service.root.RootShell
 
 /**
@@ -342,15 +344,29 @@ class TouchKeys private constructor(
         audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
     }
 
-    /** Other keys need injection: `input keyevent` as root (INJECT_EVENTS is a platform signature permission). */
+    /**
+     * Other keys need injection: `input keyevent` as root (INJECT_EVENTS is a platform signature permission). Without
+     * root, the accessibility service of the panels does those Android has an action for ([RootlessKeys]).
+     */
     private fun inject(
         code: Int,
         longPress: Boolean = false,
     ) {
-        Thread { RootShell.run("input keyevent " + (if (longPress) "--longpress " else "") + code) }.start()
+        Thread {
+            if (RootShell.isAvailable()) {
+                RootShell.run("input keyevent " + (if (longPress) "--longpress " else "") + code)
+                return@Thread
+            }
+            val action = RootlessKeys.globalAction(code, longPress)
+            if (action == null || !PanelLayer.globalAction(action)) {
+                Log.w(TAG, "Key $code not sent: no root" + if (action != null) ", accessibility service not connected" else "")
+                _lastAction.value += " (root?)"
+            }
+        }.start()
     }
 
     companion object {
+        private const val TAG = "LibreHU-Touch"
         private const val EASYSOURCE = "org.librehu.easysource"
         private const val EASYSOURCE_KEY = "org.librehu.easysource.action.KEY"
         private const val SWITCHER_MAX_MS = 30_000L
