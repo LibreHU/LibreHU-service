@@ -5,7 +5,8 @@
 
 ## Principe
 Quand la marche arrière est engagée (entrée MCU / GPIO, après l'option « inverser »), `ReverseCamera` montre une fenêtre
-`TYPE_APPLICATION_OVERLAY` plein écran (permission « afficher par-dessus les autres applis ») avec une `SurfaceView`
+`TYPE_APPLICATION_OVERLAY` plein écran (permission « afficher par-dessus les autres applis »), ou de la couche au-dessus
+de l'écran verrouillé quand elle est active ([permissions.md](permissions.md#panneaux-par-dessus-lécran-verrouillé)), avec une `SurfaceView`
 alimentée par Camera2 (`car/CameraSurfaceView.kt`) : la caméra dessine dans une `SurfaceTexture` que la vue recopie en
 GLES 2 sur son propre fil, avec la même matrice qu'une `TextureView` (proportions, rotation, miroir, retournement, zoom,
 décalage), dans une couche à part composée par SurfaceFlinger. Avec une `TextureView`, toute la fenêtre (lignes de

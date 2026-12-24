@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Bundle
-import android.provider.Settings
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
@@ -54,9 +53,9 @@ internal fun OverlayTheme(content: @Composable () -> Unit) =
     }
 
 /**
- * A Compose panel over every app (TYPE_APPLICATION_OVERLAY: "display over other apps"). It never takes the focus, and
- * a touch anywhere else closes it as Android's own volume panel does (FLAG_WATCH_OUTSIDE_TOUCH): that touch still
- * reaches the app below. Main thread only.
+ * A Compose panel over every app, the lock screen included when Android lets it ([PanelLayer]). It never takes the
+ * focus, and a touch anywhere else closes it as Android's own volume panel does (FLAG_WATCH_OUTSIDE_TOUCH): that touch
+ * still reaches the app below. Main thread only.
  *
  * The window stays attached once shown, without a surface while hidden (its root view is GONE): the first composition
  * is the slow part on the head unit, the next key presses show the panel at once.
@@ -70,11 +69,17 @@ internal class OverlayWindow(
     private val onHeld: (Boolean) -> Unit,
     private val content: @Composable () -> Unit,
 ) {
-    private val wm = app.getSystemService(WindowManager::class.java)
     private var root: Root? = null
+
+    /** Layer that holds [root]. */
+    private var layer: PanelLayer.Layer? = null
 
     var visible = false
         private set
+
+    init {
+        PanelLayer.onChange(::moved)
+    }
 
     /** Shows the panel where [place] puts it; false when Android refuses it (permission taken back). */
     fun show(
@@ -101,19 +106,40 @@ internal class OverlayWindow(
 
     /** Composes the panel ahead of its first use, hidden. */
     fun prepare() {
-        if (root == null && Settings.canDrawOverlays(app)) attach(true) {}
+        if (root == null && PanelLayer.canShow(app)) attach(true) {}
+    }
+
+    /** Another layer: a hidden panel is composed again there; one on screen stays, unless Android took its window away. */
+    private fun moved() {
+        val old = layer ?: return
+        if (old === PanelLayer.current(app) || (visible && !old.gone)) return
+        drop()
+        prepare()
+    }
+
+    /** Removes the window for good: the type of a window cannot change. */
+    private fun drop() {
+        val r = root ?: return
+        visible = false
+        r.lifecycle.currentState = Lifecycle.State.DESTROYED
+        runCatching { layer?.windows?.removeViewImmediate(r) }
+        root = null
+        layer = null
     }
 
     private fun attach(
         touchable: Boolean,
         place: WindowManager.LayoutParams.() -> Unit,
     ): Root? {
+        val wanted = PanelLayer.current(app)
+        if (!visible && layer !== wanted) drop()
+        val used = layer ?: wanted
         val lp =
             WindowManager
                 .LayoutParams(
                     WindowManager.LayoutParams.WRAP_CONTENT,
                     WindowManager.LayoutParams.WRAP_CONTENT,
-                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                    used.type,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                         WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                         WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
@@ -127,19 +153,22 @@ internal class OverlayWindow(
                 }
         root?.let {
             val now = it.layoutParams as WindowManager.LayoutParams
-            if (now.copyFrom(lp) != 0) wm.updateViewLayout(it, now)
+            if (now.copyFrom(lp) != 0) used.windows.updateViewLayout(it, now)
             return it
         }
         OverlayColors.follow(app)
         val r = Root(app)
         return try {
-            wm.addView(r, lp)
+            used.windows.addView(r, lp)
             root = r
+            layer = used
             r
         } catch (e: Exception) {
             Log.w("LibreHU", "$name: ${e.message}")
             r.lifecycle.currentState = Lifecycle.State.DESTROYED
-            null
+            PanelLayer.refused(used)
+            // Refused by the layer above the lock screen: the usual one.
+            if (PanelLayer.current(app) !== used) attach(touchable, place) else null
         }
     }
 

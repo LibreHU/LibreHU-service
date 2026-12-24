@@ -127,6 +127,9 @@ class LibreHuService : Service() {
         // Permissions the ROM did not grant: root grants them, else a notification opens the app that asks (perm/).
         org.librehu.service.perm.Permissions
             .checkAtStart(this)
+        // Panels over the lock screen too (option, on by default): with root, nothing to allow by hand.
+        org.librehu.service.overlay.PanelLayer
+            .enableAtStart(this)
         // MCU link first: the MCU cuts the SoC when PC_READY comes late (10 s after a warm start). The rest
         // (Bluetooth, OBD, touch keys, root calls) starts after it.
         display = DisplayController.get(this)

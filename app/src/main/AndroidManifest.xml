@@ -534,6 +534,22 @@
             android:readPermission="org.librehu.permission.VEHICLE"
             android:writePermission="org.librehu.permission.VEHICLE" />
 
+        <!-- Window layer above the lock screen for the panels (overlay/PanelLayer): asks for no event, reads nothing. The
+             LibreHU ROM enables it at boot, the service does with root, else the user in Android's settings. -->
+        <service
+            android:name=".overlay.PanelLayerService"
+            android:directBootAware="true"
+            android:exported="true"
+            android:label="@string/lock_panels_service"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/panel_layer_service" />
+        </service>
+
         <!-- The phone's Internet over the USB cable with wired Android Auto (net/cable/CableInternet): the VPN whose
              packets go to the phone's relay through adb. -->
         <service

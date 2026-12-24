@@ -27,6 +27,32 @@ Le service a besoin de quelques autorisations d'Android pour toutes ses fonction
    par groupe avec sa raison et « Autoriser ». Une autorisation refusée pour de bon (Android ne montre plus la boîte
    de dialogue) ouvre la page de l'appli dans les Réglages.
 
+## Panneaux par-dessus l'écran verrouillé
+
+Avec « afficher par-dessus les autres applis » seule, Android cache les panneaux (volume, luminosité, menu son, voyants
+du véhicule, vue de recul) dès que l'écran est verrouillé ou que l'économiseur d'écran tourne : le type de fenêtre
+`TYPE_APPLICATION_OVERLAY` est sous ces deux écrans (niveau 12, contre 13 ou 14 pour l'économiseur et 17 pour l'écran
+verrouillé :
+[Android 9](https://github.com/LineageOS/android_frameworks_base/blob/lineage-16.0/services/core/java/com/android/server/policy/WindowManagerPolicy.java),
+[Android 10](https://github.com/LineageOS/android_frameworks_base/blob/lineage-17.1/services/core/java/com/android/server/policy/WindowManagerPolicy.java)),
+et `canBeHiddenByKeyguardLw` masque tout ce qui est sous l'écran verrouillé.
+
+Le seul type au-dessus qu'une appli puisse utiliser sans la signature d'Android est
+[`TYPE_ACCESSIBILITY_OVERLAY`](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#TYPE_ACCESSIBILITY_OVERLAY)
+(niveau 30), réservé à un service d'accessibilité. Le service en déclare un, `overlay/PanelLayerService`, qui ne sert
+qu'à ça : aucun évènement demandé, contenu de l'écran non lisible (`res/xml/panel_layer_service.xml`).
+
+- **Option** : Affichage → Écran verrouillé, active par défaut (aussi dans l'appli du téléphone). Désactivée, les
+  panneaux reprennent le type habituel.
+- **ROM LineageOS LibreHU** : `librehu_grants.sh` active à chaque démarrage les services d'accessibilité des applis
+  LibreHU ; rien à faire.
+- **Root** : le service l'active lui-même, au moins 3 minutes après l'allumage (la liste d'Android est commune à
+  toutes les applis : le script de la ROM l'écrit d'abord), en gardant les services déjà actifs.
+- **Sinon** : bouton « Autoriser » de la carte, puis « Panneaux LibreHU sur l'écran verrouillé » dans les réglages
+  d'accessibilité d'Android.
+- Service arrêté par Android : les panneaux reviennent aussitôt au type habituel, la vue de recul comprise.
+- Au-dessus de tout, la vue de recul couvre aussi la barre d'état et la barre de navigation. Un écran éteint le reste.
+
 Limite : sur Android 13+, sans l'autorisation des notifications, la notification ne peut pas s'afficher ; la demande
 se fait alors à la prochaine ouverture de l'appli.
 

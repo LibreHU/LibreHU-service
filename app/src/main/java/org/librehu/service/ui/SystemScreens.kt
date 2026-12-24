@@ -99,6 +99,7 @@ fun DisplayScreen(actions: AppActions) {
         }
         DisplayRotationCard()
         PanelPictureCard()
+        LockPanelsCard()
         StatusOsdCard()
         LevelOverlayCard(OverlayKind.BRIGHTNESS) { o ->
             o.show(Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, 128), 255, force = true)

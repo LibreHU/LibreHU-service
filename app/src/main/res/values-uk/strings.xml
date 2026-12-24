@@ -1709,4 +1709,10 @@
     <string name="mcu_port_dead">%1$s не відкривається на цій магнітолі. Виберіть інший порт або «Автоматично».</string>
     <string name="mcu_port_later">Застосується під час наступного запуску зв\'язку з MCU.</string>
     <string name="no_sound_chip">У цій магнітолі немає аудіопроцесора: гучністю керує Android, тембром — ViPER4Android.</string>
+    <string name="lock_panels_title">Екран блокування</string>
+    <string name="lock_panels_enable">Показувати панелі</string>
+    <string name="lock_panels_hint">Гучність, яскравість, звукове меню, індикатори авто та задній вид. Також поверх заставки.</string>
+    <string name="lock_panels_permission">Ще не працює. Увімкніть «%1$s» у налаштуваннях спеціальних можливостей Android.</string>
+    <string name="lock_panels_service">Панелі LibreHU на екрані блокування</string>
+    <string name="lock_panels_service_description">Показує гучність, яскравість, індикатори авто та задній вид поверх екрана блокування. Ця служба не читає екран і не отримує подій від застосунків.</string>
 </resources>

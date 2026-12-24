@@ -1709,4 +1709,10 @@
     <string name="mcu_port_dead">%1$s nu se deschide pe această unitate. Alege alt port sau Automat.</string>
     <string name="mcu_port_later">Folosit la următoarea pornire a legăturii cu MCU.</string>
     <string name="no_sound_chip">Această unitate nu are procesor de sunet: Android reglează volumul, iar ViPER4Android tonul.</string>
+    <string name="lock_panels_title">Ecran de blocare</string>
+    <string name="lock_panels_enable">Afișează panourile</string>
+    <string name="lock_panels_hint">Volum, luminozitate, meniu de sunet, indicatorii vehiculului și camera din spate. Și peste economizorul de ecran.</string>
+    <string name="lock_panels_permission">Încă nu este activ. Activați „%1$s” în setările de accesibilitate Android.</string>
+    <string name="lock_panels_service">Panourile LibreHU pe ecranul de blocare</string>
+    <string name="lock_panels_service_description">Afișează volumul, luminozitatea, indicatorii vehiculului și camera din spate peste ecranul de blocare. Acest serviciu nu citește ecranul și nu primește evenimente de la aplicații.</string>
 </resources>

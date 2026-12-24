@@ -1709,4 +1709,10 @@
     <string name="mcu_port_dead">%1$s no se abre en esta radio. Elige otro puerto o Automático.</string>
     <string name="mcu_port_later">Se usará en el próximo inicio del enlace con la MCU.</string>
     <string name="no_sound_chip">Esta radio no tiene procesador de sonido: Android controla el volumen y ViPER4Android el tono.</string>
+    <string name="lock_panels_title">Pantalla de bloqueo</string>
+    <string name="lock_panels_enable">Mostrar los paneles</string>
+    <string name="lock_panels_hint">Volumen, brillo, menú de sonido, indicadores del vehículo y visión trasera. También sobre el salvapantallas.</string>
+    <string name="lock_panels_permission">Aún no está activo. Activa «%1$s» en los ajustes de accesibilidad de Android.</string>
+    <string name="lock_panels_service">Paneles de LibreHU en la pantalla de bloqueo</string>
+    <string name="lock_panels_service_description">Muestra el volumen, el brillo, los indicadores del vehículo y la visión trasera sobre la pantalla de bloqueo. Este servicio no lee la pantalla ni recibe eventos de las aplicaciones.</string>
 </resources>

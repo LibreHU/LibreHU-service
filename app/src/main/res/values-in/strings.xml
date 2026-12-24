@@ -1709,4 +1709,10 @@
     <string name="mcu_port_dead">%1$s tidak dapat dibuka di head unit ini. Pilih port lain, atau Otomatis.</string>
     <string name="mcu_port_later">Dipakai saat tautan MCU dimulai berikutnya.</string>
     <string name="no_sound_chip">Head unit ini tidak punya prosesor suara: volume diatur Android, nada diatur ViPER4Android.</string>
+    <string name="lock_panels_title">Layar kunci</string>
+    <string name="lock_panels_enable">Tampilkan panel</string>
+    <string name="lock_panels_hint">Volume, kecerahan, menu suara, indikator kendaraan, dan tampilan belakang. Juga di atas screensaver.</string>
+    <string name="lock_panels_permission">Belum aktif. Aktifkan “%1$s” di setelan aksesibilitas Android.</string>
+    <string name="lock_panels_service">Panel LibreHU di layar kunci</string>
+    <string name="lock_panels_service_description">Menampilkan volume, kecerahan, indikator kendaraan, dan tampilan belakang di atas layar kunci. Layanan ini tidak membaca layar dan tidak menerima peristiwa dari aplikasi.</string>
 </resources>

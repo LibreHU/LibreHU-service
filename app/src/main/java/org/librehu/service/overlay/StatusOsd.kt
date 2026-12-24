@@ -3,7 +3,6 @@ package org.librehu.service.overlay
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.view.Gravity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -86,7 +85,7 @@ class StatusOsd private constructor(
             val old = last
             last = state
             val s = _settings.value
-            if (old == null || !s.enabled || !state.powered || !Settings.canDrawOverlays(app)) {
+            if (old == null || !s.enabled || !state.powered || !PanelLayer.canShow(app)) {
                 if (!s.enabled) {
                     message = null
                     turn = null
@@ -144,7 +143,7 @@ class StatusOsd private constructor(
         main.post {
             val e = doorWatch.update(roles) ?: return@post
             val s = _settings.value
-            if (!s.enabled || !s.doors || !Settings.canDrawOverlays(app)) return@post
+            if (!s.enabled || !s.doors || !PanelLayer.canShow(app)) return@post
             val text =
                 when {
                     e.movingWarning -> app.getString(R.string.osd_door_moving)

@@ -1709,4 +1709,10 @@
     <string name="mcu_port_dead">%1$s non si apre su questa autoradio. Scegli un\'altra porta o Automatica.</string>
     <string name="mcu_port_later">Usata al prossimo avvio del collegamento con la MCU.</string>
     <string name="no_sound_chip">Questa autoradio non ha un processore audio: Android regola il volume, ViPER4Android il tono.</string>
+    <string name="lock_panels_title">Schermata di blocco</string>
+    <string name="lock_panels_enable">Mostra i pannelli</string>
+    <string name="lock_panels_hint">Volume, luminosità, menu audio, spie del veicolo e retrocamera. Anche sopra il salvaschermo.</string>
+    <string name="lock_panels_permission">Non ancora attivo. Attiva «%1$s» nelle impostazioni di accessibilità di Android.</string>
+    <string name="lock_panels_service">Pannelli LibreHU nella schermata di blocco</string>
+    <string name="lock_panels_service_description">Mostra volume, luminosità, spie del veicolo e retrocamera sopra la schermata di blocco. Questo servizio non legge lo schermo e non riceve eventi dalle app.</string>
 </resources>

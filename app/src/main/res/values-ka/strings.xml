@@ -1709,4 +1709,10 @@
     <string name="mcu_port_dead">%1$s ამ მოწყობილობაზე არ იხსნება. აირჩიეთ სხვა პორტი ან „ავტომატური“.</string>
     <string name="mcu_port_later">გამოყენებული იქნება MCU-სთან კავშირის შემდეგ გაშვებაზე.</string>
     <string name="no_sound_chip">ამ მაგნიტოლას ხმის პროცესორი არ აქვს: ხმის სიმაღლეს Android არეგულირებს, ტემბრს კი ViPER4Android.</string>
+    <string name="lock_panels_title">დაბლოკვის ეკრანი</string>
+    <string name="lock_panels_enable">პანელების ჩვენება</string>
+    <string name="lock_panels_hint">ხმა, სიკაშკაშე, ხმის მენიუ, ავტომობილის მაჩვენებლები და უკანა ხედი. ასევე ეკრანმზოგის ზემოდან.</string>
+    <string name="lock_panels_permission">ჯერ არ არის აქტიური. ჩართეთ „%1$s“ Android-ის მისაწვდომობის პარამეტრებში.</string>
+    <string name="lock_panels_service">LibreHU პანელები დაბლოკვის ეკრანზე</string>
+    <string name="lock_panels_service_description">აჩვენებს ხმას, სიკაშკაშეს, ავტომობილის მაჩვენებლებსა და უკანა ხედს დაბლოკვის ეკრანის ზემოდან. ეს სერვისი არ კითხულობს ეკრანს და არ იღებს მოვლენებს აპებიდან.</string>
 </resources>

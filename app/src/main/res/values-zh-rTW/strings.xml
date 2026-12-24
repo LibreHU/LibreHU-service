@@ -1709,4 +1709,10 @@
     <string name="mcu_port_dead">%1$s 在此車機上無法開啟。請選擇其他連接埠或「自動」。</string>
     <string name="mcu_port_later">下次啟動 MCU 連線時使用。</string>
     <string name="no_sound_chip">此車機沒有音訊處理器：音量由 Android 調整，音調由 ViPER4Android 調整。</string>
+    <string name="lock_panels_title">鎖定畫面</string>
+    <string name="lock_panels_enable">顯示面板</string>
+    <string name="lock_panels_hint">音量、亮度、聲音選單、車輛指示和倒車影像。也會顯示在螢幕保護程式上方。</string>
+    <string name="lock_panels_permission">尚未啟用。請在 Android 無障礙設定中開啟「%1$s」。</string>
+    <string name="lock_panels_service">鎖定畫面上的 LibreHU 面板</string>
+    <string name="lock_panels_service_description">在鎖定畫面上方顯示音量、亮度、車輛指示和倒車影像。此服務不會讀取畫面內容，也不會接收應用程式事件。</string>
 </resources>

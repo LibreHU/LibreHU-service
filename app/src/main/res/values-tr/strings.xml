@@ -1709,4 +1709,10 @@
     <string name="mcu_port_dead">%1$s bu cihazda açılmıyor. Başka bir bağlantı noktası veya Otomatik seçin.</string>
     <string name="mcu_port_later">MCU bağlantısı bir sonraki başlatılışında kullanılır.</string>
     <string name="no_sound_chip">Bu ünitede ses işlemcisi yok: ses düzeyini Android, tonu ViPER4Android ayarlar.</string>
+    <string name="lock_panels_title">Kilit ekranı</string>
+    <string name="lock_panels_enable">Panelleri göster</string>
+    <string name="lock_panels_hint">Ses, parlaklık, ses menüsü, araç göstergeleri ve geri görüş. Ekran koruyucunun üzerinde de.</string>
+    <string name="lock_panels_permission">Henüz etkin değil. Android erişilebilirlik ayarlarında “%1$s” hizmetini açın.</string>
+    <string name="lock_panels_service">Kilit ekranında LibreHU panelleri</string>
+    <string name="lock_panels_service_description">Ses, parlaklık, araç göstergeleri ve geri görüşü kilit ekranının üzerinde gösterir. Bu hizmet ekranı okumaz ve uygulamalardan olay almaz.</string>
 </resources>

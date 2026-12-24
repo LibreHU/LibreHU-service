@@ -56,6 +56,7 @@ import org.librehu.service.overlay.LevelOverlaySettings
 import org.librehu.service.overlay.OverlayEdge
 import org.librehu.service.overlay.OverlayKind
 import org.librehu.service.overlay.OverlayStyle
+import org.librehu.service.overlay.PanelLayer
 import org.librehu.service.overlay.SoundChannel
 import org.librehu.service.overlay.SoundOsd
 import org.librehu.service.overlay.SoundOsdSettings
@@ -950,6 +951,12 @@ object BridgeSettings {
                 r(R.string.display_rotation_hint) + " " + r(R.string.display_rotation_restart_hint),
                 get = { DisplayRotation.next() ?: rom },
             ) { a -> DisplayRotation.set(a) }
+        }
+        section(r(R.string.lock_panels_title))
+        val lockPanels = PanelLayer.onLockScreen(app)
+        switch("lock_panels", r(R.string.lock_panels_enable), r(R.string.lock_panels_hint), get = { lockPanels.value }) { on ->
+            PanelLayer.setOnLockScreen(app, on)
+            if (on) PanelLayer.enableWithRoot(app)
         }
         section(r(R.string.osd_title))
         val osd = StatusOsd.get(app)

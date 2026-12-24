@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.provider.Settings
 import android.view.Gravity
 import android.view.WindowManager
 import androidx.compose.runtime.getValue
@@ -52,10 +51,10 @@ data class LevelOverlaySettings(
 }
 
 /**
- * Level panel over every app (TYPE_APPLICATION_OVERLAY: the "display over other apps" permission), a Material 3
- * Expressive slider ([LevelPanel]) in the colours of LibreHU Launcher (light / dark, accent): volume of the audio chip
- * (replaces ivi-services' volume bar) and screen brightness. Each kind has its own settings. A touch elsewhere on the
- * screen closes it, as Android's own volume panel.
+ * Level panel over every app and the lock screen ([PanelLayer]), a Material 3 Expressive slider ([LevelPanel]) in the
+ * colours of LibreHU Launcher (light / dark, accent): volume of the audio chip (replaces ivi-services' volume bar) and
+ * screen brightness. Each kind has its own settings. A touch elsewhere on the screen closes it, as Android's own volume
+ * panel.
  */
 class LevelOverlay private constructor(
     context: Context,
@@ -95,7 +94,7 @@ class LevelOverlay private constructor(
             )
         }
 
-    fun canShow() = Settings.canDrawOverlays(app)
+    fun canShow() = PanelLayer.canShow(app)
 
     fun update(transform: (LevelOverlaySettings) -> LevelOverlaySettings) {
         val s = transform(_settings.value)

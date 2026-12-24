@@ -1732,4 +1732,10 @@ Calls %3$s · Music %4$s · Phone book %5$s</string>
     <string name="mcu_port_dead">%1$s does not open on this head unit. Choose another port, or Automatic.</string>
     <string name="mcu_port_later">Used at the next start of the MCU link.</string>
     <string name="no_sound_chip">This head unit has no sound processor: Android sets the volume, ViPER4Android the tone.</string>
+    <string name="lock_panels_title">Lock screen</string>
+    <string name="lock_panels_enable">Show the panels</string>
+    <string name="lock_panels_hint">Volume, brightness, sound menu, vehicle indicators and rear view. Also over the screen saver.</string>
+    <string name="lock_panels_permission">Not active yet. Turn on “%1$s” in Android\'s accessibility settings.</string>
+    <string name="lock_panels_service">LibreHU panels on the lock screen</string>
+    <string name="lock_panels_service_description">Shows the volume, brightness, vehicle indicators and rear view over the lock screen. This service does not read the screen and receives no event from the apps.</string>
 </resources>

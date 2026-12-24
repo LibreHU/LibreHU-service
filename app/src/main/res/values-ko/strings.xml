@@ -1709,4 +1709,10 @@
     <string name="mcu_port_dead">이 헤드유닛에서 %1$s이(가) 열리지 않습니다. 다른 포트나 자동을 선택하세요.</string>
     <string name="mcu_port_later">다음에 MCU 연결이 시작될 때 사용됩니다.</string>
     <string name="no_sound_chip">이 헤드유닛에는 사운드 프로세서가 없습니다. 볼륨은 Android, 음색은 ViPER4Android에서 조절합니다.</string>
+    <string name="lock_panels_title">잠금 화면</string>
+    <string name="lock_panels_enable">패널 표시</string>
+    <string name="lock_panels_hint">볼륨, 밝기, 사운드 메뉴, 차량 표시기, 후방 화면. 화면 보호기 위에도 표시됩니다.</string>
+    <string name="lock_panels_permission">아직 활성화되지 않았습니다. Android 접근성 설정에서 ‘%1$s’을(를) 켜세요.</string>
+    <string name="lock_panels_service">잠금 화면의 LibreHU 패널</string>
+    <string name="lock_panels_service_description">잠금 화면 위에 볼륨, 밝기, 차량 표시기, 후방 화면을 표시합니다. 이 서비스는 화면을 읽지 않으며 앱의 이벤트를 받지 않습니다.</string>
 </resources>

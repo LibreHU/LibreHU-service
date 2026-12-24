@@ -2,6 +2,7 @@ package org.librehu.service.car
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.ImageFormat
@@ -17,7 +18,6 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.SystemClock
-import android.provider.Settings
 import android.util.Log
 import android.util.Size
 import android.view.Gravity
@@ -37,6 +37,7 @@ import org.json.JSONObject
 import org.librehu.service.LibreHuService
 import org.librehu.service.R
 import org.librehu.service.can.CanMonitor
+import org.librehu.service.overlay.PanelLayer
 import org.librehu.service.root.RootShell
 import java.util.Locale
 import kotlin.math.abs
@@ -60,7 +61,6 @@ class ReverseView private constructor(
 ) {
     private val app = context.applicationContext
     private val prefs = LibreHuService.prefs(app)
-    private val wm = app.getSystemService(WindowManager::class.java)
     private val cameras = app.getSystemService(CameraManager::class.java)
     private val main = Handler(Looper.getMainLooper())
     private val _settings = MutableStateFlow(load())
@@ -76,6 +76,12 @@ class ReverseView private constructor(
 
     private val sounds = ReverseSounds(app)
     private var root: FrameLayout? = null
+
+    /** Layer that holds [root]: above the lock screen when Android lets it. */
+    private var layer: PanelLayer.Layer? = null
+
+    /** Opened without the reverse gear (widget). */
+    private var manual = false
     private var texture: CameraSurfaceView? = null
     private var guide: ReverseGuideView? = null
     private var scope: CoroutineScope? = null
@@ -136,7 +142,11 @@ class ReverseView private constructor(
         if (s.widgetLive != old.widgetLive) ReverseWidgetLive.get(app).evaluate()
     }
 
-    fun canShow() = Settings.canDrawOverlays(app)
+    init {
+        PanelLayer.onChange(::moved)
+    }
+
+    fun canShow() = PanelLayer.canShow(app)
 
     fun hasCameraPermission() = app.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
@@ -164,7 +174,7 @@ class ReverseView private constructor(
             // The gear engaged during a preview: the real view.
             if (!preview && it.preview) {
                 it.preview = false
-                root?.let { frame -> runCatching { wm.updateViewLayout(frame, layout(false)) } }
+                root?.let { frame -> layer?.let { l -> runCatching { l.windows.updateViewLayout(frame, layout(false, l)) } } }
                 sounds.engage(s)
                 sounds.duckMedia(s.media)
                 it.invalidate()
@@ -213,15 +223,20 @@ class ReverseView private constructor(
                 }
             }
         tv.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyTransform() }
-        val lp = layout(preview)
+        val used = PanelLayer.current(app)
         try {
-            wm.addView(frame, lp)
+            used.windows.addView(frame, layout(preview, used))
         } catch (e: Exception) {
             Log.w(TAG, "window: ${e.message}")
+            PanelLayer.refused(used)
+            // Refused by the layer above the lock screen: the usual one.
+            if (PanelLayer.current(app) !== used) return attach(preview, manual)
             _status.value = app.getString(R.string.rv_no_overlay)
             return
         }
         root = frame
+        layer = used
+        this.manual = manual
         texture = tv
         guide = g
         _showing.value = true
@@ -240,13 +255,16 @@ class ReverseView private constructor(
      * Full screen; the preview takes the top right quarter (same proportions as the screen, so the lines set there are
      * the same full screen) and lets the settings be used beside it.
      */
-    private fun layout(preview: Boolean): WindowManager.LayoutParams {
+    private fun layout(
+        preview: Boolean,
+        layer: PanelLayer.Layer,
+    ): WindowManager.LayoutParams {
         val dm = app.resources.displayMetrics
         return WindowManager
             .LayoutParams(
                 if (preview) dm.widthPixels / 2 else WindowManager.LayoutParams.MATCH_PARENT,
                 if (preview) dm.heightPixels / 2 else WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                layer.type,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                     WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
@@ -260,6 +278,17 @@ class ReverseView private constructor(
             }
     }
 
+    /** The view on screen goes to the new layer when Android took its window away, or when the lock screen hides it. */
+    private fun moved() {
+        val old = layer ?: return
+        if (old === PanelLayer.current(app)) return
+        if (!old.gone && app.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != true) return
+        val preview = guide?.preview == true
+        val byHand = manual
+        detach()
+        attach(preview, byHand)
+    }
+
     private fun detach() {
         val frame = root ?: return
         closeCamera()
@@ -268,8 +297,9 @@ class ReverseView private constructor(
         scope?.cancel()
         scope = null
         sounds.stop()
-        runCatching { wm.removeView(frame) }
+        runCatching { layer?.windows?.removeView(frame) }
         root = null
+        layer = null
         texture = null
         guide = null
         lows.clear()

@@ -4,7 +4,6 @@ import android.content.Context
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.view.Gravity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -119,7 +118,7 @@ class SoundOsd private constructor(
      */
     fun volumeKey(step: Int): Boolean {
         val s = _settings.value
-        if (!s.enabled || !Settings.canDrawOverlays(app)) return false
+        if (!s.enabled || !PanelLayer.canShow(app)) return false
         main.post {
             if (!visible && s.backToUnit) selected = SoundChannel.UNIT
             if (selected !in channels()) selected = SoundChannel.UNIT
@@ -131,7 +130,7 @@ class SoundOsd private constructor(
 
     /** Opens the menu without changing anything (settings screen). */
     fun open() {
-        if (!Settings.canDrawOverlays(app)) return
+        if (!PanelLayer.canShow(app)) return
         main.post {
             if (!visible && _settings.value.backToUnit) selected = SoundChannel.UNIT
             show()

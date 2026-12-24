@@ -1709,4 +1709,10 @@
     <string name="mcu_port_dead">%1$s não abre nesta central. Escolha outra porta ou Automática.</string>
     <string name="mcu_port_later">Usada na próxima vez que a ligação com a MCU iniciar.</string>
     <string name="no_sound_chip">Esta central não tem processador de som: o Android controla o volume e o ViPER4Android, o tom.</string>
+    <string name="lock_panels_title">Tela de bloqueio</string>
+    <string name="lock_panels_enable">Mostrar os painéis</string>
+    <string name="lock_panels_hint">Volume, brilho, menu de som, indicadores do veículo e visão traseira. Também sobre o protetor de tela.</string>
+    <string name="lock_panels_permission">Ainda não está ativo. Ative “%1$s” nas configurações de acessibilidade do Android.</string>
+    <string name="lock_panels_service">Painéis do LibreHU na tela de bloqueio</string>
+    <string name="lock_panels_service_description">Mostra volume, brilho, indicadores do veículo e visão traseira sobre a tela de bloqueio. Este serviço não lê a tela e não recebe eventos dos apps.</string>
 </resources>

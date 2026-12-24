@@ -18,6 +18,7 @@ import org.librehu.service.overlay.LevelOverlaySettings
 import org.librehu.service.overlay.OverlayEdge
 import org.librehu.service.overlay.OverlayKind
 import org.librehu.service.overlay.OverlayStyle
+import org.librehu.service.overlay.PanelLayer
 
 /**
  * Settings of a level panel shown over the apps (volume of the audio chip, screen brightness): on / off, style,
@@ -144,7 +145,7 @@ internal fun SoundOsdCard() {
     Card(stringResource(R.string.sound_osd)) {
         Hint(stringResource(R.string.sound_osd_hint))
         SwitchRow(stringResource(R.string.sound_osd_enable), s.enabled) { on -> osd.update { it.copy(enabled = on) } }
-        if (resumed >= 0 && s.enabled && !Settings.canDrawOverlays(context)) {
+        if (resumed >= 0 && s.enabled && !PanelLayer.canShow(context)) {
             Hint(stringResource(R.string.vol_overlay_permission))
             Actions {
                 Pill(stringResource(R.string.vol_overlay_allow)) {

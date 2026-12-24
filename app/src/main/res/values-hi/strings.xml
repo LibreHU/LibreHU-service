@@ -1709,4 +1709,10 @@
     <string name="mcu_port_dead">%1$s इस हेड यूनिट पर नहीं खुलता। दूसरा पोर्ट या स्वचालित चुनें।</string>
     <string name="mcu_port_later">MCU लिंक के अगली बार शुरू होने पर इस्तेमाल होगा।</string>
     <string name="no_sound_chip">इस हेड यूनिट में साउंड प्रोसेसर नहीं है: वॉल्यूम Android और टोन ViPER4Android सेट करता है।</string>
+    <string name="lock_panels_title">लॉक स्क्रीन</string>
+    <string name="lock_panels_enable">पैनल दिखाएँ</string>
+    <string name="lock_panels_hint">वॉल्यूम, चमक, साउंड मेनू, वाहन संकेतक और रियर व्यू। स्क्रीन सेवर के ऊपर भी।</string>
+    <string name="lock_panels_permission">अभी सक्रिय नहीं है। Android की सुलभता सेटिंग में “%1$s” चालू करें।</string>
+    <string name="lock_panels_service">लॉक स्क्रीन पर LibreHU पैनल</string>
+    <string name="lock_panels_service_description">लॉक स्क्रीन के ऊपर वॉल्यूम, चमक, वाहन संकेतक और रियर व्यू दिखाता है। यह सेवा स्क्रीन नहीं पढ़ती और ऐप से कोई इवेंट नहीं लेती।</string>
 </resources>
