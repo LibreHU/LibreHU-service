@@ -12,6 +12,7 @@ import org.librehu.core.platform.Capability
 import org.librehu.core.platform.CapabilityReport
 import org.librehu.core.platform.CapabilityStatus
 import org.librehu.core.platform.Fingerprints
+import org.librehu.core.platform.McuPorts
 import org.librehu.core.platform.PlatformMatch
 import org.librehu.core.platform.PlatformMatcher
 import org.librehu.core.platform.PlatformProfile
@@ -75,6 +76,24 @@ class PlatformStore private constructor(
 
     fun setMcuConfirmed(on: Boolean) {
         prefs.edit().putString(KEY_MCU_CONFIRMED, if (on) _match.value.profile.id else null).apply()
+    }
+
+    /** MCU serial port chosen by hand on the MCU page; null = automatic. Takes effect at the next start of the link. */
+    private val _mcuPort = MutableStateFlow(prefs.getString(KEY_MCU_PORT, null)?.takeIf(McuPorts::isPort))
+    val mcuPort: StateFlow<String?> = _mcuPort.asStateFlow()
+
+    fun setMcuPort(path: String?) {
+        val port = path?.takeIf(McuPorts::isPort)
+        prefs.edit().putString(KEY_MCU_PORT, port).remove(KEY_MCU_PORT_ANSWERED).apply()
+        _mcuPort.value = port
+    }
+
+    /** An MCU answered at least once on the port chosen by hand (see [McuPorts.silenceIsIgnitionOff]). */
+    fun mcuPortAnswered(): Boolean = _mcuPort.value.let { it != null && prefs.getString(KEY_MCU_PORT_ANSWERED, null) == it }
+
+    fun setMcuPortAnswered() {
+        val port = _mcuPort.value ?: return
+        if (!mcuPortAnswered()) prefs.edit().putString(KEY_MCU_PORT_ANSWERED, port).apply()
     }
 
     /** null = automatic (ROM declaration, then detection). Takes effect at the next start of the hardware. */
@@ -151,6 +170,8 @@ class PlatformStore private constructor(
         private const val KEY_MANUAL = "platform_manual"
         private const val KEY_FP_HASH = "platform_fp_hash"
         private const val KEY_MCU_CONFIRMED = "platform_mcu_confirmed"
+        private const val KEY_MCU_PORT = "mcu_port"
+        private const val KEY_MCU_PORT_ANSWERED = "mcu_port_answered"
 
         @Volatile
         private var instance: PlatformStore? = null

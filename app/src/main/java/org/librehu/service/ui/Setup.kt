@@ -83,10 +83,13 @@ import org.librehu.service.platform.PlatformStore
 @Composable
 fun homeStatus(client: ServiceClient): Pair<String, Boolean> {
     val link by ServiceState.link.collectAsStateWithLifecycle()
+    val port by ServiceState.mcuPort.collectAsStateWithLifecycle()
     val missing = missingPermissions()
     val ok = link.state == LibreHuService.Link.RUNNING || link.state == LibreHuService.Link.NO_PLATFORM
     return when {
         !ok -> linkLabel(link.state) to false
+        // The port is open but nothing comes from the MCU.
+        port.silent(link.state) -> linkLabel(LibreHuService.Link.NO_MCU) to false
         missing.isNotEmpty() -> stringResource(R.string.ui_h_perms_missing, missing.size) to false
         else -> stringResource(R.string.ui_h_all_ok) to true
     }

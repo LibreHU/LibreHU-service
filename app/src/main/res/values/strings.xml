@@ -1721,4 +1721,14 @@ Calls %3$s · Music %4$s · Phone book %5$s</string>
     <string name="atc_bc_unsupported">Not supported on this head unit: only on Jancar UJC201 (AC8257) and JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">Unexpected value: %1$d. Nothing was changed.</string>
     <string name="atc_bc_failed">Counter not reachable (%1$s)</string>
+    <string name="mcu_port">MCU port</string>
+    <string name="mcu_port_hint">Change it only if the MCU is not found. A wrong port can disturb GPS or Bluetooth until the next restart.</string>
+    <string name="mcu_port_auto">Automatic</string>
+    <string name="mcu_port_auto_is">Automatic (%1$s)</string>
+    <string name="mcu_port_answers">The MCU answers on %1$s</string>
+    <string name="mcu_port_waiting">Waiting for the MCU on %1$s…</string>
+    <string name="mcu_port_silent">No answer from the MCU on %1$s. Choose another port, or Automatic.</string>
+    <string name="mcu_port_refused">This ROM keeps %1$s for itself: LibreHU needs root, or a ROM that opens the port to it.</string>
+    <string name="mcu_port_dead">%1$s does not open on this head unit. Choose another port, or Automatic.</string>
+    <string name="mcu_port_later">Used at the next start of the MCU link.</string>
 </resources>

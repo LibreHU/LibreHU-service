@@ -1698,4 +1698,14 @@
     <string name="atc_bc_unsupported">ამ მოწყობილობაზე მხარდაჭერილი არ არის: მხოლოდ Jancar UJC201 (AC8257) და JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">მოულოდნელი მნიშვნელობა: %1$d. არაფერი შეცვლილა.</string>
     <string name="atc_bc_failed">მრიცხველი მიუწვდომელია (%1$s)</string>
+    <string name="mcu_port">MCU-ს პორტი</string>
+    <string name="mcu_port_hint">შეცვალეთ მხოლოდ მაშინ, თუ MCU ვერ მოიძებნა. არასწორმა პორტმა შეიძლება შეაფერხოს GPS ან Bluetooth გადატვირთვამდე.</string>
+    <string name="mcu_port_auto">ავტომატური</string>
+    <string name="mcu_port_auto_is">ავტომატური (%1$s)</string>
+    <string name="mcu_port_answers">MCU პასუხობს პორტზე %1$s</string>
+    <string name="mcu_port_waiting">MCU-ს ლოდინი პორტზე %1$s…</string>
+    <string name="mcu_port_silent">MCU არ პასუხობს პორტზე %1$s. აირჩიეთ სხვა პორტი ან „ავტომატური“.</string>
+    <string name="mcu_port_refused">ეს ROM %1$s-ს თავისთვის ინახავს: LibreHU-ს სჭირდება root ან ROM, რომელიც პორტს გაუხსნის.</string>
+    <string name="mcu_port_dead">%1$s ამ მოწყობილობაზე არ იხსნება. აირჩიეთ სხვა პორტი ან „ავტომატური“.</string>
+    <string name="mcu_port_later">გამოყენებული იქნება MCU-სთან კავშირის შემდეგ გაშვებაზე.</string>
 </resources>

@@ -74,6 +74,12 @@ object NativeHw {
     ): Int
 }
 
+/** A serial port that did not open, with the system's reason ([errno]). */
+class PortException(
+    val errno: Int,
+    message: String,
+) : IOException(message)
+
 /** MCU serial port (`/dev/ttyS1`, 115200 8N1). */
 class TtySerialChannel private constructor(
     private val fd: Int,
@@ -112,7 +118,7 @@ class TtySerialChannel private constructor(
             baud: Int = MCU_BAUD,
         ): TtySerialChannel {
             val fd = NativeHw.serialOpen(path, baud)
-            if (fd < 0) throw IOException("open $path: errno ${-fd}")
+            if (fd < 0) throw PortException(-fd, "open $path: errno ${-fd}")
             return TtySerialChannel(fd)
         }
     }

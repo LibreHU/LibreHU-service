@@ -133,7 +133,8 @@ image de la dalle, MTP, garde QuickBoot…).
 
 ## Sécurité
 
-- Profil générique : le port de la MCU n'est **jamais** ouvert.
+- Profil générique : le port de la MCU n'est **jamais** ouvert, même choisi à la main (voir
+  [Choisir le port à la main](mcu-profiles.md#choisir-le-port-à-la-main)).
 - Liaison MCU `EXPERIMENTAL` : aucune trame avant que l'utilisateur active « Laisser LibreHU piloter la MCU ».
 - `LISTEN` : le service du fabricant garde le port ; LibreHU ne fait que lire, sur demande, pour une capture.
 - L'empreinte exportée ne contient ni numéro de série, ni IMEI, ni adresse MAC : seulement des propriétés de

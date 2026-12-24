@@ -1698,4 +1698,14 @@
     <string name="atc_bc_unsupported">इस हेड यूनिट पर उपलब्ध नहीं: केवल Jancar UJC201 (AC8257) और JCAC10003 (AC8227L) पर।</string>
     <string name="atc_bc_unexpected">अनपेक्षित मान: %1$d। कुछ नहीं बदला गया।</string>
     <string name="atc_bc_failed">काउंटर तक पहुँच नहीं (%1$s)</string>
+    <string name="mcu_port">MCU पोर्ट</string>
+    <string name="mcu_port_hint">केवल तभी बदलें जब MCU न मिले। गलत पोर्ट अगले रीस्टार्ट तक GPS या Bluetooth में बाधा डाल सकता है।</string>
+    <string name="mcu_port_auto">स्वचालित</string>
+    <string name="mcu_port_auto_is">स्वचालित (%1$s)</string>
+    <string name="mcu_port_answers">MCU %1$s पर जवाब दे रहा है</string>
+    <string name="mcu_port_waiting">%1$s पर MCU की प्रतीक्षा…</string>
+    <string name="mcu_port_silent">%1$s पर MCU से कोई जवाब नहीं। दूसरा पोर्ट या स्वचालित चुनें।</string>
+    <string name="mcu_port_refused">यह ROM %1$s को अपने लिए रखता है: LibreHU को root चाहिए, या ऐसा ROM जो यह पोर्ट उसके लिए खोले।</string>
+    <string name="mcu_port_dead">%1$s इस हेड यूनिट पर नहीं खुलता। दूसरा पोर्ट या स्वचालित चुनें।</string>
+    <string name="mcu_port_later">MCU लिंक के अगली बार शुरू होने पर इस्तेमाल होगा।</string>
 </resources>

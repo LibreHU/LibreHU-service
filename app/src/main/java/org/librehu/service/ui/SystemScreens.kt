@@ -44,6 +44,7 @@ import org.librehu.service.display.DisplayRotation
 import org.librehu.service.display.PanelPicture
 import org.librehu.service.mcu.ProfileStore
 import org.librehu.service.overlay.OverlayKind
+import org.librehu.service.platform.PlatformStore
 
 // --- Display -----------------------------------------------------------------------------------------------------
 
@@ -221,11 +222,14 @@ fun McuScreen(actions: AppActions) {
     var takeoverNote by remember { mutableStateOf<String?>(null) }
     var confirmTakeover by remember { mutableStateOf(false) }
     var takeoverBusy by remember { mutableStateOf(false) }
+    val platform = PlatformStore.get(context)
+    val port by ServiceState.mcuPort.collectAsStateWithLifecycle()
+    val silent = port.silent(link.state)
     Page(stringResource(R.string.tab_mcu)) {
         Card {
             StatusLine(
-                linkLabel(link.state) + if (link.detail.isNotEmpty()) " — ${link.detail}" else "",
-                link.state == LibreHuService.Link.RUNNING,
+                if (silent) linkLabel(LibreHuService.Link.NO_MCU) else linkLabel(link.state) + if (link.detail.isNotEmpty()) " — ${link.detail}" else "",
+                link.state == LibreHuService.Link.RUNNING && !silent,
             )
             if (link.protocol.isNotEmpty()) Hint(stringResource(R.string.home_protocol, link.protocol))
             SwitchRow(stringResource(R.string.force_start), forced, stringResource(R.string.mcu_force_hint)) { on ->
@@ -239,6 +243,7 @@ fun McuScreen(actions: AppActions) {
             }
             Actions { Pill(stringResource(R.string.restart), onClick = actions.restartLink) }
         }
+        McuPortCard(actions.restartLink)
         if (vendor.isNotEmpty() || takenOver.isNotEmpty()) {
             Card(stringResource(R.string.vendor_takeover_title)) {
                 if (takenOver.isNotEmpty()) {
@@ -311,9 +316,9 @@ fun McuScreen(actions: AppActions) {
                     if (takeoverBusy) return@TextButton
                     takeoverBusy = true
                     scope.launch {
-                        val port =
-                            McuProfiles.protocolFor(current).serialFor(VendorTakeover::systemProperty).port
-                        val error = withContext(Dispatchers.IO) { VendorTakeover.takeOver(context, vendor, port) }
+                        val held =
+                            platform.mcuPort.value ?: McuProfiles.protocolFor(current).serialFor(VendorTakeover::systemProperty).port
+                        val error = withContext(Dispatchers.IO) { VendorTakeover.takeOver(context, vendor, held) }
                         takeoverBusy = false
                         if (error == null) {
                             takenOver = vendor

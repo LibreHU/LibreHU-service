@@ -1698,4 +1698,14 @@
     <string name="atc_bc_unsupported">Não suportado neste autorrádio: só em Jancar UJC201 (AC8257) e JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">Valor inesperado: %1$d. Nada foi alterado.</string>
     <string name="atc_bc_failed">Contador inacessível (%1$s)</string>
+    <string name="mcu_port">Porta da MCU</string>
+    <string name="mcu_port_hint">Altere só se a MCU não for encontrada. Uma porta errada pode perturbar o GPS ou o Bluetooth até reiniciar.</string>
+    <string name="mcu_port_auto">Automática</string>
+    <string name="mcu_port_auto_is">Automática (%1$s)</string>
+    <string name="mcu_port_answers">A MCU responde em %1$s</string>
+    <string name="mcu_port_waiting">A aguardar a MCU em %1$s…</string>
+    <string name="mcu_port_silent">A MCU não responde em %1$s. Escolha outra porta ou Automática.</string>
+    <string name="mcu_port_refused">Esta ROM reserva %1$s para si: o LibreHU precisa de root, ou de uma ROM que lhe abra a porta.</string>
+    <string name="mcu_port_dead">%1$s não abre neste autorrádio. Escolha outra porta ou Automática.</string>
+    <string name="mcu_port_later">Usada no próximo arranque da ligação à MCU.</string>
 </resources>

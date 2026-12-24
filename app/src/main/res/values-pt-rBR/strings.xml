@@ -1698,4 +1698,14 @@
     <string name="atc_bc_unsupported">Não compatível com esta central: só com Jancar UJC201 (AC8257) e JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">Valor inesperado: %1$d. Nada foi alterado.</string>
     <string name="atc_bc_failed">Contador inacessível (%1$s)</string>
+    <string name="mcu_port">Porta da MCU</string>
+    <string name="mcu_port_hint">Mude só se a MCU não for encontrada. Uma porta errada pode atrapalhar o GPS ou o Bluetooth até reiniciar.</string>
+    <string name="mcu_port_auto">Automática</string>
+    <string name="mcu_port_auto_is">Automática (%1$s)</string>
+    <string name="mcu_port_answers">A MCU responde em %1$s</string>
+    <string name="mcu_port_waiting">Aguardando a MCU em %1$s…</string>
+    <string name="mcu_port_silent">A MCU não responde em %1$s. Escolha outra porta ou Automática.</string>
+    <string name="mcu_port_refused">Esta ROM reserva %1$s para si: o LibreHU precisa de root, ou de uma ROM que libere a porta.</string>
+    <string name="mcu_port_dead">%1$s não abre nesta central. Escolha outra porta ou Automática.</string>
+    <string name="mcu_port_later">Usada na próxima vez que a ligação com a MCU iniciar.</string>
 </resources>

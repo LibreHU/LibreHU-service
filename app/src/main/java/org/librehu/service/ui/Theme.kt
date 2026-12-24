@@ -286,4 +286,4 @@ internal fun CarTouchTargets(content: @Composable () -> Unit) {
     )
 }
 
-private val CAR_TOUCH = 76.dp
+internal val CAR_TOUCH = 76.dp

@@ -1698,4 +1698,14 @@
     <string name="atc_bc_unsupported">ไม่รองรับในเครื่องนี้: รองรับเฉพาะ Jancar UJC201 (AC8257) และ JCAC10003 (AC8227L)</string>
     <string name="atc_bc_unexpected">ค่าไม่ปกติ: %1$d ไม่มีการเปลี่ยนแปลงใด ๆ</string>
     <string name="atc_bc_failed">เข้าถึงตัวนับไม่ได้ (%1$s)</string>
+    <string name="mcu_port">พอร์ต MCU</string>
+    <string name="mcu_port_hint">เปลี่ยนเฉพาะเมื่อไม่พบ MCU พอร์ตที่ผิดอาจรบกวน GPS หรือบลูทูธจนกว่าจะรีสตาร์ต</string>
+    <string name="mcu_port_auto">อัตโนมัติ</string>
+    <string name="mcu_port_auto_is">อัตโนมัติ (%1$s)</string>
+    <string name="mcu_port_answers">MCU ตอบกลับที่ %1$s</string>
+    <string name="mcu_port_waiting">กำลังรอ MCU ที่ %1$s…</string>
+    <string name="mcu_port_silent">MCU ไม่ตอบกลับที่ %1$s เลือกพอร์ตอื่นหรืออัตโนมัติ</string>
+    <string name="mcu_port_refused">ROM นี้สงวน %1$s ไว้ใช้เอง: LibreHU ต้องมีรูท หรือ ROM ที่เปิดพอร์ตให้</string>
+    <string name="mcu_port_dead">%1$s เปิดไม่ได้บนเครื่องนี้ เลือกพอร์ตอื่นหรืออัตโนมัติ</string>
+    <string name="mcu_port_later">จะใช้เมื่อเริ่มการเชื่อมต่อ MCU ครั้งถัดไป</string>
 </resources>

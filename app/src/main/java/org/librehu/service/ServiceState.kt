@@ -31,6 +31,25 @@ object ServiceState {
     private val _link = MutableStateFlow(Link())
     val link: StateFlow<Link> = _link.asStateFlow()
 
+    /** What happens on the MCU's serial port: opening it says nothing about the MCU, only a frame from it does. */
+    enum class PortState { CLOSED, WAITING, ANSWERS, SILENT, REFUSED, DEAD }
+
+    data class McuPort(
+        /** The port LibreHU takes by itself; null until a link start worked it out. */
+        val auto: String? = null,
+        /** The port of the last link start. */
+        val used: String? = null,
+        val state: PortState = PortState.CLOSED,
+    ) {
+        /** The link "runs" on an open port where the MCU says nothing: not to be shown as connected. */
+        fun silent(link: LibreHuService.Link): Boolean = link == LibreHuService.Link.RUNNING && state == PortState.SILENT
+    }
+
+    private val _mcuPort = MutableStateFlow(McuPort())
+    val mcuPort: StateFlow<McuPort> = _mcuPort.asStateFlow()
+
+    fun updateMcuPort(change: (McuPort) -> McuPort) = _mcuPort.update(change)
+
     private val _vehicle = MutableStateFlow(VehicleState())
     val vehicle: StateFlow<VehicleState> = _vehicle.asStateFlow()
 

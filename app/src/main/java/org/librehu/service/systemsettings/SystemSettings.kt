@@ -112,8 +112,8 @@ object SystemSettings {
 
     private fun system(context: Context): String =
         context.getString(
-            when (ServiceState.link.value.state) {
-                LibreHuService.Link.RUNNING -> R.string.link_running
+            when (val link = ServiceState.link.value.state) {
+                LibreHuService.Link.RUNNING -> if (ServiceState.mcuPort.value.silent(link)) R.string.link_no_mcu else R.string.link_running
                 LibreHuService.Link.NO_MCU -> R.string.link_no_mcu
                 LibreHuService.Link.BLOCKED_BY_IVI -> R.string.link_blocked
                 LibreHuService.Link.BLOCKED_BY_VENDOR -> R.string.link_blocked_vendor

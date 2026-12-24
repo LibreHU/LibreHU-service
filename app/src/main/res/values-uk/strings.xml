@@ -1698,4 +1698,14 @@
     <string name="atc_bc_unsupported">Не підтримується на цій магнітолі: лише на Jancar UJC201 (AC8257) і JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">Неочікуване значення: %1$d. Нічого не змінено.</string>
     <string name="atc_bc_failed">Лічильник недоступний (%1$s)</string>
+    <string name="mcu_port">Порт MCU</string>
+    <string name="mcu_port_hint">Змінюйте, лише якщо MCU не знайдено. Неправильний порт може заважати GPS або Bluetooth до перезапуску.</string>
+    <string name="mcu_port_auto">Автоматично</string>
+    <string name="mcu_port_auto_is">Автоматично (%1$s)</string>
+    <string name="mcu_port_answers">MCU відповідає на %1$s</string>
+    <string name="mcu_port_waiting">Очікування MCU на %1$s…</string>
+    <string name="mcu_port_silent">MCU не відповідає на %1$s. Виберіть інший порт або «Автоматично».</string>
+    <string name="mcu_port_refused">Ця прошивка тримає %1$s для себе: LibreHU потрібен root або прошивка, що відкриває йому порт.</string>
+    <string name="mcu_port_dead">%1$s не відкривається на цій магнітолі. Виберіть інший порт або «Автоматично».</string>
+    <string name="mcu_port_later">Застосується під час наступного запуску зв\'язку з MCU.</string>
 </resources>

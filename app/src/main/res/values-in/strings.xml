@@ -1698,4 +1698,14 @@
     <string name="atc_bc_unsupported">Tidak didukung di head unit ini: hanya di Jancar UJC201 (AC8257) dan JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">Nilai tak terduga: %1$d. Tidak ada yang diubah.</string>
     <string name="atc_bc_failed">Penghitung tidak dapat diakses (%1$s)</string>
+    <string name="mcu_port">Port MCU</string>
+    <string name="mcu_port_hint">Ubah hanya jika MCU tidak ditemukan. Port yang salah dapat mengganggu GPS atau Bluetooth hingga dimulai ulang.</string>
+    <string name="mcu_port_auto">Otomatis</string>
+    <string name="mcu_port_auto_is">Otomatis (%1$s)</string>
+    <string name="mcu_port_answers">MCU menjawab di %1$s</string>
+    <string name="mcu_port_waiting">Menunggu MCU di %1$s…</string>
+    <string name="mcu_port_silent">MCU tidak menjawab di %1$s. Pilih port lain, atau Otomatis.</string>
+    <string name="mcu_port_refused">ROM ini menyimpan %1$s untuk dirinya: LibreHU perlu root, atau ROM yang membuka port itu.</string>
+    <string name="mcu_port_dead">%1$s tidak dapat dibuka di head unit ini. Pilih port lain, atau Otomatis.</string>
+    <string name="mcu_port_later">Dipakai saat tautan MCU dimulai berikutnya.</string>
 </resources>

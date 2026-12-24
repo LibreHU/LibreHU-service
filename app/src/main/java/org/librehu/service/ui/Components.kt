@@ -293,7 +293,8 @@ fun StatusLine(
                 ),
         )
         Spacer(Modifier.width(12.dp))
-        Text(text, style = MaterialTheme.typography.bodyLarge, color = c.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        // Whole, whatever its length: an error's way out is often in its last words (phone, large font).
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = c.onSurface)
     }
 }
 

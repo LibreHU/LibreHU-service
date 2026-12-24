@@ -1698,4 +1698,14 @@
     <string name="atc_bc_unsupported">此车机不支持：仅支持 Jancar UJC201（AC8257）和 JCAC10003（AC8227L）。</string>
     <string name="atc_bc_unexpected">意外的数值：%1$d。未做任何更改。</string>
     <string name="atc_bc_failed">无法访问计数器（%1$s）</string>
+    <string name="mcu_port">MCU 端口</string>
+    <string name="mcu_port_hint">仅在找不到 MCU 时更改。错误的端口可能会干扰 GPS 或蓝牙，直到重启。</string>
+    <string name="mcu_port_auto">自动</string>
+    <string name="mcu_port_auto_is">自动（%1$s）</string>
+    <string name="mcu_port_answers">MCU 在 %1$s 上有应答</string>
+    <string name="mcu_port_waiting">正在 %1$s 上等待 MCU…</string>
+    <string name="mcu_port_silent">MCU 在 %1$s 上没有应答。请选择其他端口或“自动”。</string>
+    <string name="mcu_port_refused">此 ROM 自行占用 %1$s：LibreHU 需要 root，或向其开放该端口的 ROM。</string>
+    <string name="mcu_port_dead">%1$s 在此车机上无法打开。请选择其他端口或“自动”。</string>
+    <string name="mcu_port_later">下次启动 MCU 连接时使用。</string>
 </resources>

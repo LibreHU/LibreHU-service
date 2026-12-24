@@ -1698,4 +1698,14 @@
     <string name="atc_bc_unsupported">Niet ondersteund op deze autoradio: alleen op Jancar UJC201 (AC8257) en JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">Onverwachte waarde: %1$d. Er is niets gewijzigd.</string>
     <string name="atc_bc_failed">Teller niet bereikbaar (%1$s)</string>
+    <string name="mcu_port">MCU-poort</string>
+    <string name="mcu_port_hint">Wijzig dit alleen als de MCU niet wordt gevonden. Een verkeerde poort kan gps of bluetooth storen tot de herstart.</string>
+    <string name="mcu_port_auto">Automatisch</string>
+    <string name="mcu_port_auto_is">Automatisch (%1$s)</string>
+    <string name="mcu_port_answers">De MCU antwoordt op %1$s</string>
+    <string name="mcu_port_waiting">Wachten op de MCU op %1$s…</string>
+    <string name="mcu_port_silent">De MCU antwoordt niet op %1$s. Kies een andere poort, of Automatisch.</string>
+    <string name="mcu_port_refused">Deze ROM houdt %1$s voor zichzelf: LibreHU heeft root nodig, of een ROM die de poort openstelt.</string>
+    <string name="mcu_port_dead">%1$s gaat niet open op deze autoradio. Kies een andere poort, of Automatisch.</string>
+    <string name="mcu_port_later">Wordt gebruikt bij de volgende start van de MCU-verbinding.</string>
 </resources>

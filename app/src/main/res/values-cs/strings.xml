@@ -1698,4 +1698,14 @@
     <string name="atc_bc_unsupported">Na tomto autorádiu není podporováno: jen na Jancar UJC201 (AC8257) a JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">Neočekávaná hodnota: %1$d. Nic se nezměnilo.</string>
     <string name="atc_bc_failed">Počítadlo není dostupné (%1$s)</string>
+    <string name="mcu_port">Port MCU</string>
+    <string name="mcu_port_hint">Měňte jen tehdy, když MCU není nalezena. Špatný port může do restartu rušit GPS nebo Bluetooth.</string>
+    <string name="mcu_port_auto">Automaticky</string>
+    <string name="mcu_port_auto_is">Automaticky (%1$s)</string>
+    <string name="mcu_port_answers">MCU odpovídá na %1$s</string>
+    <string name="mcu_port_waiting">Čeká se na MCU na %1$s…</string>
+    <string name="mcu_port_silent">MCU na %1$s neodpovídá. Vyberte jiný port, nebo Automaticky.</string>
+    <string name="mcu_port_refused">Tato ROM si %1$s nechává pro sebe: LibreHU potřebuje root, nebo ROM, která mu port zpřístupní.</string>
+    <string name="mcu_port_dead">%1$s se na tomto autorádiu neotevře. Vyberte jiný port, nebo Automaticky.</string>
+    <string name="mcu_port_later">Použije se při příštím spuštění spojení s MCU.</string>
 </resources>

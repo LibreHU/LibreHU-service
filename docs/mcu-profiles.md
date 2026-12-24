@@ -24,6 +24,26 @@ exportable depuis l'onglet **MCU** de l'app (« Importer un profil », bouton d'
   avec le profil Jancar, produit et décode exactement les mêmes trames que l'implémentation native.
 - Le profil choisi s'applique au redémarrage de la liaison (bouton « Redémarrer la liaison »).
 
+## Choisir le port à la main
+
+Onglet **MCU** (mode avancé), liste **Port de la MCU**. **Automatique** par défaut : port du profil, ou port trouvé par
+le service. À changer seulement quand la MCU est introuvable.
+
+- La liste montre les ports série de l'autoradio (`/dev/ttyS…`, `/dev/ttyMT…`, `/dev/ttyHS…`, USB). Le port réservé au
+  boîtier CAN n'y est pas : un port n'a qu'un seul lecteur.
+- Le choix remplace le **port** seulement. La vitesse et les trames restent celles du profil.
+- La liaison redémarre aussitôt et la carte dit le résultat : « répond », « attente », « ne répond pas », « gardé par la
+  ROM » (droits refusés) ou « ne s'ouvre pas ».
+- Port refusé par la ROM : avec le root, le service se donne ce port jusqu'au prochain démarrage (aucune autre appli n'y
+  gagne d'accès). Sans root, il faut une ROM qui ouvre ce port à LibreHU.
+- **Pas de mise en veille sur un mauvais port** : d'habitude, une MCU muette veut dire « contact coupé ». Sur un port
+  choisi à la main où la MCU n'a jamais répondu, le service le signale et laisse l'écran allumé.
+- Un mauvais port peut gêner le GPS ou le Bluetooth jusqu'au redémarrage : ils utilisent aussi des ports série.
+- Le choix ne lève aucune protection : sans profil d'autoradio, sans l'accord demandé pour une liaison expérimentale, ou
+  tant que le service du fabricant tient la MCU, le port reste fermé.
+
+Vérifié par des tests et des rendus d'écran. **Pas encore essayé sur un autoradio.**
+
 ## Format (version 1)
 
 ```json

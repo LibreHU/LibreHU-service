@@ -1698,4 +1698,14 @@
     <string name="atc_bc_unsupported">Nu este acceptat pe acest autoradio: doar pe Jancar UJC201 (AC8257) și JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">Valoare neașteptată: %1$d. Nu s-a schimbat nimic.</string>
     <string name="atc_bc_failed">Contor inaccesibil (%1$s)</string>
+    <string name="mcu_port">Portul MCU</string>
+    <string name="mcu_port_hint">Schimbă-l doar dacă MCU nu este găsită. Un port greșit poate deranja GPS-ul sau Bluetooth-ul până la repornire.</string>
+    <string name="mcu_port_auto">Automat</string>
+    <string name="mcu_port_auto_is">Automat (%1$s)</string>
+    <string name="mcu_port_answers">MCU răspunde pe %1$s</string>
+    <string name="mcu_port_waiting">Se așteaptă MCU pe %1$s…</string>
+    <string name="mcu_port_silent">MCU nu răspunde pe %1$s. Alege alt port sau Automat.</string>
+    <string name="mcu_port_refused">Acest ROM păstrează %1$s pentru el: LibreHU are nevoie de root sau de un ROM care îi deschide portul.</string>
+    <string name="mcu_port_dead">%1$s nu se deschide pe această unitate. Alege alt port sau Automat.</string>
+    <string name="mcu_port_later">Folosit la următoarea pornire a legăturii cu MCU.</string>
 </resources>

@@ -407,4 +407,35 @@ class McuPortsTest {
         assertEquals(jac.serial.port, c.port)
         assertFalse(c.needsProbe)
     }
+
+    @Test
+    fun thePortChosenByHandWinsAndKeepsTheSpeeds() {
+        val auto = PortChoice("/dev/ttyS2", listOf(38400, 115200))
+        assertEquals(PortChoice("/dev/ttyMT1", listOf(38400, 115200)), McuPorts.withManual(auto, "/dev/ttyMT1"))
+        assertEquals(auto, McuPorts.withManual(auto, null))
+        // Never anything else than a serial port, whatever the settings file holds.
+        for (bad in listOf("", "/dev/tty1", "/dev/ttyGS0", "/dev/mmcblk0", "/dev/ttyS1; reboot", "/dev/../data/x", "ttyS1")) {
+            assertEquals(bad, auto, McuPorts.withManual(auto, bad))
+        }
+    }
+
+    @Test
+    fun offeredPortsAreSortedWithoutTheCanBoxOneButWithTheChosenOne() {
+        val found = listOf("/dev/ttyS10", "/dev/ttyS2", "/dev/ttyMT1", "/dev/tty", "/dev/tty0", "/dev/ttyGS0", "/dev/ttyS1", "/dev/ttyMT0")
+        assertEquals(
+            listOf("/dev/ttyMT0", "/dev/ttyMT1", "/dev/ttyS1", "/dev/ttyS2", "/dev/ttyS10"),
+            McuPorts.offered(found, null, emptySet()),
+        )
+        assertEquals(listOf("/dev/ttyMT0", "/dev/ttyS1", "/dev/ttyS2", "/dev/ttyS10"), McuPorts.offered(found, null, setOf("/dev/ttyMT1")))
+        assertEquals(listOf("/dev/ttyHS1", "/dev/ttyS1"), McuPorts.offered(listOf("/dev/ttyS1"), "/dev/ttyHS1", emptySet()))
+        assertEquals(listOf("/dev/ttyS1"), McuPorts.offered(listOf("/dev/ttyS1"), "/dev/ttyS1", setOf("/dev/ttyS1")))
+        assertTrue(Fingerprints.SERIAL_PORTS.all(McuPorts::isPort))
+    }
+
+    @Test
+    fun aSilentPortChosenByHandIsNotAnIgnitionOff() {
+        assertTrue(McuPorts.silenceIsIgnitionOff(null, answeredBefore = false))
+        assertTrue(McuPorts.silenceIsIgnitionOff("/dev/ttyMT1", answeredBefore = true))
+        assertFalse(McuPorts.silenceIsIgnitionOff("/dev/ttyMT1", answeredBefore = false))
+    }
 }

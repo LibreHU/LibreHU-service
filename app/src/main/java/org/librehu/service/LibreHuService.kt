@@ -461,24 +461,36 @@ class LibreHuService : Service() {
         jancar = protocol === JacProtocol
         this.protocol = protocol
         // Port and speed: the platform's candidates (first port that exists), else the protocol's own choice by
-        // platform properties (QF, FYT); Jancar keeps its profile's port. Several possible speeds (FYT without
-        // ro.fyt.mcu_type): listened to one after the other, nothing written, before the link starts.
-        val serial =
-            if (protocol === JacProtocol || match.profile.serial.isEmpty()) {
-                if (protocol === JacProtocol) profile.serial else protocol.serialFor(org.librehu.service.mcu.VendorTakeover::systemProperty)
+        // platform properties (QF, FYT); Jancar keeps its profile's port. The port chosen by hand on the MCU page wins
+        // over all of them. Several possible speeds (FYT without ro.fyt.mcu_type): listened to one after the other,
+        // nothing written, before the link starts.
+        val auto =
+            if (protocol === JacProtocol) {
+                org.librehu.core.platform.PortChoice(profile.serial.port, listOf(profile.serial.baud))
             } else {
-                val choice =
-                    org.librehu.core.platform.McuPorts.choose(match.profile, protocol, org.librehu.service.mcu.VendorTakeover::systemProperty) { java.io.File(it).exists() }
-                if (choice.needsProbe) org.librehu.service.platform.BaudProbe.probe(choice, protocol, ::log) else choice.config()
+                org.librehu.core.platform.McuPorts.choose(match.profile, protocol, org.librehu.service.mcu.VendorTakeover::systemProperty) { java.io.File(it).exists() }
             }
-        if (serial != profile.serial) log("MCU port for this platform: ${serial.port} @ ${serial.baud}")
+        val manual = platform.mcuPort.value
+        val choice = org.librehu.core.platform.McuPorts.withManual(auto, manual)
+        if (manual != null) org.librehu.service.platform.McuPortAccess.ensure(choice.port, ::log)
+        val serial = if (choice.needsProbe) org.librehu.service.platform.BaudProbe.probe(choice, protocol, ::log) else choice.config()
+        if (manual != null) {
+            log("MCU port chosen by hand: ${serial.port} @ ${serial.baud} (automatic: ${auto.port})")
+        } else if (serial != profile.serial) {
+            log("MCU port for this platform: ${serial.port} @ ${serial.baud}")
+        }
         val channel =
             try {
                 TtySerialChannel.open(serial.port, serial.baud)
             } catch (e: IOException) {
+                val refused = (e as? org.librehu.service.hw.PortException)?.errno in REFUSED_ERRNOS
+                ServiceState.updateMcuPort {
+                    ServiceState.McuPort(auto.port, serial.port, if (refused) ServiceState.PortState.REFUSED else ServiceState.PortState.DEAD)
+                }
                 setLink(Link.NO_MCU, e.message ?: "")
                 return
             }
+        ServiceState.updateMcuPort { ServiceState.McuPort(auto.port, serial.port, ServiceState.PortState.WAITING) }
         boardProfile = org.librehu.core.unit.BoardProfiles.current()
         val bp = boardProfile
         log(
@@ -631,6 +643,7 @@ class LibreHuService : Service() {
         executor = null
         unit = null
         AuxMix.onChange = null
+        ServiceState.updateMcuPort { it.copy(state = ServiceState.PortState.CLOSED) }
         setLink(Link.STOPPED, "")
     }
 
@@ -642,6 +655,16 @@ class LibreHuService : Service() {
         linkDetail = detail
         ServiceState.setLink(ServiceState.Link(l, detail, protocolName, jancar))
         log("Link: $l $detail")
+    }
+
+    /** A frame came from the port in use: the MCU is there (and the port chosen by hand is a good one). */
+    private fun portAnswers() {
+        var first = false
+        ServiceState.updateMcuPort {
+            first = it.state == ServiceState.PortState.WAITING || it.state == ServiceState.PortState.SILENT
+            if (first) it.copy(state = ServiceState.PortState.ANSWERS) else it
+        }
+        if (first) org.librehu.service.platform.PlatformStore.get(this).setMcuPortAnswered()
     }
 
     private val unitListener =
@@ -697,6 +720,7 @@ class LibreHuService : Service() {
                 frame: McuFrame,
                 fromMcu: Boolean,
             ) {
+                if (fromMcu && ServiceState.mcuPort.value.state != ServiceState.PortState.ANSWERS) step("MCU port") { portAnswers() }
                 step("MCU traffic") {
                     val ack = fromMcu && jancar && frame.cmd == JacFrame.CMD_ACK
                     if (!(ack && ServiceState.hideAcks)) ServiceState.addTraffic((if (fromMcu) "> " else "< ") + describe(frame, fromMcu))
@@ -723,10 +747,17 @@ class LibreHuService : Service() {
                         log("MCU silent: given back to ${back.joinToString()}, restart the head unit")
                     }
                 }
-                step("standby") {
-                    org.librehu.service.power.Standby
-                        .get(this@LibreHuService)
-                        .onMcuSilent()
+                ServiceState.updateMcuPort { if (it.state == ServiceState.PortState.WAITING) it.copy(state = ServiceState.PortState.SILENT) else it }
+                val platform = org.librehu.service.platform.PlatformStore.get(this@LibreHuService)
+                val manual = platform.mcuPort.value
+                if (org.librehu.core.platform.McuPorts.silenceIsIgnitionOff(manual, platform.mcuPortAnswered())) {
+                    step("standby") {
+                        org.librehu.service.power.Standby
+                            .get(this@LibreHuService)
+                            .onMcuSilent()
+                    }
+                } else {
+                    log("No MCU ever answered on $manual, the port chosen by hand: no standby, another port can be chosen on the MCU page")
                 }
             }
 
@@ -1327,6 +1358,9 @@ class LibreHuService : Service() {
         /** Suspended at least this long since the last screen on: the sound processor is set up again. */
         private const val SUSPENDED_REINIT_MS = 1_000L
         const val ACTION_RESTART = "org.librehu.service.RESTART"
+
+        /** A port that exists but that Android keeps from this app (EPERM, EACCES). */
+        private val REFUSED_ERRNOS = setOf(android.system.OsConstants.EPERM, android.system.OsConstants.EACCES)
         const val ACTION_RESET_SOC = "org.librehu.service.RESET_SOC"
 
         /** Low pulse on the USB hub reset pin (GPIO174), as ivi-services does when the ignition is cut. */
