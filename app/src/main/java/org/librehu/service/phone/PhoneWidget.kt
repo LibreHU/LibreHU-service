@@ -10,10 +10,9 @@ import android.widget.RemoteViews
 import java.util.Locale
 import org.librehu.service.MainActivity
 import org.librehu.service.R
-import org.librehu.service.ui.RetroLook
-import org.librehu.service.ui.SegmentViews
 import org.librehu.service.ui.ThemeFollower
 import org.librehu.service.ui.WidgetColors
+import org.librehu.service.ui.appScheme
 import org.librehu.service.ui.idsWhenUnlocked
 
 /**
@@ -38,7 +37,7 @@ class PhoneWidget : AppWidgetProvider() {
         }
 
         fun views(context: Context): RemoteViews {
-            val c = ThemeFollower.current(context).let { (dark, accent) -> WidgetColors(dark, accent) }
+            val c = ThemeFollower.current(context).let { (dark, accent) -> WidgetColors(appScheme(context, dark, accent)) }
             val accent = c.accent
             val text = c.text
             val dim = c.dim
@@ -50,18 +49,19 @@ class PhoneWidget : AppWidgetProvider() {
                     bt.deviceAddress.isNotEmpty() -> Triple(bt.deviceName.ifEmpty { bt.deviceAddress }, btLine(context, bt), true)
                     else -> Triple(context.getString(R.string.phone_widget_title), context.getString(R.string.phone_none), false)
                 }
-            return SegmentViews(context, R.layout.widget_projection, RetroLook.segment).apply {
-                c.background(this, R.id.proj_root)
+            return RemoteViews(context.packageName, R.layout.widget_projection).apply {
+                c.background(this, R.id.proj_background)
+                c.tile(this, R.id.proj_icon_disc)
                 setImageViewResource(R.id.proj_icon, R.drawable.ic_widget_phone)
                 setInt(R.id.proj_icon, "setColorFilter", accent)
                 setTextViewText(R.id.proj_title, title)
                 setTextColor(R.id.proj_title, text)
                 setTextViewText(R.id.proj_status, status)
                 setTextColor(R.id.proj_status, if (active) accent else dim)
-                c.cell(this, R.id.proj_open)
-                setTextColor(R.id.proj_open, text)
+                c.button(this, R.id.proj_open_shape)
+                setTextColor(R.id.proj_open, c.onButton)
                 setTextViewText(R.id.proj_open, context.getString(R.string.phone_details))
-                setViewVisibility(R.id.proj_disconnect, View.GONE)
+                setViewVisibility(R.id.proj_disconnect_box, View.GONE)
                 val open =
                     PendingIntent.getActivity(
                         context,

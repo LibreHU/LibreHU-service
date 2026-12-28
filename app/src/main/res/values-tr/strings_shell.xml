@@ -28,7 +28,6 @@
     <string name="ui_viper_open">ViPER4Android\'i aç</string>
     <string name="ui_viper_hint">Ekolayzer ve ses efektleri ViPER4Android\'de: her ünitede çalışır.</string>
     <string name="ui_viper_missing">ViPER4Android yüklü değil: ekolayzer için LibreHU Apps\'ten yükleyin.</string>
-    <!-- UX audit 20/12/2026 -->
     <string name="ui_h_perms_missing">Eksik izinler: %1$d</string>
     <string name="ui_more">Daha fazla ayrıntı</string>
     <string name="ui_less">Daha az ayrıntı</string>

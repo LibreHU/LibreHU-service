@@ -57,4 +57,9 @@
     <string name="cap_can_box">CAN kutusu</string>
     <string name="cap_clock_sync">MCU saati</string>
     <string name="cap_boot_counter">Açılış sayacı</string>
+    <string name="unit_absent">Bu ünitede yok: %1$s</string>
+    <string name="unit_unknown">Bilinmeyen ünite: “Ünite” sayfasından seçin.</string>
+    <string name="cap_mcu_watchdog">MCU gözetim zamanlayıcısı</string>
+    <string name="cap_audio_microphone">Mikrofon kazancı ve yankı</string>
+    <string name="cap_usb_role">USB portu: ana makine veya aygıt</string>
 </resources>

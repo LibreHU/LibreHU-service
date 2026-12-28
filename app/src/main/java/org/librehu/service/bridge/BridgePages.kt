@@ -27,9 +27,15 @@ class BridgeItem(
     val options: List<Pair<String, String>> = emptyList(),
     val confirm: Boolean = false,
     val display: ((Int) -> String)? = null,
+    /** Why this head unit does not have it (null: it does): greyed out in the search, not sent to the phone. */
+    val absent: String? = null,
     val get: () -> Any? = { null },
     val set: (Any?) -> Unit = {},
 ) {
+    /** The same item on a head unit without the function: neither read nor written. */
+    fun without(reason: String) =
+        BridgeItem(id, type, label, hint, min, max, step, unit, options, confirm, display, absent = reason)
+
     fun toJson(): JSONObject =
         JSONObject()
             .put("id", id)
@@ -56,14 +62,43 @@ class BridgePage(
     private val build: PageBuilder.() -> Unit,
 ) {
     val items: List<BridgeItem> get() = PageBuilder().apply(build).items
+
+    /** What the phone shows: the settings this head unit lacks are replaced by the reason, once for each group. */
+    fun phoneItems(): List<BridgeItem> {
+        val out = ArrayList<BridgeItem>()
+        for (i in items) {
+            val reason = i.absent
+            when {
+                reason == null || i.type == "section" -> out += i
+                out.lastOrNull()?.let { it.type == "info" && it.label == reason } != true -> out += BridgeItem("absent_${i.id}", "info", reason, get = { "" })
+            }
+        }
+        return out
+    }
 }
 
 /** Builds a page's items. */
 class PageBuilder {
     val items = ArrayList<BridgeItem>()
+    private var absent: String? = null
+
+    /** The items of [build] are about a function this head unit lacks when [reason] is not null. */
+    fun needs(
+        reason: String?,
+        build: PageBuilder.() -> Unit,
+    ) {
+        val outer = absent
+        absent = outer ?: reason
+        build()
+        absent = outer
+    }
+
+    private fun add(item: BridgeItem) {
+        items += absent?.let(item::without) ?: item
+    }
 
     fun section(label: String) {
-        items += BridgeItem("s${items.size}", "section", label)
+        add(BridgeItem("s${items.size}", "section", label))
     }
 
     fun info(
@@ -71,7 +106,7 @@ class PageBuilder {
         label: String,
         value: () -> String,
     ) {
-        items += BridgeItem(id, "info", label, get = value)
+        add(BridgeItem(id, "info", label, get = value))
     }
 
     fun text(
@@ -82,7 +117,7 @@ class PageBuilder {
         get: () -> String,
         set: (String) -> Unit,
     ) {
-        items += BridgeItem(id, "text", label, hint, max = max, get = get, set = { v -> v?.toString()?.take(max)?.let(set) })
+        add(BridgeItem(id, "text", label, hint, max = max, get = get, set = { v -> v?.toString()?.take(max)?.let(set) }))
     }
 
     /** A choice among values of any type, sent by their text (`toString()`: enum name, number…). */
@@ -94,8 +129,7 @@ class PageBuilder {
         get: () -> T,
         set: (T) -> Unit,
     ) {
-        items +=
-            BridgeItem(
+        add(BridgeItem(
                 id,
                 "choice",
                 label,
@@ -103,7 +137,7 @@ class PageBuilder {
                 options = options.map { it.first.toString() to it.second },
                 get = { get().toString() },
                 set = { v -> options.firstOrNull { it.first.toString() == v?.toString() }?.let { set(it.first) } },
-            )
+            ))
     }
 
     fun switch(
@@ -113,7 +147,7 @@ class PageBuilder {
         get: () -> Boolean,
         set: (Boolean) -> Unit,
     ) {
-        items += BridgeItem(id, "switch", label, hint, get = get, set = { v -> set(v == true || v == "true") })
+        add(BridgeItem(id, "switch", label, hint, get = get, set = { v -> set(v == true || v == "true") }))
     }
 
     fun slider(
@@ -127,11 +161,10 @@ class PageBuilder {
         get: () -> Int,
         set: (Int) -> Unit,
     ) {
-        items +=
-            BridgeItem(id, "slider", label, hint, min = range.first, max = range.last, step = step, unit = unit, display = display, get = get, set = { v ->
+        add(BridgeItem(id, "slider", label, hint, min = range.first, max = range.last, step = step, unit = unit, display = display, get = get, set = { v ->
                 val n = (v as? Number)?.toInt() ?: v.toString().toIntOrNull() ?: return@BridgeItem
                 set(n.coerceIn(range))
-            })
+            }))
     }
 
     fun choice(
@@ -141,7 +174,7 @@ class PageBuilder {
         get: () -> String,
         set: (String) -> Unit,
     ) {
-        items += BridgeItem(id, "choice", label, options = options, get = get, set = { v -> v?.toString()?.takeIf { s -> options.any { it.first == s } }?.let(set) })
+        add(BridgeItem(id, "choice", label, options = options, get = get, set = { v -> v?.toString()?.takeIf { s -> options.any { it.first == s } }?.let(set) }))
     }
 
     fun button(
@@ -151,7 +184,7 @@ class PageBuilder {
         hint: String = "",
         run: () -> Unit,
     ) {
-        items += BridgeItem(id, "button", label, hint, confirm = confirm, set = { run() })
+        add(BridgeItem(id, "button", label, hint, confirm = confirm, set = { run() }))
     }
 }
 

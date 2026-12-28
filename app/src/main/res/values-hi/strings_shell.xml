@@ -28,7 +28,6 @@
     <string name="ui_viper_open">ViPER4Android खोलें</string>
     <string name="ui_viper_hint">इक्वलाइज़र और साउंड इफ़ेक्ट ViPER4Android में हैं: यह हर हेड यूनिट पर चलता है।</string>
     <string name="ui_viper_missing">ViPER4Android इंस्टॉल नहीं है: इक्वलाइज़र के लिए इसे LibreHU Apps से इंस्टॉल करें।</string>
-    <!-- UX audit 20/12/2026 -->
     <string name="ui_h_perms_missing">अनुपलब्ध अनुमतियाँ: %1$d</string>
     <string name="ui_more">अधिक जानकारी</string>
     <string name="ui_less">कम जानकारी</string>

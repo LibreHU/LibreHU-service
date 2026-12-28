@@ -33,6 +33,7 @@ import org.librehu.core.mcu.Mcu
 import org.librehu.core.mcu.McuFrame
 import org.librehu.core.mcu.McuProfiles
 import org.librehu.core.mcu.ProfileException
+import org.librehu.core.platform.Capability
 import org.librehu.service.LibreHuService
 import org.librehu.service.R
 import org.librehu.service.ServiceState
@@ -172,13 +173,15 @@ private fun PanelPictureCard() {
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf<PanelPicture.State?>(null) }
     var miraVision by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+    val has = unitHas(Capability.PICTURE)
+    LaunchedEffect(has) {
+        if (!has) return@LaunchedEffect
         miraVision = withContext(Dispatchers.IO) { PanelPicture.miraVisionInstalled(context) }
         state = withContext(Dispatchers.IO) { PanelPicture.read(context) }
     }
-    Card(stringResource(R.string.pq_title)) {
+    Card(stringResource(R.string.pq_title), needs = Capability.PICTURE) {
         when (val s = state) {
-            null -> Hint(stringResource(R.string.pq_reading))
+            null -> if (has) Hint(stringResource(R.string.pq_reading))
             PanelPicture.State.NoRoot -> Hint(stringResource(R.string.pq_no_root))
             is PanelPicture.State.Error -> Hint(stringResource(R.string.pq_error, s.message))
             is PanelPicture.State.Ready -> {
@@ -295,7 +298,7 @@ fun McuScreen(actions: AppActions) {
                             ),
                             selected = p.id == selected,
                         ) { store.select(p.id) }
-                        Pill("", icon = Icons.Default.FileUpload) { actions.exportProfile(p.id) }
+                        IconKey(Icons.Default.FileUpload, stringResource(R.string.can_export)) { actions.exportProfile(p.id) }
                         if (!builtIn) Pill(stringResource(R.string.mcu_delete)) { confirmDelete = p.id }
                     }
                 }
@@ -310,7 +313,7 @@ fun McuScreen(actions: AppActions) {
         CarAlertDialog(
             onDismissRequest = { confirmTakeover = false },
             title = { Text(stringResource(R.string.vendor_takeover)) },
-            text = { Text(stringResource(R.string.vendor_takeover_confirm, vendor.joinToString())) },
+            text = { DialogText(stringResource(R.string.vendor_takeover_confirm, vendor.joinToString())) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmTakeover = false
@@ -496,39 +499,44 @@ internal fun WatchdogCard() {
     val link by ServiceState.link.collectAsStateWithLifecycle()
     Card(stringResource(R.string.watchdog_title)) {
         Hint(stringResource(R.string.watchdog_hint))
-        val lockedDisarm = ServiceConfig.KEY_DISARM in w.fromFile
-        SwitchRow(
-            stringResource(R.string.watchdog_disarm),
-            w.disarm,
-            if (lockedDisarm) {
-                stringResource(
-                    R.string.watchdog_from_file,
-                    w.file.orEmpty(),
-                )
-            } else {
-                stringResource(R.string.watchdog_disarm_hint)
-            },
-            enabled = !lockedDisarm,
-        ) { on ->
-            ServiceConfig.setDisarm(context, on)
-            w = ServiceConfig.watchdog(context)
+        val hub = unitHas(Capability.USB_HUB_RESET)
+        NeedsUnit(Capability.MCU_WATCHDOG) {
+            val lockedDisarm = ServiceConfig.KEY_DISARM in w.fromFile
+            SwitchRow(
+                stringResource(R.string.watchdog_disarm),
+                w.disarm,
+                if (lockedDisarm) {
+                    stringResource(
+                        R.string.watchdog_from_file,
+                        w.file.orEmpty(),
+                    )
+                } else {
+                    stringResource(R.string.watchdog_disarm_hint)
+                },
+                enabled = !lockedDisarm,
+            ) { on ->
+                ServiceConfig.setDisarm(context, on)
+                w = ServiceConfig.watchdog(context)
+            }
+            val lockedToast = ServiceConfig.KEY_TOAST in w.fromFile
+            SwitchRow(
+                stringResource(R.string.watchdog_toast),
+                w.toast,
+                if (lockedToast) stringResource(R.string.watchdog_from_file, w.file.orEmpty()) else null,
+                enabled = !lockedToast,
+            ) { on ->
+                ServiceConfig.setToast(context, on)
+                w = ServiceConfig.watchdog(context)
+            }
+            if (w.frame != null) Hint(stringResource(R.string.watchdog_custom_frame, w.frame.toString()))
+            Hint(stringResource(R.string.watchdog_file_hint))
+            Actions {
+                Pill(stringResource(R.string.watchdog_reload)) { w = ServiceConfig.watchdog(context) }
+                Pill(stringResource(R.string.mcu_reset_soc), enabled = link.state == LibreHuService.Link.RUNNING) { confirmReset = true }
+            }
         }
-        val lockedToast = ServiceConfig.KEY_TOAST in w.fromFile
-        SwitchRow(
-            stringResource(R.string.watchdog_toast),
-            w.toast,
-            if (lockedToast) stringResource(R.string.watchdog_from_file, w.file.orEmpty()) else null,
-            enabled = !lockedToast,
-        ) { on ->
-            ServiceConfig.setToast(context, on)
-            w = ServiceConfig.watchdog(context)
-        }
-        if (w.frame != null) Hint(stringResource(R.string.watchdog_custom_frame, w.frame.toString()))
-        Hint(stringResource(R.string.watchdog_file_hint))
         Actions {
-            Pill(stringResource(R.string.watchdog_reload)) { w = ServiceConfig.watchdog(context) }
-            Pill(stringResource(R.string.mcu_reset_soc), enabled = link.state == LibreHuService.Link.RUNNING) { confirmReset = true }
-            Pill(stringResource(R.string.usb_hub_reset), enabled = link.state == LibreHuService.Link.RUNNING) {
+            Pill(stringResource(R.string.usb_hub_reset), enabled = hub && link.state == LibreHuService.Link.RUNNING) {
                 LibreHuService.resetUsbHub(context)
             }
             Pill(stringResource(R.string.safe_shutdown)) {
@@ -542,7 +550,7 @@ internal fun WatchdogCard() {
         CarAlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text(stringResource(R.string.mcu_reset_soc)) },
-            text = { Text(stringResource(R.string.mcu_reset_soc_confirm)) },
+            text = { DialogText(stringResource(R.string.mcu_reset_soc_confirm)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmReset = false
@@ -637,7 +645,7 @@ internal fun StandbyCard() {
         org.librehu.service.power.Standby
             .get(LocalContext.current)
     val s by standby.settings.collectAsStateWithLifecycle()
-    Card(stringResource(R.string.standby_title)) {
+    Card(stringResource(R.string.standby_title), needs = Capability.MCU_LINK) {
         SliderRow(
             stringResource(R.string.standby_acc_delay),
             s.accOffDelaySec,
@@ -646,6 +654,8 @@ internal fun StandbyCard() {
         ) { v -> standby.update { it.copy(accOffDelaySec = v) } }
         Hint(stringResource(R.string.standby_acc_delay_hint))
         Gap()
+        // The shutdown is the MCU's timer at 0: nothing is sent to a MCU without it.
+        val timer = unitLacks(Capability.STANDBY_TIMER)
         Choices(
             listOf(
                 org.librehu.service.power.StandbyMode.OFF to stringResource(R.string.standby_mode_off),
@@ -653,7 +663,9 @@ internal fun StandbyCard() {
                 org.librehu.service.power.StandbyMode.SHUTDOWN to stringResource(R.string.standby_mode_shutdown),
             ),
             s.mode,
+            absent = if (timer == null) emptySet() else setOf(org.librehu.service.power.StandbyMode.SHUTDOWN),
         ) { m -> standby.update { it.copy(mode = m) } }
+        if (timer != null) AbsentLine(stringResource(R.string.standby_mode_shutdown) + " — " + timer)
         Hint(
             stringResource(
                 when (s.mode) {
@@ -665,14 +677,16 @@ internal fun StandbyCard() {
         )
         if (s.mode == org.librehu.service.power.StandbyMode.SLEEP) {
             Gap()
-            BodyText(stringResource(R.string.standby_max))
-            Choices(
-                org.librehu.service.power.StandbySettings.HOURS_CHOICES.map { h ->
-                    h to if (h % 24 == 0) stringResource(R.string.standby_days, h / 24) else "$h h"
-                },
-                s.maxHours,
-            ) { h -> standby.update { it.copy(maxHours = h) } }
-            Hint(stringResource(R.string.standby_max_hint, s.mcuUnits))
+            NeedsUnit(Capability.STANDBY_TIMER) {
+                BodyText(stringResource(R.string.standby_max))
+                Choices(
+                    org.librehu.service.power.StandbySettings.HOURS_CHOICES.map { h ->
+                        h to if (h % 24 == 0) stringResource(R.string.standby_days, h / 24) else "$h h"
+                    },
+                    s.maxHours,
+                ) { h -> standby.update { it.copy(maxHours = h) } }
+                Hint(stringResource(R.string.standby_max_hint, s.mcuUnits))
+            }
             SwitchRow(stringResource(R.string.standby_radios), s.radiosOff, stringResource(R.string.standby_radios_hint)) { on ->
                 standby.update { it.copy(radiosOff = on) }
             }

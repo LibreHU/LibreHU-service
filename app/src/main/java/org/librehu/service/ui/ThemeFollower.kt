@@ -28,7 +28,7 @@ class ThemeFollower(
             ) {
                 when (intent.action) {
                     ACTION_THEME_CHANGED -> {
-                        RetroLook.read(intent)
+                        LauncherClick.read(intent)
                         onChange(intent.getBooleanExtra("dark", true), intent.getIntExtra("accent", 0))
                     }
                     else -> refresh() // configuration changed (system night mode)
@@ -79,7 +79,7 @@ class ThemeFollower(
                 try {
                     context.contentResolver.query(URI, null, null, null, null)?.use { c ->
                         if (c.moveToFirst()) {
-                            RetroLook.read(c)
+                            LauncherClick.read(c)
                             (c.getInt(0) != 0) to c.getInt(1)
                         } else {
                             null

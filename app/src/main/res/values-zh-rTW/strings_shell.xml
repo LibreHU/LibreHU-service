@@ -28,7 +28,6 @@
     <string name="ui_viper_open">開啟 ViPER4Android</string>
     <string name="ui_viper_hint">等化器和音效位於 ViPER4Android 中：適用於所有主機。</string>
     <string name="ui_viper_missing">未安裝 ViPER4Android：請從 LibreHU Apps 安裝以使用等化器。</string>
-    <!-- UX audit 20/12/2026 -->
     <string name="ui_h_perms_missing">缺少的權限：%1$d</string>
     <string name="ui_more">更多詳細資訊</string>
     <string name="ui_less">收合詳細資訊</string>

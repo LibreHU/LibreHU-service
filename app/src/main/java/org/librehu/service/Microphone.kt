@@ -6,6 +6,8 @@ import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.librehu.core.platform.Capability
+import org.librehu.service.platform.PlatformStore
 import org.librehu.service.root.RootShell
 import java.io.File
 
@@ -127,6 +129,8 @@ object Microphone {
         ecnrChanged: Boolean,
         webrtcChanged: Boolean = false,
     ) {
+        // Parameters and properties of the Autochips audio HAL: nothing to say to another one.
+        if (!PlatformStore.get(context).has(Capability.MICROPHONE)) return
         if (gainChanged && s.gain in GAINS) {
             val am = context.getSystemService(AudioManager::class.java)
             runCatching {

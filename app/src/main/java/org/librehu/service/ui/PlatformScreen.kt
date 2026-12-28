@@ -121,19 +121,11 @@ fun PlatformChooser(
         Group(
             choices.map { (id, label) ->
                 { shape: Shape ->
-                    val on = manual == id
-                    RowBox(
-                        shape,
-                        Modifier.focusRing(c.primary, shape).selectable(on, role = Role.RadioButton) {
-                            if (!on) {
-                                store.select(id)
-                                onChanged()
-                            }
-                        },
-                    ) {
-                        RadioButton(selected = on, onClick = null, modifier = Modifier.scale(1.3f))
-                        Spacer(Modifier.width(20.dp))
-                        Texts(label, if (id == null) platformKind(match) + " : " + match.profile.name else null)
+                    RadioRow(label, if (id == null) platformKind(match) + " : " + match.profile.name else null, manual == id, shape) {
+                        if (manual != id) {
+                            store.select(id)
+                            onChanged()
+                        }
                     }
                 }
             },
@@ -223,4 +215,9 @@ fun capabilityLabel(c: Capability): Int =
         Capability.CAN_BOX -> R.string.cap_can_box
         Capability.CLOCK_SYNC -> R.string.cap_clock_sync
         Capability.BOOT_COUNTER -> R.string.cap_boot_counter
+        Capability.MCU_WATCHDOG -> R.string.cap_mcu_watchdog
+        Capability.MICROPHONE -> R.string.cap_audio_microphone
+        Capability.USB_ROLE -> R.string.cap_usb_role
+        Capability.TURN_WIRES -> R.string.turn_gpio
+        Capability.TWRP_CAN -> R.string.can_twrp
     }

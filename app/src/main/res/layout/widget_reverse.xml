@@ -4,14 +4,21 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/reverse_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_background"
-    android:padding="6dp">
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/reverse_background"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_background" />
 
     <ImageView
         android:id="@+id/reverse_live"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_margin="6dp"
         android:contentDescription="@string/reverse_widget_title"
         android:scaleType="centerCrop"
         android:visibility="gone" />
@@ -20,6 +27,7 @@
         android:id="@+id/reverse_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_margin="6dp"
         android:gravity="center"
         android:orientation="vertical">
 
@@ -41,18 +49,6 @@
             android:text="@string/reverse_widget_title"
             android:textColor="#FFE8EAED"
             android:textSize="14sp" />
-
-        <ImageView
-            android:id="@+id/reverse_label_seg"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
-            android:adjustViewBounds="true"
-            android:importantForAccessibility="no"
-            android:scaleType="fitStart"
-            android:visibility="gone" />
 
     </LinearLayout>
 </FrameLayout>

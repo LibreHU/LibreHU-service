@@ -269,5 +269,11 @@ object BoardProfiles {
     /** Raw values of the two board id channels, null when unreadable. */
     fun readBoardAdc(node: File = File(BOARD_ADC_NODE)): String? = runCatching { node.readText().trim() }.getOrNull()
 
+    /**
+     * A head unit whose MCU profile names no sound processor (other makers): nothing to drive. Without it, the defaults
+     * of the Jancar boards made the volume keys turn a chip that is not there instead of Android's volume.
+     */
+    val NONE: BoardProfile = forBoardId(null).copy(platform = "none", chip = null, iviConfigSection = null, driven = false)
+
     fun current(): BoardProfile = forBoardId(readBoardId())
 }

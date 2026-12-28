@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.librehu.core.platform.Capability
 import org.librehu.service.R
 import org.librehu.service.atc.AtcTools
 import org.librehu.service.atc.CameraFormat
@@ -77,7 +78,9 @@ private fun UsbModeCard() {
     var status by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val noRoot = stringResource(R.string.atc_no_root)
-    LaunchedEffect(Unit) {
+    val has = unitHas(Capability.USB_ROLE)
+    LaunchedEffect(has) {
+        if (!has) return@LaunchedEffect
         // The port's actual role first, else the value saved for the start-up.
         when (withContext(Dispatchers.IO) { AtcTools.usbRole() }) {
             "host" -> mode = 2
@@ -92,8 +95,8 @@ private fun UsbModeCard() {
     }
     val done = stringResource(R.string.atc_usb_done)
     val notSwitched = stringResource(R.string.atc_usb_not_switched)
-    Card(stringResource(R.string.atc_usb_title)) {
-        StatusLine(
+    Card(stringResource(R.string.atc_usb_title), needs = Capability.USB_ROLE) {
+        if (has) StatusLine(
             when (mode) {
                 2 -> stringResource(R.string.atc_usb_host)
                 1 -> stringResource(R.string.atc_usb_device)
@@ -126,8 +129,10 @@ private fun UsbModeCard() {
         }
         status?.let { Hint(it) }
         Hint(stringResource(R.string.atc_usb_hint))
+        // The unit's own capability: said by its line, without the reason of the block a second time.
+        val hasMtp = unitHas(Capability.MTP)
         var mtp by remember { mutableStateOf(MtpMode.enabled(context)) }
-        SwitchRow(stringResource(R.string.atc_mtp_title), mtp, stringResource(R.string.atc_mtp_hint)) { on ->
+        SwitchRow(stringResource(R.string.atc_mtp_title), mtp && hasMtp, stringResource(R.string.atc_mtp_hint), enabled = hasMtp) { on ->
             mtp = on
             scope.launch(Dispatchers.IO) { MtpMode.setEnabled(context, on) }
         }
@@ -169,7 +174,8 @@ private fun FastReverseCard() {
                 }
             }
         }
-    LaunchedEffect(Unit) { load() }
+    val has = unitHas(Capability.FAST_REVERSE)
+    LaunchedEffect(has) { if (has) load() }
 
     fun v(a: Int) = edited[a] ?: values?.get(a) ?: 0
 
@@ -180,10 +186,10 @@ private fun FastReverseCard() {
         edited = edited + (a to x)
     }
 
-    Card(stringResource(R.string.atc_fr_title)) {
+    Card(stringResource(R.string.atc_fr_title), needs = Capability.FAST_REVERSE) {
         Hint(stringResource(R.string.atc_fr_hint))
         status?.let { StatusLine(it, null) }
-        if (values != null) {
+        if (has && values != null) {
             BodyText(stringResource(R.string.atc_fr_format))
             val format = CameraFormat.current(values!! + edited)
             Choices(
@@ -279,7 +285,7 @@ private fun FastReverseCard() {
         CarAlertDialog(
             onDismissRequest = { confirmRear = false },
             title = { Text(stringResource(R.string.atc_fr_rear_display)) },
-            text = { Text(stringResource(R.string.atc_fr_rear_display_confirm)) },
+            text = { DialogText(stringResource(R.string.atc_fr_rear_display_confirm)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmRear = false
@@ -331,6 +337,7 @@ private fun NumberField(
         },
         singleLine = true,
         label = { Text(label) },
+        enabled = LocalControlsEnabled.current,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = modifier,
     )
@@ -344,15 +351,16 @@ private fun LogoCard(actions: AppActions) {
     val info by AtcLogoState.info
     var extra by AtcLogoState.extraRotation
     var confirm by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (AtcLogoState.info.value == null) {
+    val has = unitHas(Capability.BOOT_LOGO)
+    LaunchedEffect(has) {
+        if (has && AtcLogoState.info.value == null) {
             AtcLogoState.info.value = withContext(Dispatchers.IO) { AtcTools.screenInfo(context.applicationContext) }
         }
     }
     val plan = info?.plan(extra)
-    Card(stringResource(R.string.atc_logo_title)) {
+    Card(stringResource(R.string.atc_logo_title), needs = Capability.BOOT_LOGO) {
         Hint(stringResource(R.string.atc_logo_hint))
-        info?.let { i ->
+        info?.takeIf { has }?.let { i ->
             val panel =
                 if (i.mzWidth != null && i.mzHeight != null) "${i.mzWidth}x${i.mzHeight}" else "?"
             val kind =
@@ -403,13 +411,8 @@ private fun LogoCard(actions: AppActions) {
             Pill(stringResource(R.string.atc_logo_pick), enabled = info != null && plan?.refused == null) { confirm = true }
         }
         Hint(stringResource(R.string.atc_logo_turn_hint))
-        Actions {
-            for (deg in listOf(0, 90, 180, 270)) {
-                Pill(if (deg == 0) stringResource(R.string.atc_logo_turn_none) else "+$deg°", selected = extra == deg) {
-                    extra = deg
-                }
-            }
-        }
+        val none = stringResource(R.string.atc_logo_turn_none)
+        Choices(listOf(0, 90, 180, 270).map { it to if (it == 0) none else "+$it°" }, extra) { extra = it }
     }
     if (confirm) {
         CarAlertDialog(

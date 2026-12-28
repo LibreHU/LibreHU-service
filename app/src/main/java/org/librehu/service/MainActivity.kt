@@ -40,7 +40,7 @@ import org.librehu.service.ui.profileFileName
 class MainActivity : ComponentActivity() {
     /** A click on each tap, the sound chosen in LibreHU Launcher (see KeyClick). */
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
-        org.librehu.service.ui.KeyClick.onTouch(this, ev, org.librehu.service.ui.RetroLook.clickSound)
+        org.librehu.service.ui.KeyClick.onTouch(this, ev, org.librehu.service.ui.LauncherClick.sound)
         return super.dispatchTouchEvent(ev)
     }
 

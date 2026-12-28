@@ -7,10 +7,9 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 import org.librehu.service.R
-import org.librehu.service.ui.RetroLook
-import org.librehu.service.ui.SegmentViews
 import org.librehu.service.ui.ThemeFollower
 import org.librehu.service.ui.WidgetColors
+import org.librehu.service.ui.appScheme
 import org.librehu.service.ui.idsWhenUnlocked
 
 /**
@@ -64,8 +63,7 @@ class ReverseWidget : AppWidgetProvider() {
         }
 
         private fun views(context: Context): RemoteViews {
-            val c = ThemeFollower.current(context).let { (dark, accent) -> WidgetColors(dark, accent) }
-            val accent = c.launcherAccent
+            val c = ThemeFollower.current(context).let { (dark, accent) -> WidgetColors(appScheme(context, dark, accent)) }
             val showing = ReverseView.get(context).showing.value
             val text = c.text
             val live = ReverseWidgetLive.get(context)
@@ -76,9 +74,9 @@ class ReverseWidget : AppWidgetProvider() {
                         .settings.value.widgetLive != WidgetLive.OFF
                 }
             live.onFullUpdate()
-            return SegmentViews(context, R.layout.widget_reverse, RetroLook.segment).apply {
-                c.background(this, R.id.reverse_root)
-                setInt(R.id.reverse_icon, "setColorFilter", if (showing && accent != 0) accent else text)
+            return RemoteViews(context.packageName, R.layout.widget_reverse).apply {
+                c.background(this, R.id.reverse_background)
+                setInt(R.id.reverse_icon, "setColorFilter", if (showing) c.accent else text)
                 setTextViewText(
                     R.id.reverse_label,
                     context.getString(if (showing) R.string.reverse_widget_close else R.string.reverse_widget_title),

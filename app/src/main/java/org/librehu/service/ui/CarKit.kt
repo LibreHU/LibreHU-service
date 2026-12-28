@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -18,7 +17,7 @@ import androidx.compose.ui.window.DialogProperties
 /*
  * Helpers kept from the launcher-styled kit (until 03/12/2026 the app redrew itself in LibreHU Launcher's factory and
  * ambient styles). The service now has one look, Material 3 Expressive (Theme.kt, Kit.kt); the home screen widgets
- * still follow the launcher (RetroLook).
+ * still follow the launcher ([LauncherClick], [ThemeFollower]).
  */
 
 /** Rounded corners of a block. */
@@ -30,7 +29,7 @@ internal fun Modifier.carPanel(
     color: Color = CarColors.Surface,
 ): Modifier = clip(RoundedCornerShape(radius)).background(color)
 
-/** The Material dialog with the car's sizes (title 30 sp, text 24 sp, buttons of 76 dp). Same slots as AlertDialog. */
+/** The Material dialog with the car's type and touch areas (76 dp). Same slots as AlertDialog. */
 @Composable
 internal fun CarAlertDialog(
     onDismissRequest: () -> Unit,
@@ -44,12 +43,12 @@ internal fun CarAlertDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = confirmButton,
+        confirmButton = { WindowTouch(confirmButton) },
         modifier = modifier.heightIn(max = 680.dp),
-        dismissButton = dismissButton,
+        dismissButton = dismissButton?.let { { WindowTouch(it) } },
         icon = icon,
         title = title,
-        text = text,
+        text = text?.let { { WindowTouch(it) } },
         shape = RoundedCornerShape(28.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         properties = properties,
@@ -63,6 +62,6 @@ internal fun StyledPage(
     content: @Composable () -> Unit,
 ) = content()
 
-/** Plain dialog text at the car's size. */
+/** Plain dialog text at the car's size; a long one opens on demand. */
 @Composable
-internal fun DialogText(text: String) = Text(text, style = MaterialTheme.typography.bodyLarge)
+internal fun DialogText(text: String) = LongText(text, MaterialTheme.typography.bodyLarge, MaterialTheme.colorScheme.onSurfaceVariant)

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.librehu.core.can.WheelKeySpec
+import org.librehu.core.platform.Capability
 import org.librehu.core.touch.TouchAction
 import org.librehu.core.touch.ZoneAction
 import org.librehu.service.R
@@ -119,7 +120,7 @@ fun CanScreen(actions: AppActions) {
                             stringResource(if (v.id == selected) R.string.mcu_selected else R.string.mcu_select),
                             selected = v.id == selected,
                         ) { store.select(v.id) }
-                        Pill("", icon = Icons.Default.FileUpload) { actions.exportCanVehicle(v.id) }
+                        IconKey(Icons.Default.FileUpload, stringResource(R.string.can_export)) { actions.exportCanVehicle(v.id) }
                         if (!builtIn) Pill(stringResource(R.string.mcu_delete)) { confirmDelete = v.id }
                     }
                 }
@@ -286,6 +287,7 @@ internal fun CanBoxPortCard() {
     Card(stringResource(R.string.can_port)) {
         Hint(stringResource(R.string.can_port_hint))
         Choices(kinds.zip(labels), s.kind) { org.librehu.service.can.CanBoxPorts.set(s.copy(kind = it)) }
+        if (s.kind == org.librehu.service.can.CanBoxPorts.Kind.MCU) unitLacks(Capability.MCU_LINK)?.let { AbsentLine(it) }
         when (s.kind) {
             org.librehu.service.can.CanBoxPorts.Kind.USB -> {
                 val list = remember { runCatching { org.librehu.service.can.CanBoxPorts.usbAdapters(context) }.getOrDefault(emptyMap()) }
@@ -509,11 +511,11 @@ private fun ActionChoice(
 private fun CanTwrpCard() {
     val store = CanVehicleStore.get(LocalContext.current)
     val sync by store.twrp.collectAsStateWithLifecycle()
-    Card(stringResource(R.string.can_twrp)) {
+    Card(stringResource(R.string.can_twrp), needs = Capability.TWRP_CAN) {
         Hint(stringResource(R.string.can_twrp_hint))
         val s = sync
         if (s == null) {
-            BodyText(stringResource(R.string.can_twrp_pending))
+            if (unitHas(Capability.TWRP_CAN)) BodyText(stringResource(R.string.can_twrp_pending))
         } else {
             BodyText(stringResource(R.string.can_twrp_state, s.profile, s.box, s.keys))
             if (!s.readable) Hint(stringResource(R.string.can_twrp_unreadable))

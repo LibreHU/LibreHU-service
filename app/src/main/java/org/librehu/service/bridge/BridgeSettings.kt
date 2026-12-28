@@ -13,6 +13,7 @@ import org.librehu.core.audio.Bd37534
 import org.librehu.core.audio.Bu32107
 import org.librehu.core.audio.Bu32107Settings
 import org.librehu.core.obd.ObdPid
+import org.librehu.core.platform.Capability
 import org.librehu.core.unit.VehicleInput
 import org.librehu.service.AuxMix
 import org.librehu.service.LibreHuService
@@ -64,6 +65,8 @@ import org.librehu.service.overlay.StatusOsd
 import org.librehu.service.perf.AppCompiler
 import org.librehu.service.perf.ZygotePreload
 import org.librehu.service.phone.PhoneInfo
+import org.librehu.service.platform.PlatformStore
+import org.librehu.service.platform.Present
 import org.librehu.service.power.BootApps
 import org.librehu.service.power.EarlyStart
 import org.librehu.service.power.Standby
@@ -109,6 +112,12 @@ object BridgeSettings {
             tweaks(app, r),
         )
     }
+
+    /** Why this head unit lacks [c], null when it has it: the same answer as the pages on screen. */
+    private fun lacks(
+        app: Context,
+        c: Capability,
+    ): String? = PlatformStore.get(app).absent(c)
 
     private fun signed(v: Int) = String.format(Locale.ROOT, "%+d dB", v)
 
@@ -324,8 +333,16 @@ object BridgeSettings {
         val api = LibreHuService.api
         if (api == null) info("offline", r(R.string.audio_offline)) { "" }
         // No sound processor, or one LibreHU does not drive on this board: only what still works is shown.
-        val driven = api?.boardInfo?.getBoolean("supported", true) ?: false
-        if (api != null && !driven) {
+        val lacks = lacks(app, Capability.SOUND_PROCESSOR)
+        val mcuVolume = PlatformStore.get(app).mcuVolume()
+        val driven = lacks == null && api?.boardInfo?.getBoolean("supported", true) ?: false
+        if (api != null && !driven && (mcuVolume || lacks != null)) {
+            section(r(R.string.section_audio))
+            needs(if (mcuVolume) null else lacks) {
+                slider("volume", r(R.string.volume), 0..api.audioAdvanced.getInt("maxVolume", api.maxVolume), get = { api.volume }) { api.volume = it }
+                switch("mute", r(R.string.mute), get = { api.isMuted }) { api.isMuted = it }
+            }
+        } else if (api != null && !driven) {
             section(r(R.string.section_audio))
             val chip = api.boardInfo.getString("chip").orEmpty()
             val board = api.boardInfo.getString("boardId").orEmpty().ifEmpty { "?" }
@@ -348,7 +365,7 @@ object BridgeSettings {
         }
         val mix = AuxMix.get(app).value
         // A TM2313 has no mixing input.
-        val mixes = api == null || (driven && !api.boardInfo.getString("chip").orEmpty().contains("TM2313"))
+        val mixes = lacks == null && (api == null || (driven && !api.boardInfo.getString("chip").orEmpty().contains("TM2313")))
         if (mixes) switch("aux_mix", r(R.string.aux_mix), r(R.string.aux_mix_hint), get = { mix.enabled }) { on -> AuxMix.update(app) { it.copy(enabled = on) } }
         if (mixes && mix.enabled) {
             slider("aux_mix_level", r(R.string.aux_mix_level), -30..7, display = { "${if (it > 0) "+" else ""}$it dB" }, get = { mix.offsetDb }) { v ->
@@ -356,36 +373,38 @@ object BridgeSettings {
             }
         }
         section(r(R.string.mic_title))
-        val mic = Microphone.get(app).value
-        pick("mic_gain", r(R.string.mic_gain), listOf(0 to r(R.string.mic_rom)) + Microphone.GAINS.mapIndexed { i, g -> g to "${i + 1}" }, get = { mic.gain }) { g ->
-            Microphone.update(app) { it.copy(gain = g) }
-        }
-        pick("mic_ecnr", r(R.string.mic_ecnr), listOf(-1 to r(R.string.mic_rom), 0 to r(R.string.off), 1 to r(R.string.on)), get = {
-            mic.ecnr?.let { if (it) 1 else 0 } ?: -1
-        }) { v -> Microphone.update(app) { it.copy(ecnr = if (v < 0) null else v == 1) } }
-        if (Microphone.ecnrLibrary() == org.librehu.service.EcnrLibrary.WEBRTC) {
-            pick("mic_webrtc_aec", r(R.string.mic_webrtc_aec), listOf(0 to r(R.string.off), 1 to "AEC3", 2 to r(R.string.mic_webrtc_aecm)), get = { mic.aec }) { v ->
-                Microphone.update(app) { it.copy(aec = v) }
+        needs(lacks(app, Capability.MICROPHONE)) {
+            val mic = Microphone.get(app).value
+            pick("mic_gain", r(R.string.mic_gain), listOf(0 to r(R.string.mic_rom)) + Microphone.GAINS.mapIndexed { i, g -> g to "${i + 1}" }, get = { mic.gain }) { g ->
+                Microphone.update(app) { it.copy(gain = g) }
             }
-            pick(
-                "mic_webrtc_ns",
-                r(R.string.mic_webrtc_ns),
-                listOf(
-                    0 to r(R.string.off),
-                    1 to r(R.string.mic_webrtc_low),
-                    2 to r(R.string.mic_webrtc_moderate),
-                    3 to r(R.string.mic_webrtc_high),
-                    4 to r(R.string.mic_webrtc_very_high),
-                ),
-                get = { mic.ns },
-            ) { v -> Microphone.update(app) { it.copy(ns = v) } }
-            switch("mic_webrtc_agc", r(R.string.mic_webrtc_agc), get = { mic.agc }) { on -> Microphone.update(app) { it.copy(agc = on) } }
-            pick(
-                "mic_webrtc_channel",
-                r(R.string.mic_webrtc_channel),
-                listOf(0 to r(R.string.mic_webrtc_left), 1 to r(R.string.mic_webrtc_right), 2 to r(R.string.mic_webrtc_both)),
-                get = { mic.micChannel },
-            ) { v -> Microphone.update(app) { it.copy(micChannel = v) } }
+            pick("mic_ecnr", r(R.string.mic_ecnr), listOf(-1 to r(R.string.mic_rom), 0 to r(R.string.off), 1 to r(R.string.on)), get = {
+                mic.ecnr?.let { if (it) 1 else 0 } ?: -1
+            }) { v -> Microphone.update(app) { it.copy(ecnr = if (v < 0) null else v == 1) } }
+            if (Microphone.ecnrLibrary() == org.librehu.service.EcnrLibrary.WEBRTC) {
+                pick("mic_webrtc_aec", r(R.string.mic_webrtc_aec), listOf(0 to r(R.string.off), 1 to "AEC3", 2 to r(R.string.mic_webrtc_aecm)), get = { mic.aec }) { v ->
+                    Microphone.update(app) { it.copy(aec = v) }
+                }
+                pick(
+                    "mic_webrtc_ns",
+                    r(R.string.mic_webrtc_ns),
+                    listOf(
+                        0 to r(R.string.off),
+                        1 to r(R.string.mic_webrtc_low),
+                        2 to r(R.string.mic_webrtc_moderate),
+                        3 to r(R.string.mic_webrtc_high),
+                        4 to r(R.string.mic_webrtc_very_high),
+                    ),
+                    get = { mic.ns },
+                ) { v -> Microphone.update(app) { it.copy(ns = v) } }
+                switch("mic_webrtc_agc", r(R.string.mic_webrtc_agc), get = { mic.agc }) { on -> Microphone.update(app) { it.copy(agc = on) } }
+                pick(
+                    "mic_webrtc_channel",
+                    r(R.string.mic_webrtc_channel),
+                    listOf(0 to r(R.string.mic_webrtc_left), 1 to r(R.string.mic_webrtc_right), 2 to r(R.string.mic_webrtc_both)),
+                    get = { mic.micChannel },
+                ) { v -> Microphone.update(app) { it.copy(micChannel = v) } }
+            }
         }
         if (api != null && driven) {
             val a = api.audioAdvanced
@@ -470,7 +489,9 @@ object BridgeSettings {
             }
             if (isBu) bu32107(this, api, r)
             if (isAk) ak7604(this, api, r)
-            switch("external_amp", r(R.string.external_amp), r(R.string.external_amp_hint), get = { api.isExternalAmpEnabled }) { api.isExternalAmpEnabled = it }
+            needs(lacks(app, Capability.AMPLIFIER)) {
+                switch("external_amp", r(R.string.external_amp), r(R.string.external_amp_hint), get = { api.isExternalAmpEnabled }) { api.isExternalAmpEnabled = it }
+            }
         }
         overlay(this, app, r, OverlayKind.VOLUME)
         section(r(R.string.sound_osd))
@@ -569,19 +590,23 @@ object BridgeSettings {
             v.driverSide
         }) { d -> VehicleInfo.update(app) { it.copy(driverSide = d) } }
         section(r(R.string.vehicle_inputs))
-        val inverted = LibreHuService.invertedInputs(app)
-        for ((input, label) in listOf(
-            VehicleInput.REVERSE to R.string.invert_reverse,
-            VehicleInput.HANDBRAKE to R.string.invert_handbrake,
-            VehicleInput.HEADLIGHT to R.string.invert_headlight,
-            VehicleInput.TURN_LEFT to R.string.invert_turn_left,
-            VehicleInput.TURN_RIGHT to R.string.invert_turn_right,
-        )) {
-            switch("invert_${input.name}", r(label), get = { input in inverted }) { on -> LibreHuService.setInverted(app, input, on) }
+        needs(lacks(app, Capability.VEHICLE_SIGNALS)) {
+            val inverted = LibreHuService.invertedInputs(app)
+            for ((input, label) in listOf(
+                VehicleInput.REVERSE to R.string.invert_reverse,
+                VehicleInput.HANDBRAKE to R.string.invert_handbrake,
+                VehicleInput.HEADLIGHT to R.string.invert_headlight,
+                VehicleInput.TURN_LEFT to R.string.invert_turn_left,
+                VehicleInput.TURN_RIGHT to R.string.invert_turn_right,
+            )) {
+                switch("invert_${input.name}", r(label), get = { input in inverted }) { on -> LibreHuService.setInverted(app, input, on) }
+            }
+            needs(lacks(app, Capability.TURN_WIRES)) {
+                switch("turn_gpio", r(R.string.turn_gpio), r(R.string.turn_gpio_hint), get = {
+                    LibreHuService.prefs(app).getBoolean(LibreHuService.PREF_TURN_GPIO, true)
+                }) { on -> LibreHuService.prefs(app).edit().putBoolean(LibreHuService.PREF_TURN_GPIO, on).apply() }
+            }
         }
-        switch("turn_gpio", r(R.string.turn_gpio), r(R.string.turn_gpio_hint), get = {
-            LibreHuService.prefs(app).getBoolean(LibreHuService.PREF_TURN_GPIO, true)
-        }) { on -> LibreHuService.prefs(app).edit().putBoolean(LibreHuService.PREF_TURN_GPIO, on).apply() }
         section(r(R.string.can_keys))
         val can = CanWheelKeys.get(app)
         switch("can_keys", r(R.string.can_keys_enable), r(R.string.can_keys_hint), get = { can.enabled.value }) { can.setEnabled(it) }
@@ -596,10 +621,12 @@ object BridgeSettings {
         switch("can_talk", r(R.string.can_talk_enable), get = { CanBoxTalk.enabled.value }) { CanBoxTalk.setEnabled(it) }
         val store = CanVehicleStore.get(app)
         if (store.missing.value != null) button("can_missing", r(R.string.can_missing_retry)) { store.fetchMissing() }
-        button("can_twrp", r(R.string.can_twrp_write)) { store.writeTwrpNow() }
+        needs(lacks(app, Capability.TWRP_CAN)) { button("can_twrp", r(R.string.can_twrp_write)) { store.writeTwrpNow() } }
         section(r(R.string.tab_touch))
-        val touch = TouchKeys.get(app)
-        switch("touch_keys", r(R.string.touch_keys_enable), r(R.string.touch_keys_ivi), get = { touch.enabled.value }) { touch.setEnabled(it) }
+        needs(lacks(app, Capability.TOUCH_KEYS)) {
+            val touch = TouchKeys.get(app)
+            switch("touch_keys", r(R.string.touch_keys_enable), r(R.string.touch_keys_ivi), get = { touch.enabled.value }) { touch.setEnabled(it) }
+        }
     }
 
     // --- Rear view ---------------------------------------------------------------------------------------------------
@@ -640,7 +667,10 @@ object BridgeSettings {
         slider("zoom", r(R.string.rv_zoom), 50..300, display = ::pct, get = { v.zoom }) { z -> set { it.copy(zoom = z) } }
         slider("offset_x", r(R.string.rv_offset_x), -30..30, display = ::pct, get = { v.offsetX }) { x -> set { it.copy(offsetX = x) } }
         slider("offset_y", r(R.string.rv_offset_y), -30..30, display = ::pct, get = { v.offsetY }) { y -> set { it.copy(offsetY = y) } }
-        switch("stop_dvr", r(R.string.rv_stop_dvr), r(R.string.rv_stop_dvr_hint), get = { v.stopDvr }) { on -> set { it.copy(stopDvr = on) } }
+        val dvr = org.librehu.service.car.ReverseCamera.HD2CAM
+        needs(if (Present.app(app, dvr)) null else r(R.string.atc_tools_absent).format(dvr)) {
+            switch("stop_dvr", r(R.string.rv_stop_dvr), r(R.string.rv_stop_dvr_hint), get = { v.stopDvr }) { on -> set { it.copy(stopDvr = on) } }
+        }
         slider("close_delay", r(R.string.rv_close_delay), 0..20, display = { String.format(Locale.ROOT, "%.1f s", it * 0.5) }, get = { v.closeDelayMs / 500 }) { d ->
             set { it.copy(closeDelayMs = d * 500) }
         }
@@ -732,21 +762,23 @@ object BridgeSettings {
     ) = page("video", r(R.string.tab_video), "video") {
         val s = CvbsInput.get(app).value
         val positions = CvbsPosition.entries.map { it to r(it.label) }
-        section(r(R.string.cvbs_inputs_title))
-        pick("in1", r(R.string.cvbs_in_position).format(1), positions, get = { s.in1 }) { p -> CvbsInput.update(app) { it.copy(in1 = p) } }
-        pick("in2", r(R.string.cvbs_in_position).format(2), positions, get = { s.in2 }) { p -> CvbsInput.update(app) { it.copy(in2 = p) } }
-        switch("handbrake", r(R.string.cvbs_handbrake), r(R.string.cvbs_handbrake_hint), get = { s.handbrakeOnly }) { on -> CvbsInput.update(app) { it.copy(handbrakeOnly = on) } }
-        pick("camera", r(R.string.cvbs_camera), (0..15).map { it.toString() to it.toString() }, get = { s.cameraId }) { id -> CvbsInput.update(app) { it.copy(cameraId = id) } }
-        section(r(R.string.cvbs_reverse_title))
-        switch("switch_reverse", r(R.string.cvbs_reverse_switch), r(R.string.cvbs_reverse_hint), get = { s.switchForReverse }) { on ->
-            CvbsInput.update(app) { it.copy(switchForReverse = on) }
-        }
-        if (s.switchForReverse) pick("reverse", r(R.string.cvbs_reverse_title), positions, get = { s.reverse }) { p -> CvbsInput.update(app) { it.copy(reverse = p) } }
-        section(r(R.string.cvbs_out_title))
-        if (VideoOut.installed(app)) {
-            switch("video_out", r(R.string.cvbs_out_enable), r(R.string.cvbs_out_enable_hint), get = { VideoOut.enabled(app) }) { on -> VideoOut.setEnabled(app, on) }
-        } else {
-            info("video_out_missing", r(R.string.cvbs_out_app_missing)) { "" }
+        needs(lacks(app, Capability.VIDEO_INPUT)) {
+            section(r(R.string.cvbs_inputs_title))
+            pick("in1", r(R.string.cvbs_in_position).format(1), positions, get = { s.in1 }) { p -> CvbsInput.update(app) { it.copy(in1 = p) } }
+            pick("in2", r(R.string.cvbs_in_position).format(2), positions, get = { s.in2 }) { p -> CvbsInput.update(app) { it.copy(in2 = p) } }
+            switch("handbrake", r(R.string.cvbs_handbrake), r(R.string.cvbs_handbrake_hint), get = { s.handbrakeOnly }) { on -> CvbsInput.update(app) { it.copy(handbrakeOnly = on) } }
+            pick("camera", r(R.string.cvbs_camera), (0..15).map { it.toString() to it.toString() }, get = { s.cameraId }) { id -> CvbsInput.update(app) { it.copy(cameraId = id) } }
+            section(r(R.string.cvbs_reverse_title))
+            switch("switch_reverse", r(R.string.cvbs_reverse_switch), r(R.string.cvbs_reverse_hint), get = { s.switchForReverse }) { on ->
+                CvbsInput.update(app) { it.copy(switchForReverse = on) }
+            }
+            if (s.switchForReverse) pick("reverse", r(R.string.cvbs_reverse_title), positions, get = { s.reverse }) { p -> CvbsInput.update(app) { it.copy(reverse = p) } }
+            section(r(R.string.cvbs_out_title))
+            if (VideoOut.installed(app)) {
+                switch("video_out", r(R.string.cvbs_out_enable), r(R.string.cvbs_out_enable_hint), get = { VideoOut.enabled(app) }) { on -> VideoOut.setEnabled(app, on) }
+            } else {
+                info("video_out_missing", r(R.string.cvbs_out_app_missing)) { "" }
+            }
         }
     }
 
@@ -910,8 +942,10 @@ object BridgeSettings {
             val c = CarPlay.settings.value
             switch("cp_night", r(R.string.aa_night_headlights), r(R.string.cp_night_hint), get = { c.nightFromHeadlights }) { on -> CarPlay.update(app) { it.copy(nightFromHeadlights = on) } }
             switch("cp_open", r(R.string.cp_open_on_iphone), r(R.string.cp_open_on_iphone_hint), get = { c.openOnIphone }) { on -> CarPlay.update(app) { it.copy(openOnIphone = on) } }
-            switch("cp_low_latency", r(R.string.video_low_latency), r(R.string.video_low_latency_hint), get = { c.videoLowLatency }) { on ->
-                CarPlay.update(app) { it.copy(videoLowLatency = on) }
+            needs(if (Present.mediaTekDecoder) null else PlatformStore.get(app).notHere()) {
+                switch("cp_low_latency", r(R.string.video_low_latency), r(R.string.video_low_latency_hint), get = { c.videoLowLatency }) { on ->
+                    CarPlay.update(app) { it.copy(videoLowLatency = on) }
+                }
             }
         }
         if (aa == null && CarPlay.installed(app) == null) info("none", r(R.string.aa_settings_empty)) { "" }
@@ -983,32 +1017,34 @@ object BridgeSettings {
         app: Context,
         r: (Int) -> String,
     ) = page("lights", r(R.string.tab_lights), "light") {
-        val led = FrontLed.get(app)
-        val s = led.settings.value
-        section(r(R.string.led_backlight_title))
-        switch("backlight", r(R.string.led_backlight), r(R.string.led_backlight_hint), get = { s.backlight }) { on -> led.update { it.copy(backlight = on) } }
-        if (!s.backlight) return@page
-        val out1 = if (s.separateOutputs) 1 else null
-        slider("day1", if (s.separateOutputs) r(R.string.led_day_n).format(1) else r(R.string.led_day), 5..100, display = ::pct, get = { s.dayPwm1 }) { v ->
-            led.update { it.copy(dayPwm1 = v) }
-            led.preview(out1, v)
-        }
-        slider("night1", if (s.separateOutputs) r(R.string.led_night_n).format(1) else r(R.string.led_night), 5..100, display = ::pct, get = { s.nightPwm1 }) { v ->
-            led.update { it.copy(nightPwm1 = v) }
-            led.preview(out1, v)
-        }
-        if (s.separateOutputs) {
-            slider("day2", r(R.string.led_day_n).format(2), 5..100, display = ::pct, get = { s.dayPwm2 }) { v ->
-                led.update { it.copy(dayPwm2 = v) }
-                led.preview(2, v)
+        needs(lacks(app, Capability.FRONT_LED)) {
+            val led = FrontLed.get(app)
+            val s = led.settings.value
+            section(r(R.string.led_backlight_title))
+            switch("backlight", r(R.string.led_backlight), r(R.string.led_backlight_hint), get = { s.backlight }) { on -> led.update { it.copy(backlight = on) } }
+            if (!s.backlight) return@needs
+            val out1 = if (s.separateOutputs) 1 else null
+            slider("day1", if (s.separateOutputs) r(R.string.led_day_n).format(1) else r(R.string.led_day), 5..100, display = ::pct, get = { s.dayPwm1 }) { v ->
+                led.update { it.copy(dayPwm1 = v) }
+                led.preview(out1, v)
             }
-            slider("night2", r(R.string.led_night_n).format(2), 5..100, display = ::pct, get = { s.nightPwm2 }) { v ->
-                led.update { it.copy(nightPwm2 = v) }
-                led.preview(2, v)
+            slider("night1", if (s.separateOutputs) r(R.string.led_night_n).format(1) else r(R.string.led_night), 5..100, display = ::pct, get = { s.nightPwm1 }) { v ->
+                led.update { it.copy(nightPwm1 = v) }
+                led.preview(out1, v)
             }
-        }
-        switch("separate", r(R.string.led_separate), r(R.string.led_separate_hint), get = { s.separateOutputs }) { on ->
-            led.update { it.copy(separateOutputs = on, dayPwm2 = it.dayPwm1, nightPwm2 = it.nightPwm1) }
+            if (s.separateOutputs) {
+                slider("day2", r(R.string.led_day_n).format(2), 5..100, display = ::pct, get = { s.dayPwm2 }) { v ->
+                    led.update { it.copy(dayPwm2 = v) }
+                    led.preview(2, v)
+                }
+                slider("night2", r(R.string.led_night_n).format(2), 5..100, display = ::pct, get = { s.nightPwm2 }) { v ->
+                    led.update { it.copy(nightPwm2 = v) }
+                    led.preview(2, v)
+                }
+            }
+            switch("separate", r(R.string.led_separate), r(R.string.led_separate_hint), get = { s.separateOutputs }) { on ->
+                led.update { it.copy(separateOutputs = on, dayPwm2 = it.dayPwm1, nightPwm2 = it.nightPwm1) }
+            }
         }
     }
 
@@ -1021,29 +1057,34 @@ object BridgeSettings {
         section(r(R.string.standby_title))
         val standby = Standby.get(app)
         val s = standby.settings.value
-        slider("acc_delay", r(R.string.standby_acc_delay), 0..StandbySettings.MAX_ACC_OFF_DELAY_SEC, hint = r(R.string.standby_acc_delay_hint), display = {
-            if (it == 0) "0" else "$it s"
-        }, get = { s.accOffDelaySec }) { v -> standby.update { it.copy(accOffDelaySec = v) } }
-        pick(
-            "mode",
-            r(R.string.standby_title),
-            listOf(StandbyMode.OFF to r(R.string.standby_mode_off), StandbyMode.SLEEP to r(R.string.standby_mode_sleep), StandbyMode.SHUTDOWN to r(R.string.standby_mode_shutdown)),
-            r(
-                when (s.mode) {
-                    StandbyMode.OFF -> R.string.standby_mode_off_hint
-                    StandbyMode.SLEEP -> R.string.standby_mode_sleep_hint
-                    StandbyMode.SHUTDOWN -> R.string.standby_mode_shutdown_hint
-                },
-            ),
-            get = { s.mode },
-        ) { m -> standby.update { it.copy(mode = m) } }
-        if (s.mode == StandbyMode.SLEEP) {
-            pick("max_hours", r(R.string.standby_max), StandbySettings.HOURS_CHOICES.map { h -> h to if (h % 24 == 0) r(R.string.standby_days).format(h / 24) else "$h h" }, get = {
-                s.maxHours
-            }) { h -> standby.update { it.copy(maxHours = h) } }
-            switch("radios", r(R.string.standby_radios), r(R.string.standby_radios_hint), get = { s.radiosOff }) { on -> standby.update { it.copy(radiosOff = on) } }
+        needs(lacks(app, Capability.MCU_LINK)) {
+            slider("acc_delay", r(R.string.standby_acc_delay), 0..StandbySettings.MAX_ACC_OFF_DELAY_SEC, hint = r(R.string.standby_acc_delay_hint), display = {
+                if (it == 0) "0" else "$it s"
+            }, get = { s.accOffDelaySec }) { v -> standby.update { it.copy(accOffDelaySec = v) } }
+            pick(
+                "mode",
+                r(R.string.standby_title),
+                listOf(StandbyMode.OFF to r(R.string.standby_mode_off), StandbyMode.SLEEP to r(R.string.standby_mode_sleep), StandbyMode.SHUTDOWN to r(R.string.standby_mode_shutdown))
+                    .filter { it.first != StandbyMode.SHUTDOWN || s.mode == StandbyMode.SHUTDOWN || lacks(app, Capability.STANDBY_TIMER) == null },
+                r(
+                    when (s.mode) {
+                        StandbyMode.OFF -> R.string.standby_mode_off_hint
+                        StandbyMode.SLEEP -> R.string.standby_mode_sleep_hint
+                        StandbyMode.SHUTDOWN -> R.string.standby_mode_shutdown_hint
+                    },
+                ),
+                get = { s.mode },
+            ) { m -> standby.update { it.copy(mode = m) } }
+            if (s.mode == StandbyMode.SLEEP) {
+                needs(lacks(app, Capability.STANDBY_TIMER)) {
+                    pick("max_hours", r(R.string.standby_max), StandbySettings.HOURS_CHOICES.map { h -> h to if (h % 24 == 0) r(R.string.standby_days).format(h / 24) else "$h h" }, get = {
+                        s.maxHours
+                    }) { h -> standby.update { it.copy(maxHours = h) } }
+                }
+                switch("radios", r(R.string.standby_radios), r(R.string.standby_radios_hint), get = { s.radiosOff }) { on -> standby.update { it.copy(radiosOff = on) } }
+            }
+            if (s.mode != StandbyMode.OFF) switch("resume_media", r(R.string.standby_media), get = { s.resumeMedia }) { on -> standby.update { it.copy(resumeMedia = on) } }
         }
-        if (s.mode != StandbyMode.OFF) switch("resume_media", r(R.string.standby_media), get = { s.resumeMedia }) { on -> standby.update { it.copy(resumeMedia = on) } }
         section(r(R.string.boot_apps))
         for (a in BootApps.list(app)) {
             switch("boot_${a.pkg}", a.label, a.pkg, get = { a.enabled }) { on -> BootApps.set(a, on) }
@@ -1052,11 +1093,15 @@ object BridgeSettings {
             EarlyStart.setEnabled(app, it)
         }
         section(r(R.string.watchdog_title))
-        val w = ServiceConfig.watchdog(app)
-        if (ServiceConfig.KEY_DISARM !in w.fromFile) switch("disarm", r(R.string.watchdog_disarm), r(R.string.watchdog_disarm_hint), get = { w.disarm }) { ServiceConfig.setDisarm(app, it) }
-        if (ServiceConfig.KEY_TOAST !in w.fromFile) switch("toast", r(R.string.watchdog_toast), get = { w.toast }) { ServiceConfig.setToast(app, it) }
-        button("reset_soc", r(R.string.mcu_reset_soc), confirm = true, hint = r(R.string.mcu_reset_soc_confirm)) { LibreHuService.resetSoc(app) }
-        button("usb_hub_reset", r(R.string.usb_hub_reset), confirm = true, hint = r(R.string.usb_hub_reset_hint)) { LibreHuService.resetUsbHub(app) }
+        needs(lacks(app, Capability.MCU_WATCHDOG)) {
+            val w = ServiceConfig.watchdog(app)
+            if (ServiceConfig.KEY_DISARM !in w.fromFile) switch("disarm", r(R.string.watchdog_disarm), r(R.string.watchdog_disarm_hint), get = { w.disarm }) { ServiceConfig.setDisarm(app, it) }
+            if (ServiceConfig.KEY_TOAST !in w.fromFile) switch("toast", r(R.string.watchdog_toast), get = { w.toast }) { ServiceConfig.setToast(app, it) }
+            button("reset_soc", r(R.string.mcu_reset_soc), confirm = true, hint = r(R.string.mcu_reset_soc_confirm)) { LibreHuService.resetSoc(app) }
+        }
+        needs(lacks(app, Capability.USB_HUB_RESET)) {
+            button("usb_hub_reset", r(R.string.usb_hub_reset), confirm = true, hint = r(R.string.usb_hub_reset_hint)) { LibreHuService.resetUsbHub(app) }
+        }
         button("safe_shutdown", r(R.string.safe_shutdown), confirm = true) {
             app.startForegroundService(Intent(app, LibreHuService::class.java).setAction(LibreHuService.ACTION_SAFE_SHUTDOWN))
         }
@@ -1083,8 +1128,10 @@ object BridgeSettings {
             }) { m -> time.update { it.copy(gpsIntervalMin = m) } }
             button("sync", r(R.string.time_clock)) { time.syncFromGps() }
         }
-        switch("from_mcu", r(R.string.time_from_mcu), r(R.string.time_from_mcu_hint), get = { s.fromMcu }) { on -> time.update { it.copy(fromMcu = on) } }
-        switch("to_mcu", r(R.string.time_to_mcu), r(R.string.time_to_mcu_hint), get = { s.toMcu }) { on -> time.update { it.copy(toMcu = on) } }
+        needs(lacks(app, Capability.CLOCK_SYNC)) {
+            switch("from_mcu", r(R.string.time_from_mcu), r(R.string.time_from_mcu_hint), get = { s.fromMcu }) { on -> time.update { it.copy(fromMcu = on) } }
+            switch("to_mcu", r(R.string.time_to_mcu), r(R.string.time_to_mcu_hint), get = { s.toMcu }) { on -> time.update { it.copy(toMcu = on) } }
+        }
     }
 
     // --- Tweaks: compilation, Zygote, kernel -------------------------------------------------------------------------
@@ -1104,7 +1151,9 @@ object BridgeSettings {
         button("aot_now", r(R.string.aot_now)) { compiler.compileAll() }
         section(r(R.string.zyg_title))
         val zp = ZygotePreload
-        if (zp.modulesAvailable()) {
+        if (!zp.present()) {
+            info("zygote_absent", r(R.string.atc_tools_absent).format(ZygotePreload.PROP)) { "" }
+        } else if (zp.modulesAvailable()) {
             val on = (zp.next() ?: zp.current()) == "1"
             switch("zygote", r(R.string.zyg_switch), r(R.string.zyg_switch_hint) + " " + r(R.string.zyg_reboot), get = { on }) { v -> zp.set(if (v) "1" else "0") }
             button("zygote_rom", r(R.string.zyg_rom)) { zp.set(null) }

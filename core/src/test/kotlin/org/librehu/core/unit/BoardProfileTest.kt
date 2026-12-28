@@ -104,4 +104,13 @@ class BoardProfileTest {
         }
         assertNull(BoardProfiles.forAc8227l("00_NULL") { true }.boardId)
     }
+
+    /** Head units of other makers: no chip to drive, so the volume keys go to Android. */
+    @Test
+    fun aHeadUnitWithoutSoundProcessorDrivesNone() {
+        assertNull(BoardProfiles.NONE.chip)
+        assertFalse(BoardProfiles.NONE.driven)
+        // The default of an unread Jancar board stays the most common one.
+        assertTrue(BoardProfiles.forBoardId(null).driven)
+    }
 }

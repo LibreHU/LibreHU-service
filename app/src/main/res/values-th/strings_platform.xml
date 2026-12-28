@@ -57,4 +57,9 @@
     <string name="cap_can_box">กล่อง CAN</string>
     <string name="cap_clock_sync">นาฬิกาจาก MCU</string>
     <string name="cap_boot_counter">ตัวนับการเริ่มระบบ</string>
+    <string name="unit_absent">ไม่มีในเครื่องเสียงนี้: %1$s</string>
+    <string name="unit_unknown">ไม่รู้จักเครื่องเสียงนี้: เลือกได้ในหน้า “เครื่องเสียง”</string>
+    <string name="cap_mcu_watchdog">วอตช์ด็อกของ MCU</string>
+    <string name="cap_audio_microphone">เกนและเสียงสะท้อนของไมค์</string>
+    <string name="cap_usb_role">พอร์ต USB: โฮสต์หรืออุปกรณ์</string>
 </resources>

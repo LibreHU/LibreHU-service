@@ -459,7 +459,7 @@ class BridgeServer private constructor(
                 val o =
                     if (pkg == SELF) {
                         val pg = BridgePages.builtIn(app).firstOrNull { it.id == pageId } ?: throw BridgeException("no page")
-                        JSONObject().put("id", pg.id).put("title", pg.title).put("icon", pg.icon).put("items", JSONArray(pg.items.map { it.toJson() }))
+                        JSONObject().put("id", pg.id).put("title", pg.title).put("icon", pg.icon).put("items", JSONArray(pg.phoneItems().map { it.toJson() }))
                     } else {
                         BridgePages.external(app).firstOrNull { (k, o) -> k == pkg && o.getString("id") == pageId }?.second ?: throw BridgeException("no page")
                     }
@@ -472,6 +472,7 @@ class BridgeServer private constructor(
                 if (pkg == SELF) {
                     val page = BridgePages.builtIn(app).firstOrNull { it.id == pageId } ?: throw BridgeException("no page")
                     val it = page.items.firstOrNull { it.id == item } ?: throw BridgeException("no item")
+                    it.absent?.let { why -> throw BridgeException(why) }
                     it.set(value)
                     json(it.toJson())
                 } else {

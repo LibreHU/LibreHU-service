@@ -57,4 +57,9 @@
     <string name="cap_can_box">Cutie CAN</string>
     <string name="cap_clock_sync">Ceas de la MCU</string>
     <string name="cap_boot_counter">Contor de porniri</string>
+    <string name="unit_absent">Nu există pe această unitate: %1$s</string>
+    <string name="unit_unknown">Unitate necunoscută: alege-o în pagina „Unitate”.</string>
+    <string name="cap_mcu_watchdog">Watchdog MCU</string>
+    <string name="cap_audio_microphone">Câștigul și ecoul microfonului</string>
+    <string name="cap_usb_role">Port USB: gazdă sau dispozitiv</string>
 </resources>

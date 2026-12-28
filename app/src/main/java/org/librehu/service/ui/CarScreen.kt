@@ -12,11 +12,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.SettingsInputComponent
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -194,10 +194,7 @@ private fun LevelRow(
     fun go(delta: Double) = onTarget(now?.let { (it + delta).coerceIn(control.min, control.max) })
     Row(Modifier.fillMaxWidth().heightIn(min = 88.dp), verticalAlignment = Alignment.CenterVertically) {
         Texts(title)
-        FilledTonalIconButton(
-            onClick = { go(-control.step) },
-            modifier = Modifier.size(76.dp),
-        ) { Icon(Icons.Filled.Remove, "$title −", Modifier.size(32.dp)) }
+        IconKey(Icons.Filled.Remove, "$title −") { go(-control.step) }
         Text(
             value?.display() ?: "—",
             style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
@@ -205,10 +202,7 @@ private fun LevelRow(
             modifier = Modifier.widthIn(min = 120.dp),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
-        FilledTonalIconButton(
-            onClick = { go(control.step) },
-            modifier = Modifier.size(76.dp),
-        ) { Icon(Icons.Filled.Add, "$title +", Modifier.size(32.dp)) }
+        IconKey(Icons.Filled.Add, "$title +") { go(control.step) }
     }
 }
 

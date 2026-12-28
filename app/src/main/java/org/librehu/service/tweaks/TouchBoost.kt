@@ -132,7 +132,8 @@ class TouchBoost private constructor(
 
     private fun openShell(): OutputStream? =
         try {
-            val p = ProcessBuilder("su").redirectErrorStream(true).start()
+            // The one way of asking for root (RootShell knows which form this su takes); errors come with the output.
+            val p = RootShell.spawn("exec sh 2>&1") ?: return null
             // Nothing is expected back; its output is drained so the shell never blocks on a full pipe.
             Thread({
                 runCatching {

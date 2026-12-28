@@ -137,9 +137,9 @@ fun BluetoothScreen(
                 },
             )
             Actions {
-                Pill("", icon = Icons.Default.SkipPrevious) { client.btCall { it.mediaPrevious() } }
-                Pill("", icon = if (m.playing) Icons.Default.Pause else Icons.Default.PlayArrow) { client.btCall { it.mediaPlayPause() } }
-                Pill("", icon = Icons.Default.SkipNext) { client.btCall { it.mediaNext() } }
+                IconKey(Icons.Default.SkipPrevious, stringResource(R.string.ta_previous)) { client.btCall { it.mediaPrevious() } }
+                IconKey(if (m.playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(R.string.ta_play_pause)) { client.btCall { it.mediaPlayPause() } }
+                IconKey(Icons.Default.SkipNext, stringResource(R.string.ta_next)) { client.btCall { it.mediaNext() } }
             }
         }
 

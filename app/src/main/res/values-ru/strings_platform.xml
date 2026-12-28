@@ -57,4 +57,9 @@
     <string name="cap_can_box">CAN-адаптер</string>
     <string name="cap_clock_sync">Часы от MCU</string>
     <string name="cap_boot_counter">Счётчик запусков</string>
+    <string name="unit_absent">Нет на этой магнитоле: %1$s</string>
+    <string name="unit_unknown">Неизвестная магнитола: выберите её на странице «Магнитола».</string>
+    <string name="cap_mcu_watchdog">Сторожевой таймер MCU</string>
+    <string name="cap_audio_microphone">Усиление микрофона и эхо</string>
+    <string name="cap_usb_role">Порт USB: хост или устройство</string>
 </resources>

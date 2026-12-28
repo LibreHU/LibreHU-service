@@ -57,4 +57,9 @@
     <string name="cap_can_box">Boîtier CAN</string>
     <string name="cap_clock_sync">Horloge de la MCU</string>
     <string name="cap_boot_counter">Compteur de démarrages</string>
+    <string name="unit_absent">Absent de cet autoradio : %1$s</string>
+    <string name="unit_unknown">Autoradio inconnu : choisissez-le dans la page « Autoradio ».</string>
+    <string name="cap_mcu_watchdog">Chien de garde de la MCU</string>
+    <string name="cap_audio_microphone">Gain et écho du micro</string>
+    <string name="cap_usb_role">Port USB : hôte ou périphérique</string>
 </resources>

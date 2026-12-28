@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Box
@@ -59,6 +60,7 @@ import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -78,8 +80,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -397,7 +401,7 @@ private fun CategoryRow(
                 summary,
                 style = MaterialTheme.typography.bodySmall,
                 color = if (selected) c.onSecondaryContainer else c.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -412,25 +416,45 @@ private fun ModeGroup(
     modifier: Modifier = Modifier,
     onChange: (Boolean) -> Unit,
 ) {
-    Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
-        listOf(false to R.string.ui_mode_simple, true to R.string.ui_mode_advanced).forEachIndexed { i, (m, label) ->
-            val on = advanced == m
-            ToggleButton(
-                checked = on,
-                onCheckedChange = { onChange(m) },
-                modifier = Modifier.weight(1f).heightIn(min = 76.dp),
-                colors = choiceColors(),
-                shapes = connectedShapes(i, 2),
-            ) {
-                if (on) {
-                    Icon(Icons.Filled.Check, null, Modifier.size(22.dp))
-                    Spacer(Modifier.width(6.dp))
+    val style = MaterialTheme.typography.labelLarge
+    val labels = listOf(false to stringResource(R.string.ui_mode_simple), true to stringResource(R.string.ui_mode_advanced))
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        // Half of the pane each. The tick only where both words keep their full size beside it (long languages, large font).
+        val room = (maxWidth - ButtonGroupDefaults.ConnectedSpaceBetween) / 2 - MODE_SIDE * 2
+        val tick = ButtonDefaults.iconSizeFor(SIZE_M) + MODE_GAP
+        val widest = with(LocalDensity.current) { labels.maxOf { measurer.measure(it.second, style, maxLines = 1).size.width }.toDp() }
+        val ticked = widest + tick <= room
+        Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+            labels.forEachIndexed { i, (m, label) ->
+                val on = advanced == m
+                ToggleButton(
+                    checked = on,
+                    onCheckedChange = { onChange(m) },
+                    modifier = Modifier.weight(1f).heightIn(min = SIZE_M),
+                    colors = choiceColors(),
+                    shapes = connectedShapes(i, 2),
+                    contentPadding = PaddingValues(horizontal = MODE_SIDE),
+                ) {
+                    if (on && ticked) {
+                        Icon(Icons.Filled.Check, null, Modifier.size(ButtonDefaults.iconSizeFor(SIZE_M)))
+                        Spacer(Modifier.width(MODE_GAP))
+                    }
+                    Text(
+                        label,
+                        style = style,
+                        maxLines = 1,
+                        softWrap = false,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = style.fontSize),
+                    )
                 }
-                Text(stringResource(label), style = MaterialTheme.typography.labelLarge, maxLines = 1)
             }
         }
     }
 }
+
+private val MODE_SIDE = 12.dp
+private val MODE_GAP = 6.dp
 
 /** The pages of a category, as a connected button group above the page. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -449,11 +473,12 @@ private fun PageTabs(
             ToggleButton(
                 checked = on,
                 onCheckedChange = { onTab(t) },
-                modifier = Modifier.heightIn(min = 76.dp),
+                modifier = Modifier.heightIn(min = SIZE_M),
                 shapes = if (connected) connectedShapes(i, pages.size) else connectedShapes(0, 1),
                 colors = choiceColors(),
+                contentPadding = ButtonDefaults.contentPaddingFor(SIZE_M),
             ) {
-                Icon(t.icon, null, Modifier.size(24.dp))
+                Icon(t.icon, null, Modifier.size(ButtonDefaults.iconSizeFor(SIZE_M)))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(t.label), style = MaterialTheme.typography.labelLarge, maxLines = 1)
             }

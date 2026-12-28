@@ -57,4 +57,9 @@
     <string name="cap_can_box">CAN 盒</string>
     <string name="cap_clock_sync">MCU 時鐘</string>
     <string name="cap_boot_counter">啟動計數器</string>
+    <string name="unit_absent">此主機沒有此功能：%1$s</string>
+    <string name="unit_unknown">未知主機：請在「主機」頁面選擇。</string>
+    <string name="cap_mcu_watchdog">MCU 看門狗</string>
+    <string name="cap_audio_microphone">麥克風增益與回音</string>
+    <string name="cap_usb_role">USB 連接埠：主機或裝置</string>
 </resources>

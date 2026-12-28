@@ -217,6 +217,7 @@ private fun ZygoteCard() {
     var now by remember { mutableStateOf("") }
     var next by remember { mutableStateOf<String?>(null) }
     var modules by remember { mutableStateOf<Boolean?>(null) }
+    val absent = remember { if (zp.present()) null else zp.PROP }?.let { stringResource(R.string.atc_tools_absent, it) }
     var message by remember { mutableStateOf<String?>(null) }
     suspend fun load() =
         withContext(Dispatchers.IO) {
@@ -224,8 +225,12 @@ private fun ZygoteCard() {
             next = zp.next()
             modules = zp.modulesAvailable()
         }
-    LaunchedEffect(Unit) { load() }
+    LaunchedEffect(absent) { if (absent == null) load() }
     Card(stringResource(R.string.zyg_title)) {
+        if (absent != null) {
+            AbsentLine(absent)
+            return@Card
+        }
         Hint(stringResource(R.string.zyg_hint))
         StatusLine(stringResource(R.string.zyg_now, now.ifEmpty { "—" }), null)
         StatusLine(

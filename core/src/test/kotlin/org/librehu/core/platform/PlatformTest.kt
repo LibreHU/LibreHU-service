@@ -30,7 +30,7 @@ class CapabilityTest {
         assertEquals(Capability.MCU_LINK, Capability.fromKey("mcu.link"))
         assertEquals(Capability.FAST_REVERSE, Capability.fromKey("camera.fast_reverse"))
         assertNull(Capability.fromKey("mcu.Link"))
-        assertEquals(24, Capability.entries.size)
+        assertEquals(29, Capability.entries.size)
     }
 
     @Test
@@ -38,6 +38,22 @@ class CapabilityTest {
         assertTrue(CapabilityStatus(Support.EXPERIMENTAL).usable)
         assertFalse(CapabilityStatus(Support.NEEDS_ROOT, "root").usable)
         assertFalse(CapabilityStatus(Support.BLOCKED_BY_VENDOR).usable)
+    }
+
+    /** A hand-picked MCU brings what its frames do, and never the functions of the Autochips boards. */
+    @Test
+    fun aPickedMcuBringsOnlyItsOwnFunctions() {
+        val boards =
+            setOf(Capability.FAST_REVERSE, Capability.VIDEO_INPUT, Capability.MICROPHONE, Capability.USB_ROLE, Capability.TOUCH_KEYS, Capability.MTP)
+        for (mcu in McuProfiles.BUILT_IN) {
+            val has = Capability.ofMcu(mcu)
+            assertTrue(mcu.id, Capability.MCU_LINK in has)
+            assertTrue(mcu.id, has.intersect(boards).isEmpty())
+            assertEquals(mcu.id, "watchdogOff" in mcu.outputs, Capability.MCU_WATCHDOG in has)
+            assertEquals(mcu.id, "ampOn" in mcu.outputs, Capability.AMPLIFIER in has)
+            assertEquals(mcu.id, mcu.id == McuProfiles.JANCAR_JAC_V1.id, Capability.FRONT_LED in has)
+            assertEquals(mcu.id, mcu.board.audioChip != null, Capability.SOUND_PROCESSOR in has)
+        }
     }
 }
 
@@ -133,6 +149,30 @@ class PlatformProfileTest {
         assertEquals(listOf("com.jancar.services"), mcu.vendorPackages)
         // Sound processor found by the service at each start: several boards share this head unit's name.
         assertEquals("ac8227l", mcu.board.audioChip)
+    }
+
+    /** Greyed out on the head units of other makers: what only the Autochips / Jancar boards have. */
+    @Test
+    fun boardFunctionsStayOnTheirBoards() {
+        fun units(c: Capability) = PlatformProfiles.BUILT_IN.filter { it.support(c) != Support.ABSENT }.map { it.id }.toSet()
+        val ujc201 = setOf("jancar-ujc201")
+        val autochips = setOf("jancar-ujc201", "jancar-jcac10003", "ts-junsun", "xy-ac8227l", "xy-ac8257")
+        for (c in listOf(
+            Capability.FAST_REVERSE,
+            Capability.VIDEO_INPUT,
+            Capability.BOOT_LOGO,
+            Capability.PICTURE,
+            Capability.FRONT_LED,
+            Capability.MCU_WATCHDOG,
+            Capability.USB_HUB_RESET,
+            Capability.MTP,
+            Capability.TURN_WIRES,
+            Capability.TWRP_CAN,
+        )) {
+            assertEquals(c.key, ujc201, units(c))
+        }
+        for (c in listOf(Capability.MICROPHONE, Capability.USB_ROLE, Capability.TOUCH_KEYS)) assertEquals(c.key, autochips, units(c))
+        assertEquals(setOf("jancar-ujc201", "jancar-jcac10003"), units(Capability.BOOT_COUNTER))
     }
 
     @Test

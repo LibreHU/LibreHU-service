@@ -57,4 +57,9 @@
     <string name="cap_can_box">CAN-адаптер</string>
     <string name="cap_clock_sync">Годинник від MCU</string>
     <string name="cap_boot_counter">Лічильник запусків</string>
+    <string name="unit_absent">Немає на цій магнітолі: %1$s</string>
+    <string name="unit_unknown">Невідома магнітола: виберіть її на сторінці «Магнітола».</string>
+    <string name="cap_mcu_watchdog">Сторожовий таймер MCU</string>
+    <string name="cap_audio_microphone">Підсилення мікрофона та луна</string>
+    <string name="cap_usb_role">Порт USB: хост або пристрій</string>
 </resources>

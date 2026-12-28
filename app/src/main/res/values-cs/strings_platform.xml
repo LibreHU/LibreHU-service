@@ -57,4 +57,9 @@
     <string name="cap_can_box">CAN box</string>
     <string name="cap_clock_sync">Hodiny z MCU</string>
     <string name="cap_boot_counter">Počítadlo spuštění</string>
+    <string name="unit_absent">Na této jednotce není: %1$s</string>
+    <string name="unit_unknown">Neznámá jednotka: vyberte ji na stránce „Jednotka“.</string>
+    <string name="cap_mcu_watchdog">Watchdog MCU</string>
+    <string name="cap_audio_microphone">Zisk a ozvěna mikrofonu</string>
+    <string name="cap_usb_role">Port USB: hostitel, nebo zařízení</string>
 </resources>

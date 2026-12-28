@@ -28,7 +28,6 @@
     <string name="ui_viper_open">Deschide ViPER4Android</string>
     <string name="ui_viper_hint">Egalizatorul și efectele sonore sunt în ViPER4Android: funcționează pe orice unitate.</string>
     <string name="ui_viper_missing">ViPER4Android nu este instalat: instalează-l din LibreHU Apps pentru egalizator.</string>
-    <!-- UX audit 20/12/2026 -->
     <string name="ui_h_perms_missing">Permisiuni lipsă: %1$d</string>
     <string name="ui_more">Mai multe detalii</string>
     <string name="ui_less">Mai puține detalii</string>

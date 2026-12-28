@@ -8,17 +8,24 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -29,11 +36,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.foundation.layout.heightIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.librehu.service.R
@@ -147,7 +153,11 @@ internal object SettingsIndex {
     private const val MAX_RESULTS = 80
 }
 
-/** The search field at the top of the pages; [onQuery] gets what is typed. */
+/**
+ * The search field at the top of the pages: the M3E search bar's input field (56 dp, m3.material.io Search > Specs) on
+ * the highest container; [onQuery] gets what is typed.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SearchField(
     query: String,
@@ -156,36 +166,31 @@ internal fun SearchField(
     hint: String? = null,
 ) {
     val c = MaterialTheme.colorScheme
-    // A pill on the highest container, as the search bar of Android 16 Settings; 76 dp high (Design for Driving
-    // target), text at the body size.
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQuery,
-        singleLine = true,
-        textStyle = MaterialTheme.typography.bodyLarge,
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(36.dp),
-        placeholder = { Text(hint ?: stringResource(R.string.search_hint), style = MaterialTheme.typography.bodyLarge, maxLines = 1) },
-        leadingIcon = { Icon(Icons.Default.Search, null, tint = c.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp)) },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQuery("") }, modifier = Modifier.padding(end = 4.dp)) { Icon(Icons.Default.Close, stringResource(R.string.search_clear), tint = c.onSurface) }
-            }
-        },
-        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Search),
-        colors =
-            OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = c.surfaceContainerHighest,
-                unfocusedContainerColor = c.surfaceContainerHighest,
-                focusedTextColor = c.onSurface,
-                unfocusedTextColor = c.onSurface,
-                focusedBorderColor = c.primary,
-                unfocusedBorderColor = Color.Transparent,
-                cursorColor = c.primary,
-                focusedPlaceholderColor = c.onSurfaceVariant,
-                unfocusedPlaceholderColor = c.onSurfaceVariant,
-            ),
-        modifier = modifier.fillMaxWidth().heightIn(min = 76.dp),
-    )
+    val shape = SearchBarDefaults.inputFieldShape
+    Surface(modifier.fillMaxWidth().fieldFocusRing(c.primary, shape), shape = shape, color = c.surfaceContainerHighest) {
+        CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.bodyLarge) {
+            SearchBarDefaults.InputField(
+                query = query,
+                onQueryChange = onQuery,
+                onSearch = {},
+                expanded = query.isNotBlank(),
+                onExpandedChange = {},
+                placeholder = { Text(hint ?: stringResource(R.string.search_hint), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                leadingIcon = { Icon(Icons.Default.Search, null, tint = c.onSurfaceVariant) },
+                trailingIcon =
+                    if (query.isNotEmpty()) {
+                        {
+                            IconButton(onClick = { onQuery("") }, shapes = IconButtonDefaults.shapes()) {
+                                Icon(Icons.Default.Close, stringResource(R.string.search_clear), tint = c.onSurface)
+                            }
+                        }
+                    } else {
+                        null
+                    },
+                colors = SearchBarDefaults.inputFieldColors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent),
+            )
+        }
+    }
 }
 
 /**
@@ -225,7 +230,7 @@ internal fun SearchResults(
         items(hits, key = { it.key }) { e ->
             val item = e.item
             if (item == null) {
-                ListRow(e.title, e.path, onClick = { go(e.tab) }) { Pill(stringResource(R.string.search_open)) { go(e.tab) } }
+                ListRow(e.title, e.path, onClick = { go(e.tab) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(32.dp)) }
             } else {
                 SearchedSetting(e, item, version, { version++ }) { go(e.tab) }
             }
@@ -247,53 +252,55 @@ private fun SearchedSetting(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(e.path, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(e.path, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Pill(stringResource(R.string.search_open)) { open() }
         }
-        when (item.type) {
-            "switch" -> {
-                SwitchRow(item.label, value == true || value == "true", item.hint.ifBlank { null }) { on ->
-                    item.set(on)
-                    changed()
+        Greyed(item.absent) {
+            when (item.type) {
+                "switch" -> {
+                    SwitchRow(item.label, value == true || value == "true", item.hint.ifBlank { null }) { on ->
+                        item.set(on)
+                        changed()
+                    }
                 }
-            }
 
-            "slider" -> {
-                val v = (value as? Number)?.toInt() ?: item.min
-                SliderRow(item.label, v.coerceIn(item.min, item.max), item.min..item.max, { item.display?.invoke(it) ?: "$it ${item.unit}".trim() }) { n ->
-                    val step = item.step.coerceAtLeast(1)
-                    item.set(item.min + (n - item.min + step / 2) / step * step)
-                    changed()
+                "slider" -> {
+                    val v = (value as? Number)?.toInt() ?: item.min
+                    SliderRow(item.label, v.coerceIn(item.min, item.max), item.min..item.max, { item.display?.invoke(it) ?: "$it ${item.unit}".trim() }) { n ->
+                        val step = item.step.coerceAtLeast(1)
+                        item.set(item.min + (n - item.min + step / 2) / step * step)
+                        changed()
+                    }
                 }
-            }
 
-            "choice" -> {
-                Text(item.label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-                Choices(item.options, value?.toString().orEmpty()) { v ->
-                    item.set(v)
-                    changed()
+                "choice" -> {
+                    Text(item.label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                    Choices(item.options, value?.toString().orEmpty()) { v ->
+                        item.set(v)
+                        changed()
+                    }
                 }
-            }
 
-            "button" -> {
-                if (item.confirm) {
-                    ListRow(item.label, item.hint.ifBlank { null }, onClick = open)
-                } else {
-                    Actions {
-                        Pill(item.label) {
-                            item.set(null)
-                            changed()
+                "button" -> {
+                    if (item.confirm) {
+                        ListRow(item.label, item.hint.ifBlank { null }, onClick = open)
+                    } else {
+                        Actions {
+                            Pill(item.label) {
+                                item.set(null)
+                                changed()
+                            }
                         }
                     }
                 }
-            }
 
-            "info" -> {
-                ListRow(item.label, value?.toString())
-            }
+                "info" -> {
+                    ListRow(item.label, value?.toString())
+                }
 
-            else -> {
-                ListRow(item.label, item.hint.ifBlank { null }, onClick = open)
+                else -> {
+                    ListRow(item.label, item.hint.ifBlank { null }, onClick = open)
+                }
             }
         }
     }

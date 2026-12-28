@@ -164,7 +164,7 @@ fun ObdScreen(
         CarAlertDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text(stringResource(R.string.obd_dtc_clear)) },
-            text = { Text(stringResource(R.string.obd_dtc_clear_confirm)) },
+            text = { DialogText(stringResource(R.string.obd_dtc_clear_confirm)) },
             confirmButton = {
                 TextButton(onClick = {
                     obd.clearDtcs()

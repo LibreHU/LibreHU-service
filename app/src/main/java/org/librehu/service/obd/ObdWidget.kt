@@ -8,10 +8,9 @@ import android.content.Intent
 import android.widget.RemoteViews
 import org.librehu.service.MainActivity
 import org.librehu.service.R
-import org.librehu.service.ui.RetroLook
-import org.librehu.service.ui.SegmentViews
 import org.librehu.service.ui.ThemeFollower
 import org.librehu.service.ui.WidgetColors
+import org.librehu.service.ui.appScheme
 import org.librehu.service.ui.idsWhenUnlocked
 
 /** Four OBD-II values chosen in the OBD tab, for LibreHU Launcher's widget slots or any home screen. */
@@ -27,7 +26,7 @@ class ObdWidget : AppWidgetProvider() {
     companion object {
         private val VALUES = intArrayOf(R.id.obd_value0, R.id.obd_value1, R.id.obd_value2, R.id.obd_value3)
         private val LABELS = intArrayOf(R.id.obd_label0, R.id.obd_label1, R.id.obd_label2, R.id.obd_label3)
-        private val CELLS = intArrayOf(R.id.obd_cell0, R.id.obd_cell1, R.id.obd_cell2, R.id.obd_cell3)
+        private val SHAPES = intArrayOf(R.id.obd_shape0, R.id.obd_shape1, R.id.obd_shape2, R.id.obd_shape3)
 
         fun refresh(context: Context) {
             val manager = AppWidgetManager.getInstance(context) ?: return
@@ -40,12 +39,11 @@ class ObdWidget : AppWidgetProvider() {
             val obd = ObdManager.get(context)
             val st = obd.state.value
             val s = obd.settings.value
-            val c = ThemeFollower.current(context).let { (dark, accent) -> WidgetColors(dark, accent) }
+            val c = ThemeFollower.current(context).let { (dark, accent) -> WidgetColors(appScheme(context, dark, accent)) }
             val text = c.text
             val dim = c.dim
-            val red = 0xFFF44336.toInt()
-            return SegmentViews(context, R.layout.widget_obd, RetroLook.segment).apply {
-                c.background(this, R.id.obd_root)
+            return RemoteViews(context.packageName, R.layout.widget_obd).apply {
+                c.background(this, R.id.obd_background)
                 setTextColor(R.id.obd_title, text)
                 val status =
                     when (st.connection) {
@@ -55,10 +53,10 @@ class ObdWidget : AppWidgetProvider() {
                         ObdConnection.ERROR -> context.getString(R.string.obd_error)
                     }
                 setTextViewText(R.id.obd_status, status)
-                setTextColor(R.id.obd_status, if (st.connection == ObdConnection.ERROR) red else dim)
+                setTextColor(R.id.obd_status, if (st.connection == ObdConnection.ERROR) c.error else dim)
                 for (i in 0 until ObdManager.WIDGET_SLOTS) {
                     val key = s.widget.getOrNull(i)
-                    c.cell(this, CELLS[i])
+                    c.tile(this, SHAPES[i])
                     setTextViewText(LABELS[i], key?.let { ObdLabels.label(context, it) } ?: "")
                     setTextViewText(VALUES[i], key?.let { k -> st.values[k]?.let { ObdManager.format(k, it) } } ?: "—")
                     setTextColor(VALUES[i], text)

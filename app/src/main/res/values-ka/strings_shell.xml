@@ -28,7 +28,6 @@
     <string name="ui_viper_open">ViPER4Android-ის გახსნა</string>
     <string name="ui_viper_hint">ეკვალაიზერი და ხმის ეფექტები ViPER4Android-შია: ის ყველა მოწყობილობაზე მუშაობს.</string>
     <string name="ui_viper_missing">ViPER4Android არ არის დაყენებული: ეკვალაიზერისთვის დააყენეთ LibreHU Apps-იდან.</string>
-    <!-- UX audit 20/12/2026 -->
     <string name="ui_h_perms_missing">აკლია ნებართვები: %1$d</string>
     <string name="ui_more">მეტი დეტალი</string>
     <string name="ui_less">ნაკლები დეტალი</string>

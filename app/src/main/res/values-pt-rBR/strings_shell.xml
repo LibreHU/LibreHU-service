@@ -28,7 +28,6 @@
     <string name="ui_viper_open">Abrir o ViPER4Android</string>
     <string name="ui_viper_hint">O equalizador e os efeitos sonoros estão no ViPER4Android: funciona em qualquer central.</string>
     <string name="ui_viper_missing">O ViPER4Android não está instalado: instale-o pelo LibreHU Apps para ter o equalizador.</string>
-    <!-- UX audit 20/12/2026 -->
     <string name="ui_h_perms_missing">Permissões faltando: %1$d</string>
     <string name="ui_more">Mais detalhes</string>
     <string name="ui_less">Menos detalhes</string>

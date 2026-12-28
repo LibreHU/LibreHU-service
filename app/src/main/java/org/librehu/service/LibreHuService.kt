@@ -411,7 +411,7 @@ class LibreHuService : Service() {
      */
     private fun changeVolume(step: Int): Boolean {
         val u = unit ?: return false
-        if (soundProcessor == null && !boardProfile.driven) return false
+        if (soundProcessor == null && !boardProfile.driven && protocol?.audioOnMcu != true) return false
         u.changeSettings { s -> if (step == 0) s.copy(muted = !s.muted) else s.copy(volume = s.volume + step, muted = false) }
         return true
     }
@@ -509,6 +509,7 @@ class LibreHuService : Service() {
                 profile.board.audioChip == "tm2313" ->
                     org.librehu.core.unit.BoardProfiles
                         .tm2313(profile.board.audioBus, profile.board.audioAndroidInput, profile.board.audioAuxInput)
+                profile.board.audioChip == null -> org.librehu.core.unit.BoardProfiles.NONE
                 else -> org.librehu.core.unit.BoardProfiles.current()
             }
         val bp = boardProfile
@@ -1190,10 +1191,7 @@ class LibreHuService : Service() {
                     putString("platform", bp.platform)
                     putString("chip", bp.chip?.label.orEmpty())
                     // A driver exists (the BU32107 one is experimental and off until turned on).
-                    putBoolean(
-                        "supported",
-                        bp.driven,
-                    )
+                    putBoolean("supported", bp.driven && platform.has(org.librehu.core.platform.Capability.SOUND_PROCESSOR))
                     putInt("jancarAndroidGain", bp.androidGainDb)
                     putString("iviConfigSection", bp.iviConfigSection.orEmpty())
                     putString("tuner", bp.tuner.orEmpty())

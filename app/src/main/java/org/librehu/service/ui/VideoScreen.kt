@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.librehu.core.platform.Capability
 import org.librehu.service.R
 import org.librehu.service.car.CameraApps
 import org.librehu.service.car.CameraAppsInfo
@@ -34,7 +35,7 @@ fun VideoScreen() {
         CvbsReverseCard()
         CameraAppsCard()
         VideoOutCard()
-        Card(stringResource(R.string.cvbs_audio_out_title)) { Hint(stringResource(R.string.cvbs_audio_out_hint)) }
+        Card(stringResource(R.string.cvbs_audio_out_title), needs = Capability.VIDEO_INPUT) { Hint(stringResource(R.string.cvbs_audio_out_hint)) }
     }
 }
 
@@ -43,7 +44,7 @@ private fun CvbsInputsCard() {
     val context = LocalContext.current
     val s by CvbsInput.get(context).collectAsStateWithLifecycle()
     val positions = CvbsPosition.entries.map { it to stringResource(it.label) }
-    Card(stringResource(R.string.cvbs_inputs_title)) {
+    Card(stringResource(R.string.cvbs_inputs_title), needs = Capability.VIDEO_INPUT) {
         Hint(stringResource(R.string.cvbs_inputs_hint))
         Actions {
             Pill(stringResource(R.string.cvbs_in_n, 1)) { CvbsActivity.open(context, 1) }
@@ -68,7 +69,7 @@ private fun CvbsInputsCard() {
 private fun CvbsReverseCard() {
     val context = LocalContext.current
     val s by CvbsInput.get(context).collectAsStateWithLifecycle()
-    Card(stringResource(R.string.cvbs_reverse_title)) {
+    Card(stringResource(R.string.cvbs_reverse_title), needs = Capability.VIDEO_INPUT) {
         SwitchRow(stringResource(R.string.cvbs_reverse_switch), s.switchForReverse, stringResource(R.string.cvbs_reverse_hint)) { on ->
             CvbsInput.update(context) { it.copy(switchForReverse = on) }
         }
@@ -198,19 +199,21 @@ private fun VideoOutCard() {
     val sending = remember(revision) { VideoOut.sending() }
     val chip = devices.any { it.second }
     val noRoot = stringResource(R.string.atc_no_root)
-    Card(stringResource(R.string.cvbs_out_title)) {
+    Card(stringResource(R.string.cvbs_out_title), needs = Capability.VIDEO_INPUT) {
         Hint(stringResource(R.string.cvbs_out_hint))
-        StatusLine(
-            stringResource(if (installed) R.string.cvbs_out_app_ok else R.string.cvbs_out_app_missing),
-            installed,
-        )
-        StatusLine(stringResource(if (chip) R.string.cvbs_out_chip_ok else R.string.cvbs_out_chip_missing), chip)
-        if (devices.isEmpty()) {
-            Hint(stringResource(R.string.cvbs_out_usb_none))
-        } else {
-            for ((d, isChip) in devices) BodyText((if (isChip) "▶ " else "· ") + d, mono = true)
+        if (unitHas(Capability.VIDEO_INPUT)) {
+            StatusLine(
+                stringResource(if (installed) R.string.cvbs_out_app_ok else R.string.cvbs_out_app_missing),
+                installed,
+            )
+            StatusLine(stringResource(if (chip) R.string.cvbs_out_chip_ok else R.string.cvbs_out_chip_missing), chip)
+            if (devices.isEmpty()) {
+                Hint(stringResource(R.string.cvbs_out_usb_none))
+            } else {
+                for ((d, isChip) in devices) BodyText((if (isChip) "▶ " else "· ") + d, mono = true)
+            }
+            sending?.let { Hint(stringResource(if (it) R.string.cvbs_out_sending else R.string.cvbs_out_stopped)) }
         }
-        sending?.let { Hint(stringResource(if (it) R.string.cvbs_out_sending else R.string.cvbs_out_stopped)) }
         SwitchRow(
             stringResource(R.string.cvbs_out_enable),
             enabled,

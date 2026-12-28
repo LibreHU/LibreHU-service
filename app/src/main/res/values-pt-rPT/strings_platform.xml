@@ -57,4 +57,9 @@
     <string name="cap_can_box">Caixa CAN</string>
     <string name="cap_clock_sync">Relógio da MCU</string>
     <string name="cap_boot_counter">Contador de arranques</string>
+    <string name="unit_absent">Não existe neste autorrádio: %1$s</string>
+    <string name="unit_unknown">Autorrádio desconhecido: escolha-o na página «Autorrádio».</string>
+    <string name="cap_mcu_watchdog">Watchdog da MCU</string>
+    <string name="cap_audio_microphone">Ganho e eco do microfone</string>
+    <string name="cap_usb_role">Porta USB: anfitrião ou dispositivo</string>
 </resources>

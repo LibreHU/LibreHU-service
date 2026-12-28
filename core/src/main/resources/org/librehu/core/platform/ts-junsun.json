@@ -41,7 +41,9 @@
     "display.brightness": "AVAILABLE",
     "camera.reverse": "AVAILABLE",
     "mcu.link": "BLOCKED_BY_VENDOR",
-    "can.box": "EXPERIMENTAL"
+    "can.box": "EXPERIMENTAL",
+    "keys.touch": "EXPERIMENTAL",
+    "usb.role": "EXPERIMENTAL", "audio.microphone": "EXPERIMENTAL"
   },
   "notes": "23 CMD LEN data XOR frames on /dev/ttyMT2 at 38400 (/dev/ttyMT0 on an FF5000). The ignition and reverse bits of the MCU's state are not known: com.ts.MainUI keeps the port, LibreHU only captures on request.",
   "sources": [

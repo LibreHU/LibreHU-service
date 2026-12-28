@@ -28,7 +28,6 @@
     <string name="ui_viper_open">Apri ViPER4Android</string>
     <string name="ui_viper_hint">L\'equalizzatore e gli effetti sonori sono in ViPER4Android: funziona su ogni autoradio.</string>
     <string name="ui_viper_missing">ViPER4Android non è installato: installalo da LibreHU Apps per l\'equalizzatore.</string>
-    <!-- UX audit 20/12/2026 -->
     <string name="ui_h_perms_missing">Autorizzazioni mancanti: %1$d</string>
     <string name="ui_more">Più dettagli</string>
     <string name="ui_less">Meno dettagli</string>

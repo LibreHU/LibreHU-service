@@ -49,9 +49,12 @@
     "display.brightness": "AVAILABLE",
     "power.standby_timer": "EXPERIMENTAL",
     "clock.sync": "EXPERIMENTAL",
-    "boot.counter": "AVAILABLE"
+    "boot.counter": "AVAILABLE",
+    "sound.processor": "EXPERIMENTAL",
+    "keys.touch": "EXPERIMENTAL",
+    "usb.role": "EXPERIMENTAL", "audio.microphone": "EXPERIMENTAL"
   },
-  "notes": "Jancar AC8227L head units (PCB JAC10003, stock V1.1.21R7 / V1.1.80R6), MCU JCCM10 / JCCM20 / JCMM30 on /dev/ttyMT1 at 115200 with JAC_V1 frames (EE FA). Port, speed and frames checked on a unit by LibreHU's TWRP (MCU version JCMM30-0-2024.06.09_23:12, ignition), the service itself not tried there yet. Audio processor TM2313 and the front keys learned by the stock firmware (ivi-studykey.ini) are not driven by the service yet. LibreHU's LineageOS 15.1 / 16.0 / 17.1 for this unit declare it (ro.librehu.platform).",
+  "notes": "Jancar AC8227L head units (PCB JAC10003, stock V1.1.21R7 / V1.1.80R6), MCU JCCM10 / JCCM20 / JCMM30 on /dev/ttyMT1 at 115200 with JAC_V1 frames (EE FA). Port, speed and frames checked on a unit by LibreHU's TWRP (MCU version JCMM30-0-2024.06.09_23:12, ignition), the service itself not tried there yet. The sound processor (TM2313, BD37534 or none) is found at start; the front buttons are zones of the touch panel, to learn on the Touch page. LibreHU's LineageOS 15.1 / 16.0 / 17.1 for this unit declare it (ro.librehu.platform).",
   "sources": [
     "A JCAC10003 unit with LibreHU's TWRP, and the stock firmware files (vault: plans/ac8227l-jcac10003)",
     "android_device_alps_8227l_demo"

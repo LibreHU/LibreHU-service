@@ -1,5 +1,8 @@
 package org.librehu.core.platform
 
+import org.librehu.core.mcu.McuProfile
+import org.librehu.core.mcu.McuProfiles
+
 /**
  * What a head unit can do, independently of who makes it. The rest of the service, the UI, the API (AIDL 11) and the
  * other LibreHU apps only look at capabilities and their [Support]: never at a brand or a SoC. The keys are stable
@@ -79,12 +82,46 @@ enum class Capability(
 
     /** Boot counter of Jancar's boot loader ([org.librehu.core.unit.BootCounter]). */
     BOOT_COUNTER("boot.counter"),
+
+    /** MCU watchdog that cuts the SoC when Android does not answer, and the frame that disarms it. */
+    MCU_WATCHDOG("mcu.watchdog"),
+
+    /** Turn signal wires of the unit's harness, on two SoC pins (360° camera harness of the Jancar AC8257 boards). */
+    TURN_WIRES("vehicle.turn_wires"),
+
+    /** LibreHU's TWRP, which reads the CAN box as Android does (`/sdcard/TWRP/ujc201_can.conf`). */
+    TWRP_CAN("twrp.can"),
+
+    /** Role of the USB OTG port, host or device (kernel class `dual_role_usb`, Autochips). */
+    USB_ROLE("usb.role"),
+
+    /** Microphone gain and echo cancellation of the SoC's audio HAL (Autochips). */
+    MICROPHONE("audio.microphone"),
     ;
 
     companion object {
         private val byKey = entries.associateBy { it.key }
 
         fun fromKey(key: String): Capability? = byKey[key]
+
+        /**
+         * What the MCU of [mcu] does: added to the head unit's own functions when the user picks that MCU by hand (an
+         * unknown head unit with a known MCU).
+         */
+        fun ofMcu(mcu: McuProfile): Set<Capability> =
+            buildSet {
+                add(MCU_LINK)
+                add(VEHICLE_SIGNALS)
+                if ("date" in mcu.outputs || "queryClock" in mcu.outputs) add(CLOCK_SYNC)
+                if ("sleepTimer" in mcu.outputs) add(STANDBY_TIMER)
+                if ("watchdogOff" in mcu.outputs) add(MCU_WATCHDOG)
+                if ("ampOn" in mcu.outputs) add(AMPLIFIER)
+                if ("antennaOn" in mcu.outputs) add(ANTENNA_POWER)
+                if (mcu.board.audioChip != null) add(SOUND_PROCESSOR)
+                if (mcu.board.turnLeftGpio != null) add(TURN_WIRES)
+                // The LED frames are not in the profiles: only Jancar's JAC_V1 has them (FrontLed).
+                if (mcu.id == McuProfiles.JANCAR_JAC_V1.id) add(FRONT_LED)
+            }
     }
 }
 

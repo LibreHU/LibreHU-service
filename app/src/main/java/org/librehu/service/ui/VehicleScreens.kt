@@ -1,5 +1,15 @@
 package org.librehu.service.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.OutlinedIconToggleButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.foundation.background
@@ -13,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,13 +34,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.librehu.core.platform.Capability
 import org.librehu.core.unit.VehicleInput
 import org.librehu.service.LibreHuService
 import org.librehu.service.R
@@ -182,7 +199,7 @@ private fun VehicleField(
 @Composable
 private fun VehicleInputsCard() {
     val context = LocalContext.current
-    Card(stringResource(R.string.vehicle_inputs)) {
+    Card(stringResource(R.string.vehicle_inputs), needs = Capability.VEHICLE_SIGNALS) {
         var inverted by remember { mutableStateOf(LibreHuService.invertedInputs(context)) }
         Hint(stringResource(R.string.invert_hint))
         for (
@@ -201,13 +218,16 @@ private fun VehicleInputsCard() {
             }
         }
         var turn by remember { mutableStateOf(LibreHuService.prefs(context).getBoolean(LibreHuService.PREF_TURN_GPIO, true)) }
-        SwitchRow(stringResource(R.string.turn_gpio), turn, stringResource(R.string.turn_gpio_hint)) { on ->
-            turn = on
-            LibreHuService
-                .prefs(context)
-                .edit()
-                .putBoolean(LibreHuService.PREF_TURN_GPIO, on)
-                .apply()
+        val wires = unitHas(Capability.TURN_WIRES)
+        NeedsUnit(Capability.TURN_WIRES) {
+            SwitchRow(stringResource(R.string.turn_gpio), turn && wires, stringResource(R.string.turn_gpio_hint)) { on ->
+                turn = on
+                LibreHuService
+                    .prefs(context)
+                    .edit()
+                    .putBoolean(LibreHuService.PREF_TURN_GPIO, on)
+                    .apply()
+            }
         }
     }
 }
@@ -224,171 +244,195 @@ fun LightsScreen(actions: AppActions) {
     val scope = rememberCoroutineScope()
     var access by remember { mutableStateOf(led.hasNotificationAccess()) }
     val online = link.jancar && link.state == LibreHuService.Link.RUNNING
+    val has = unitHas(Capability.FRONT_LED)
     Page(stringResource(R.string.tab_lights)) {
-        if (!online) Card { StatusLine(stringResource(R.string.led_offline), false) }
-        // 1. Which LEDs: the user looks at the panel during the two tests
-        Card(stringResource(R.string.led_panel_title)) {
-            Hint(stringResource(R.string.led_panel_hint))
-            Actions {
-                Pill(stringResource(R.string.led_test_colour), enabled = online) { led.testColour() }
-                Pill(stringResource(R.string.led_test_white), enabled = online) { led.testWhite() }
-            }
-            Choices(
-                listOf(
-                    PanelType.COLOUR to stringResource(R.string.led_panel_colour),
-                    PanelType.WHITE to stringResource(R.string.led_panel_white),
-                    PanelType.UNKNOWN to stringResource(R.string.led_panel_unknown),
-                ),
-                s.panel,
-            ) { p -> led.update { it.copy(panel = p) } }
-        }
-        // 2. Colour LEDs
-        if (s.panel != PanelType.WHITE) {
-            Card(stringResource(R.string.led_colour_title)) {
-                Choices(
-                    listOf(
-                        LedWhen.LIGHTS_FIXED to stringResource(R.string.led_when_fixed),
-                        LedWhen.ALWAYS_CYCLE to stringResource(R.string.led_when_cycle_always),
-                        LedWhen.LIGHTS_CYCLE to stringResource(R.string.led_when_cycle_lights),
-                        LedWhen.MCU to stringResource(R.string.led_when_mcu),
-                    ),
-                    s.ledWhen,
-                ) { w -> led.update { it.copy(ledWhen = w) } }
-                Hint(
-                    stringResource(
-                        when (s.ledWhen) {
-                            LedWhen.LIGHTS_FIXED -> R.string.led_when_fixed_hint
-                            LedWhen.ALWAYS_CYCLE -> R.string.led_when_cycle_always_hint
-                            LedWhen.LIGHTS_CYCLE -> R.string.led_when_cycle_lights_hint
-                            LedWhen.MCU -> R.string.led_when_mcu_hint
-                        },
-                    ),
-                )
-                if (s.ledWhen == LedWhen.LIGHTS_FIXED) {
-                    ColourChoices(Triple(s.red, s.green, s.blue)) { (r, g, b) -> led.update { it.copy(red = r, green = g, blue = b) } }
-                    SliderRow(stringResource(R.string.led_intensity), s.ledBrightness, 10..100, { "$it %" }) { v ->
-                        led.update { it.copy(ledBrightness = v) }
-                    }
-                }
-            }
-        }
-        // 3. White backlight (the PWM outputs: only once the user saw them light the buttons)
-        if (s.panel == PanelType.WHITE) {
-            Card(stringResource(R.string.led_backlight_title)) {
-                SwitchRow(stringResource(R.string.led_backlight), s.backlight, stringResource(R.string.led_backlight_hint)) { on ->
-                    led.update { it.copy(backlight = on) }
-                }
-                if (s.backlight) {
-                    val nowLevel = if (night == true) s.nightPwm1 else s.dayPwm1
-                    StatusLine(
-                        stringResource(
-                            when (night) {
-                                true -> R.string.led_now_night
-                                false -> R.string.led_now_day
-                                null -> R.string.led_now_unknown
-                            },
-                            nowLevel,
-                        ),
-                        null,
-                    )
-                    val out1 = if (s.separateOutputs) 1 else null
-                    SliderRow(stringResource(if (s.separateOutputs) R.string.led_day_n else R.string.led_day, 1), s.dayPwm1, 5..100, { "$it %" }) { v ->
-                        led.update { it.copy(dayPwm1 = v) }
-                        led.preview(out1, v)
-                    }
-                    SliderRow(stringResource(if (s.separateOutputs) R.string.led_night_n else R.string.led_night, 1), s.nightPwm1, 5..100, { "$it %" }) { v ->
-                        led.update { it.copy(nightPwm1 = v) }
-                        led.preview(out1, v)
-                    }
-                    if (s.separateOutputs) {
-                        SliderRow(stringResource(R.string.led_day_n, 2), s.dayPwm2, 5..100, { "$it %" }) { v ->
-                            led.update { it.copy(dayPwm2 = v) }
-                            led.preview(2, v)
-                        }
-                        SliderRow(stringResource(R.string.led_night_n, 2), s.nightPwm2, 5..100, { "$it %" }) { v ->
-                            led.update { it.copy(nightPwm2 = v) }
-                            led.preview(2, v)
-                        }
-                    }
-                    SwitchRow(stringResource(R.string.led_separate), s.separateOutputs, stringResource(R.string.led_separate_hint)) { on ->
-                        led.update { it.copy(separateOutputs = on, dayPwm2 = it.dayPwm1, nightPwm2 = it.nightPwm1) }
-                    }
-                    Hint(stringResource(R.string.led_preview_hint))
-                }
-            }
-        }
-        // 4. Notifications
-        Card(stringResource(R.string.led_blink_title)) {
-            SwitchRow(
-                stringResource(R.string.led_blink),
-                s.blinkOnNotification,
-                stringResource(if (s.panel == PanelType.WHITE) R.string.led_blink_hint_white else R.string.led_blink_hint),
-            ) { on -> led.update { it.copy(blinkOnNotification = on) } }
-            if (s.blinkOnNotification) {
-                // Where the notifications come from
-                SwitchRow(stringResource(R.string.led_source_android), s.blinkAndroid) { on -> led.update { it.copy(blinkAndroid = on) } }
-                SwitchRow(stringResource(R.string.led_source_aa), s.blinkAndroidAuto, stringResource(R.string.led_source_aa_hint)) { on ->
-                    led.update { it.copy(blinkAndroidAuto = on) }
-                }
-                SwitchRow(stringResource(R.string.led_source_carplay), s.blinkCarPlay, stringResource(R.string.led_source_carplay_hint)) { on ->
-                    led.update { it.copy(blinkCarPlay = on) }
-                }
-                // Which LEDs blink
-                Hint(stringResource(R.string.led_blink_output))
-                Choices(
-                    listOf(
-                        BlinkOutput.PANEL to stringResource(R.string.led_output_panel),
-                        BlinkOutput.COLOUR to stringResource(R.string.led_output_colour),
-                        BlinkOutput.PWM1 to stringResource(R.string.led_output_pwm1),
-                        BlinkOutput.PWM2 to stringResource(R.string.led_output_pwm2),
-                        BlinkOutput.PWM_BOTH to stringResource(R.string.led_output_pwm_both),
-                        BlinkOutput.ALL to stringResource(R.string.led_output_all),
-                    ),
-                    s.blinkOutput,
-                ) { o -> led.update { it.copy(blinkOutput = o) } }
-                if ((s.blinksPwm1 || s.blinksPwm2) && s.panel != PanelType.WHITE) Hint(stringResource(R.string.led_output_pwm_hint))
-                if (s.blinksColour) {
-                    ColourChoices(Triple(s.blinkRed, s.blinkGreen, s.blinkBlue)) { (r, g, b) ->
-                        led.update { it.copy(blinkRed = r, blinkGreen = g, blinkBlue = b) }
-                    }
-                }
-                SliderRow(stringResource(R.string.led_blink_count), s.blinkCount, 1..10) { n -> led.update { it.copy(blinkCount = n) } }
-                Hint(stringResource(R.string.led_blink_gap, (FrontLed.BLINK_MIN_GAP_MS / 1000).toInt()))
-                StatusLine(stringResource(if (access) R.string.led_access_ok else R.string.led_access_missing), access)
+        if (!online && has) Card { StatusLine(stringResource(R.string.led_offline), false) }
+        PageNeedsUnit(Capability.FRONT_LED) {
+            // 1. Which LEDs: the user looks at the panel during the two tests
+            Card(stringResource(R.string.led_panel_title)) {
+                Hint(stringResource(R.string.led_panel_hint))
                 Actions {
-                    if (!access) {
-                        Pill(stringResource(R.string.led_access_open)) { actions.openNotificationAccess() }
-                        Pill(stringResource(R.string.led_access_root)) {
-                            scope.launch {
-                                withContext(Dispatchers.IO) { led.grantNotificationAccessAsRoot() }
-                                access = led.hasNotificationAccess()
+                    Pill(stringResource(R.string.led_test_colour), enabled = online) { led.testColour() }
+                    Pill(stringResource(R.string.led_test_white), enabled = online) { led.testWhite() }
+                }
+                Choices(
+                    listOf(
+                        PanelType.COLOUR to stringResource(R.string.led_panel_colour),
+                        PanelType.WHITE to stringResource(R.string.led_panel_white),
+                        PanelType.UNKNOWN to stringResource(R.string.led_panel_unknown),
+                    ),
+                    s.panel,
+                ) { p -> led.update { it.copy(panel = p) } }
+            }
+            // 2. Colour LEDs
+            if (s.panel != PanelType.WHITE) {
+                Card(stringResource(R.string.led_colour_title)) {
+                    Choices(
+                        listOf(
+                            LedWhen.LIGHTS_FIXED to stringResource(R.string.led_when_fixed),
+                            LedWhen.ALWAYS_CYCLE to stringResource(R.string.led_when_cycle_always),
+                            LedWhen.LIGHTS_CYCLE to stringResource(R.string.led_when_cycle_lights),
+                            LedWhen.MCU to stringResource(R.string.led_when_mcu),
+                        ),
+                        s.ledWhen,
+                    ) { w -> led.update { it.copy(ledWhen = w) } }
+                    Hint(
+                        stringResource(
+                            when (s.ledWhen) {
+                                LedWhen.LIGHTS_FIXED -> R.string.led_when_fixed_hint
+                                LedWhen.ALWAYS_CYCLE -> R.string.led_when_cycle_always_hint
+                                LedWhen.LIGHTS_CYCLE -> R.string.led_when_cycle_lights_hint
+                                LedWhen.MCU -> R.string.led_when_mcu_hint
+                            },
+                        ),
+                    )
+                    if (s.ledWhen == LedWhen.LIGHTS_FIXED) {
+                        ColourChoices(Triple(s.red, s.green, s.blue)) { (r, g, b) -> led.update { it.copy(red = r, green = g, blue = b) } }
+                        SliderRow(stringResource(R.string.led_intensity), s.ledBrightness, 10..100, { "$it %" }) { v ->
+                            led.update { it.copy(ledBrightness = v) }
+                        }
+                    }
+                }
+            }
+            // 3. White backlight (the PWM outputs: only once the user saw them light the buttons)
+            if (s.panel == PanelType.WHITE) {
+                Card(stringResource(R.string.led_backlight_title)) {
+                    SwitchRow(stringResource(R.string.led_backlight), s.backlight, stringResource(R.string.led_backlight_hint)) { on ->
+                        led.update { it.copy(backlight = on) }
+                    }
+                    if (s.backlight) {
+                        val nowLevel = if (night == true) s.nightPwm1 else s.dayPwm1
+                        StatusLine(
+                            stringResource(
+                                when (night) {
+                                    true -> R.string.led_now_night
+                                    false -> R.string.led_now_day
+                                    null -> R.string.led_now_unknown
+                                },
+                                nowLevel,
+                            ),
+                            null,
+                        )
+                        val out1 = if (s.separateOutputs) 1 else null
+                        SliderRow(stringResource(if (s.separateOutputs) R.string.led_day_n else R.string.led_day, 1), s.dayPwm1, 5..100, { "$it %" }) { v ->
+                            led.update { it.copy(dayPwm1 = v) }
+                            led.preview(out1, v)
+                        }
+                        SliderRow(stringResource(if (s.separateOutputs) R.string.led_night_n else R.string.led_night, 1), s.nightPwm1, 5..100, { "$it %" }) { v ->
+                            led.update { it.copy(nightPwm1 = v) }
+                            led.preview(out1, v)
+                        }
+                        if (s.separateOutputs) {
+                            SliderRow(stringResource(R.string.led_day_n, 2), s.dayPwm2, 5..100, { "$it %" }) { v ->
+                                led.update { it.copy(dayPwm2 = v) }
+                                led.preview(2, v)
+                            }
+                            SliderRow(stringResource(R.string.led_night_n, 2), s.nightPwm2, 5..100, { "$it %" }) { v ->
+                                led.update { it.copy(nightPwm2 = v) }
+                                led.preview(2, v)
                             }
                         }
+                        SwitchRow(stringResource(R.string.led_separate), s.separateOutputs, stringResource(R.string.led_separate_hint)) { on ->
+                            led.update { it.copy(separateOutputs = on, dayPwm2 = it.dayPwm1, nightPwm2 = it.nightPwm1) }
+                        }
+                        Hint(stringResource(R.string.led_preview_hint))
                     }
-                    Pill(stringResource(R.string.led_blink_test), enabled = online) { led.blink() }
+                }
+            }
+            // 4. Notifications
+            Card(stringResource(R.string.led_blink_title)) {
+                SwitchRow(
+                    stringResource(R.string.led_blink),
+                    s.blinkOnNotification,
+                    stringResource(if (s.panel == PanelType.WHITE) R.string.led_blink_hint_white else R.string.led_blink_hint),
+                ) { on -> led.update { it.copy(blinkOnNotification = on) } }
+                if (s.blinkOnNotification) {
+                    // Where the notifications come from
+                    SwitchRow(stringResource(R.string.led_source_android), s.blinkAndroid) { on -> led.update { it.copy(blinkAndroid = on) } }
+                    SwitchRow(stringResource(R.string.led_source_aa), s.blinkAndroidAuto, stringResource(R.string.led_source_aa_hint)) { on ->
+                        led.update { it.copy(blinkAndroidAuto = on) }
+                    }
+                    SwitchRow(stringResource(R.string.led_source_carplay), s.blinkCarPlay, stringResource(R.string.led_source_carplay_hint)) { on ->
+                        led.update { it.copy(blinkCarPlay = on) }
+                    }
+                    // Which LEDs blink
+                    Hint(stringResource(R.string.led_blink_output))
+                    Choices(
+                        listOf(
+                            BlinkOutput.PANEL to stringResource(R.string.led_output_panel),
+                            BlinkOutput.COLOUR to stringResource(R.string.led_output_colour),
+                            BlinkOutput.PWM1 to stringResource(R.string.led_output_pwm1),
+                            BlinkOutput.PWM2 to stringResource(R.string.led_output_pwm2),
+                            BlinkOutput.PWM_BOTH to stringResource(R.string.led_output_pwm_both),
+                            BlinkOutput.ALL to stringResource(R.string.led_output_all),
+                        ),
+                        s.blinkOutput,
+                    ) { o -> led.update { it.copy(blinkOutput = o) } }
+                    if ((s.blinksPwm1 || s.blinksPwm2) && s.panel != PanelType.WHITE) Hint(stringResource(R.string.led_output_pwm_hint))
+                    if (s.blinksColour) {
+                        ColourChoices(Triple(s.blinkRed, s.blinkGreen, s.blinkBlue)) { (r, g, b) ->
+                            led.update { it.copy(blinkRed = r, blinkGreen = g, blinkBlue = b) }
+                        }
+                    }
+                    SliderRow(stringResource(R.string.led_blink_count), s.blinkCount, 1..10) { n -> led.update { it.copy(blinkCount = n) } }
+                    Hint(stringResource(R.string.led_blink_gap, (FrontLed.BLINK_MIN_GAP_MS / 1000).toInt()))
+                    StatusLine(stringResource(if (access) R.string.led_access_ok else R.string.led_access_missing), access)
+                    Actions {
+                        if (!access) {
+                            Pill(stringResource(R.string.led_access_open)) { actions.openNotificationAccess() }
+                            Pill(stringResource(R.string.led_access_root)) {
+                                scope.launch {
+                                    withContext(Dispatchers.IO) { led.grantNotificationAccessAsRoot() }
+                                    access = led.hasNotificationAccess()
+                                }
+                            }
+                        }
+                        Pill(stringResource(R.string.led_blink_test), enabled = online) { led.blink() }
+                    }
                 }
             }
         }
     }
 }
 
-/** Colour presets on the MCU's 0..99 scale. */
+/** Colour presets on the MCU's 0..99 scale: M3E icon buttons of size M, the chosen one ticked and ringed. */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ColourChoices(
     selected: Triple<Int, Int, Int>,
     onSelect: (Triple<Int, Int, Int>) -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        for (c in FrontLed.PRESETS) {
-            val colour = Color(c.first * 255 / 99, c.second * 255 / 99, c.third * 255 / 99)
-            Box(
-                Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(colour)
-                    .border(if (c == selected) 4.dp else 1.dp, if (c == selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, CircleShape)
-                    .clickable { onSelect(c) },
-            )
+    val c = MaterialTheme.colorScheme
+    val on = LocalControlsEnabled.current
+    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (p in FrontLed.PRESETS) {
+            val rgb = listOf(p.first, p.second, p.third).map { it * 255 / 99 }
+            val colour = Color(rgb[0], rgb[1], rgb[2])
+            val tick = if (colour.luminance() > 0.35f) Color.Black else Color.White
+            val chosen = p == selected
+            OutlinedIconToggleButton(
+                checked = chosen,
+                onCheckedChange = { onSelect(p) },
+                enabled = on,
+                shapes = IconButtonDefaults.toggleableShapes(),
+                colors =
+                    IconButtonDefaults.outlinedIconToggleButtonColors(
+                        containerColor = colour,
+                        contentColor = tick,
+                        disabledContainerColor = colour.copy(alpha = 0.38f),
+                        checkedContainerColor = colour,
+                        checkedContentColor = tick,
+                    ),
+                border = BorderStroke(if (chosen) 4.dp else 1.dp, if (chosen) c.primary else c.outline),
+                modifier =
+                    Modifier
+                        .minimumInteractiveComponentSize()
+                        .size(IconButtonDefaults.mediumContainerSize())
+                        .semantics {
+                            role = Role.RadioButton
+                            contentDescription = "#%02X%02X%02X".format(java.util.Locale.ROOT, rgb[0], rgb[1], rgb[2])
+                        },
+            ) { if (chosen) Icon(Icons.Filled.Check, null, Modifier.size(IconButtonDefaults.mediumIconSize)) }
         }
     }
 }

@@ -14,14 +14,17 @@ import android.view.KeyEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.librehu.core.platform.Capability
 import org.librehu.core.touch.JancarTouchKeys
 import org.librehu.core.touch.TouchAction
 import org.librehu.core.touch.TouchSample
 import org.librehu.core.touch.TouchZone
 import org.librehu.core.touch.TouchZoneEngine
 import org.librehu.core.touch.ZoneAction
+import org.librehu.core.unit.BootCounter
 import org.librehu.service.LibreHuService
 import org.librehu.service.overlay.PanelLayer
+import org.librehu.service.platform.PlatformStore
 import org.librehu.service.root.RootShell
 
 /**
@@ -40,12 +43,17 @@ class TouchKeys private constructor(
     private val audio = app.getSystemService(AudioManager::class.java)
     private val power = app.getSystemService(PowerManager::class.java)
 
-    /** First start: the factory buttons of the unit (touch_key.xml), so that the front panel works out of the box. */
-    private val _zones =
-        MutableStateFlow(
-            prefs.getString(KEY_ZONES, null)?.let(TouchZoneEngine::fromJson) ?: JancarTouchKeys.parse(JancarTouchKeys.UJC201),
-        )
+    private val unit = PlatformStore.get(app)
+    private val _zones = MutableStateFlow(savedZones())
     val zones: StateFlow<List<TouchZone>> = _zones.asStateFlow()
+
+    /**
+     * The zones kept, else the factory buttons of the UJC201 on a UJC201, so that its front panel works out of the box
+     * (other head units: other places on the panel, to learn on the Touch page).
+     */
+    private fun savedZones(): List<TouchZone> =
+        prefs.getString(KEY_ZONES, null)?.let(TouchZoneEngine::fromJson)
+            ?: if (BootCounter.unit(unit.match.value.profile) == BootCounter.JancarUnit.UJC201) JancarTouchKeys.parse(JancarTouchKeys.UJC201) else emptyList()
 
     /** On by default once ivi-services is disabled (it handles the same zones: two actions per press otherwise). */
     private val _enabled = MutableStateFlow(prefs.getBoolean(KEY_ENABLED, !LibreHuService.isIviServicesEnabled(app)))
@@ -90,7 +98,13 @@ class TouchKeys private constructor(
 
     private var started = false
 
+    /** At the service start, and again when its link restarts (the head unit may have been chosen meanwhile). */
     fun start() {
+        if (prefs.getString(KEY_ZONES, null) == null) {
+            _zones.value = savedZones()
+            synchronized(engine) { engine.zones = _zones.value }
+        }
+        if (!unit.has(Capability.TOUCH_KEYS)) return stop()
         if (_enabled.value && !started) {
             started = true
             panel.addListener(listener)

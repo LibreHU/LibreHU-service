@@ -5,10 +5,12 @@ import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONObject
+import org.librehu.core.platform.Capability
 import org.librehu.core.unit.BoardGpio
 import org.librehu.service.LibreHuService
 import org.librehu.service.R
 import org.librehu.service.hw.SocGpio
+import org.librehu.service.platform.PlatformStore
 
 /**
  * Position of the analog video switch in front of the CVBS decoder (Android camera "3"), as ivi-services sets it
@@ -126,8 +128,15 @@ object CvbsInput {
         }
     }
 
-    /** Sets the video switch (any thread); false when a GPIO write failed. */
-    fun select(position: CvbsPosition): Boolean {
+    /**
+     * Sets the video switch (any thread); false when a GPIO write failed, or on a head unit without this switch: its
+     * two pins are those of the AC8257 board, they do something else on another board.
+     */
+    fun select(
+        context: Context,
+        position: CvbsPosition,
+    ): Boolean {
+        if (!PlatformStore.get(context).has(Capability.VIDEO_INPUT)) return false
         val ok =
             runCatching {
                 SocGpio.set(BoardGpio.VIDEO_SW1, position.sw1) and SocGpio.set(BoardGpio.VIDEO_SW2, position.sw2)
@@ -142,6 +151,6 @@ object CvbsInput {
         cameraId: String,
     ) {
         val s = get(context).value
-        if (s.switchForReverse && cameraId == s.cameraId) select(s.reverse)
+        if (s.switchForReverse && cameraId == s.cameraId) select(context, s.reverse)
     }
 }

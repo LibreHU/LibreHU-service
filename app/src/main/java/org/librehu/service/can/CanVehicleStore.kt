@@ -13,6 +13,8 @@ import org.librehu.core.can.CanVehicleException
 import org.librehu.core.can.CanVehicles
 import org.librehu.core.can.TwrpCanConf
 import java.io.File
+import org.librehu.core.platform.Capability
+import org.librehu.service.platform.PlatformStore
 
 /**
  * Car profiles for the CAN box decoding: the packs by make of LibreHU-car-profiles, downloaded in the CAN tab
@@ -101,6 +103,7 @@ class CanVehicleStore private constructor(
         v: CanVehicle,
         force: Boolean = false,
     ) {
+        if (!PlatformStore.get(app).has(Capability.TWRP_CAN)) return
         val text = TwrpCanConf.of(v)
         val f = File(android.os.Environment.getExternalStorageDirectory(), "TWRP/ujc201_can.conf")
         val same = !force && runCatching { f.readText() }.getOrNull() == text

@@ -24,7 +24,6 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import org.librehu.service.ui.CarMaterial
-import org.librehu.service.ui.CarTouchTargets
 import org.librehu.service.ui.ThemeFollower
 import org.librehu.service.ui.rememberCarScheme
 
@@ -48,9 +47,7 @@ internal object OverlayColors {
 /** The theme of the panels: the service's Material 3 Expressive theme, touch areas of 76 dp (car). */
 @Composable
 internal fun OverlayTheme(content: @Composable () -> Unit) =
-    CarMaterial(rememberCarScheme(OverlayColors.dark, OverlayColors.accent)) {
-        CarTouchTargets(content)
-    }
+    CarMaterial(rememberCarScheme(OverlayColors.dark, OverlayColors.accent), content)
 
 /**
  * A Compose panel over every app, the lock screen included when Android lets it ([PanelLayer]). It never takes the

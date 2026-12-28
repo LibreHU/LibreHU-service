@@ -28,7 +28,6 @@
     <string name="ui_viper_open">ViPER4Android openen</string>
     <string name="ui_viper_hint">De equalizer en de geluidseffecten zitten in ViPER4Android: het werkt op elke radio.</string>
     <string name="ui_viper_missing">ViPER4Android is niet geïnstalleerd: installeer het via LibreHU Apps voor de equalizer.</string>
-    <!-- UX audit 20/12/2026 -->
     <string name="ui_h_perms_missing">Ontbrekende rechten: %1$d</string>
     <string name="ui_more">Meer details</string>
     <string name="ui_less">Minder details</string>

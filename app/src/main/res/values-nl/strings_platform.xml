@@ -57,4 +57,9 @@
     <string name="cap_can_box">CAN-box</string>
     <string name="cap_clock_sync">Klok van de MCU</string>
     <string name="cap_boot_counter">Opstartteller</string>
+    <string name="unit_absent">Niet op deze radio: %1$s</string>
+    <string name="unit_unknown">Onbekende radio: kies hem op de pagina ‘Radio’.</string>
+    <string name="cap_mcu_watchdog">MCU-watchdog</string>
+    <string name="cap_audio_microphone">Microfoonversterking en echo</string>
+    <string name="cap_usb_role">USB-poort: host of apparaat</string>
 </resources>

@@ -15,7 +15,9 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import android.view.WindowManager
+import org.librehu.core.platform.Capability
 import org.librehu.core.unit.BootCounter
+import org.librehu.service.platform.PlatformStore
 import org.librehu.service.root.RootShell
 import java.io.File
 import java.nio.ByteBuffer
@@ -223,12 +225,20 @@ object AtcTools {
         }, "atc-second-panel").start()
     }
 
-    /** Writes and saves (flush); null = done, else the error. */
+    /** Writes and saves (flush) the fast reverse settings; null = done, else the error. Never on another platform. */
     fun write(
         context: Context,
         values: Map<Int, Int>,
     ): String? {
         if (values.isEmpty()) return null
+        PlatformStore.get(context).absent(Capability.FAST_REVERSE)?.let { return it }
+        return writeZone(context, values)
+    }
+
+    private fun writeZone(
+        context: Context,
+        values: Map<Int, Int>,
+    ): String? {
         val r = helper(context, "set " + values.entries.joinToString(" ") { "${it.key}=${it.value}" }) ?: return "root"
         return parseWrite(r, values.keys)
     }
@@ -283,6 +293,7 @@ object AtcTools {
 
     /** The ARM2 (fast reverse before Android) takes the metazone settings. */
     fun applyArm2(context: Context): String? {
+        PlatformStore.get(context).absent(Capability.FAST_REVERSE)?.let { return it }
         val r = helper(context, "arm2") ?: return "root"
         return r["error"]
     }
@@ -322,12 +333,13 @@ object AtcTools {
         context: Context,
         host: Boolean,
     ): String? {
+        PlatformStore.get(context).absent(Capability.USB_ROLE)?.let { return it }
         if (!RootShell.isAvailable()) return "root"
         val role = if (host) "host" else "device"
         RootShell.run(
             "for f in $ROLE_FILES; do [ -f \"\$f\" ] && echo $role > \"\$f\" && break; done",
         )
-        write(context, mapOf(Mtz.USB_MODE to if (host) 2 else 1))
+        writeZone(context, mapOf(Mtz.USB_MODE to if (host) 2 else 1))
         if (!host) RootShell.run("settings put global adb_enabled 1")
         return if (usbRole() == role) null else "data_role"
     }
@@ -436,12 +448,7 @@ object AtcTools {
     ): LogoResult {
         // The logo partition's format is the Autochips one: never written on another platform (a Unisoc or MediaTek
         // unit also has a "logo" partition, in its own format).
-        if (!org.librehu.service.platform.PlatformStore
-                .get(context)
-                .has(org.librehu.core.platform.Capability.BOOT_LOGO)
-        ) {
-            return LogoResult(false, null, "platform")
-        }
+        if (!PlatformStore.get(context).has(Capability.BOOT_LOGO)) return LogoResult(false, null, "platform")
         if (!RootShell.isAvailable()) return LogoResult(false, null, "root")
         val info = screenInfo(context) ?: return LogoResult(false, null, "root")
         val plan = info.plan(extraRotation)

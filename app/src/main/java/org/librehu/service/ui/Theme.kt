@@ -224,11 +224,11 @@ object CarThemeState {
  * ([accentScheme]), else the wallpaper's where the system has them (Android 12+: crDroid, LineageOS 19+), else the
  * seed scheme (Android 9 to 11). The accent wins over the wallpaper: the user chose it for all LibreHU apps.
  */
-private fun carScheme(
+internal fun appScheme(
     context: Context,
     dark: Boolean,
     accent: Int,
-    preview: Boolean,
+    preview: Boolean = false,
 ): ColorScheme {
     val seed = if (dark) SeedDark else SeedLight
     return when {
@@ -254,7 +254,7 @@ internal fun rememberCarScheme(
 ): ColorScheme {
     val context = LocalContext.current
     val preview = LocalInspectionMode.current
-    return remember(dark, preview, accent) { carScheme(context, dark, accent, preview) }
+    return remember(dark, preview, accent) { appScheme(context, dark, accent, preview) }
 }
 
 /** The Material 3 Expressive theme of the app and of its panels over the other apps. */
@@ -263,15 +263,20 @@ internal fun rememberCarScheme(
 internal fun CarMaterial(
     scheme: ColorScheme,
     content: @Composable () -> Unit,
-) = MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(), typography = CarTypography, content = content)
+) = MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(), typography = CarTypography) { CarTouchTargets(content) }
 
 /**
  * Touch areas of 76 dp (car) around components that keep their Material size. Two settings are needed: material3
  * only keeps the place free around a smaller component, Compose itself decides how far a touch still reaches it (48 dp
- * by default: a touch in the rest of that place was lost).
+ * by default: a touch in the rest of that place was lost). Given by the theme ([CarMaterial]).
  */
 @Composable
-internal fun CarTouchTargets(content: @Composable () -> Unit) {
+private fun CarTouchTargets(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides CAR_TOUCH) { WindowTouch(content) }
+
+/** The touch areas of the theme in a window of its own: a dialog sets Android's 48 dp back for what it holds. */
+@Composable
+internal fun WindowTouch(content: @Composable () -> Unit) {
     val base = LocalViewConfiguration.current
     val car =
         remember(base) {
@@ -279,11 +284,7 @@ internal fun CarTouchTargets(content: @Composable () -> Unit) {
                 override val minimumTouchTargetSize = DpSize(CAR_TOUCH, CAR_TOUCH)
             }
         }
-    CompositionLocalProvider(
-        LocalMinimumInteractiveComponentSize provides CAR_TOUCH,
-        LocalViewConfiguration provides car,
-        content = content,
-    )
+    CompositionLocalProvider(LocalViewConfiguration provides car, content = content)
 }
 
 internal val CAR_TOUCH = 76.dp

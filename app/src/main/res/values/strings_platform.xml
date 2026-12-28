@@ -57,4 +57,9 @@
     <string name="cap_can_box">CAN box</string>
     <string name="cap_clock_sync">Clock from the MCU</string>
     <string name="cap_boot_counter">Boot counter</string>
+    <string name="unit_absent">Not on this head unit: %1$s</string>
+    <string name="unit_unknown">Unknown head unit: choose it on the “Head unit” page.</string>
+    <string name="cap_mcu_watchdog">MCU watchdog</string>
+    <string name="cap_audio_microphone">Microphone gain and echo</string>
+    <string name="cap_usb_role">USB port: host or device</string>
 </resources>

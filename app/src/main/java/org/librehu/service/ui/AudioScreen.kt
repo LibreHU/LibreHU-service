@@ -66,6 +66,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.librehu.core.audio.Bd37534
 import org.librehu.core.audio.Bu32107
 import org.librehu.core.audio.Bu32107Settings
+import org.librehu.core.platform.Capability
 import org.librehu.service.LibreHuService
 import org.librehu.service.R
 import org.librehu.service.ServiceState
@@ -73,6 +74,7 @@ import org.librehu.service.obd.ObdConnection
 import org.librehu.service.obd.ObdLabels
 import org.librehu.service.obd.ObdManager
 import org.librehu.service.overlay.OverlayKind
+import org.librehu.service.platform.PlatformStore
 
 @Composable
 fun linkLabel(l: LibreHuService.Link): String =
@@ -150,27 +152,33 @@ fun AudioScreen(client: ServiceClient) {
         // ViPER4Android first: the equaliser and effects of every head unit, whatever its sound processor.
         ViperCard(a.toneByViper) { on -> client.adv("toneByViper", on) }
         if (link.state != LibreHuService.Link.RUNNING) Card { Hint(stringResource(R.string.audio_offline)) }
-        // No sound processor, or one LibreHU does not drive on this board: only what still works is shown.
-        val driven = a.chipSupported
+        // No sound processor, or one LibreHU does not drive on this board: only what still works is shown. On a head
+        // unit without one (other makers): volume and source greyed out, and the tone cards of the chips left out.
+        val lacks = unitLacks(Capability.SOUND_PROCESSOR)
+        val driven = a.chipSupported && lacks == null
+        val mcuVolume = PlatformStore.get(androidx.compose.ui.platform.LocalContext.current).mcuVolume()
         Card(stringResource(R.string.section_audio)) {
-            if (driven) {
-                SliderRow(stringResource(R.string.volume), a.volume, 0..a.volumeLimit) { v -> client.call { it.setVolume(v) } }
-            } else {
-                BodyText(
-                    if (a.chip.isEmpty()) {
-                        stringResource(R.string.no_sound_chip)
-                    } else {
-                        stringResource(R.string.chip_not_supported, a.chip, a.boardId.ifEmpty { "?" })
-                    },
-                )
-            }
-            SwitchRow(stringResource(R.string.mute), a.muted) { on -> client.call { it.setMuted(on) } }
-            if (driven) {
-                SliderRow(stringResource(R.string.volume_limit), a.volumeLimit, 1..a.maxVolume) { v -> client.adv("maxVolume", v) }
-                Hint(stringResource(R.string.volume_limit_hint))
+            Greyed(if (mcuVolume) null else lacks) {
+                val volume = driven || mcuVolume || lacks != null
+                if (volume) {
+                    SliderRow(stringResource(R.string.volume), a.volume, 0..a.volumeLimit) { v -> client.call { it.setVolume(v) } }
+                } else {
+                    BodyText(
+                        if (a.chip.isEmpty()) {
+                            stringResource(R.string.no_sound_chip)
+                        } else {
+                            stringResource(R.string.chip_not_supported, a.chip, a.boardId.ifEmpty { "?" })
+                        },
+                    )
+                }
+                SwitchRow(stringResource(R.string.mute), a.muted) { on -> client.call { it.setMuted(on) } }
+                if (volume) {
+                    SliderRow(stringResource(R.string.volume_limit), a.volumeLimit, 1..a.maxVolume) { v -> client.adv("maxVolume", v) }
+                    Hint(stringResource(R.string.volume_limit_hint))
+                }
             }
         }
-        if (driven) Card(stringResource(R.string.audio_source)) {
+        if (driven || lacks != null) Card(stringResource(R.string.audio_source), needs = Capability.SOUND_PROCESSOR) {
             Hint(stringResource(R.string.audio_source_hint))
             Choices(
                 listOf(0 to stringResource(R.string.audio_source_android), 1 to stringResource(R.string.audio_source_aux)),
@@ -198,7 +206,7 @@ fun AudioScreen(client: ServiceClient) {
             }
         }
         MicrophoneCard()
-        if (driven) LevelOverlayCard(OverlayKind.VOLUME) { it.show(a.volume, Bd37534.MAX_VOLUME, a.muted, force = true) }
+        if (driven || mcuVolume) LevelOverlayCard(OverlayKind.VOLUME) { it.show(a.volume, Bd37534.MAX_VOLUME, a.muted, force = true) }
         SoundOsdCard()
         if (isAk && driven) Ak7604Card(a, client)
         if (!isAk && driven) Card(stringResource(R.string.audio_tone)) {
@@ -272,8 +280,10 @@ fun AudioScreen(client: ServiceClient) {
                     a.subOutput,
                 ) { client.adv("subOutput", it) }
             }
-            SwitchRow(stringResource(R.string.external_amp), a.externalAmp, stringResource(R.string.external_amp_hint)) { on ->
-                client.call { it.setExternalAmpEnabled(on) }
+            NeedsUnit(Capability.AMPLIFIER) {
+                SwitchRow(stringResource(R.string.external_amp), a.externalAmp, stringResource(R.string.external_amp_hint)) { on ->
+                    client.call { it.setExternalAmpEnabled(on) }
+                }
             }
         }
         if (isBu && driven) Bu32107Cards(a, client)
@@ -311,9 +321,9 @@ private fun ToneBand(
     onQ: (Int) -> Unit,
 ) {
     BodyText(stringResource(R.string.tone_freq))
-    Choices(freqs.map { it to hz(it) }, freq, onFreq)
+    Choices(freqs.map { it to hz(it) }, freq, onSelect = onFreq)
     BodyText(stringResource(R.string.tone_q))
-    Choices(qs.map { it to "%.2f".format(it / 100.0).trimEnd('0').trimEnd('.') }, q, onQ)
+    Choices(qs.map { it to "%.2f".format(it / 100.0).trimEnd('0').trimEnd('.') }, q, onSelect = onQ)
 }
 
 private fun centred(v: Int) = (v - 30).let { if (it == 0) "0" else "%+d".format(it) }
@@ -327,7 +337,9 @@ private fun MicrophoneCard() {
         .collectAsStateWithLifecycle()
     var now by remember { mutableStateOf<Pair<Int?, Boolean?>>(null to null) }
     var library by remember { mutableStateOf<org.librehu.service.EcnrLibrary?>(null) }
-    LaunchedEffect(mic) {
+    val has = unitHas(Capability.MICROPHONE)
+    LaunchedEffect(mic, has) {
+        if (!has) return@LaunchedEffect
         kotlinx.coroutines.delay(300)
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             now =
@@ -338,7 +350,7 @@ private fun MicrophoneCard() {
                     .ecnrLibrary()
         }
     }
-    Card(stringResource(R.string.mic_title)) {
+    Card(stringResource(R.string.mic_title), needs = Capability.MICROPHONE) {
         BodyText(stringResource(R.string.mic_gain))
         Choices(
             listOf(0 to stringResource(R.string.mic_rom)) +
@@ -369,18 +381,20 @@ private fun MicrophoneCard() {
             ),
         )
         BodyText(stringResource(R.string.mic_webrtc))
-        Hint(
-            stringResource(
-                when (library) {
-                    org.librehu.service.EcnrLibrary.WEBRTC -> R.string.mic_webrtc_installed
-                    org.librehu.service.EcnrLibrary.OTHER -> R.string.mic_webrtc_other
-                    org.librehu.service.EcnrLibrary.MISSING -> R.string.mic_webrtc_missing
-                    org.librehu.service.EcnrLibrary.NO_HOOK -> R.string.mic_webrtc_no_hook
-                    null -> R.string.mic_webrtc_checking
-                },
-            ),
-        )
-        if (library == org.librehu.service.EcnrLibrary.WEBRTC) {
+        if (has) {
+            Hint(
+                stringResource(
+                    when (library) {
+                        org.librehu.service.EcnrLibrary.WEBRTC -> R.string.mic_webrtc_installed
+                        org.librehu.service.EcnrLibrary.OTHER -> R.string.mic_webrtc_other
+                        org.librehu.service.EcnrLibrary.MISSING -> R.string.mic_webrtc_missing
+                        org.librehu.service.EcnrLibrary.NO_HOOK -> R.string.mic_webrtc_no_hook
+                        null -> R.string.mic_webrtc_checking
+                    },
+                ),
+            )
+        }
+        if (has && library == org.librehu.service.EcnrLibrary.WEBRTC) {
             BodyText(stringResource(R.string.mic_webrtc_aec))
             Choices(
                 listOf(0 to stringResource(R.string.off), 1 to "AEC3", 2 to stringResource(R.string.mic_webrtc_aecm)),

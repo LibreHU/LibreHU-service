@@ -23,6 +23,9 @@ object ZygotePreload {
                 .invoke(null, PROP, "") as String
         }.getOrDefault("")
 
+    /** This ROM has the property (Jancar's): nothing reads it on another one. */
+    fun present(): Boolean = current().isNotEmpty()
+
     /** Root manager with modules (Magisk, KernelSU, APatch): `/data/adb/modules` exists. */
     fun modulesAvailable(): Boolean = RootShell.run("[ -d /data/adb/modules ] && echo yes")?.contains("yes") == true
 

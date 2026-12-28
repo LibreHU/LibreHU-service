@@ -9,10 +9,9 @@ import android.view.View
 import android.widget.RemoteViews
 import org.librehu.service.MainActivity
 import org.librehu.service.R
-import org.librehu.service.ui.RetroLook
-import org.librehu.service.ui.SegmentViews
 import org.librehu.service.ui.ThemeFollower
 import org.librehu.service.ui.WidgetColors
+import org.librehu.service.ui.appScheme
 import org.librehu.service.ui.idsWhenUnlocked
 
 /** Android Auto widget: Open Headunit's session (from its SESSION_STATE reports), open / back to it, disconnect. */
@@ -132,26 +131,25 @@ object ProjectionWidgets {
         active: Boolean,
         disconnect: Boolean,
     ): RemoteViews {
-        val c = ThemeFollower.current(context).let { (dark, accent) -> WidgetColors(dark, accent) }
+        val c = ThemeFollower.current(context).let { (dark, accent) -> WidgetColors(appScheme(context, dark, accent)) }
         val accent = c.accent
         val text = c.text
         val dim = c.dim
-        return SegmentViews(context, R.layout.widget_projection, RetroLook.segment).apply {
-            c.background(this, R.id.proj_root)
+        return RemoteViews(context.packageName, R.layout.widget_projection).apply {
+            c.background(this, R.id.proj_background)
+            c.tile(this, R.id.proj_icon_disc)
             setImageViewResource(R.id.proj_icon, icon)
             setInt(R.id.proj_icon, "setColorFilter", accent)
             setTextViewText(R.id.proj_title, title)
             setTextColor(R.id.proj_title, text)
             setTextViewText(R.id.proj_status, status)
             setTextColor(R.id.proj_status, if (active) accent else dim)
-            for (id in intArrayOf(R.id.proj_open, R.id.proj_disconnect)) {
-                c.cell(this, id)
-                setTextColor(id, text)
-            }
+            for (id in intArrayOf(R.id.proj_open_shape, R.id.proj_disconnect_shape)) c.button(this, id)
+            for (id in intArrayOf(R.id.proj_open, R.id.proj_disconnect)) setTextColor(id, c.onButton)
             setTextViewText(R.id.proj_open, context.getString(if (active) R.string.proj_widget_show else R.string.aa_open))
             setOnClickPendingIntent(R.id.proj_open, broadcast(context, provider, ACTION_OPEN))
             setOnClickPendingIntent(R.id.proj_root, broadcast(context, provider, ACTION_OPEN))
-            setViewVisibility(R.id.proj_disconnect, if (disconnect) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.proj_disconnect_box, if (disconnect) View.VISIBLE else View.GONE)
             if (disconnect) {
                 setTextViewText(R.id.proj_disconnect, context.getString(R.string.aa_disconnect))
                 setOnClickPendingIntent(R.id.proj_disconnect, broadcast(context, provider, ACTION_DISCONNECT))

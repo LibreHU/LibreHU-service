@@ -57,4 +57,9 @@
     <string name="cap_can_box">Kotak CAN</string>
     <string name="cap_clock_sync">Jam dari MCU</string>
     <string name="cap_boot_counter">Penghitung mulai</string>
+    <string name="unit_absent">Tidak ada di head unit ini: %1$s</string>
+    <string name="unit_unknown">Head unit tidak dikenal: pilih di halaman “Head unit”.</string>
+    <string name="cap_mcu_watchdog">Watchdog MCU</string>
+    <string name="cap_audio_microphone">Gain dan gema mikrofon</string>
+    <string name="cap_usb_role">Port USB: host atau perangkat</string>
 </resources>

@@ -43,28 +43,31 @@ private const val LAZY_MENU = 12
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun <T> CarDropdown(
-    label: String,
+    label: String?,
     options: List<Pair<T, String>>,
     selected: T,
     modifier: Modifier = Modifier,
+    absent: Set<T> = emptySet(),
     onSelect: (T) -> Unit,
 ) {
+    val enabled = LocalControlsEnabled.current
     var open by remember { mutableStateOf(false) }
     var width by remember { mutableIntStateOf(0) }
-    ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it }, modifier = modifier.onSizeChanged { width = it.width }) {
+    ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it && enabled }, modifier = modifier.onSizeChanged { width = it.width }) {
         TextField(
-            value = options.firstOrNull { it.first == selected }?.second.orEmpty(),
+            value = options.firstOrNull { it.first == selected }?.second ?: "—",
             onValueChange = {},
+            enabled = enabled,
             readOnly = true,
             // Several lines rather than a value cut without a sign (phone, large font).
             maxLines = 3,
-            label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            label = label?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = open) },
             colors = ExposedDropdownMenuDefaults.textFieldColors(),
             textStyle = MaterialTheme.typography.bodyLarge,
             modifier =
                 Modifier
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
                     .fillMaxWidth()
                     // The field's own height is the touch area (material3 adds none around a text field): two lines of
                     // the car's type make 74 dp, this rounds it up to the car's 76.
@@ -81,6 +84,7 @@ internal fun <T> CarDropdown(
                 val (v, text) = options[i]
                 SelectableDropdownMenuItem(
                     selected = v == selected,
+                    enabled = v !in absent,
                     onClick = {
                         open = false
                         if (v != selected) onSelect(v)

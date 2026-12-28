@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -64,6 +67,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.librehu.service.LibreHuService
 import org.librehu.service.R
@@ -126,9 +131,11 @@ fun HomeScreen(
                 Text(platformKind(match), style = MaterialTheme.typography.titleLarge, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     match.profile.name,
-                    style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight(500)),
+                    style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight(500), lineHeight = 1.15.em),
                     color = c.onSurface,
                     maxLines = 2,
+                    // The whole name, smaller on a narrow screen (1024 × 600).
+                    autoSize = TextAutoSize.StepBased(minFontSize = 28.sp, maxFontSize = MaterialTheme.typography.displaySmall.fontSize),
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(6.dp))
@@ -212,11 +219,7 @@ fun HomeScreen(
             }
         }
         Spacer(Modifier.height(24.dp))
-        FilledTonalButton(onClick = { UiPrefs.setSetupDone(context, false) }, modifier = Modifier.heightIn(min = 76.dp)) {
-            Icon(Icons.Filled.Tune, null, Modifier.size(26.dp))
-            Spacer(Modifier.width(10.dp))
-            Text(stringResource(R.string.ui_i_rerun_setup), style = MaterialTheme.typography.labelLarge)
-        }
+        Pill(stringResource(R.string.ui_i_rerun_setup), icon = Icons.Filled.Tune) { UiPrefs.setSetupDone(context, false) }
     }
 }
 
@@ -341,30 +344,39 @@ fun SetupWizard(
         Row(Modifier.fillMaxWidth().padding(horizontal = 40.dp, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))
             when (step) {
-                Step.WELCOME -> TextButton(onClick = onDone, modifier = Modifier.heightIn(min = 76.dp)) { Text(stringResource(R.string.ui_qs_skip), style = MaterialTheme.typography.labelLarge) }
+                Step.WELCOME -> QuietButton(stringResource(R.string.ui_qs_skip), onDone)
                 Step.DONE -> Unit
-                else -> TextButton(onClick = { step = all[all.indexOf(step) - 1] }, modifier = Modifier.heightIn(min = 76.dp)) { Text(stringResource(R.string.ui_qs_back), style = MaterialTheme.typography.labelLarge) }
+                else -> QuietButton(stringResource(R.string.ui_qs_back)) { step = all[all.indexOf(step) - 1] }
             }
             Spacer(Modifier.width(16.dp))
-            Button(
-                onClick = { if (step == Step.DONE) onDone() else step = all[all.indexOf(step) + 1] },
+            Pill(
+                stringResource(
+                    when (step) {
+                        Step.WELCOME -> R.string.ui_qs_start
+                        Step.DONE -> R.string.ui_qs_finish
+                        else -> R.string.ui_qs_next
+                    },
+                ),
                 // First focus of each step for the wheel and front keys: the main button.
-                modifier = Modifier.initialFocus(step).heightIn(min = 76.dp).widthIn(min = 200.dp),
-            ) {
-                Text(
-                    stringResource(
-                        when (step) {
-                            Step.WELCOME -> R.string.ui_qs_start
-                            Step.DONE -> R.string.ui_qs_finish
-                            else -> R.string.ui_qs_next
-                        },
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
+                Modifier.initialFocus(step).widthIn(min = 200.dp),
+                selected = true,
+            ) { if (step == Step.DONE) onDone() else step = all[all.indexOf(step) + 1] }
         }
     }
 }
+
+/** The secondary action of a step: a text button of the same size (M) as the main one. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun QuietButton(
+    label: String,
+    onClick: () -> Unit,
+) = TextButton(
+    onClick = onClick,
+    shapes = ButtonDefaults.shapesFor(SIZE_M),
+    contentPadding = ButtonDefaults.contentPaddingFor(SIZE_M),
+    modifier = Modifier.heightIn(min = SIZE_M).focusRing(MaterialTheme.colorScheme.primary, CircleShape),
+) { Text(label, style = MaterialTheme.typography.labelLarge) }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -424,12 +436,7 @@ private fun WizardBody(
                         Triple(true, R.string.ui_mode_advanced, R.string.ui_mode_advanced_desc),
                     ).map { (m, title, desc) ->
                         { shape: Shape ->
-                            val on = UiPrefs.advanced == m
-                            RowBox(shape, Modifier.focusRing(c.primary, shape).selectable(on, role = Role.RadioButton) { UiPrefs.setAdvanced(context, m) }) {
-                                RadioButton(selected = on, onClick = null, modifier = Modifier.scale(1.3f))
-                                Spacer(Modifier.width(20.dp))
-                                Texts(stringResource(title), stringResource(desc))
-                            }
+                            RadioRow(stringResource(title), stringResource(desc), UiPrefs.advanced == m, shape) { UiPrefs.setAdvanced(context, m) }
                         }
                     },
                 )

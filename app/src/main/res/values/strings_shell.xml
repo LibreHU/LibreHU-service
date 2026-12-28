@@ -28,7 +28,6 @@
     <string name="ui_viper_open">Open ViPER4Android</string>
     <string name="ui_viper_hint">The equaliser and the sound effects are in ViPER4Android: it works on every head unit.</string>
     <string name="ui_viper_missing">ViPER4Android is not installed: install it from LibreHU Apps for the equaliser.</string>
-    <!-- UX audit 20/12/2026 -->
     <string name="ui_h_perms_missing">Missing permissions: %1$d</string>
     <string name="ui_more">More details</string>
     <string name="ui_less">Fewer details</string>

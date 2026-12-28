@@ -57,4 +57,9 @@
     <string name="cap_can_box">CAN ბლოკი</string>
     <string name="cap_clock_sync">საათი MCU-დან</string>
     <string name="cap_boot_counter">ჩართვების მრიცხველი</string>
+    <string name="unit_absent">ამ მოწყობილობაზე არ არის: %1$s</string>
+    <string name="unit_unknown">უცნობი მოწყობილობა: აირჩიეთ გვერდზე „მოწყობილობა“.</string>
+    <string name="cap_mcu_watchdog">MCU-ის მცველი ტაიმერი</string>
+    <string name="cap_audio_microphone">მიკროფონის გაძლიერება და ექო</string>
+    <string name="cap_usb_role">USB პორტი: ჰოსტი ან მოწყობილობა</string>
 </resources>

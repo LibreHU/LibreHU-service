@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,9 +51,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlin.math.abs
 import kotlinx.coroutines.launch
+import org.librehu.core.platform.Capability
 import org.librehu.service.MainActivity
 import org.librehu.service.R
 import org.librehu.service.ServiceState
+import org.librehu.service.platform.PlatformStore
 import org.librehu.service.ui.CarColors
 import org.librehu.service.ui.CarTheme
 import org.librehu.service.ui.Pill
@@ -132,7 +135,7 @@ class CvbsActivity : ComponentActivity() {
         CvbsInput.playing = false
         // Back to the rear camera's input: the rear view widget shows it again.
         val s = CvbsInput.get(this).value
-        if (s.switchForReverse) Thread({ CvbsInput.select(s.reverse) }, "cvbs-switch").start()
+        if (s.switchForReverse) Thread({ CvbsInput.select(applicationContext, s.reverse) }, "cvbs-switch").start()
         super.onPause()
     }
 
@@ -152,7 +155,8 @@ class CvbsActivity : ComponentActivity() {
         closeCamera()
         val st = texture ?: return
         if (!resumed) return
-        blocked?.let {
+        // Opened from another app on a head unit without this input: said, no camera opened.
+        (PlatformStore.get(this).absent(Capability.VIDEO_INPUT) ?: blocked)?.let {
             message.value = it
             return
         }
@@ -169,7 +173,7 @@ class CvbsActivity : ComponentActivity() {
         camThread = thread
         cam = handler
         handler.post {
-            if (!CvbsInput.select(pos)) post(gen) { message.value = getString(R.string.cvbs_gpio_failed) }
+            if (!CvbsInput.select(applicationContext, pos)) post(gen) { message.value = getString(R.string.cvbs_gpio_failed) }
             open(id, st, gen)
         }
     }
@@ -334,7 +338,7 @@ class CvbsActivity : ComponentActivity() {
                 Text(
                     it,
                     color = Color.White,
-                    fontSize = 22.sp,
+                    style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.align(Alignment.Center).padding(32.dp),
                 )

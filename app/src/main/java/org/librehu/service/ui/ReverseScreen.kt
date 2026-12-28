@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.librehu.core.platform.Capability
 import org.librehu.service.R
 import org.librehu.service.ServiceState
 import org.librehu.service.car.CameraLayout
@@ -73,7 +74,9 @@ private fun CameraFormatCard() {
     var status by remember { mutableStateOf<String?>(null) }
     var saved by remember { mutableStateOf(false) }
     val noRoot = stringResource(R.string.atc_no_root)
-    LaunchedEffect(Unit) {
+    val has = unitHas(Capability.FAST_REVERSE)
+    LaunchedEffect(has) {
+        if (!has) return@LaunchedEffect
         when (val r = withContext(Dispatchers.IO) { org.librehu.service.atc.AtcTools.read(context, org.librehu.service.atc.Mtz.FAST_REVERSE) }) {
             is org.librehu.service.atc.AtcTools.Result.Values -> {
                 current = org.librehu.service.atc.CameraFormat.current(r.values)
@@ -84,7 +87,7 @@ private fun CameraFormatCard() {
         }
         read = true
     }
-    Card(stringResource(R.string.rv_format_title)) {
+    Card(stringResource(R.string.rv_format_title), needs = Capability.FAST_REVERSE) {
         val options =
             listOf(
                 0 to stringResource(R.string.rv_format_cvbs),
@@ -93,7 +96,7 @@ private fun CameraFormatCard() {
                 3 to stringResource(R.string.rv_format_ahd, "1080p", 25),
                 4 to stringResource(R.string.rv_format_ahd, "1080p", 30),
             )
-        if (read) {
+        if (has && read) {
             StatusLine(
                 current?.let { c -> stringResource(R.string.rv_format_now, options.first { it.first == c }.second) }
                     ?: stringResource(R.string.rv_format_unknown),
@@ -248,8 +251,10 @@ private fun ReverseImageCard(
         SliderRow(stringResource(R.string.rv_zoom), v.zoom, 50..300, { "$it %" }) { z -> view.update { it.copy(zoom = z) } }
         SliderRow(stringResource(R.string.rv_offset_x), v.offsetX, -30..30, { "$it %" }) { x -> view.update { it.copy(offsetX = x) } }
         SliderRow(stringResource(R.string.rv_offset_y), v.offsetY, -30..30, { "$it %" }) { y -> view.update { it.copy(offsetY = y) } }
-        SwitchRow(stringResource(R.string.rv_stop_dvr), v.stopDvr, stringResource(R.string.rv_stop_dvr_hint)) { on ->
-            view.update { it.copy(stopDvr = on) }
+        Greyed(lacksApp(org.librehu.service.car.ReverseCamera.HD2CAM)) {
+            SwitchRow(stringResource(R.string.rv_stop_dvr), v.stopDvr, stringResource(R.string.rv_stop_dvr_hint)) { on ->
+                view.update { it.copy(stopDvr = on) }
+            }
         }
         SliderRow(stringResource(R.string.rv_close_delay), v.closeDelayMs / 500, 0..20, { "${it * 0.5} s" }) { d ->
             view.update { it.copy(closeDelayMs = d * 500) }

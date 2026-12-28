@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.librehu.core.platform.Capability
 import org.librehu.core.touch.TouchAction
 import org.librehu.core.touch.TouchHoldLearner
 import org.librehu.core.touch.TouchSample
@@ -59,7 +60,9 @@ fun TouchScreen(actions: AppActions) {
     var message by remember { mutableStateOf("") }
 
     // Live raw coordinates while this page is open (learning a zone needs them).
-    DisposableEffect(Unit) {
+    val has = unitHas(Capability.TOUCH_KEYS)
+    DisposableEffect(has) {
+        if (!has) return@DisposableEffect onDispose {}
         val l: (TouchSample) -> Unit = {}
         panel.addListener(l)
         Thread {
@@ -70,7 +73,7 @@ fun TouchScreen(actions: AppActions) {
     }
 
     Page(stringResource(R.string.tab_touch)) {
-        Card(stringResource(R.string.touch_calibration)) {
+        Card(stringResource(R.string.touch_calibration), needs = Capability.TOUCH_KEYS) {
             Hint(stringResource(R.string.touch_calibration_hint))
             BodyText(stringResource(R.string.touch_matrix, matrixText), mono = true)
             if (root == false) Hint(stringResource(R.string.touch_no_root))
@@ -93,10 +96,10 @@ fun TouchScreen(actions: AppActions) {
             if (message.isNotEmpty()) Hint(message)
         }
 
-        Card(stringResource(R.string.touch_keys)) {
+        Card(stringResource(R.string.touch_keys), needs = Capability.TOUCH_KEYS) {
             Hint(stringResource(R.string.touch_keys_hint))
             Hint(stringResource(R.string.touch_keys_screen_off_hint))
-            SwitchRow(stringResource(R.string.touch_keys_enable), enabled, stringResource(R.string.touch_keys_ivi)) { keys.setEnabled(it) }
+            SwitchRow(stringResource(R.string.touch_keys_enable), enabled && has, stringResource(R.string.touch_keys_ivi)) { keys.setEnabled(it) }
             BodyText(
                 if (readerError.isNotEmpty()) {
                     stringResource(R.string.touch_reader_error, readerError)
@@ -144,7 +147,7 @@ fun TouchScreen(actions: AppActions) {
         CarAlertDialog(
             onDismissRequest = { confirmFactory = false },
             title = { Text(stringResource(R.string.touch_factory_keys)) },
-            text = { Text(stringResource(R.string.touch_factory_confirm)) },
+            text = { DialogText(stringResource(R.string.touch_factory_confirm)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmFactory = false

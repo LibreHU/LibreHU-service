@@ -28,7 +28,6 @@
     <string name="ui_viper_open">打开 ViPER4Android</string>
     <string name="ui_viper_hint">均衡器和音效位于 ViPER4Android 中：适用于所有主机。</string>
     <string name="ui_viper_missing">未安装 ViPER4Android：请从 LibreHU Apps 安装以使用均衡器。</string>
-    <!-- UX audit 20/12/2026 -->
     <string name="ui_h_perms_missing">缺少的权限：%1$d</string>
     <string name="ui_more">更多详情</string>
     <string name="ui_less">收起详情</string>

@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import org.librehu.core.audio.Bd37534
+import org.librehu.core.platform.Capability
 import org.librehu.service.LibreHuService
 import org.librehu.service.R
 import org.librehu.service.ServiceState
@@ -127,7 +128,7 @@ fun AudioDiagScreen(
             )
         }
 
-        Card(stringResource(R.string.adiag_test)) {
+        Card(stringResource(R.string.adiag_test), needs = Capability.SOUND_PROCESSOR) {
             Hint(stringResource(R.string.adiag_test_hint))
             var testing by remember { mutableStateOf(false) }
             Actions {

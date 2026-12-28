@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import org.librehu.core.platform.Capability
 import org.librehu.service.LibreHuService
 import org.librehu.service.R
 import org.librehu.service.ServiceState
@@ -85,7 +86,7 @@ fun GpsTimeScreen(actions: AppActions) {
                 Hint(stringResource(R.string.gps_satellites, gps.satellites.size, used))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (sat in gps.satellites.take(32)) {
-                        Pill("${constellation(sat.constellation)}${sat.svid} · ${sat.cn0.toInt()} dB", selected = sat.usedInFix) {}
+                        Tag("${constellation(sat.constellation)}${sat.svid} · ${sat.cn0.toInt()} dB", strong = sat.usedInFix)
                     }
                 }
             }
@@ -108,23 +109,28 @@ fun GpsTimeScreen(actions: AppActions) {
                     s.gpsIntervalMin,
                 ) { m -> time.update { it.copy(gpsIntervalMin = m) } }
             }
-            SwitchRow(stringResource(R.string.time_from_mcu), s.fromMcu, stringResource(R.string.time_from_mcu_hint)) { on ->
-                time.update {
-                    it.copy(fromMcu = on)
+            val clock = unitHas(Capability.CLOCK_SYNC)
+            NeedsUnit(Capability.CLOCK_SYNC) {
+                SwitchRow(stringResource(R.string.time_from_mcu), s.fromMcu && clock, stringResource(R.string.time_from_mcu_hint)) { on ->
+                    time.update {
+                        it.copy(fromMcu = on)
+                    }
                 }
-            }
-            SwitchRow(stringResource(R.string.time_to_mcu), s.toMcu, stringResource(R.string.time_to_mcu_hint)) { on ->
-                time.update {
-                    it.copy(toMcu = on)
+                SwitchRow(stringResource(R.string.time_to_mcu), s.toMcu && clock, stringResource(R.string.time_to_mcu_hint)) { on ->
+                    time.update {
+                        it.copy(toMcu = on)
+                    }
                 }
+                Actions {
+                    Pill(stringResource(R.string.time_sync_to_mcu), enabled = mcuRunning) { time.mcu?.pushToMcu() }
+                    Pill(stringResource(R.string.time_sync_from_mcu), enabled = mcuRunning) { time.mcu?.pullFromMcu() }
+                }
+                if (!mcuRunning && clock) Hint(stringResource(R.string.time_mcu_offline))
             }
             Actions {
                 Pill(stringResource(R.string.time_sync_gps), enabled = gps.enabled) { time.syncFromGps() }
-                Pill(stringResource(R.string.time_sync_to_mcu), enabled = mcuRunning) { time.mcu?.pushToMcu() }
-                Pill(stringResource(R.string.time_sync_from_mcu), enabled = mcuRunning) { time.mcu?.pullFromMcu() }
                 Pill(stringResource(R.string.time_android_settings), onClick = actions.openDateSettings)
             }
-            if (!mcuRunning) Hint(stringResource(R.string.time_mcu_offline))
             Hint(stringResource(R.string.time_timezone_hint))
         }
     }

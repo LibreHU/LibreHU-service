@@ -57,4 +57,9 @@
     <string name="cap_can_box">CAN बॉक्स</string>
     <string name="cap_clock_sync">MCU से घड़ी</string>
     <string name="cap_boot_counter">बूट काउंटर</string>
+    <string name="unit_absent">इस हेड यूनिट पर नहीं है: %1$s</string>
+    <string name="unit_unknown">अज्ञात हेड यूनिट: इसे “हेड यूनिट” पेज पर चुनें।</string>
+    <string name="cap_mcu_watchdog">MCU वॉचडॉग</string>
+    <string name="cap_audio_microphone">माइक गेन और इको</string>
+    <string name="cap_usb_role">USB पोर्ट: होस्ट या डिवाइस</string>
 </resources>

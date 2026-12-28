@@ -101,7 +101,7 @@ internal fun BootCounterRows(
     val rows = if (supported) 2 else 3
     Column(Modifier.fillMaxWidth()) {
         GroupHeader(stringResource(R.string.atc_bc_title))
-        CarTouchTargets {
+        Column {
             Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                 if (!supported) {
                     SegmentedListItem(

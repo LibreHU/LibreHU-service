@@ -258,8 +258,10 @@ private fun VideoLowLatencyRow(scope: kotlinx.coroutines.CoroutineScope) {
         AndroidAuto.readSettings(context).onSuccess { if (it.has(AA_LOW_LATENCY)) on = it.optBoolean(AA_LOW_LATENCY) }
     }
     val value = on ?: return
-    SwitchRow(stringResource(R.string.video_low_latency), value, stringResource(R.string.video_low_latency_hint)) { v ->
-        scope.launch { AndroidAuto.writeSettings(context, JSONObject().put(AA_LOW_LATENCY, v)).onSuccess { on = v } }
+    Greyed(lacksMediaTekDecoder()) {
+        SwitchRow(stringResource(R.string.video_low_latency), value, stringResource(R.string.video_low_latency_hint)) { v ->
+            scope.launch { AndroidAuto.writeSettings(context, JSONObject().put(AA_LOW_LATENCY, v)).onSuccess { on = v } }
+        }
     }
 }
 

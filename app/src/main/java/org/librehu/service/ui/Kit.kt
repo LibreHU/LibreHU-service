@@ -2,12 +2,12 @@ package org.librehu.service.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -20,8 +20,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +40,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,6 +61,18 @@ fun Modifier.focusRing(
         var focused by remember { androidx.compose.runtime.mutableStateOf(false) }
         this
             .onFocusChanged { focused = it.isFocused }
+            .then(if (focused) Modifier.border(3.dp, color, shape) else Modifier)
+    }
+
+/** [focusRing] of a frame around a text field: the field inside has the focus. */
+internal fun Modifier.fieldFocusRing(
+    color: Color,
+    shape: Shape,
+): Modifier =
+    composed {
+        var focused by remember { androidx.compose.runtime.mutableStateOf(false) }
+        this
+            .onFocusChanged { focused = it.hasFocus }
             .then(if (focused) Modifier.border(3.dp, color, shape) else Modifier)
     }
 
@@ -119,18 +137,38 @@ fun RowScope.Texts(
         Text(
             title,
             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight(500)),
-            color = if (enabled) c.onSurface else c.onSurfaceVariant,
+            color = if (enabled) c.onSurface else disabledColor(),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         if (!supporting.isNullOrEmpty()) {
             // Never cut with "…": a long text is shortened by its caller (splitLong), not lost here.
-            Text(supporting, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+            Text(supporting, style = MaterialTheme.typography.bodyMedium, color = if (enabled) c.onSurfaceVariant else disabledColor())
         }
     }
 }
 
-/** A row that opens something: texts, then an arrow. */
+/** Colours of a line of a [Group], the same for every state: its switch or its dot tells the choice. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun groupColors() =
+    MaterialTheme.colorScheme.run {
+        ListItemDefaults.segmentedColors(
+            containerColor = surfaceContainerHigh,
+            contentColor = onSurface,
+            supportingContentColor = onSurfaceVariant,
+            trailingContentColor = onSurfaceVariant,
+            disabledContainerColor = surfaceContainerHigh,
+            selectedContainerColor = surfaceContainerHigh,
+            selectedContentColor = onSurface,
+            selectedSupportingContentColor = onSurfaceVariant,
+        )
+    }
+
+private val GroupPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp)
+
+/** A row that opens something: the M3E list item that is pressed, texts, then an arrow. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun NavRow(
     title: String,
@@ -140,14 +178,45 @@ fun NavRow(
     onClick: () -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
-    RowBox(shape, Modifier.focusRing(c.primary, shape).clickable(role = Role.Button, onClick = onClick)) {
-        if (icon != null) {
-            Badge(icon, c.secondaryContainer, c.onSecondaryContainer, 52)
-            Spacer(Modifier.width(18.dp))
-        }
-        Texts(title, supporting)
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.onSurfaceVariant, modifier = Modifier.size(32.dp))
-    }
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = ListItemDefaults.shapes(shape = shape),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 88.dp).focusRing(c.primary, shape),
+        leadingContent = icon?.let { { Badge(it, c.secondaryContainer, c.onSecondaryContainer, 52) } },
+        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(32.dp)) },
+        supportingContent = supporting?.takeIf { it.isNotEmpty() }?.let { { Text(it, style = MaterialTheme.typography.bodyMedium) } },
+        verticalAlignment = Alignment.CenterVertically,
+        colors = groupColors(),
+        contentPadding = GroupPadding,
+    ) { Text(title, style = MaterialTheme.typography.bodyLargeEmphasized, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+}
+
+/** One of several choices, a line each: the M3E list item that is selected, with its radio button. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun RadioRow(
+    title: String,
+    supporting: String?,
+    selected: Boolean,
+    shape: Shape,
+    onSelect: () -> Unit,
+) {
+    SegmentedListItem(
+        selected = selected,
+        onClick = onSelect,
+        shapes = ListItemDefaults.shapes(shape = shape),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 88.dp)
+                .focusRing(MaterialTheme.colorScheme.primary, shape)
+                .semantics { role = Role.RadioButton },
+        leadingContent = { RadioButton(selected = selected, onClick = null) },
+        supportingContent = supporting?.takeIf { it.isNotEmpty() }?.let { { Text(it, style = MaterialTheme.typography.bodyMedium) } },
+        verticalAlignment = Alignment.CenterVertically,
+        colors = groupColors(),
+        contentPadding = GroupPadding,
+    ) { Text(title, style = MaterialTheme.typography.bodyLargeEmphasized, maxLines = 3, overflow = TextOverflow.Ellipsis) }
 }
 
 /** A value only: title and value. */

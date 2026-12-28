@@ -147,7 +147,12 @@ Taille maximale : 64 Kio. Import et export : page Plateforme (« Importer un pro
 | `power.quickboot` | démarrage rapide (QuickBoot) |
 | `power.standby_timer` | minuterie de veille de la MCU |
 | `usb.hub_reset` | reset du hub USB |
+| `usb.role` | rôle du port USB OTG (hôte ou périphérique) |
 | `usb.mtp` | mode MTP |
+| `mcu.watchdog` | chien de garde de la MCU (redémarre l'autoradio figé) |
+| `audio.microphone` | gain matériel et annulation d'écho du micro |
+| `vehicle.turn_wires` | fils des clignotants sur le faisceau (GPIO), pour les OSD |
+| `twrp.can` | TWRP de LibreHU qui lit le boîtier CAN (`/sdcard/TWRP/ujc201_can.conf`) |
 | `car.front_led` | LED de façade |
 | `can.box` | boîtier CAN |
 | `clock.sync` | heure de la MCU |
@@ -157,6 +162,25 @@ Le rapport combine le profil et les droits du moment : `boot.logo`, `boot.counte
 `camera.fast_reverse` et `mcu.link` demandent root (ou, pour `mcu.link`, une appli système) ; sinon
 `NEEDS_ROOT`. Le service vérifie la capacité avant de lancer une fonction propre à un fabricant (passage ARM2,
 image de la dalle, MTP, garde QuickBoot…).
+
+### Ce que l'autoradio n'a pas
+
+Un réglage propre à une carte ou à une puce (Jancar, Autochips, MediaTek…) reste visible mais **grisé, avec la raison**,
+quand l'autoradio reconnu ou choisi ne l'a pas. Un seul état par réglage sert à la page, à la recherche et à l'appli
+téléphone, qui ne peut pas le changer non plus :
+
+- `PlatformStore.absent(capacité)` : la raison, ou null. Capacité du profil, ou apportée par la MCU choisie à la main
+  (`Capability.ofMcu` : par exemple la puce audio nommée par le profil MCU) ;
+- pages : `Card(titre, needs = capacité)`, `NeedsUnit`, `Greyed(raison)` (`ui/UnitGate.kt`) ;
+- téléphone et recherche : `needs(raison) { … }` (`bridge/`) ;
+- le moteur refuse aussi (GPIO des entrées CVBS, partitions et rôle USB Autochips, gain du micro, touches tactiles) : un
+  réglage importé d'un autre autoradio ne pilote rien ici.
+
+Selon la ROM et non le profil : appli de la ROM d'origine absente (enregistreur Jancar `com.jancar.hd2cam`), pas de
+décodeur MediaTek (basse latence d'Android Auto et de CarPlay) (`platform/Present.kt`).
+
+**Son** : sans puce audio dans le profil de la MCU, le service n'en pilote aucune et les touches de volume règlent le
+volume d'Android ; si la MCU porte le volume (sortie `volume`), il lui est envoyé.
 
 ## Sécurité
 

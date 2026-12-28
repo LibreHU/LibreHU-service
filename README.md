@@ -41,7 +41,6 @@ des tests unitaires ; le comportement réel sur l'UJC201 reste à valider.
 | ![Diag audio](docs/screenshots/audio-diag.png)<br>Diag audio | ![Diag audio (2)](docs/screenshots/audio-diag-2.png)<br>Diag audio (2) |
 | ![Autochips](docs/screenshots/atc.png)<br>Autochips | ![Autochips (2)](docs/screenshots/atc-2.png)<br>Autochips (2) |
 | ![Diagnostic](docs/screenshots/diag.png)<br>Diagnostic | ![Diagnostic (2)](docs/screenshots/diag-2.png)<br>Diagnostic (2) |
-| ![Style Modularer Infotainment-Baukasten](docs/screenshots/style-mib.png)<br>Style Modularer Infotainment-Baukasten | ![Style LHU-Link](docs/screenshots/style-lhu-link.png)<br>Style LHU-Link |
 
 Captures sur l'émulateur Android 11 (1280×720, 160 dpi comme l'autoradio), sans autoradio branché : les valeurs du véhicule et de la MCU sont vides. Refaites-les avec l'action **Screenshots** de [LibreHU-OTA-app](https://github.com/LibreHU/LibreHU-OTA-app/tree/main/screenshots). Galerie : [librehu.github.io/screenshots/service.html](https://librehu.github.io/screenshots/service.html).
 
@@ -106,7 +105,7 @@ Captures sur l'émulateur Android 11 (1280×720, 160 dpi comme l'autoradio), san
 | Sauvegarde et migration | réglages de **toutes les applis LibreHU** installées (et ViPER4Android, Open Headunit, CarPlay, MCU Toolkit, versions d'origine comprises) dans une archive `.tar` de `Download/LibreHU` : `shared_prefs`, `files`, `databases` (stockage normal et « device protected »), `Android/data/<paquet>/files`, préréglages ViPER, et un manifeste (appareil, versions) ; sans caches ni code (root). Import : applis de l'archive cochées (celles absentes ici grisées), chacune arrêtée, dossiers remplacés, rendus à son UID sur cet appareil et réétiquetés (`restorecon`) ; LibreHU-service en dernier, par un shell root détaché qui l'arrête, le restaure et le relance. Une archive qui contient autre chose que des fichiers et dossiers ordinaires à chemin relatif (chemin absolu, `..`, lien, périphérique) est refusée avant toute extraction : root ne doit pas écrire hors de son dossier ; l'export copie donc la cible des liens, pas les liens | `backup/ConfigBackup.kt`, Système → Sauvegarde et migration |
 | Démarrage des applis | applis LibreHU lancées au démarrage d'Android (récepteurs `BOOT_COMPLETED`) activables une à une (root, `pm enable/disable`) ; **démarrage anticipé de ViPER4Android** : `BOOT_COMPLETED` est une diffusion en série qu'un récepteur Jancar lent peut bloquer une minute, le service (lancé dès `LOCKED_BOOT_COMPLETED`) envoie donc `BOOT_COMPLETED` au récepteur de ViPER dès `USER_UNLOCKED` (root), les effets arrivent avec le son ; Système, carte Démarrage | `power/BootApps.kt`, `power/EarlyStart.kt` |
 | Autorisations | superposition, position (et position en permanence, Android 10+), appareils à proximité Bluetooth (Android 12+) et Wi-Fi (Android 13+), contacts et appels, notifications (Android 13+), écriture des réglages système : **la ROM LineageOS LibreHU les accorde toutes au démarrage** (rien n'est demandé) ; ailleurs, avec root, le service se les accorde au démarrage (`pm grant`, `appops`) ; sinon une notification ouvre l'appli, qui les demande (boîte de dialogue, ou page des Réglages pour les autorisations spéciales) et les liste sur l'accueil et dans la configuration rapide avec la raison et un bouton « Autoriser » ; refusée pour de bon : page de l'appli dans les Réglages. [docs/permissions.md](docs/permissions.md) | `perm/Permissions.kt`, `ui/PermissionsCard.kt` |
-| Interface | **Material 3 Expressive** (Material 3 1.5.0) : rubriques à gauche, page à droite comme les Paramètres d'Android 16, couleurs du fond d'écran (Android 12+) sinon palette de base, police Google Sans Flex (OFL), textes agrandis pour la voiture (corps 24 sp, rien sous 20 sp, cibles de 76 dp) ; **configuration rapide** à la première ouverture (autoradio reconnu, son avec ViPER4Android en premier, mode simple ou avancé), relançable depuis Système ; **mode simple** (pages courantes) ou **avancé** (tout) ; **recherche** des menus et réglages (ceux décrits à l'appli téléphone), réglages changés dans les résultats ; pages **Plateforme** (autoradio reconnu, capacités, choix manuel) et **Voiture** (portes, clim, pneus) ; mode nuit suivi (feux ou launcher). Les styles du launcher (usine, LHU-Link) ne s'appliquent plus qu'aux widgets | `MainActivity`, `ui/Shell.kt`, `ui/Setup.kt`, `ui/` |
+| Interface | **Material 3 Expressive** (Material 3 1.5.0) : rubriques à gauche, page à droite comme les Paramètres d'Android 16, couleurs du fond d'écran (Android 12+) sinon palette de base, police Google Sans Flex (OFL), textes agrandis pour la voiture (corps 24 sp, rien sous 20 sp, cibles de 76 dp) ; **configuration rapide** à la première ouverture (autoradio reconnu, son avec ViPER4Android en premier, mode simple ou avancé), relançable depuis Système ; **mode simple** (pages courantes) ou **avancé** (tout) ; **recherche** des menus et réglages (ceux décrits à l'appli téléphone), réglages changés dans les résultats ; pages **Plateforme** (autoradio reconnu, capacités, choix manuel) et **Voiture** (portes, clim, pneus) ; mode nuit suivi (feux ou launcher). **un seul look** : du launcher, l'appli et ses widgets ne prennent que la couleur d'accent, le mode jour / nuit et le son des touches ; ce que l'autoradio choisi n'a pas est **grisé avec la raison** ([docs/platforms.md](docs/platforms.md#ce-que-lautoradio-na-pas)) | `MainActivity`, `ui/Shell.kt`, `ui/Setup.kt`, `ui/` |
 
 Ce qui manque encore (sources radio / AV de la puce audio, entrées vidéo…) : voir le tableau ci-dessous. Pas encore fait non plus : couche
 de compatibilité `com.jancar.services.*`.
@@ -371,9 +370,10 @@ règles gardent aussi ce qui n'est appelé que par son nom (méthodes natives, h
 une fonction plante avec « class / method not found », regarder `usage.txt` dans l'artefact *R8 reports* de la CI (ce
 que R8 a retiré) et ajouter une règle `-keep`.
 
-**Styles Modularer Infotainment-Baukasten et LHU-Link de LibreHU Launcher** : c'est le launcher qui les choisit et les demande à l'appli (il publie `style` = `factory` ou `ambient`, comme pour le style rétro) ; l'appli suit tout de suite : palette noire du style même en mode jour, coins carrés partout, police Source Sans 3 pour Modularer Infotainment-Baukasten (SIL OFL 1.1, `third_party/SourceSans3-LICENSE.md`), lettres fines pour LHU-Link. Rien à régler dans l'appli.
-
-Les **fenêtres** (confirmations, choix, listes) suivent aussi le style : boîte noire à filet blanc (Modularer Infotainment-Baukasten) ou bleu nuit à filet d'accent (LHU-Link).
+**Look de l'appli** : Material 3 Expressive partout (composants de `androidx.compose.material3` à la taille de la
+spécification, zone tactile de 76 dp donnée par le thème), police Google Sans Flex. Les styles de LibreHU Launcher ne
+sont plus repris : l'appli suit seulement sa couleur d'accent et son mode jour / nuit (`ui/ThemeFollower.kt`, fournisseur
+`content://org.librehu.launcher.theme/theme`, diffusion `org.librehu.action.THEME_CHANGED`).
 
 **Son des touches** : chaque toucher (sans glisser ni appui long) fait le petit son choisi dans LibreHU Launcher
 (Paramètres → Personnalisation → Son des touches : un son par style parmi 26, ou aucun) ; le launcher le publie
@@ -383,30 +383,9 @@ de **Kenney** ([kenney.nl](https://kenney.nl/assets/interface-sounds), CC0, vers
 Project** (sons tactiles, Apache 2.0) : détail et licences dans `third_party/KEYCLICK-SOUNDS.md`
 (`res/raw/click_*.wav`, `ui/KeyClick.kt`).
 
-Les réglages prennent aussi la **mise en page** de ces styles (éléments communs dans `ui/CarKit.kt`) :
-**Modularer Infotainment-Baukasten** = nom de la page sur un trait de la couleur d'accent, pages voisines en touches
-encadrées, groupes titrés et soulignés, interrupteurs en barres gris clair à case carrée (comme les réglages système
-de l'original), les huit sections (Accueil, Véhicule, Audio, Bluetooth, Projection, Écran, Système, Avancé) en touches
-du bas ; **LHU-Link** = sections en onglets encadrés, pages voisines en touches, groupes encadrés, interrupteurs ON | OFF
-à trait rouge, barre du bas Retour / Options. Aucun logo, nom, icône, police ni image d'un constructeur.
-
-**Style rétro et police de LibreHU Launcher** : quand le launcher est en style rétro (les couleurs d'un afficheur
-d'autoradio tirées de sa couleur d'accent, couleur RGB comprise), cette appli prend sa palette (jour ou nuit) ; quand
-la **police d'afficheur à segments** y est choisie (dans tous les styles), cette appli la prend aussi, en majuscules
-sans accents (« LibreHU Seg14 », tirée de DSEG14 © keshikan, SIL Open Font License 1.1, voir
-`third_party/DSEG-LICENSE.txt`). Le launcher publie le style, la police et la palette par
-`content://org.librehu.launcher.theme/theme` (colonnes `style`, `font`, `background`, `surface`, `surface_high`,
-`on_accent`, `text`, `text_dim`) et par la diffusion `org.librehu.action.THEME_CHANGED` (mêmes noms en extras).
-
-**Widgets** : mêmes couleurs rétro et même police. Un widget Android 9 ne peut pas utiliser la police d'une appli
-(TextView ne charge pas de police dans le contexte restreint de l'écran d'accueil) : avec la police à segments, chaque
-texte est dessiné en image (`SegmentViews` : le TextView lui-même, avec la police à segments, mis en page à la
-taille du widget, donc coupé avec « … », aligné et sur ses lignes comme d'habitude) et affiché par une ImageView
-`<id>_seg` placée comme lui, ajoutée à côté de
-chaque texte des layouts `widget*.xml` par `tools/segment_widgets.py` (à relancer après avoir modifié un layout de
-widget). Les fonds rétro sont des couleurs unies (Android 9 ne teinte pas un fond de widget ; la case arrondie du
-launcher les découpe).
-Le tableau de bord OBD (dessiné en image) prend aussi la palette et la police.
+**Widgets** : mêmes couleurs Material 3 que l'appli (`appScheme` de `ui/Theme.kt`, par `ui/WidgetColors.kt`), tableau de
+bord OBD compris. Android 9 ne sait pas teinter le fond d'une vue de widget : chaque fond est une image blanche aux coins
+arrondis, placée derrière le contenu et teintée.
 
 ## Soutenir le projet
 
@@ -448,8 +427,7 @@ Ils gardent leur licence.
 | kotlinx.serialization | bibliothèque | JetBrains | Apache-2.0 |
 | Jetpack Compose, Material 3 et ses icônes, AndroidX (Activity, Core, Lifecycle) | bibliothèques | Google, The Android Open Source Project | Apache-2.0 |
 | Kotlin, kotlinx.coroutines | bibliothèques | JetBrains | Apache-2.0 |
-| Police Source Sans 3 | `app/src/main/res/font/` | Adobe | SIL OFL 1.1, `third_party/SourceSans3-LICENSE.md` |
-| Police « LibreHU Seg14 », tirée de DSEG14 | `app/src/main/res/font/` | [keshikan](https://github.com/keshikan/DSEG) | SIL OFL 1.1, `third_party/DSEG-LICENSE.txt` |
+| Police Google Sans Flex | `app/src/main/res/font/` | Google | SIL OFL 1.1, `third_party/GoogleSansFlex-OFL.txt` |
 | Sons des touches `Effect_Tick`, `KeypressStandard`, `KeypressSpacebar` | `app/src/main/res/raw/click_aosp_*` | The Android Open Source Project | Apache-2.0, `third_party/AOSP-NOTICE.txt` |
 | Sons des touches « Interface Sounds » (version WAV de Hugo Locurcio) | `app/src/main/res/raw/click_kenney_*` | [Kenney](https://kenney.nl/assets/interface-sounds) | CC0 1.0, `third_party/Kenney-Interface-Sounds-LICENSE.txt` |
 | Enveloppe Gradle | `gradlew`, `gradlew.bat`, `gradle/wrapper/` | Gradle | Apache-2.0 |

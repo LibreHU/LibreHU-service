@@ -68,8 +68,23 @@ class PlatformStore private constructor(
     /** [c] works here as is (AVAILABLE): what the service checks before starting a maker-specific function. */
     fun available(c: Capability): Boolean = _capabilities.value[c]?.support == org.librehu.core.platform.Support.AVAILABLE
 
-    /** The platform's profile has [c] at all, whatever the rights of the moment (root may still be missing). */
-    fun has(c: Capability): Boolean = _match.value.profile.support(c) != org.librehu.core.platform.Support.ABSENT
+    /**
+     * This head unit has [c] at all, whatever the rights of the moment (root may still be missing): its profile, or the
+     * MCU the user picked by hand on the MCU page.
+     */
+    fun has(c: Capability): Boolean = _match.value.has(c) || c in pickedMcu()
+
+    private fun pickedMcu(): Set<Capability> =
+        ProfileStore.get(app).run { selected.value?.let(::byId)?.let(Capability::ofMcu).orEmpty() }
+
+    /** The MCU sets the volume itself (Topway): it works without a sound processor driven by LibreHU. */
+    fun mcuVolume(): Boolean = "volume" in mcuProfile()?.outputs.orEmpty()
+
+    /** Why a function of another maker's boards is greyed out here, for the user. */
+    fun notHere(): String = _match.value.absentReason(app)
+
+    /** Null when this head unit has [c]; else why it is greyed out, for the user. */
+    fun absent(c: Capability): String? = if (has(c)) null else notHere()
 
     /** The user turned the experimental MCU link of this platform on (no frame is written before that). */
     fun mcuConfirmed(): Boolean = prefs.getString(KEY_MCU_CONFIRMED, null) == _match.value.profile.id

@@ -2,24 +2,26 @@ package org.librehu.service.ui
 
 import android.content.Context
 import android.content.Intent
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.GetApp
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButtonColors
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.rememberUpdatedState
@@ -31,9 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -42,7 +42,6 @@ import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -53,24 +52,32 @@ import org.librehu.service.R
  * ones are meant for every LibreHU app.
  */
 
-/** Long text: past this many characters, only the first sentence shows until the reader asks for the rest. */
-const val LONG_TEXT = 140
+/** The most a driver reads at once (Google Design for Driving: 120 characters): past it, the rest is on demand. */
+internal const val LONG_TEXT = 120
+
+private val SENTENCE_END = Regex("""[.!?।](?=\s)|[。！？]""")
+private val PAIRS = listOf('(' to ')', '（' to '）', '«' to '»', '“' to '”', '「' to '」')
+private val CLAUSE_ENDS = listOf(Regex("""\s?[:;](?=\s)|[：；]"""), Regex("""\s?[(（]"""), Regex(""",(?=\s)|[，、]"""))
 
 /**
- * First sentence of [text] and the rest, or (text, null) when it is short. Sentence ends of the 20 languages (". ",
- * "。", "।"…); without one in the first 240 characters (Thai), a cut at a space near 120 characters.
+ * The start of [text], [LONG_TEXT] characters at most, and whether there is more: cut after a sentence, else before a
+ * colon, a bracket or a comma (punctuation of the 20 languages), else between two words.
  */
-fun splitLong(text: String): Pair<String, String?> {
-    if (text.length <= LONG_TEXT) return text to null
-    val end = Regex("""[.!?。！？।](\s|$)""").find(text, 20)?.range?.first?.plus(1)
-    if (end != null && end <= 240 && end < text.length - 10) return text.substring(0, end).trim() to text.substring(end).trim()
-    val cut = text.lastIndexOf(' ', 120)
-    return if (cut > 40) text.substring(0, cut).trim() + " …" to text.substring(cut + 1).trim() else text to null
+internal fun splitLong(text: String): Pair<String, Boolean> {
+    if (text.length <= LONG_TEXT) return text to false
+
+    fun outside(at: Int) = PAIRS.all { (open, close) -> (0 until at).sumOf { (if (text[it] == open) 1 else if (text[it] == close) -1 else 0).toInt() } <= 0 }
+    SENTENCE_END.findAll(text).map { it.range.last + 1 }.lastOrNull { it in 20..LONG_TEXT && outside(it) }?.let { return text.substring(0, it) to true }
+    for (clause in CLAUSE_ENDS) {
+        clause.findAll(text).map { it.range.first }.lastOrNull { it in 30..LONG_TEXT && outside(it) }?.let { return text.substring(0, it).trim() to true }
+    }
+    val cut = text.lastIndexOf(' ', LONG_TEXT - 2).takeIf { it > 40 } ?: (LONG_TEXT - 2)
+    return text.substring(0, cut).trim() + " …" to true
 }
 
 /**
- * A long explanation shown by its first sentence; the whole block (76 dp at least) opens or closes the rest, so
- * nothing is cut with "…" and the page stays short (Google Design for Driving: 120 characters at most per element).
+ * An explanation: whole when it is short, else its start and "More details", so nothing is cut with "…" and the page
+ * stays short.
  */
 @Composable
 fun LongText(
@@ -78,49 +85,34 @@ fun LongText(
     style: TextStyle,
     color: Color,
 ) {
-    val (head, rest) = remember(text) { splitLong(text) }
-    if (rest == null) {
+    val (head, more) = remember(text) { splitLong(text) }
+    if (!more) {
         Text(text, style = style, color = color)
         return
     }
     var open by rememberSaveable(text) { mutableStateOf(false) }
-    MoreBlock(open, { open = it }) { Text(if (open) text else head, style = style, color = color) }
+    Column {
+        Text(if (open) text else head, style = style, color = color)
+        MoreButton(open) { open = !open }
+    }
 }
 
-/** The rest of a text whose first sentence is shown elsewhere (a switch row's subtitle), behind "More details". */
+/** "More details" / "Fewer details": a Material 3 Expressive text button, size S (its touch area: the theme's 76 dp). */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun MoreText(
-    rest: String,
-    style: TextStyle = MaterialTheme.typography.bodySmall,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-) {
-    var open by rememberSaveable(rest) { mutableStateOf(false) }
-    MoreBlock(open, { open = it }) { if (open) Text(rest, style = style, color = color) }
-}
-
-@Composable
-private fun MoreBlock(
+internal fun MoreButton(
     open: Boolean,
-    onOpen: (Boolean) -> Unit,
-    body: @Composable () -> Unit,
+    onClick: () -> Unit,
 ) {
-    val c = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(12.dp)
-    val label = stringResource(if (open) R.string.ui_less else R.string.ui_more)
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 76.dp)
-            .clip(shape)
-            .focusRing(c.primary, shape)
-            .clickable(role = Role.Button, onClickLabel = label) { onOpen(!open) },
-        verticalArrangement = Arrangement.Center,
+    val h = ButtonDefaults.MinHeight
+    TextButton(
+        onClick = onClick,
+        shapes = ButtonDefaults.shapesFor(h),
+        contentPadding = ButtonDefaults.contentPaddingFor(h),
+        modifier = Modifier.heightIn(min = h).focusRing(MaterialTheme.colorScheme.primary, CircleShape),
     ) {
-        body()
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.labelLarge, color = c.primary)
-            Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = c.primary, modifier = Modifier.size(28.dp))
-        }
+        Text(stringResource(if (open) R.string.ui_less else R.string.ui_more), style = MaterialTheme.typography.labelMedium)
+        Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, Modifier.padding(start = 4.dp).size(24.dp))
     }
 }
 
@@ -140,7 +132,8 @@ fun Modifier.initialFocus(key: Any? = Unit): Modifier {
 
 /**
  * Buttons that read as one connected group (Material 3 Expressive) when they fit on one line, and as separate
- * buttons over several lines when they do not: a connected group broken over two lines loses its shape.
+ * buttons over several lines when they do not (or [fallback], a drop-down list): a connected group broken over two
+ * lines loses its shape.
  * [item] draws button [i]; `connected` says which shapes to give it.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -148,6 +141,7 @@ fun Modifier.initialFocus(key: Any? = Unit): Modifier {
 fun FitGroup(
     count: Int,
     modifier: Modifier = Modifier,
+    fallback: (@Composable () -> Unit)? = null,
     item: @Composable (i: Int, connected: Boolean) -> Unit,
 ) {
     // The slots outlive one measure and are recomposed on their own: they read the current count, never the one
@@ -162,8 +156,10 @@ fun FitGroup(
             subcompose("content") {
                 if (connected) {
                     Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) { for (i in 0 until n) item(i, true) }
+                } else if (fallback != null) {
+                    fallback()
                 } else {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (i in 0 until n) item(i, false)
                     }
                 }
