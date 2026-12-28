@@ -24,11 +24,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.librehu.core.platform.Capability
+import org.librehu.core.unit.Mtz
 import org.librehu.service.R
 import org.librehu.service.atc.AtcTools
 import org.librehu.service.atc.CameraFormat
 import org.librehu.service.atc.MtpMode
-import org.librehu.service.atc.Mtz
 
 /** Autochips features of the stock ROM: hidden tools, USB mode, boot counter, ARM2 fast reverse, boot logo. */
 @Composable
@@ -82,7 +82,7 @@ private fun UsbModeCard() {
     LaunchedEffect(has) {
         if (!has) return@LaunchedEffect
         // The port's actual role first, else the value saved for the start-up.
-        when (withContext(Dispatchers.IO) { AtcTools.usbRole() }) {
+        when (withContext(Dispatchers.IO) { AtcTools.usbRole(context) }) {
             "host" -> mode = 2
             "device" -> mode = 1
             else ->

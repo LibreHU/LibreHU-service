@@ -5,7 +5,7 @@ import java.io.IOException
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
-/** Byte channel to the MCU (`/dev/ttyS1` on the device, a fake in tests). */
+/** Byte channel to the MCU (its serial port on the device, a fake in tests). */
 interface SerialChannel : Closeable {
     /** Reads available bytes, waiting at most [timeoutMs]. Returns 0 on timeout, -1 when closed. */
     fun read(
@@ -17,14 +17,14 @@ interface SerialChannel : Closeable {
 }
 
 /**
- * MCU link for any [McuProtocol] (default: Jancar `JAC_V1`): one reader thread decoding frames, one writer thread
+ * MCU link for any [McuProtocol]: one reader thread decoding frames, one writer thread
  * sending queued frames. Frames the protocol marks as needing an acknowledgement are resent until the MCU
  * acknowledges them (`C0 cmd ..` on Jancar), like ivi-services does.
  */
 class McuTransport(
     private val channel: SerialChannel,
     private val listener: Listener,
-    private val protocol: McuProtocol = JacProtocol,
+    private val protocol: McuProtocol,
     private val ackTimeoutMs: Long = protocol.ackTimeoutMs,
     private val maxTries: Int = protocol.maxTries,
 ) : Closeable {

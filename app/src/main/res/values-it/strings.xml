@@ -29,7 +29,7 @@
     <string name="permission_label">controllare l\'autoradio</string>
     <string name="permission_description">Leggere lo stato del veicolo (quadro, retromarcia, luci) e pilotare la MCU e il processore audio dell\'autoradio.</string>
     <string name="restart">Riavvia</string>
-    <string name="force_start">Avvia nonostante ivi-services</string>
+    <string name="force_start">Avvia nonostante il servizio del produttore</string>
     <string name="section_audio">Processore audio</string>
     <string name="section_traffic">Traffico MCU</string>
     <string name="volume">Volume</string>
@@ -73,7 +73,7 @@
     <string name="bt_phonebook">Rubrica</string>
     <string name="bt_sync">Scarica di nuovo</string>
     <string name="bt_mode_active">attivo</string>
-    <string name="bt_mode_passive">passivo: btservice di Jancar attivo</string>
+    <string name="bt_mode_passive">passivo: servizio Bluetooth del produttore attivo</string>
     <string name="bt_discovering">Ricerca…</string>
     <string name="bt_no_call">Nessuna chiamata</string>
     <string name="bt_music_off">Nessuna musica Bluetooth</string>
@@ -104,7 +104,6 @@
     <string name="home_protocol">Protocollo: %1$s</string>
     <string name="home_mcu_version">Versione MCU</string>
     <string name="link_stopped">Fermo</string>
-    <string name="link_blocked">In attesa: ivi-services di Jancar controlla la MCU</string>
     <string name="link_no_mcu">MCU non raggiungibile</string>
     <string name="link_running">Connesso alla MCU</string>
     <string name="audio_offline">Il collegamento MCU non è attivo: le impostazioni sono salvate e applicate al suo avvio.</string>
@@ -113,7 +112,7 @@
     <string name="audio_outputs">Uscite</string>
     <string name="external_amp_hint">Uscita REM comandata dal quadro</string>
     <string name="android_input_gain">Guadagno dell\'ingresso Android</string>
-    <string name="android_input_gain_hint">Guadagno analogico del processore audio sull\'audio di Android, prima del volume. 0 dB per impostazione predefinita: il massimo margine. Il firmware di Jancar imposta +%1$d dB su questa scheda (%2$s). Troppo alto, i brani forti distorcono a qualsiasi volume (il chip accetta al massimo 2,1 Vrms): sopra +3 dB, alzalo solo se non senti distorsione.</string>
+    <string name="android_input_gain_hint">Guadagno analogico del processore audio sull\'audio di Android, prima del volume. 0 dB per impostazione predefinita: il massimo margine. Il firmware del produttore imposta +%1$d dB su questa scheda (%2$s). Troppo alto, i brani forti distorcono a qualsiasi volume (il chip accetta al massimo 2,1 Vrms): sopra +3 dB, alzalo solo se non senti distorsione.</string>
     <string name="chip_not_supported">Processore audio %1$s (scheda %2$s): non ancora gestito da LibreHU. Volume, toni e questo guadagno restano alle impostazioni predefinite del chip.</string>
     <string name="bt_no_phone">Nessun telefono connesso</string>
     <string name="bt_battery">Batteria del telefono</string>
@@ -237,7 +236,7 @@
     <string name="obd_v_fuel_rate">Consumo</string>
     <string name="display_lights_on">Fari accesi</string>
     <string name="display_lights_off">Fari spenti</string>
-    <string name="display_lights_unknown">Fari: stato sconosciuto (né collegamento MCU né ivi-services)</string>
+    <string name="display_lights_unknown">Fari: stato sconosciuto (né collegamento MCU né servizio del produttore)</string>
     <string name="display_dark">Modalità scura di Android</string>
     <string name="display_dark_unchanged">Lascia com\'è</string>
     <string name="display_dark_light">Chiara</string>
@@ -323,7 +322,7 @@
     <string name="time_minutes">%1$d min</string>
     <string name="time_hours">%1$d h</string>
     <string name="touch_calibration">Calibrazione</string>
-    <string name="touch_calibration_hint">Matrice del driver Goodix (gt9xx_props), riapplicata da LibreHU a ogni avvio</string>
+    <string name="touch_calibration_hint">Matrice del driver Goodix, riapplicata da LibreHU a ogni avvio</string>
     <string name="touch_matrix">Matrice attuale: %1$s</string>
     <string name="touch_no_root">Serve il root (su) per leggere il pannello e scriverne la calibrazione</string>
     <string name="touch_calibrate">Calibra</string>
@@ -333,7 +332,7 @@
     <string name="touch_keys">Tasti del frontalino</string>
     <string name="touch_keys_hint">I tasti stampati intorno allo schermo fanno parte del pannello touch: toccane uno, poi aggiungilo come zona e scegli la sua azione</string>
     <string name="touch_keys_enable">Gestisci i tasti del frontalino</string>
-    <string name="touch_keys_ivi">Disattivalo se ivi-services è attivo: li gestisce anche lui (touch_key.xml)</string>
+    <string name="touch_keys_ivi">Disattivalo se il servizio del produttore è attivo: gestisce anche questi tasti</string>
     <string name="touch_reader_error">Touch grezzo: %1$s</string>
     <string name="touch_live">Grezzo: x=%1$d y=%2$d (%3$s)</string>
     <string name="touch_down">premuto</string>
@@ -366,10 +365,10 @@
     <string name="ta_keycode">Codice tasto</string>
     <string name="cal_title">Calibrazione touch</string>
     <string name="cal_intro">Tocca il centro di ciascuno dei 5 bersagli con uno stilo o la punta del dito. La nuova calibrazione viene provata per 20 s e annullata se non la tieni.</string>
-    <string name="cal_identity_first">Parti dalla calibrazione di fabbrica di Jancar</string>
-    <string name="cal_identity_hint">pointercal.xml: se la calibrazione attuale è troppo sbagliata per raggiungere gli angoli</string>
-    <string name="cal_jancar">Salva anche per ivi-services</string>
-    <string name="cal_jancar_hint">Scrive /jancar/config/pointercal.xml (letto all\'avvio da ivi-services)</string>
+    <string name="cal_identity_first">Parti dalla calibrazione di fabbrica</string>
+    <string name="cal_identity_hint">Se la calibrazione attuale è troppo sbagliata per raggiungere gli angoli</string>
+    <string name="cal_maker">Salva anche per il servizio del produttore</string>
+    <string name="cal_maker_hint">Scrive %1$s (letto all\'avvio dal servizio del produttore)</string>
     <string name="cal_start">Inizia</string>
     <string name="cal_no_matrix">Impossibile leggere la matrice del driver (root?)</string>
     <string name="cal_no_raw">Nessun tocco grezzo ricevuto dal pannello: %1$s</string>
@@ -382,10 +381,10 @@
     <string name="cal_keep">Tieni</string>
     <string name="cal_revert">Annulla</string>
     <string name="cal_saved">Calibrazione salvata</string>
-    <string name="cal_lost_touch">Android non ha ricevuto questo tocco: la calibrazione attuale lo manda fuori dallo schermo. Attiva «Parti dalla calibrazione di fabbrica di Jancar» e riprova.</string>
-    <string name="touch_factory">Calibrazione di fabbrica di Jancar</string>
+    <string name="cal_lost_touch">Android non ha ricevuto questo tocco: la calibrazione attuale lo manda fuori dallo schermo. Attiva «Parti dalla calibrazione di fabbrica» e riprova.</string>
+    <string name="touch_factory">Calibrazione di fabbrica</string>
     <string name="touch_factory_done">Calibrazione di fabbrica applicata</string>
-    <string name="touch_factory_none">Nessuna calibrazione di fabbrica trovata per questo pannello (/jancar/config/pointercal*.xml)</string>
+    <string name="touch_factory_none">Nessuna calibrazione di fabbrica trovata per questo pannello</string>
     <string name="toast_started">LibreHU-service avviato</string>
     <string name="toast_started_watchdog">LibreHU-service avviato · watchdog MCU disarmato</string>
     <string name="watchdog_title">Watchdog MCU</string>
@@ -400,7 +399,7 @@
     <string name="mcu_reset_soc">Riavvia tramite la MCU</string>
     <string name="mcu_reset_soc_confirm">La MCU toglie l\'alimentazione al SoC e la ridà (comando MCU 0E), come un reset hardware: i dati non salvati vanno persi.</string>
     <string name="usb_hub_reset">Reset dell\'hub USB</string>
-    <string name="usb_hub_reset_hint">Toglie corrente all\'hub USB per 20 ms (GPIO174, come fa ivi-services quando si spegne il quadro, e anche LibreHU allo spegnimento): i dispositivi USB (telefono, chiavette, adattatori) vengono disconnessi e ritrovati.</string>
+    <string name="usb_hub_reset_hint">Toglie corrente all\'hub USB per 20 ms (GPIO%1$s, come fa ivi-services quando si spegne il quadro, e anche LibreHU allo spegnimento): i dispositivi USB (telefono, chiavette, adattatori) vengono disconnessi e ritrovati.</string>
     <string name="tab_can">CAN</string>
     <string name="can_hint">Messaggi del box CAN inoltrati dalla MCU (frame 10), ricostruiti con l\'incapsulamento Hiworld (5A A5 LEN CMD … CS). Byte cambiati in arancione; testo per i messaggi noti al profilo d\'auto scelto.</string>
     <string name="can_counts">%1$d byte ricevuti · %2$d messaggi · %3$d byte fuori dai messaggi</string>
@@ -411,10 +410,10 @@
     <string name="can_none">Ancora niente ricevuto (box collegato? collegamento MCU attivo?)</string>
     <string name="can_stream">Ultimi messaggi</string>
     <string name="vehicle_inputs">Ingressi del veicolo</string>
-    <string name="turn_gpio">Indicatori di direzione (GPIO 7 sinistra, 6 destra)</string>
+    <string name="turn_gpio">Indicatori di direzione</string>
     <string name="turn_gpio_hint">Solo se i fili degli indicatori di direzione del cablaggio sono collegati (telecamera 360°). Filtrati come in ivi-services (lampeggio = acceso, spento dopo 3 s); un ingresso basso per 15 s senza lampeggiare viene considerato non collegato.</string>
     <string name="vol_overlay">Pannello del volume</string>
-    <string name="vol_overlay_hint">Mostrato sopra le app quando cambia il volume del chip audio (launcher, tasti touch, app), nei colori di LibreHU Launcher. Sostituisce la barra del volume di ivi-services.</string>
+    <string name="vol_overlay_hint">Mostrato sopra le app quando cambia il volume del chip audio (launcher, tasti touch, app), nei colori di LibreHU Launcher.</string>
     <string name="vol_overlay_enable">Mostra il pannello del volume</string>
     <string name="vol_overlay_permission">Richiede «Mostra sopra altre app» (oppure: adb shell appops set org.librehu.service SYSTEM_ALERT_WINDOW allow)</string>
     <string name="vol_overlay_allow">Consenti</string>
@@ -527,7 +526,7 @@
     <string name="ta_standby">Orologio di standby (launcher)</string>
     <string name="touch_zone_long_ms">Pressione prolungata dopo</string>
     <string name="touch_factory_keys">Assegnazione di fabbrica</string>
-    <string name="touch_factory_confirm">Sostituire le zone con i tasti del frontalino dell\'unità (/jancar/config/touch_key.xml, altrimenti quello dell\'UJC201): muto (lungo: menu di accensione), volume - (lungo: precedente), volume + (lungo: successivo), indietro (lungo: riproduci / pausa), home (lungo: cassetto delle app), luminosità + e -.</string>
+    <string name="touch_factory_confirm">Sostituire le zone con i tasti del frontalino dell\'unità.</string>
     <string name="invert_hint">Invertito: l\'ingresso è letto al contrario (attivo quando il filo dice inattivo). Per un\'auto o un cablaggio attivo nell\'altro senso.</string>
     <string name="invert_reverse">Inverti la retromarcia</string>
     <string name="invert_handbrake">Inverti il freno a mano</string>
@@ -555,7 +554,7 @@
     <string name="can_talk">Dialogo con il box</string>
     <string name="can_talk_hint">Come fa l\'app originale del box: ogni messaggio del box riceve conferma e il profilo d\'auto invia al box i suoi messaggi (Clio 3: tipo d\'auto 0x24, sorgente audio, richiesta di versione). Un box che risponde a una richiesta sente l\'autoradio; alcuni box non confermano mai.</string>
     <string name="can_talk_enable">Rispondi al box</string>
-    <string name="can_talk_idle">Non attivo: il servizio non controlla la MCU (ivi-services attivo, o un\'altra MCU).</string>
+    <string name="can_talk_idle">Non attivo: il servizio non controlla la MCU (servizio del produttore attivo, o un\'altra MCU).</string>
     <string name="can_talk_acks">Conferme inviate: %1$d</string>
     <string name="can_talk_sent">%1$s: %2$s, inviato alle %3$s</string>
     <string name="can_talk_no_ack">Ancora nessuna conferma dal box.</string>
@@ -606,8 +605,8 @@
     <string name="standby_mode_off">Solo schermo spento</string>
     <string name="standby_mode_sleep">Standby</string>
     <string name="standby_mode_shutdown">Spegnimento</string>
-    <string name="standby_mode_off_hint">Come prima: schermo, audio e amplificatore spenti; la MCU toglie corrente al SoC da sola (avvio a freddo alla prossima accensione, a meno che non abbia ancora un tempo di standby impostato da Jancar).</string>
-    <string name="standby_mode_sleep_hint">Riproduzione in pausa, schermata Home, memoria scritta, timer di standby della MCU, Android in sospensione: avvio istantaneo quando torna il quadro. Non ancora testato sull\'UJC201: provalo prima con un tempo breve.</string>
+    <string name="standby_mode_off_hint">Come prima: schermo, audio e amplificatore spenti; la MCU toglie corrente al SoC da sola (avvio a freddo alla prossima accensione, a meno che non abbia ancora un tempo di standby impostato).</string>
+    <string name="standby_mode_sleep_hint">Riproduzione in pausa, schermata Home, memoria scritta, timer di standby della MCU, Android in sospensione: avvio istantaneo quando torna il quadro. Non ancora testato su un\'autoradio: provalo prima con un tempo breve.</string>
     <string name="standby_journal">Registro dello standby</string>
     <string name="standby_journal_hint">Ogni passo di ogni standby e risveglio, cronometrato dal quadro (la MCU toglie corrente al SoC a t+15 s), con ciò che dice il kernel (root). Scritto in memoria a ogni riga: resta anche dopo che la MCU ha tolto corrente al SoC. Esportalo dopo una prova e allegalo a una segnalazione.</string>
     <string name="standby_journal_empty">Ancora niente: spegni e riaccendi il quadro, o avvia il test.</string>
@@ -698,7 +697,7 @@
     <string name="reverse_mode">Vista posteriore</string>
     <string name="reverse_mode_builtin">Vista LibreHU</string>
     <string name="reverse_mode_app">Un\'app</string>
-    <string name="reverse_builtin_hint">LibreHU mostra da sé la retrocamera, sopra ogni app, senza ivi-services né l\'app DVR di Jancar: linee guida, sensori di parcheggio del box CAN, suoni e rilevamento del movimento, impostati qui sotto. L\'anteprima si apre nel quarto in alto a destra dello schermo, così le linee si regolano guardandole.</string>
+    <string name="reverse_builtin_hint">LibreHU mostra da sé la retrocamera, sopra ogni app: linee guida, sensori di parcheggio del box CAN, suoni e rilevamento del movimento, impostati qui sotto. L\'anteprima si apre nel quarto in alto a destra dello schermo, così le linee si regolano guardandole.</string>
     <string name="rv_preview_button">Anteprima</string>
     <string name="rv_close_preview">Chiudi la vista</string>
     <string name="rv_allow_camera">Consenti la telecamera</string>
@@ -707,7 +706,7 @@
     <string name="rv_no_overlay">«Mostra sopra altre app» non consentito per LibreHU</string>
     <string name="rv_opening">Apertura della telecamera…</string>
     <string name="rv_no_camera">Nessuna telecamera risponde (%1$s).\nSceglila nelle impostazioni della retrocamera.</string>
-    <string name="rv_camera_busy">Telecamera %1$s usata da un\'altra app (il DVR di Jancar registra?).\nImpostazione: «Ferma il DVR».</string>
+    <string name="rv_camera_busy">Telecamera %1$s usata da un\'altra app (il DVR registra?).\nImpostazione: «Ferma il DVR».</string>
     <string name="rv_camera_lost">Telecamera presa da un\'altra app</string>
     <string name="rv_camera_error">Errore telecamera %1$d</string>
     <string name="rv_camera_error_text">Telecamera: %1$s</string>
@@ -717,7 +716,7 @@
     <string name="rv_info_camera">Telecamera %1$s · %2$d×%3$d</string>
     <string name="rv_image_title">Telecamera e immagine</string>
     <string name="rv_camera">Telecamera</string>
-    <string name="rv_camera_auto">Automatica (come Jancar: telecamera 3 per CVBS, 2 / 10 / 8 per AHD, secondo il formato qui sopra)</string>
+    <string name="rv_camera_auto">Automatica</string>
     <string name="rv_camera_id">Telecamera %1$s</string>
     <string name="rv_facing_front">anteriore</string>
     <string name="rv_facing_back">posteriore</string>
@@ -732,10 +731,10 @@
     <string name="rv_offset_x">Sposta a sinistra / destra</string>
     <string name="rv_offset_y">Sposta in alto / basso</string>
     <string name="rv_stop_dvr">Ferma il DVR (root)</string>
-    <string name="rv_stop_dvr_hint">Il DVR di Jancar (hd2cam) registra con la retrocamera, che può usare una sola app: viene fermato quando si apre la vista.</string>
+    <string name="rv_stop_dvr_hint">Il DVR del produttore (%1$s) registra con la retrocamera, che può usare una sola app: viene fermato quando si apre la vista.</string>
     <string name="rv_close_delay">Resta dopo la retromarcia</string>
     <string name="rv_show_info">Angolo di sterzo e telecamera sull\'immagine</string>
-    <string name="rv_image_hint">Le impostazioni dell\'immagine si applicano dal vivo all\'anteprima. La retrocamera AHD di Jancar è l\'id 10 (ivi-config.ini); la retrocamera rapida dell\'ARM2 all\'avvio ha impostazioni proprie (Avanzate → Autochips).</string>
+    <string name="rv_image_hint">Le impostazioni dell\'immagine si applicano dal vivo all\'anteprima. La retrocamera rapida dell\'ARM2 all\'avvio ha impostazioni proprie (Avanzate → Autochips).</string>
     <string name="rv_widget_title">Widget della schermata Home</string>
     <string name="rv_widget_live">Immagine dal vivo nel widget</string>
     <string name="rv_widget_off">Disattivata (pulsante)</string>
@@ -790,7 +789,7 @@
     <string name="rv_motion_beep">Bip al movimento</string>
     <string name="rv_approach">Qualcosa si avvicina (sperimentale)</string>
     <string name="rv_approach_hint">Dedotto dalla zona in movimento che scende nell\'immagine, bip sempre più rapidi: non è una misura di distanza, i sensori di parcheggio sono più affidabili.</string>
-    <string name="led_offline">Collegamento MCU Jancar non attivo: non si può inviare niente ai LED.</string>
+    <string name="led_offline">Collegamento MCU non attivo: non si può inviare niente ai LED.</string>
     <string name="led_title">LED dei tasti</string>
     <string name="led_managed">Imposta il colore da LibreHU</string>
     <string name="led_managed_hint">Disattivato: la MCU tiene la propria impostazione.</string>
@@ -850,7 +849,7 @@
     <string name="atc_usb_host_short">Host</string>
     <string name="atc_usb_device_short">Dispositivo</string>
     <string name="atc_usb_done">Porta commutata (salvato anche per il prossimo avvio)</string>
-    <string name="atc_usb_hint">Come le impostazioni di Jancar: il ruolo della porta (data_role di dual_role_usb) subito, e il valore della metazone per il prossimo avvio. La modalità dispositivo attiva adb.</string>
+    <string name="atc_usb_hint">Il ruolo della porta (data_role di dual_role_usb) subito, e il valore della metazone per il prossimo avvio. La modalità dispositivo attiva adb.</string>
     <string name="atc_mtp_title">Trasferimento file con un computer (MTP)</string>
     <string name="atc_mtp_hint">Disattivato per impostazione predefinita: in modalità dispositivo la porta offre solo adb e ricarica. Attivato: il computer vede la memoria dell\'autoradio via MTP; la ROM Jancar non avvia mai il server MTP di Android, quindi lo avvia il servizio a ogni collegamento. adb si interrompe un attimo quando cambia.</string>
     <string name="atc_fr_title">Retrocamera rapida (ARM2)</string>
@@ -891,7 +890,7 @@
     <string name="atc_screen_driven">Kernel: %1$s · Android: %2$s · rotazione MetaZone %3$d°, proprietà %4$s · bootloader lcm=%5$s</string>
     <string name="atc_screen_logo_header">Partizione logo: %1$s, logo %2$s %3$d bit, blocco pannello %4$s, tabella bridge %5$s</string>
     <string name="atc_screen_logo_unknown">Partizione logo: intestazione illeggibile (root, o partizione non MRF)</string>
-    <string name="atc_fr_format">Formato della telecamera (come lo imposta Jancar)</string>
+    <string name="atc_fr_format">Formato della telecamera</string>
     <string name="atc_fr_format_other">I valori attuali non corrispondono ad alcun formato (impostati a mano o da ATC Settings).</string>
     <string name="atc_fr_format_hint">Letto all\'avvio dal bootloader, dall\'ARM2 e dal driver della telecamera: vale per la retrocamera rapida e per la vista LibreHU, dopo un riavvio. AHD 720p / 1080p a 25 o 30 fotogrammi al secondo, come li invia la telecamera: un formato sbagliato dà nessuna immagine o un\'immagine che scorre. Nessuna modalità a 60 fps nelle impostazioni di Jancar né di Autochips.</string>
     <string name="atc_fr_raw">Valori grezzi (avanzato)</string>
@@ -905,7 +904,7 @@
     <string name="mic_gain">Guadagno hardware (chiamate, assistente vocale, CarPlay / Android Auto)</string>
     <string name="mic_rom">ROM</string>
     <string name="mic_ecnr">Cancellazione dell\'eco / riduzione del rumore (ECNR 1)</string>
-    <string name="mic_hint">Le stesse impostazioni di fabbrica di Jancar (Mic gain 1 / 2 / 3, ECNR), senza ivi-settings: il guadagno viene inviato all\'HAL audio (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) e di nuovo a ogni avvio; l\'ECNR vale dalla prossima chiamata. Con il root restano nelle proprietà della ROM. Ora: guadagno %1$s, ECNR %2$s.</string>
+    <string name="mic_hint">Il guadagno viene inviato all\'HAL audio (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) e di nuovo a ogni avvio; l\'ECNR vale dalla prossima chiamata. Con il root restano nelle proprietà della ROM. Ora: guadagno %1$s, ECNR %2$s.</string>
     <string name="mic_webrtc">Cancellazione dell\'eco / riduzione del rumore WebRTC (chiamate)</string>
     <string name="mic_webrtc_installed">La libreria WebRTC di LibreHU è installata: l\'HAL audio la usa durante le chiamate quando l\'ECNR è attivo. Le modifiche valgono anche durante una chiamata.</string>
     <string name="mic_webrtc_other">L\'HAL audio carica un\'altra libreria ECNR (uVoice di Jancar). Per usare WebRTC: zip ecnr-webrtc (LibreHU Apps, Zip, Driver), o la ROM LineageOS di LibreHU.</string>
@@ -1093,7 +1092,7 @@
     <string name="rv_format_unknown">Formato non letto (serve il root) o impostato a mano</string>
     <string name="rv_format_hint">Cosa invia la telecamera, scritto sulla sua etichetta o scatola: CVBS (o AV, analogico, PAL / NTSC rilevato da solo), AHD 720p (1280×720) o AHD 1080p (1920×1080), a 25 o 30 fotogrammi al secondo. Un formato sbagliato dà nessuna immagine, o un\'immagine che scorre o sfarfalla: prova prima l\'altra frequenza. Usato dalla retrocamera rapida, dalle app di Jancar e dalla vista LibreHU; applicato dopo un riavvio.</string>
     <string name="rv_role_ahd">Retrocamera AHD</string>
-    <string name="rv_role_ahd_dvr">Retrocamera AHD (modalità DVR a doppia registrazione di Jancar)</string>
+    <string name="rv_role_ahd_dvr">Retrocamera AHD (modalità DVR a doppia registrazione)</string>
     <string name="rv_role_ahd_9963">Retrocamera AHD (chip 9963)</string>
     <string name="rv_role_cvbs">Retrocamera CVBS / AV (analogica)</string>
     <string name="rv_role_front_9963">Telecamera anteriore (chip 9963)</string>
@@ -1145,22 +1144,22 @@
     <string name="proj_widget_show">Mostra</string>
     <string name="cvbs_app_name">CVBS IN</string>
     <string name="tab_video">Video</string>
-    <string name="cvbs_pos_av">AV (0/0)</string>
-    <string name="cvbs_pos_unused">Libera (0/1)</string>
-    <string name="cvbs_pos_front">Telecamera anteriore (1/0)</string>
-    <string name="cvbs_pos_rear">Retrocamera (1/1)</string>
+    <string name="cvbs_pos_av">AV</string>
+    <string name="cvbs_pos_unused">Libera</string>
+    <string name="cvbs_pos_front">Telecamera anteriore</string>
+    <string name="cvbs_pos_rear">Retrocamera</string>
     <string name="cvbs_in_n">CVBS IN %1$d</string>
     <string name="cvbs_inputs_title">Ingressi CVBS (solo video)</string>
-    <string name="cvbs_inputs_hint">Le RCA CVBS IN 1 e 2 portano solo video (niente audio). L\'autoradio ha un solo decoder CVBS (telecamera 3) dietro un commutatore analogico (GPIO 167 / 165): Jancar mette il suo ingresso AV in posizione 0/0, la telecamera anteriore su 1/0 e la retrocamera su 1/1. «Prova le posizioni» mostra le quattro posizioni dal vivo: annota quella usata da ogni RCA.</string>
+    <string name="cvbs_inputs_hint">Le RCA CVBS IN 1 e 2 portano solo video (niente audio). L\'autoradio ha un solo decoder CVBS (telecamera %1$s) dietro un commutatore analogico (GPIO %2$s): il produttore mette il suo ingresso AV in posizione %3$s, la telecamera anteriore su %4$s e la retrocamera su %5$s. «Prova le posizioni» mostra le quattro posizioni dal vivo: annota quella usata da ogni RCA.</string>
     <string name="cvbs_test">Prova le posizioni</string>
     <string name="cvbs_in_position">Posizione del commutatore per CVBS IN %1$d</string>
     <string name="cvbs_position_hint">Predefiniti (da verificare con la prova): IN 1 = AV, IN 2 = telecamera anteriore. Senza una sorgente collegata l\'immagine è nera o blu.</string>
     <string name="cvbs_handbrake">Solo con il freno a mano tirato</string>
-    <string name="cvbs_handbrake_hint">Come l\'app AV di Jancar: nessun video per il conducente durante la guida (Codice della strada). Ignorato quando il collegamento MCU non è attivo.</string>
+    <string name="cvbs_handbrake_hint">Nessun video per il conducente durante la guida (Codice della strada). Ignorato quando il collegamento MCU non è attivo.</string>
     <string name="cvbs_camera">Telecamera del decoder CVBS</string>
-    <string name="cvbs_camera_hint">3 nella configurazione di Jancar ([CameraIndex] AV=3, REAR=3).</string>
+    <string name="cvbs_camera_hint">Su questa autoradio: %1$s.</string>
     <string name="camapps_title">App fotocamera</string>
-    <string name="camapps_hint">Come le app fotocamera di Android (Fotocamera, videochiamate) vedono ogni telecamera. Il servizio telecamere di Jancar dichiara telecamere senza niente dietro e chiama quasi tutte «posteriore»: l\'app Fotocamera apre la prima «posteriore» e la prima «anteriore». Nascondi quelle morte, scegli le telecamere posteriore e anteriore. Richiede una ROM LibreHU compilata dopo il 21/11/2026 (senza, non cambia niente).</string>
+    <string name="camapps_hint">Come le app fotocamera di Android (Fotocamera, videochiamate) vedono ogni telecamera. Il servizio telecamere di alcune autoradio dichiara telecamere senza niente dietro e chiama quasi tutte «posteriore»: l\'app Fotocamera apre la prima «posteriore» e la prima «anteriore». Nascondi quelle morte, scegli le telecamere posteriore e anteriore. Richiede una ROM LibreHU compilata dopo il 21/11/2026 (senza, non cambia niente).</string>
     <string name="camapps_role_auto">Come rilevata</string>
     <string name="camapps_role_hidden">Nascosta</string>
     <string name="camapps_role_back">Posteriore</string>
@@ -1184,7 +1183,7 @@
     <string name="camapps_apply_hint">Applica riavvia il servizio telecamere di Android (circa 3 s): un\'app che mostra una telecamera la perde finché non la riapre. Con una retrocamera AHD (8 con il chip 9963, altrimenti 2 o 10), usa «Posteriore = telecamera della vista posteriore» dopo aver cambiato la pagina Retrocamera.</string>
     <string name="cvbs_reverse_title">Retrocamera CVBS</string>
     <string name="cvbs_reverse_switch">Passa all\'ingresso della retrocamera prima della vista posteriore</string>
-    <string name="cvbs_reverse_hint">Quando la vista posteriore apre la telecamera CVBS (3), il commutatore viene prima messo in questa posizione, come fa l\'app AV di Jancar in retromarcia. La schermata CVBS IN rilascia la telecamera durante la retromarcia.</string>
+    <string name="cvbs_reverse_hint">Quando la vista posteriore apre la telecamera CVBS (%1$s), il commutatore viene prima messo in questa posizione. La schermata CVBS IN rilascia la telecamera durante la retromarcia.</string>
     <string name="cvbs_out_title">Uscita video (VIDEO OUT)</string>
     <string name="cvbs_out_hint">Copia dello schermo sulla RCA VIDEO OUT (schermo posteriore, poggiatesta). Su questa autoradio è un chip display USB (MacroSilicon, uscita CVBS) pilotato dall\'app di Jancar com.jancar.usbdisplay: cattura lo schermo e lo invia via USB. Si attiva con l\'impostazione key_rear_display; il «rear display» di Autochips (metazone) non viene usato.</string>
     <string name="cvbs_out_app_ok">App di uscita di Jancar (com.jancar.usbdisplay) installata</string>
@@ -1215,7 +1214,7 @@
     <string name="app_data_ok">Tutte le cartelle dati delle app hanno il proprietario giusto.</string>
     <string name="app_data_fixed">Riparato: %1$s</string>
     <string name="boot_early">Avvio anticipato: %1$s</string>
-    <string name="boot_early_hint">Avviata appena Android sblocca la memoria, invece di aspettare il suo turno nel broadcast di avvio (un\'app dopo l\'altra; un ricevitore Jancar lento può bloccarlo un minuto): gli effetti audio arrivano insieme al suono (root).</string>
+    <string name="boot_early_hint">Avviata appena Android sblocca la memoria, invece di aspettare il suo turno nel broadcast di avvio (un\'app dopo l\'altra; un ricevitore lento può bloccarlo un minuto): gli effetti audio arrivano insieme al suono (root).</string>
     <string name="tab_phone">Telefono</string>
     <string name="phone_bt_title">Telefono Bluetooth</string>
     <string name="phone_none">Nessun telefono connesso</string>
@@ -1432,7 +1431,7 @@
     <string name="aot_search">Cerca</string>
     <string name="aot_loading">Caricamento…</string>
     <string name="aot_list_hint">App LibreHU (interruttore: compilate automaticamente o no) e altre app aggiunte. «verify», «quicken» o «speed-profile» senza profilo = interpretato / JIT, quindi più lento; «speed» = tutto il codice nativo.</string>
-    <string name="zyg_title">Precaricamento Zygote (ROM Jancar)</string>
+    <string name="zyg_title">Precaricamento Zygote</string>
     <string name="zyg_hint">ro.zygote.preload.enable vale 0 nella ROM Jancar. Questa proprietà non esiste in Android originale: aggiunta da MediaTek / Jancar, molto probabilmente disattiva il precaricamento delle classi di Android da parte di Zygote. A 0: avvio più rapido, ma ogni app carica queste classi quando si apre. A 1: aperture delle app più rapide, un po\' più di RAM e un avvio un po\' più lungo. L\'effetto reale è da misurare sull\'autoradio (am start -W).</string>
     <string name="zyg_now">Valore attuale: %1$s</string>
     <string name="zyg_next">Al prossimo avvio: %1$s (modulo LibreHU)</string>
@@ -1502,7 +1501,7 @@
     <string name="info_others_hint">Toccane uno per leggerne la licenza.</string>
     <string name="info_close">Chiudi</string>
     <string name="can_twrp">TWRP</string>
-    <string name="can_twrp_hint">Il TWRP di LibreHU legge il box CAN come Android: il profilo scelto sopra (box, dialogo, tasti al volante e cosa fa lì ogni tasto) gli viene scritto in /sdcard/TWRP/ujc201_can.conf a ogni modifica. Niente da impostare in TWRP. La build 13 di TWRP legge solo i box Hiworld.</string>
+    <string name="can_twrp_hint">Il TWRP di LibreHU legge il box CAN come Android: il profilo scelto sopra (box, dialogo, tasti al volante e cosa fa lì ogni tasto) gli viene scritto in /sdcard/TWRP/%1$s a ogni modifica. Niente da impostare in TWRP. La build 13 di TWRP legge solo i box Hiworld.</string>
     <string name="can_twrp_state">Profilo %1$s · %2$s · %3$d tasti utilizzabili in TWRP</string>
     <string name="can_twrp_pending">Non ancora scritto.</string>
     <string name="can_twrp_unreadable">TWRP non sa leggere questo box (incapsulamento sconosciuto): lì nessun tasto.</string>
@@ -1692,10 +1691,9 @@
     <string name="atc_bc_value">Valore attuale</string>
     <string name="atc_bc_found">A questo avvio: %1$d</string>
     <string name="atc_bc_auto">Azzera dopo ogni avvio</string>
-    <string name="atc_bc_why_ujc">Altrimenti un avvio su sei cerca un aggiornamento (jac.upd) sulla scheda di memoria, poi su USB.</string>
-    <string name="atc_bc_why_jcac">Altrimenti il sesto avvio apre la recovery invece di Android.</string>
+    <string name="atc_bc_why_update">Altrimenti un avvio su %1$d cerca un aggiornamento sulla scheda di memoria, poi su USB.</string>
+    <string name="atc_bc_why_recovery">Altrimenti l\'avvio n. %1$d apre la recovery invece di Android.</string>
     <string name="atc_bc_reset">Azzera</string>
-    <string name="atc_bc_unsupported">Non supportato su questa autoradio: solo su Jancar UJC201 (AC8257) e JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">Valore inatteso: %1$d. Non è stato modificato nulla.</string>
     <string name="atc_bc_failed">Contatore non accessibile (%1$s)</string>
     <string name="mcu_port">Porta della MCU</string>

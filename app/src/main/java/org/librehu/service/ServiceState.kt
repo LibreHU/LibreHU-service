@@ -24,8 +24,10 @@ object ServiceState {
         val state: LibreHuService.Link = LibreHuService.Link.STOPPED,
         val detail: String = "",
         val protocol: String = "",
-        /** Jancar `JAC_V1`: the MCU debug tools (descriptions, commands, simulation) apply. */
+        /** The `jac` engine runs: its debug tools (descriptions, commands, simulation) apply. */
         val jancar: Boolean = false,
+        /** The MCU in use drives the front panel LEDs. */
+        val leds: Boolean = false,
     )
 
     private val _link = MutableStateFlow(Link())

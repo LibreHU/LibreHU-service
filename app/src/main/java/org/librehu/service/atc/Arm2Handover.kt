@@ -45,7 +45,7 @@ object Arm2Handover {
     ) {
         // First boot of the LibreHU ROM: root only comes at boot completed (RootShell.waitAvailable)
         if (!RootShell.waitAvailable()) {
-            log("ARM2: no root, the handover to Android is left to Jancar's hd2cam")
+            log("ARM2: no root, the handover to Android is left to the maker's camera app")
             return
         }
         for (attempt in 1..TRIES) {

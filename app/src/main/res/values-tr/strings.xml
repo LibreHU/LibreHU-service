@@ -58,7 +58,7 @@
     <string name="permission_label">multimedya ünitesini kontrol et</string>
     <string name="permission_description">Araç durumunu (kontak, geri vites, farlar) okuma ve multimedya ünitesinin MCU\'su ile ses işlemcisini kontrol etme.</string>
     <string name="restart">Yeniden başlat</string>
-    <string name="force_start">ivi-services\'e rağmen başlat</string>
+    <string name="force_start">Üreticinin hizmetine rağmen başlat</string>
     <string name="section_audio">Ses işlemcisi</string>
     <string name="section_traffic">MCU trafiği</string>
     <string name="volume">Ses düzeyi</string>
@@ -102,7 +102,7 @@
     <string name="bt_phonebook">Rehber</string>
     <string name="bt_sync">Yeniden indir</string>
     <string name="bt_mode_active">etkin</string>
-    <string name="bt_mode_passive">pasif: Jancar btservice etkin</string>
+    <string name="bt_mode_passive">pasif: üreticinin Bluetooth hizmeti etkin</string>
     <string name="bt_discovering">Taranıyor…</string>
     <string name="bt_no_call">Arama yok</string>
     <string name="bt_music_off">Bluetooth müzik yok</string>
@@ -133,7 +133,6 @@
     <string name="home_protocol">Protokol: %1$s</string>
     <string name="home_mcu_version">MCU sürümü</string>
     <string name="link_stopped">Durduruldu</string>
-    <string name="link_blocked">Bekleniyor: MCU, Jancar ivi-services\'te</string>
     <string name="link_no_mcu">MCU\'ya ulaşılamıyor</string>
     <string name="link_running">MCU\'ya bağlı</string>
     <string name="audio_offline">MCU bağlantısı çalışmıyor: ayarlar kaydedilir ve bağlantı başlayınca uygulanır.</string>
@@ -142,7 +141,7 @@
     <string name="audio_outputs">Çıkışlar</string>
     <string name="external_amp_hint">REM çıkışı kontakla açılıp kapanır</string>
     <string name="android_input_gain">Android girişi kazancı</string>
-    <string name="android_input_gain_hint">Ses işlemcisinin Android sesine uyguladığı analog kazanç, ses düzeyinden önce. Varsayılan 0 dB: en fazla pay. Jancar yazılımı bu kartta (%2$s) +%1$d dB ayarlar. Çok yüksekse yüksek sesli şarkılar her ses düzeyinde bozulur (çip en fazla 2,1 Vrms alır): +3 dB üzerine yalnızca bozulma duyulmuyorsa çıkarın.</string>
+    <string name="android_input_gain_hint">Ses işlemcisinin Android sesine uyguladığı analog kazanç, ses düzeyinden önce. Varsayılan 0 dB: en fazla pay. Üreticinin yazılımı bu kartta (%2$s) +%1$d dB ayarlar. Çok yüksekse yüksek sesli şarkılar her ses düzeyinde bozulur (çip en fazla 2,1 Vrms alır): +3 dB üzerine yalnızca bozulma duyulmuyorsa çıkarın.</string>
     <string name="chip_not_supported">Ses işlemcisi %1$s (kart %2$s): henüz LibreHU tarafından yönetilmiyor. Ses düzeyi, ton ve bu kazanç çipin varsayılan ayarlarında kalır.</string>
     <string name="bt_no_phone">Bağlı telefon yok</string>
     <string name="bt_battery">Telefon pili</string>
@@ -266,7 +265,7 @@
     <string name="obd_v_fuel_rate">Tüketim</string>
     <string name="display_lights_on">Farlar açık</string>
     <string name="display_lights_off">Farlar kapalı</string>
-    <string name="display_lights_unknown">Farlar: bilinmiyor (MCU bağlantısı da ivi-services de yok)</string>
+    <string name="display_lights_unknown">Farlar: bilinmiyor (MCU bağlantısı da üreticinin hizmeti de yok)</string>
     <string name="display_dark">Android koyu modu</string>
     <string name="display_dark_unchanged">Olduğu gibi bırak</string>
     <string name="display_dark_light">Açık</string>
@@ -352,7 +351,7 @@
     <string name="time_minutes">%1$d dk</string>
     <string name="time_hours">%1$d sa</string>
     <string name="touch_calibration">Kalibrasyon</string>
-    <string name="touch_calibration_hint">Goodix sürücüsünün matrisi (gt9xx_props), LibreHU tarafından her açılışta yeniden uygulanır</string>
+    <string name="touch_calibration_hint">Goodix sürücüsünün matrisi, LibreHU tarafından her açılışta yeniden uygulanır</string>
     <string name="touch_matrix">Geçerli matris: %1$s</string>
     <string name="touch_no_root">Paneli okumak ve kalibrasyonunu yazmak için root (su) gerekir</string>
     <string name="touch_calibrate">Kalibre et</string>
@@ -362,7 +361,7 @@
     <string name="touch_keys">Ön panel tuşları</string>
     <string name="touch_keys_hint">Ekranın çevresindeki baskılı tuşlar dokunmatik panelin parçasıdır: birine dokunun, sonra bölge olarak ekleyip eylemini seçin</string>
     <string name="touch_keys_enable">Ön panel tuşlarını yönet</string>
-    <string name="touch_keys_ivi">ivi-services çalışırken kapatın: o da onları yönetir (touch_key.xml)</string>
+    <string name="touch_keys_ivi">Üreticinin hizmeti çalışırken kapatın: bu tuşları o da yönetir</string>
     <string name="touch_reader_error">Ham dokunma: %1$s</string>
     <string name="touch_live">Ham: x=%1$d y=%2$d (%3$s)</string>
     <string name="touch_down">basıldı</string>
@@ -395,10 +394,10 @@
     <string name="ta_keycode">Tuş kodu</string>
     <string name="cal_title">Dokunmatik kalibrasyonu</string>
     <string name="cal_intro">5 hedefin her birinin ortasına bir kalem ya da parmak ucuyla dokunun. Yeni kalibrasyon 20 sn denenir ve saklamazsanız geri alınır.</string>
-    <string name="cal_identity_first">Jancar fabrika kalibrasyonundan başla</string>
-    <string name="cal_identity_hint">pointercal.xml: geçerli kalibrasyon köşelere ulaşılamayacak kadar bozuksa</string>
-    <string name="cal_jancar">ivi-services için de kaydet</string>
-    <string name="cal_jancar_hint">/jancar/config/pointercal.xml dosyasını yazar (açılışta ivi-services kullanır)</string>
+    <string name="cal_identity_first">Fabrika kalibrasyonundan başla</string>
+    <string name="cal_identity_hint">Geçerli kalibrasyon köşelere ulaşılamayacak kadar bozuksa</string>
+    <string name="cal_maker">Üreticinin hizmeti için de kaydet</string>
+    <string name="cal_maker_hint">%1$s dosyasını yazar (açılışta üreticinin hizmeti kullanır)</string>
     <string name="cal_start">Başla</string>
     <string name="cal_no_matrix">Sürücü matrisi okunamıyor (root?)</string>
     <string name="cal_no_raw">Panelden ham dokunma alınmadı: %1$s</string>
@@ -411,10 +410,10 @@
     <string name="cal_keep">Sakla</string>
     <string name="cal_revert">Geri al</string>
     <string name="cal_saved">Kalibrasyon kaydedildi</string>
-    <string name="cal_lost_touch">Android bu dokunuşu almadı: geçerli kalibrasyon onu ekranın dışına gönderiyor. \"Jancar fabrika kalibrasyonundan başla\" seçeneğini açıp yeniden deneyin.</string>
-    <string name="touch_factory">Jancar fabrika kalibrasyonu</string>
+    <string name="cal_lost_touch">Android bu dokunuşu almadı: geçerli kalibrasyon onu ekranın dışına gönderiyor. \"Fabrika kalibrasyonundan başla\" seçeneğini açıp yeniden deneyin.</string>
+    <string name="touch_factory">Fabrika kalibrasyonu</string>
     <string name="touch_factory_done">Fabrika kalibrasyonu uygulandı</string>
-    <string name="touch_factory_none">Bu panel için fabrika kalibrasyonu bulunamadı (/jancar/config/pointercal*.xml)</string>
+    <string name="touch_factory_none">Bu panel için fabrika kalibrasyonu bulunamadı</string>
     <string name="toast_started">LibreHU-service başladı</string>
     <string name="toast_started_watchdog">LibreHU-service başladı · MCU watchdog\'u devre dışı</string>
     <string name="watchdog_title">MCU watchdog\'u</string>
@@ -429,7 +428,7 @@
     <string name="mcu_reset_soc">MCU üzerinden yeniden başlat</string>
     <string name="mcu_reset_soc_confirm">MCU, SoC\'nin gücünü kesip yeniden verir (MCU komutu 0E), donanım sıfırlaması gibi: kaydedilmemiş veriler kaybolur.</string>
     <string name="usb_hub_reset">USB hub\'ı sıfırla</string>
-    <string name="usb_hub_reset_hint">USB hub\'ın gücünü 20 ms keser (GPIO174, kontak kesilince ivi-services\'in yaptığı gibi; LibreHU da kapanışta bunu yapar): USB cihazlar (telefon, bellekler, adaptörler) bağlantıyı kesip yeniden bulunur.</string>
+    <string name="usb_hub_reset_hint">USB hub\'ın gücünü 20 ms keser (GPIO%1$s, kontak kesilince ivi-services\'in yaptığı gibi; LibreHU da kapanışta bunu yapar): USB cihazlar (telefon, bellekler, adaptörler) bağlantıyı kesip yeniden bulunur.</string>
     <string name="tab_can">CAN</string>
     <string name="can_hint">MCU\'nun aktardığı CAN kutusu mesajları (10 çerçeveleri), Hiworld çerçevelemesiyle yeniden oluşturulur (5A A5 LEN CMD … CS). Değişen baytlar turuncu; seçili araç profilinin bildiği mesajlar için metin.</string>
     <string name="can_counts">%1$d bayt alındı · %2$d mesaj · mesaj dışı %3$d bayt</string>
@@ -440,10 +439,10 @@
     <string name="can_none">Henüz hiçbir şey alınmadı (kutu bağlı mı? MCU bağlantısı çalışıyor mu?)</string>
     <string name="can_stream">Son mesajlar</string>
     <string name="vehicle_inputs">Araç girişleri</string>
-    <string name="turn_gpio">Sinyaller (GPIO 7 sol, 6 sağ)</string>
+    <string name="turn_gpio">Sinyaller</string>
     <string name="turn_gpio_hint">Yalnızca kablo demetinin sinyal kabloları bağlıysa (360° kamera). ivi-services gibi filtrelenir (yanıp sönme = açık, 3 sn sonra kapalı); yanıp sönmeden 15 sn düşük kalan giriş bağlı değil sayılır.</string>
     <string name="vol_overlay">Ses paneli</string>
-    <string name="vol_overlay_hint">Ses çipinin ses düzeyi değişince (başlatıcı, dokunmatik tuşlar, uygulamalar) uygulamaların üzerinde, LibreHU Launcher renklerinde gösterilir. ivi-services\'in ses çubuğunun yerini alır.</string>
+    <string name="vol_overlay_hint">Ses çipinin ses düzeyi değişince (başlatıcı, dokunmatik tuşlar, uygulamalar) uygulamaların üzerinde, LibreHU Launcher renklerinde gösterilir.</string>
     <string name="vol_overlay_enable">Ses panelini göster</string>
     <string name="vol_overlay_permission">\"Diğer uygulamaların üzerinde göster\" gerekir (ya da: adb shell appops set org.librehu.service SYSTEM_ALERT_WINDOW allow)</string>
     <string name="vol_overlay_allow">İzin ver</string>
@@ -556,7 +555,7 @@
     <string name="ta_standby">Bekleme saati (başlatıcı)</string>
     <string name="touch_zone_long_ms">Uzun basma süresi</string>
     <string name="touch_factory_keys">Fabrika ataması</string>
-    <string name="touch_factory_confirm">Bölgeleri ünitenin ön panel düğmeleriyle değiştirir (/jancar/config/touch_key.xml, yoksa UJC201\'inki): sessiz (uzun: güç menüsü), ses - (uzun: önceki), ses + (uzun: sonraki), geri (uzun: oynat / duraklat), ana ekran (uzun: uygulama çekmecesi), parlaklık + ve -.</string>
+    <string name="touch_factory_confirm">Bölgeleri ünitenin ön panel düğmeleriyle değiştirir.</string>
     <string name="invert_hint">Ters: giriş tersine bildirilir (kablo kapalı dediğinde açık). Tersine çalışan bir araç ya da kablolama için.</string>
     <string name="invert_reverse">Geri vitesi ters çevir</string>
     <string name="invert_handbrake">El frenini ters çevir</string>
@@ -584,7 +583,7 @@
     <string name="can_talk">Kutuyla iletişim</string>
     <string name="can_talk_hint">Kutunun kendi uygulamasının yaptığı gibi: kutunun her mesajı onaylanır ve araç profili kutuya kendi mesajlarını gönderir (Clio 3: araç tipi 0x24, ses kaynağı, sürüm isteği). Bir isteğe yanıt veren kutu multimedya ünitesini duyuyordur; bazı kutular hiç onay göndermez.</string>
     <string name="can_talk_enable">Kutuya yanıt ver</string>
-    <string name="can_talk_idle">Çalışmıyor: MCU hizmette değil (ivi-services çalışıyor ya da başka bir MCU).</string>
+    <string name="can_talk_idle">Çalışmıyor: MCU hizmette değil (üreticinin hizmeti çalışıyor ya da başka bir MCU).</string>
     <string name="can_talk_acks">Gönderilen onaylar: %1$d</string>
     <string name="can_talk_sent">%1$s: %2$s, gönderilme %3$s</string>
     <string name="can_talk_no_ack">Kutudan henüz onay yok.</string>
@@ -635,8 +634,8 @@
     <string name="standby_mode_off">Yalnızca ekran kapalı</string>
     <string name="standby_mode_sleep">Bekleme</string>
     <string name="standby_mode_shutdown">Tamamen kapat</string>
-    <string name="standby_mode_off_hint">Eskisi gibi: ekran, ses ve amfi kapalı; MCU SoC\'yi kendiliğinden keser (Jancar\'ın ayarladığı bir bekleme süresi hâlâ yoksa sonraki açılış soğuk açılış olur).</string>
-    <string name="standby_mode_sleep_hint">Medya duraklatılır, ana ekran, veriler depolamaya yazılır, MCU bekleme zamanlayıcısı, Android uykuda: kontak geri gelince anında açılış. Henüz UJC201\'de denenmedi: önce kısa bir süreyle deneyin.</string>
+    <string name="standby_mode_off_hint">Eskisi gibi: ekran, ses ve amfi kapalı; MCU SoC\'yi kendiliğinden keser (ayarlanmış bir bekleme süresi hâlâ yoksa sonraki açılış soğuk açılış olur).</string>
+    <string name="standby_mode_sleep_hint">Medya duraklatılır, ana ekran, veriler depolamaya yazılır, MCU bekleme zamanlayıcısı, Android uykuda: kontak geri gelince anında açılış. Henüz bir ana ünitede denenmedi: önce kısa bir süreyle deneyin.</string>
     <string name="standby_journal">Bekleme günlüğü</string>
     <string name="standby_journal_hint">Her bekleme ve uyanmanın her adımı, kontaktan itibaren zamanlanmış (MCU SoC\'yi t+15 sn\'de keser), çekirdeğin söyledikleriyle (root). Her satırda depolamaya yazılır: MCU SoC\'yi kestikten sonra da kalır. Bir testten sonra dışa aktarıp bir issue\'ya ekleyin.</string>
     <string name="standby_journal_empty">Henüz bir şey yok: kontağı kapatıp yeniden açın ya da testi çalıştırın.</string>
@@ -727,7 +726,7 @@
     <string name="reverse_mode">Geri görüş</string>
     <string name="reverse_mode_builtin">LibreHU görünümü</string>
     <string name="reverse_mode_app">Bir uygulama</string>
-    <string name="reverse_builtin_hint">LibreHU arka kamerayı kendisi, tüm uygulamaların üzerinde, ivi-services ve Jancar\'ın DVR uygulaması olmadan gösterir: kılavuz çizgileri, CAN kutusunun park sensörleri, sesler ve hareket algılama aşağıda ayarlanır. Önizleme, çizgiler izlenerek ayarlanabilsin diye ekranın sağ üst çeyreğinde açılır.</string>
+    <string name="reverse_builtin_hint">LibreHU arka kamerayı kendisi, tüm uygulamaların üzerinde gösterir: kılavuz çizgileri, CAN kutusunun park sensörleri, sesler ve hareket algılama aşağıda ayarlanır. Önizleme, çizgiler izlenerek ayarlanabilsin diye ekranın sağ üst çeyreğinde açılır.</string>
     <string name="rv_preview_button">Önizleme</string>
     <string name="rv_close_preview">Görünümü kapat</string>
     <string name="rv_allow_camera">Kameraya izin ver</string>
@@ -736,7 +735,7 @@
     <string name="rv_no_overlay">LibreHU için \"Diğer uygulamaların üzerinde göster\" izni yok</string>
     <string name="rv_opening">Kamera açılıyor…</string>
     <string name="rv_no_camera">Hiçbir kamera yanıt vermiyor (%1$s).\nGeri görüş ayarlarından seçin.</string>
-    <string name="rv_camera_busy">%1$s kamerası başka bir uygulama tarafından kullanılıyor (Jancar\'ın DVR\'ı mı kaydediyor?).\nAyar: \"DVR\'ı durdur\".</string>
+    <string name="rv_camera_busy">%1$s kamerası başka bir uygulama tarafından kullanılıyor (DVR mı kaydediyor?).\nAyar: \"DVR\'ı durdur\".</string>
     <string name="rv_camera_lost">Kamera başka bir uygulama tarafından alındı</string>
     <string name="rv_camera_error">Kamera hatası %1$d</string>
     <string name="rv_camera_error_text">Kamera: %1$s</string>
@@ -746,7 +745,7 @@
     <string name="rv_info_camera">Kamera %1$s · %2$d×%3$d</string>
     <string name="rv_image_title">Kamera ve görüntü</string>
     <string name="rv_camera">Kamera</string>
-    <string name="rv_camera_auto">Otomatik (Jancar gibi: CVBS için kamera 3, AHD için 2 / 10 / 8, yukarıdaki biçime göre)</string>
+    <string name="rv_camera_auto">Otomatik</string>
     <string name="rv_camera_id">Kamera %1$s</string>
     <string name="rv_facing_front">ön</string>
     <string name="rv_facing_back">arka</string>
@@ -761,10 +760,10 @@
     <string name="rv_offset_x">Sola / sağa kaydır</string>
     <string name="rv_offset_y">Yukarı / aşağı kaydır</string>
     <string name="rv_stop_dvr">DVR\'ı durdur (root)</string>
-    <string name="rv_stop_dvr_hint">Jancar\'ın DVR\'ı (hd2cam) arka kamerayla kayıt yapar ve kamerayı yalnızca bir uygulama kullanabilir: görünüm açılınca DVR durdurulur.</string>
+    <string name="rv_stop_dvr_hint">Üreticinin DVR\'ı (%1$s) arka kamerayla kayıt yapar ve kamerayı yalnızca bir uygulama kullanabilir: görünüm açılınca DVR durdurulur.</string>
     <string name="rv_close_delay">Geri vitesten sonra kalma süresi</string>
     <string name="rv_show_info">Görüntüde direksiyon açısı ve kamera</string>
-    <string name="rv_image_hint">Görüntü ayarları önizlemeye anında uygulanır. Jancar\'ın arka AHD kamerası id 10\'dur (ivi-config.ini); açılıştaki ARM2 hızlı geri görüşün kendi ayarları vardır (Gelişmiş → Autochips).</string>
+    <string name="rv_image_hint">Görüntü ayarları önizlemeye anında uygulanır. Açılıştaki ARM2 hızlı geri görüşün kendi ayarları vardır (Gelişmiş → Autochips).</string>
     <string name="rv_widget_title">Ana ekran widget\'ı</string>
     <string name="rv_widget_live">Widget\'ta canlı görüntü</string>
     <string name="rv_widget_off">Kapalı (düğme)</string>
@@ -819,7 +818,7 @@
     <string name="rv_motion_beep">Harekette bip</string>
     <string name="rv_approach">Yaklaşan bir şey (deneysel)</string>
     <string name="rv_approach_hint">Görüntüde aşağı inen hareketli bölgeden tahmin edilir, bipler hızlanır: mesafe ölçümü yoktur, park sensörleri daha güvenilirdir.</string>
-    <string name="led_offline">Jancar MCU bağlantısı çalışmıyor: LED\'lere hiçbir şey gönderilemez.</string>
+    <string name="led_offline">MCU bağlantısı çalışmıyor: LED\'lere hiçbir şey gönderilemez.</string>
     <string name="led_title">Düğme LED\'leri</string>
     <string name="led_managed">Rengi LibreHU\'dan ayarla</string>
     <string name="led_managed_hint">Kapalı: MCU kendi ayarını korur.</string>
@@ -879,7 +878,7 @@
     <string name="atc_usb_host_short">Host</string>
     <string name="atc_usb_device_short">Cihaz</string>
     <string name="atc_usb_done">Bağlantı noktası değiştirildi (sonraki açılış için de kaydedildi)</string>
-    <string name="atc_usb_hint">Jancar ayarları gibi: bağlantı noktasının rolü (dual_role_usb data_role) hemen, metazone değeri sonraki açılış için. Cihaz modu adb\'yi açar.</string>
+    <string name="atc_usb_hint">Bağlantı noktasının rolü (dual_role_usb data_role) hemen, metazone değeri sonraki açılış için. Cihaz modu adb\'yi açar.</string>
     <string name="atc_mtp_title">Bilgisayarla dosya aktarımı (MTP)</string>
     <string name="atc_mtp_hint">Varsayılan olarak kapalı: cihaz modundaki bağlantı noktası yalnızca adb ve şarj sunar. Açık: bilgisayar multimedya ünitesinin depolamasını MTP üzerinden görür; Jancar ROM\'u Android\'in MTP sunucusunu hiç başlatmaz, bu yüzden hizmet onu her bağlantıda başlatır. Bu değişince adb bir an kopar.</string>
     <string name="atc_fr_title">Hızlı geri görüş (ARM2)</string>
@@ -920,7 +919,7 @@
     <string name="atc_screen_driven">Çekirdek: %1$s · Android: %2$s · döndürme MetaZone %3$d°, özellik %4$s · önyükleyici lcm=%5$s</string>
     <string name="atc_screen_logo_header">Logo bölümü: %1$s, logo %2$s %3$d bit, panel bloğu %4$s, köprü tablosu %5$s</string>
     <string name="atc_screen_logo_unknown">Logo bölümü: başlık okunamıyor (root ya da MRF bölümü değil)</string>
-    <string name="atc_fr_format">Kamera biçimi (Jancar\'ın ayarladığı gibi)</string>
+    <string name="atc_fr_format">Kamera biçimi</string>
     <string name="atc_fr_format_other">Geçerli değerler hiçbir biçimle eşleşmiyor (elle ya da ATC Settings ile ayarlanmış).</string>
     <string name="atc_fr_format_hint">Açılışta önyükleyici, ARM2 ve kamera sürücüsü tarafından okunur: yeniden başlatmadan sonra hızlı geri görüşe ve LibreHU görünümüne uygulanır. Saniyede 25 ya da 30 kare AHD 720p / 1080p, kameranın gönderdiği gibi: yanlış biçim görüntü vermez ya da kayan görüntü verir. Jancar\'ın da Autochips\'in de ayarlarında 60 fps modu yok.</string>
     <string name="atc_fr_raw">Ham değerler (gelişmiş)</string>
@@ -934,7 +933,7 @@
     <string name="mic_gain">Donanım kazancı (aramalar, sesli asistan, CarPlay / Android Auto)</string>
     <string name="mic_rom">ROM</string>
     <string name="mic_ecnr">Yankı giderme / gürültü azaltma (ECNR 1)</string>
-    <string name="mic_hint">Jancar fabrika ayarlarıyla aynı ayarlar (Mic gain 1 / 2 / 3, ECNR), ivi-settings olmadan: kazanç ses HAL\'ine gönderilir (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) ve her açılışta yeniden; ECNR bir sonraki aramadan itibaren uygulanır. Root bunları ROM\'un özelliklerinde saklar. Şu an: kazanç %1$s, ECNR %2$s.</string>
+    <string name="mic_hint">Kazanç ses HAL\'ine gönderilir (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) ve her açılışta yeniden; ECNR bir sonraki aramadan itibaren uygulanır. Root bunları ROM\'un özelliklerinde saklar. Şu an: kazanç %1$s, ECNR %2$s.</string>
     <string name="mic_webrtc">WebRTC yankı giderme / gürültü azaltma (aramalar)</string>
     <string name="mic_webrtc_installed">LibreHU\'nun WebRTC kütüphanesi yüklü: ECNR açıkken ses HAL\'i aramalarda onu kullanır. Değişiklikler arama sırasında bile uygulanır.</string>
     <string name="mic_webrtc_other">Ses HAL\'i başka bir ECNR kütüphanesi yüklüyor (Jancar\'ın uVoice\'u). WebRTC kullanmak için: ecnr-webrtc zip\'i (LibreHU Apps, Zips, Drivers) ya da LibreHU LineageOS ROM\'u.</string>
@@ -1122,7 +1121,7 @@
     <string name="rv_format_unknown">Biçim okunmadı (root gerekli) ya da elle ayarlandı</string>
     <string name="rv_format_hint">Kameranın gönderdiği, etiketinde ya da kutusunda yazan: CVBS (ya da AV, analog, PAL / NTSC kendiliğinden algılanır), AHD 720p (1280×720) ya da AHD 1080p (1920×1080), saniyede 25 ya da 30 kare. Yanlış biçim görüntü vermez ya da kayan veya titreyen bir görüntü verir: önce diğer kare hızını deneyin. Hızlı geri görüş, Jancar\'ın uygulamaları ve LibreHU görünümü tarafından kullanılır; yeniden başlatmadan sonra uygulanır.</string>
     <string name="rv_role_ahd">AHD arka kamera</string>
-    <string name="rv_role_ahd_dvr">AHD arka kamera (Jancar çift kayıtlı DVR modu)</string>
+    <string name="rv_role_ahd_dvr">AHD arka kamera (çift kayıtlı DVR modu)</string>
     <string name="rv_role_ahd_9963">AHD arka kamera (9963 çipi)</string>
     <string name="rv_role_cvbs">CVBS / AV arka kamera (analog)</string>
     <string name="rv_role_front_9963">Ön kamera (9963 çipi)</string>
@@ -1174,22 +1173,22 @@
     <string name="proj_widget_show">Göster</string>
     <string name="cvbs_app_name">CVBS IN</string>
     <string name="tab_video">Video</string>
-    <string name="cvbs_pos_av">AV (0/0)</string>
-    <string name="cvbs_pos_unused">Boş (0/1)</string>
-    <string name="cvbs_pos_front">Ön kamera (1/0)</string>
-    <string name="cvbs_pos_rear">Arka kamera (1/1)</string>
+    <string name="cvbs_pos_av">AV</string>
+    <string name="cvbs_pos_unused">Boş</string>
+    <string name="cvbs_pos_front">Ön kamera</string>
+    <string name="cvbs_pos_rear">Arka kamera</string>
     <string name="cvbs_in_n">CVBS IN %1$d</string>
     <string name="cvbs_inputs_title">CVBS girişleri (yalnızca video)</string>
-    <string name="cvbs_inputs_hint">CVBS IN 1 ve 2 RCA\'ları yalnızca video taşır (ses yok). Multimedya ünitesinin, bir analog anahtarın (GPIO 167 / 165) arkasında tek bir CVBS kod çözücüsü (kamera 3) vardır: Jancar AV girişini 0/0 konumuna, ön kamerayı 1/0\'a ve arka kamerayı 1/1\'e koyar. \"Konumları dene\" dört konumu canlı gösterir: her RCA\'nın kullandığını not edin.</string>
+    <string name="cvbs_inputs_hint">CVBS IN 1 ve 2 RCA\'ları yalnızca video taşır (ses yok). Multimedya ünitesinin, bir analog anahtarın (GPIO %2$s) arkasında tek bir CVBS kod çözücüsü (kamera %1$s) vardır: üretici AV girişini %3$s konumuna, ön kamerayı %4$s\'a ve arka kamerayı %5$s\'e koyar. \"Konumları dene\" dört konumu canlı gösterir: her RCA\'nın kullandığını not edin.</string>
     <string name="cvbs_test">Konumları dene</string>
     <string name="cvbs_in_position">CVBS IN %1$d anahtar konumu</string>
     <string name="cvbs_position_hint">Varsayılanlar (testle kontrol edin): IN 1 = AV, IN 2 = ön kamera. Takılı kaynak yoksa görüntü siyah ya da mavidir.</string>
     <string name="cvbs_handbrake">Yalnızca el freni çekiliyken</string>
-    <string name="cvbs_handbrake_hint">Jancar\'ın AV uygulaması gibi: sürüş sırasında sürücüye video yok (trafik kuralları). MCU bağlantısı yoksa yok sayılır.</string>
+    <string name="cvbs_handbrake_hint">Sürüş sırasında sürücüye video yok (trafik kuralları). MCU bağlantısı yoksa yok sayılır.</string>
     <string name="cvbs_camera">CVBS kod çözücüsünün kamerası</string>
-    <string name="cvbs_camera_hint">Jancar yapılandırmasında 3 ([CameraIndex] AV=3, REAR=3).</string>
+    <string name="cvbs_camera_hint">Bu ünitede: %1$s.</string>
     <string name="camapps_title">Kamera uygulamaları</string>
-    <string name="camapps_hint">Android\'in kamera uygulamalarının (Kamera, görüntülü aramalar) her kamerayı nasıl gördüğü. Jancar\'ın kamera hizmeti arkasında hiçbir şey olmayan kameralar bildirir ve neredeyse her kameraya \"arka\" der: Kamera uygulaması ilk \"arka\" ve ilk \"ön\" kamerayı açar. Ölü olanları gizleyin, arka ve ön kameraları seçin. 21/11/2026\'dan sonra derlenmiş bir LibreHU ROM\'u gerekir (o olmadan hiçbir şey değişmez).</string>
+    <string name="camapps_hint">Android\'in kamera uygulamalarının (Kamera, görüntülü aramalar) her kamerayı nasıl gördüğü. Bazı ana ünitelerin kamera hizmeti arkasında hiçbir şey olmayan kameralar bildirir ve neredeyse her kameraya \"arka\" der: Kamera uygulaması ilk \"arka\" ve ilk \"ön\" kamerayı açar. Ölü olanları gizleyin, arka ve ön kameraları seçin. 21/11/2026\'dan sonra derlenmiş bir LibreHU ROM\'u gerekir (o olmadan hiçbir şey değişmez).</string>
     <string name="camapps_role_auto">Algılandığı gibi</string>
     <string name="camapps_role_hidden">Gizli</string>
     <string name="camapps_role_back">Arka</string>
@@ -1213,7 +1212,7 @@
     <string name="camapps_apply_hint">Uygula, Android\'in kamera hizmetini yeniden başlatır (yaklaşık 3 sn): bir kamera gösteren uygulama onu yeniden açana kadar kaybeder. AHD arka kamerayla (9963 çipinde 8, aksi halde 2 ya da 10), Geri görüş sayfasını değiştirdikten sonra \"Arka = geri görüş kamerası\"nı kullanın.</string>
     <string name="cvbs_reverse_title">CVBS arka kamera</string>
     <string name="cvbs_reverse_switch">Geri görüşten önce arka kamera girişine geç</string>
-    <string name="cvbs_reverse_hint">Geri görüş CVBS kamerasını (3) açınca anahtar önce bu konuma getirilir, Jancar\'ın AV uygulamasının geri viteste yaptığı gibi. CVBS IN ekranı geri vites sırasında kamerayı bırakır.</string>
+    <string name="cvbs_reverse_hint">Geri görüş CVBS kamerasını (%1$s) açınca anahtar önce bu konuma getirilir. CVBS IN ekranı geri vites sırasında kamerayı bırakır.</string>
     <string name="cvbs_out_title">Video çıkışı (VIDEO OUT)</string>
     <string name="cvbs_out_hint">VIDEO OUT RCA\'sında ekranın kopyası (arka koltuk ekranı, koltuk başlıkları). Bu multimedya ünitesinde bu, Jancar\'ın com.jancar.usbdisplay uygulamasının yönettiği bir USB ekran çipidir (MacroSilicon, CVBS çıkışı): ekranı yakalar ve USB üzerinden gönderir. key_rear_display ayarıyla açılır; Autochips\'in \"rear display\"i (metazone) kullanılmaz.</string>
     <string name="cvbs_out_app_ok">Jancar\'ın çıkış uygulaması (com.jancar.usbdisplay) yüklü</string>
@@ -1244,7 +1243,7 @@
     <string name="app_data_ok">Tüm uygulama veri dizinlerinin sahibi doğru.</string>
     <string name="app_data_fixed">Onarıldı: %1$s</string>
     <string name="boot_early">Erken başlat: %1$s</string>
-    <string name="boot_early_hint">Açılış yayınında sırasını beklemek yerine (birbiri ardına uygulamalar; yavaş bir Jancar alıcısı onu bir dakika tutabilir) Android depolamanın kilidini açar açmaz başlatılır: ses efektleri sesle birlikte gelir (root).</string>
+    <string name="boot_early_hint">Açılış yayınında sırasını beklemek yerine (birbiri ardına uygulamalar; yavaş bir alıcı onu bir dakika tutabilir) Android depolamanın kilidini açar açmaz başlatılır: ses efektleri sesle birlikte gelir (root).</string>
     <string name="tab_phone">Telefon</string>
     <string name="phone_bt_title">Bluetooth telefon</string>
     <string name="phone_none">Bağlı telefon yok</string>
@@ -1461,7 +1460,7 @@
     <string name="aot_search">Ara</string>
     <string name="aot_loading">Yükleniyor…</string>
     <string name="aot_list_hint">LibreHU uygulamaları (anahtar: otomatik derlenir ya da derlenmez) ve eklenen diğer uygulamalar. Profil olmadan \"verify\", \"quicken\" ya da \"speed-profile\" = yorumlanan / JIT, dolayısıyla daha yavaş; \"speed\" = tüm kod yerel.</string>
-    <string name="zyg_title">Zygote ön yükleme (Jancar ROM\'u)</string>
+    <string name="zyg_title">Zygote ön yükleme</string>
     <string name="zyg_hint">Jancar ROM\'unda ro.zygote.preload.enable 0\'dır. Bu özellik orijinal Android\'de yoktur: MediaTek / Jancar tarafından eklenmiştir ve büyük olasılıkla Zygote\'un Android sınıflarını ön yüklemesini kapatır. 0\'da: daha hızlı açılış, ama her uygulama açılırken bu sınıfları yükler. 1\'de: daha hızlı uygulama açılışları, biraz daha fazla RAM ve biraz daha uzun açılış. Gerçek etki multimedya ünitesinde ölçülmelidir (am start -W).</string>
     <string name="zyg_now">Şu anki değer: %1$s</string>
     <string name="zyg_next">Sonraki açılışta: %1$s (LibreHU modülü)</string>
@@ -1531,7 +1530,7 @@
     <string name="info_others_hint">Lisansını okumak için birine dokunun.</string>
     <string name="info_close">Kapat</string>
     <string name="can_twrp">TWRP</string>
-    <string name="can_twrp_hint">LibreHU\'nun TWRP\'si CAN kutusunu Android gibi okur: yukarıda seçilen profil (kutu, iletişim, direksiyon tuşları ve orada her tuşun yaptığı) her değiştiğinde onun için /sdcard/TWRP/ujc201_can.conf dosyasına yazılır. TWRP\'de ayarlanacak bir şey yok. TWRP derleme 13 yalnızca Hiworld kutularını okur.</string>
+    <string name="can_twrp_hint">LibreHU\'nun TWRP\'si CAN kutusunu Android gibi okur: yukarıda seçilen profil (kutu, iletişim, direksiyon tuşları ve orada her tuşun yaptığı) her değiştiğinde onun için /sdcard/TWRP/%1$s dosyasına yazılır. TWRP\'de ayarlanacak bir şey yok. TWRP derleme 13 yalnızca Hiworld kutularını okur.</string>
     <string name="can_twrp_state">Profil %1$s · %2$s · TWRP\'de kullanılabilir %3$d tuş</string>
     <string name="can_twrp_pending">Henüz yazılmadı.</string>
     <string name="can_twrp_unreadable">TWRP bu kutuyu okuyamaz (bilinmeyen çerçeveleme): orada tuş yok.</string>
@@ -1692,10 +1691,9 @@
     <string name="atc_bc_value">Geçerli değer</string>
     <string name="atc_bc_found">Bu açılışta: %1$d</string>
     <string name="atc_bc_auto">Her açılıştan sonra sıfırla</string>
-    <string name="atc_bc_why_ujc">Yoksa her altıncı açılışta önce hafıza kartında, sonra USB\'de güncelleme (jac.upd) aranır.</string>
-    <string name="atc_bc_why_jcac">Yoksa altıncı açılışta Android yerine recovery açılır.</string>
+    <string name="atc_bc_why_update">Yoksa %1$d açılıştan birinde önce hafıza kartında, sonra USB\'de güncelleme aranır.</string>
+    <string name="atc_bc_why_recovery">Yoksa %1$d. açılışta Android yerine recovery açılır.</string>
     <string name="atc_bc_reset">Sıfırla</string>
-    <string name="atc_bc_unsupported">Bu ünitede desteklenmiyor: yalnızca Jancar UJC201 (AC8257) ve JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">Beklenmeyen değer: %1$d. Hiçbir şey değiştirilmedi.</string>
     <string name="atc_bc_failed">Sayaca erişilemiyor (%1$s)</string>
     <string name="mcu_port">MCU bağlantı noktası</string>

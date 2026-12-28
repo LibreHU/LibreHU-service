@@ -45,6 +45,20 @@
     "keys.touch": "EXPERIMENTAL",
     "usb.role": "EXPERIMENTAL", "audio.microphone": "EXPERIMENTAL"
   },
+  "hardware": {
+    "touchPanel": {
+      "device": "mtk-tpd",
+      "matrix": "/sys/devices/platform/touch/gt9xx_props",
+      "panelId": "/proc/gt9xx_config",
+      "retryProbe": "/sys/module/mtk_tpd/parameters/retry_probe"
+    },
+    "usbRole": [
+      "/sys/class/dual_role_usb/dual-role-usb20/data_role",
+      "/sys/class/dual_role_usb/*/data_role",
+      "/sys/devices/platform/mt_usb/musb-hdrc.0.auto/dual_role_usb/otg/data_role"
+    ],
+    "rearCameras": { "cvbs": ["3"], "ahd": ["2", "10", "8"] }
+  },
   "notes": "23 CMD LEN data XOR frames on /dev/ttyMT2 at 38400 (/dev/ttyMT0 on an FF5000). The ignition and reverse bits of the MCU's state are not known: com.ts.MainUI keeps the port, LibreHU only captures on request.",
   "sources": [
     "iscle/MainUI (libts70xhw.so reimplementation)",

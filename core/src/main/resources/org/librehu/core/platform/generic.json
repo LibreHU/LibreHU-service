@@ -19,6 +19,7 @@
     "camera.reverse": "AVAILABLE",
     "can.box": "AVAILABLE"
   },
+  "hardware": { "touchPanel": { "device": "mtk-tpd" } },
   "notes": "Unknown head unit: Android's own volume, brightness and USB camera, CAN box adapters. The MCU port is never opened.",
   "sources": []
 }

@@ -1,11 +1,14 @@
 # Profils de protocole MCU
 
+Profils intégrés : un fichier par MCU dans `core/src/main/resources/org/librehu/core/mcu/`, listés dans `index.json`.
+
 Chaque modèle d'autoradio dialogue à sa façon avec sa MCU (le microcontrôleur qui gère le contact, l'alimentation,
 les feux, les touches…). LibreHU-service sépare ce protocole du reste dans un **profil JSON**, importable et
 exportable depuis l'onglet **MCU** de l'app (« Importer un profil », bouton d'export sur chaque profil).
 
-- Profil intégré : **`jancar-jac-v1`** (Jancar UJC201 / AC8257, carte A0_AN). Le service l'exécute avec son
-  implémentation native (`JacProtocol`) ; le même profil exporté en JSON sert de modèle pour en écrire d'autres.
+- Profil intégré : **`jancar-jac-v1`** (Jancar UJC201 / AC8257, carte A0_AN). Moteur `jac`
+  (`JacProtocol`) : le moteur générique, plus ce qu'un profil JSON ne sait pas dire. Exporté, il sert de modèle pour en
+  écrire d'autres.
 - Profil intégré : **`ksw-px6`** (MCU KSW des écrans Android de BMW, Mercedes-Benz…, service v194), détaillé
   [plus bas](#ksw-ksw-px6). **Pas encore essayé sur un autoradio.**
 - Profils intégrés **expérimentaux** `qf-uis7862` (QF / Qianfeng, Unisoc UIS7862), `fyt-uis7862` (FYT / Joying) et
@@ -22,8 +25,8 @@ exportable depuis l'onglet **MCU** de l'app (« Importer un profil », bouton d'
   générique ; puce de son cherchée à chaque démarrage, sourdine de l'ampli sur le GPIO 26, voir
   [Son des cartes AC8227L](#son-des-cartes-ac8227l). Sur le firmware d'origine, `com.jancar.services` tient le
   port. **Service pas encore essayé sur l'unité.**
-- Tout autre profil est exécuté par le moteur générique (`ProfileProtocol`). Un test unitaire vérifie que ce moteur,
-  avec le profil Jancar, produit et décode exactement les mêmes trames que l'implémentation native.
+- La clé `engine` choisit le moteur ; sans elle, c'est le moteur générique (`ProfileProtocol`), qui suffit à la plupart
+  des MCU. Un test vérifie que le profil Jancar produit et décode exactement les trames relevées sur l'unité.
 - Le profil choisi s'applique au redémarrage de la liaison (bouton « Redémarrer la liaison »).
 
 ## Choisir le port à la main
@@ -51,7 +54,7 @@ Vérifié par des tests et des rendus d'écran. **Pas encore essayé sur un auto
 ```json
 {
   "format": "librehu-mcu-profile", "version": 1,
-  "id": "jancar-jac-v1",
+  "id": "jancar-jac-v1", "engine": "jac",
   "name": "Jancar JAC_V1 (UJC201, AC8257)",
   "description": "…",
   "serial": { "port": "/dev/ttyS1", "baud": 115200 },
@@ -72,15 +75,15 @@ Vérifié par des tests et des rendus d'écran. **Pas encore essayé sur un auto
     "date": "09 00 {yearHi} {yearLo} {month} {day}", "can": "10 {data}"
   },
   "board": { "reverseGpio": 2, "turnLeftGpio": 7, "turnRightGpio": 6, "backlightGpio": 5, "ampMuteGpio": 166,
-             "antennaGpio": 110, "usbHubResetGpio": 174, "audioChip": "bd37534", "audioBus": 6,
-             "audioAddress": "40" }
+             "antennaGpio": 110, "usbHubResetGpio": 174, "audioTable": "jancar-ac8257" }
 }
 ```
 
 | Clé | Sens |
 |---|---|
 | `id` | identifiant unique (`a-z 0-9 . _ -`) ; importer un profil de même id le remplace |
-| `serial` | port série de la MCU et vitesse (9600 à 921600) |
+| `engine` | moteur de protocole : `jac`, `qf`, `fyt`, `ts` ; absent = générique. Un nom inconnu fait refuser le profil |
+| `serial` | port série de la MCU (obligatoire) et vitesse (9600 à 921600) ; `variants` : autre port ou autre vitesse selon une propriété d'Android (`{"prop": "ro.qf.platform", "equals": …, "port": …}`), la première qui correspond gagne |
 | `frame.header` | octets de synchronisation, en hexadécimal |
 | `frame.lengthOffset` / `cmdOffset` | position de l'octet de longueur et de l'octet de commande (après l'en-tête) ; les données suivent le plus grand des deux |
 | `frame.lengthCounts` | ce que compte la longueur : `data`, `cmd_data`, `frame` (trame entière) ou `after_length` ; `lengthAdd` est ajouté |
@@ -91,11 +94,13 @@ Vérifié par des tests et des rendus d'écran. **Pas encore essayé sur un auto
 | `frame.lengthBytes` | taille du champ de longueur à partir de `lengthOffset` : 1 (défaut) ou 2, lus en gros-boutiste (FYT : `88 55 LEN_HI LEN_LO`) |
 | `ack` | trame d'acquittement (`cmd`, octet portant la commande acquittée), commandes à renvoyer tant qu'elles ne sont pas acquittées ; absent = pas d'acquittement |
 | `inputs` | signaux reçus : `acc`, `handbrake`, `headlight`, `backlight`, `reverse` (booléens : octet `byte`, `mask`, `invert`), `version` (ASCII), `date`, `time` (`fields`), `key` (canal puis valeurs), `can` (octets bruts depuis `byte` ; `"byte": -1` : **copie de la trame entière** telle que reçue, pour le moteur CAN, en plus de ce que les autres entrées en lisent — service v194). `match` filtre sur des octets de données. Le premier qui correspond gagne |
-| `outputs` | trames envoyées (`pcReady`, `muteOn`/`Off`, `ampOn`/`Off`, `antennaOn`/`Off`, `date`, `time`, `can`, `queryClock`, `watchdogOff`, `resetSoc`, `sleepTimer`, `beat`, `volume`) : commande puis données, avec `{yearHi} {yearLo} {month} {day} {hour} {minute} {second} {units} {level} {data}` (`{level}` : volume du service ; avec une sortie `volume`, la MCU porte le son : volume et sourdine lui sont envoyés) (`{units}` : durée de veille de la MCU, `F1 {units}` sur Jancar). Les champs d'horloge marchent dans `date` comme dans `time` (une MCU qui règle date et heure d'une seule trame n'a que `time`). Une sortie absente n'est pas envoyée |
+| `outputs` | trames envoyées (`pcReady`, `muteOn`/`Off`, `ampOn`/`Off`, `antennaOn`/`Off`, `date`, `time`, `can`, `queryClock`, `watchdogOff`, `resetSoc`, `sleepTimer`, `beat`, `volume`, `frontLed`, `frontPwm1`, `frontPwm2` : LED de façade) : commande puis données, avec `{yearHi} {yearLo} {month} {day} {hour} {minute} {second} {units} {level} {data}` (`{level}` : volume du service ; avec une sortie `volume`, la MCU porte le son : volume et sourdine lui sont envoyés) (`{units}` : durée de veille de la MCU, `F1 {units}` sur Jancar). Les champs d'horloge marchent dans `date` comme dans `time` (une MCU qui règle date et heure d'une seule trame n'a que `time`). Une sortie absente n'est pas envoyée |
 | `beatMs` | période (100 à 60 000 ms) de la sortie `beat`, le battement que la MCU attend de la SoC ; 0 ou absent = aucun (service v194) |
 | `vendorPackages` | paquets du fabricant qui tiennent le port de la MCU sur la ROM d'origine (QF `com.qf.framework`, FYT `com.syu.ms`, KSW `com.wits.pms`) : tant que l'un d'eux est actif, le lien attend (« le service du fabricant tient la MCU ») ; voir [Remplacer le service du fabricant](#remplacer-le-service-du-fabricant) |
 | `commands` | trames nommées (`"nom": "commande données"`, comme `outputs`) que l'onglet **Outils MCU** propose en boutons quand le profil en service n'est pas le Jancar (service v194) |
-| `board` | GPIO de la SoC (marche arrière, clignotants, rétroéclairage, mute ampli, antenne, `usbHubResetGpio` : reset du hub USB, impulsion basse de 20 ms) ; `null` = non câblé. `audioChip` : `bd37534`, `tm2313`, `ac8227l` (puce trouvée au démarrage, voir [Son des cartes AC8227L](#son-des-cartes-ac8227l)) ou `null` (puce audio non pilotée) ; `audioBus` (par défaut 6, 3 pour `tm2313` et `ac8227l`), `audioAddress` (par défaut `40`, `44` pour `tm2313`) ; `audioAndroidInput`, `audioAuxInput` : entrées de la puce (TM2313 : 0 à 2 = stéréo 1 à 3) |
+| `canRelay` | `true` : la MCU transmet aussi vers le boîtier CAN (réponses et commandes de clim) ; sinon LibreHU ne fait que lire |
+| `notes` | texte libre : d'où viennent les valeurs |
+| `board` | GPIO de la SoC (marche arrière, clignotants, rétroéclairage, mute ampli, antenne, `usbHubResetGpio` : reset du hub USB, impulsion basse de 20 ms) ; `null` = non câblé. Son : `audioTable` (id d'une [table de cartes son](#cartes-son-audio)) **ou** `audioChip` (`bd37534`, `tm2313`) ; aucun des deux = pas de puce pilotée. `audioBus`, `audioAddress` : remplacent ceux de la table ou de la puce ; `audioAndroidInput`, `audioAuxInput` : entrées de la puce (TM2313 : 0 à 2 = stéréo 1 à 3). Ancien nom accepté : `"audioChip": "ac8227l"` = `"audioTable": "jancar-ac8227l"` |
 
 Un profil invalide est refusé avec la raison (champ manquant, hexadécimal faux, sortie inconnue…).
 
@@ -136,7 +141,25 @@ importé peut les ajouter. Pas de puce audio ni de GPIO pilotés : la MCU KSW s'
 un seul des deux doit lire la MCU (deux lecteurs sur un même port série se partagent les octets au hasard et
 cassent les trames des deux). Rien n'est encore essayé sur un autoradio KSW.
 
+## Cartes son (`audio/`)
+
+Un même autoradio existe avec plusieurs puces de son. Une **table** (`audio/<id>.json`, format `librehu-audio-boards`)
+donne le câblage de chaque carte ; le profil MCU la nomme dans `board.audioTable`.
+
+- `boards` : lignes lues dans l'ordre, la première qui convient gagne. `id` = expression régulière sur l'identifiant de
+  carte (absente = toutes) ; `ifAnswers` = seulement si la puce répond sur le bus. La dernière ligne convient à tous.
+- `use` : modèle de `templates` (puce, broche de reset, entrées, gains), que la ligne peut compléter.
+- `bus` : bus I2C de la table ; une ligne peut en donner un autre.
+- `tuners` : lettre de l'identifiant → tuner ; `unreadable` : valeurs qui veulent dire « pas lu ».
+- `driven: false` : puce connue, mais pas encore pilotée.
+
+L'identifiant de carte est lu dans les fichiers de `detect/fingerprint.json` (`boardId`).
+
+Tables intégrées : `jancar-ac8257` et `jancar-ac8227l`.
+
 ## Son des cartes AC8227L
+
+Table [`jancar-ac8227l`](#cartes-son-audio).
 
 Il existe beaucoup de cartes JCAC10003 différentes, avec quatre puces de son possibles ou aucune. Le service choisit donc
 à chaque démarrage, avec la règle de l'appli d'origine (ivi-services 3.0.0 du firmware V1.1.21R7) : d'abord

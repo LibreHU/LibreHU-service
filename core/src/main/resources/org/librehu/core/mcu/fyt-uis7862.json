@@ -1,0 +1,52 @@
+{
+  "format": "librehu-mcu-profile",
+  "version": 1,
+  "id": "fyt-uis7862",
+  "name": "FYT / Joying (experimental)",
+  "description": "FYT / Joying units (com.syu.ms): 88 55 LEN16 payload XOR frames, the same both ways. Port depends on the platform family (/dev/ttyS2 here; /dev/ttyS3 or /dev/ttyS0 on others: import a profile to change it), 38400 or 115200 (ro.fyt.mcu_type = 1). Replaces com.syu.ms, which must be disabled first. Not tried on a head unit.",
+  "engine": "fyt",
+  "serial": {
+    "port": "/dev/ttyS2",
+    "baud": 38400,
+    "variants": [
+      { "prop": "ro.fyt.mcu_type", "equals": "1", "baud": 115200 },
+      { "prop": "ro.fyt.mcu_type", "matches": ".+", "baud": 38400 }
+    ]
+  },
+  "frame": {
+    "header": "88 55",
+    "lengthOffset": 2,
+    "lengthCounts": "cmd_data",
+    "lengthAdd": 0,
+    "cmdOffset": 4,
+    "checksum": "xor8",
+    "checksumFrom": 2,
+    "checksumAdjust": 0,
+    "maxData": 511,
+    "lengthBytes": 2
+  },
+  "inputs": [
+    { "signal": "acc", "cmd": "01", "match": { "0": "00", "1": "00", "2": "31" }, "byte": 2, "mask": "01" },
+    { "signal": "acc", "cmd": "01", "match": { "0": "00", "1": "00", "2": "32" }, "byte": 2, "mask": "01" },
+    { "signal": "acc", "cmd": "01", "match": { "0": "00", "1": "00", "2": "22" }, "byte": 2, "mask": "01" },
+    {
+      "signal": "headlight",
+      "cmd": "01",
+      "match": { "0": "00", "1": "00", "2": "13" },
+      "byte": 2,
+      "mask": "01"
+    },
+    {
+      "signal": "headlight",
+      "cmd": "01",
+      "match": { "0": "00", "1": "00", "2": "12" },
+      "byte": 2,
+      "mask": "01"
+    },
+    { "signal": "handbrake", "cmd": "01", "match": { "0": "00", "1": "06" }, "byte": 2 },
+    { "signal": "can", "cmd": "E3" }
+  ],
+  "outputs": { "pcReady": "01 AA 55", "can": "E3 {data}" },
+  "vendorPackages": ["com.syu.ms"],
+  "notes": "From FYT's own service com.syu.ms (PimpinPumpkin/fyt7862-mods) and cssbruno/cabin: 88 55 LEN_HI LEN_LO payload XOR, the same both ways, the XOR over the length and the payload, the payload's first byte as the command (01 = main board, E3 = CAN box). The engine adds the start-up (01 AA 55, then 01 AA 56) and the standby dialogue led by the MCU (01 00 89 53 / 54 / 55). Port by platform family (/dev/ttyS2, /dev/ttyS3, /dev/ttyS0): change it here. Speed: 115200 when ro.fyt.mcu_type is 1, else 38400 (the subtypes 9, 24 and 39 also use 115200, but their mapping from the properties is not known)."
+}

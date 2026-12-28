@@ -115,9 +115,9 @@ object Microphone {
             f.length() <= 64L shl 20 && String(f.readBytes(), Charsets.ISO_8859_1).contains(mark)
         }.getOrDefault(false)
 
-    /** Values in use now: gain from `persist.jancar.mic.hw.gain`, ECNR from the vendor property. */
-    fun current(): Pair<Int?, Boolean?> {
-        val gain = prop("persist.jancar.mic.hw.gain").substringAfter("=", "").toIntOrNull()
+    /** Values in use now: gain from the property the maker keeps it in (`microphoneGain`), ECNR from the vendor property. */
+    fun current(context: Context): Pair<Int?, Boolean?> {
+        val gain = PlatformStore.get(context).hardware.microphoneGain?.let { prop(it).substringAfter("=", "").toIntOrNull() }
         val ecnr = prop("vendor.audiohal.third_ecnr_lib.enable").toIntOrNull()?.let { it != 0 }
         return gain to ecnr
     }
@@ -137,7 +137,8 @@ object Microphone {
                 am.setParameters("MIC1_HW_GAIN=${s.gain}")
                 am.setParameters("MIC2_HW_GAIN=${s.gain}")
             }.onFailure { Log.w(TAG, "gain: ${it.message}") }
-            if (RootShell.isAvailable()) RootShell.run("setprop persist.jancar.mic.hw.gain MIC1_HW_GAIN=${s.gain}")
+            val kept = PlatformStore.get(context).hardware.microphoneGain
+            if (kept != null && RootShell.isAvailable()) RootShell.run("setprop $kept MIC1_HW_GAIN=${s.gain}")
         }
         if (ecnrChanged && s.ecnr != null && RootShell.isAvailable()) {
             val v = if (s.ecnr) 1 else 0

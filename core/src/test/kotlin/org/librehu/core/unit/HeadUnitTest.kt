@@ -5,6 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.librehu.core.audio.Bd37534
+import org.librehu.core.mcu.JAC
+import org.librehu.core.mcu.JAC_BOARD
 import org.librehu.core.mcu.Mcu
 import org.librehu.core.mcu.McuFrame
 import org.librehu.core.mcu.McuProfiles
@@ -48,7 +50,7 @@ class HeadUnitTest {
         }
     private val executor = Executors.newSingleThreadScheduledExecutor()
     private val sent = CopyOnWriteArrayList<McuFrame>()
-    private val unit = HeadUnit(gpio, chip, store, executor, object : HeadUnit.Listener {})
+    private val unit = HeadUnit(gpio, chip, store, executor, object : HeadUnit.Listener {}, JAC, JAC_BOARD)
 
     private fun settle(ms: Long = 50) {
         Thread.sleep(ms)
@@ -177,6 +179,8 @@ class HeadUnitTest {
                 logs += message
             }
         },
+        JAC,
+        JAC_BOARD,
     )
 
     @Test
@@ -300,6 +304,8 @@ class HeadUnitTest {
                 store,
                 executor,
                 object : HeadUnit.Listener {},
+                JAC,
+                JAC_BOARD,
                 inverted = { setOf(VehicleInput.HANDBRAKE, VehicleInput.REVERSE) },
             )
         inv.start { sent += it }
@@ -320,8 +326,8 @@ class HeadUnitTest {
                 store,
                 executor,
                 object : HeadUnit.Listener {},
-                protocol = org.librehu.core.mcu.QfProtocol(),
-                board = org.librehu.core.mcu.McuProfiles.QF_UIS7862.board,
+                protocol = McuProfiles.protocolFor(McuProfiles.builtIn("qf-uis7862")),
+                board = McuProfiles.builtIn("qf-uis7862").board,
             )
         qf.start { sent += it }
         settle()
@@ -387,7 +393,7 @@ class HeadUnitTest {
 
     @Test
     fun shortAccDropDuringEngineStartIsIgnored() {
-        val delayed = HeadUnit(gpio, chip, store, executor, object : HeadUnit.Listener {}, accOffDelayMs = { 300L })
+        val delayed = HeadUnit(gpio, chip, store, executor, object : HeadUnit.Listener {}, JAC, JAC_BOARD, accOffDelayMs = { 300L })
         delayed.start { sent += it }
         delayed.onFrame(McuFrame.of(Mcu.CMD_ACC, 1))
         settle(HeadUnit.BACKLIGHT_DELAY_MS + 200)
@@ -444,6 +450,8 @@ class HeadUnitTest {
                         logs += message
                     }
                 },
+                JAC,
+                JAC_BOARD,
             )
         u.start { sent += it }
         settle()
@@ -464,7 +472,7 @@ class HeadUnitTest {
 
     @Test
     fun kswHeartbeatCanCopyAndClock() {
-        val ksw = McuProfiles.protocolFor(McuProfiles.KSW_PX6)
+        val ksw = McuProfiles.protocolFor(McuProfiles.builtIn("ksw-px6"))
         val can = CopyOnWriteArrayList<ByteArray>()
         val ex = Executors.newSingleThreadScheduledExecutor()
         val u =
@@ -480,7 +488,7 @@ class HeadUnitTest {
                 },
                 clock = { LocalDateTime.of(2026, 11, 8, 13, 45, 30) },
                 protocol = ksw,
-                board = McuProfiles.KSW_PX6.board,
+                board = McuProfiles.builtIn("ksw-px6").board,
             )
         val out = CopyOnWriteArrayList<McuFrame>()
         u.start { out += it }
@@ -524,6 +532,8 @@ class HeadUnitTest {
                         logs += message
                     }
                 },
+                JAC,
+                JAC_BOARD,
             )
         val settleU = { ms: Long ->
             Thread.sleep(ms)

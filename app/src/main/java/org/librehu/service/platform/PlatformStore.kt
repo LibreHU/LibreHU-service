@@ -12,6 +12,7 @@ import org.librehu.core.platform.Capability
 import org.librehu.core.platform.CapabilityReport
 import org.librehu.core.platform.CapabilityStatus
 import org.librehu.core.platform.Fingerprints
+import org.librehu.core.platform.HardwareSpec
 import org.librehu.core.platform.McuPorts
 import org.librehu.core.platform.PlatformMatch
 import org.librehu.core.platform.PlatformMatcher
@@ -19,8 +20,8 @@ import org.librehu.core.platform.PlatformProfile
 import org.librehu.core.platform.PlatformProfiles
 import org.librehu.core.platform.RomDeclaration
 import org.librehu.core.platform.RomTraits
-import org.librehu.core.platform.Socs
 import org.librehu.core.platform.SocInfo
+import org.librehu.core.platform.Socs
 import org.librehu.core.platform.UnitFingerprint
 import org.librehu.service.ServiceState
 import org.librehu.service.mcu.ProfileStore
@@ -110,6 +111,9 @@ class PlatformStore private constructor(
         val port = _mcuPort.value ?: return
         if (!mcuPortAnswered()) prefs.edit().putString(KEY_MCU_PORT_ANSWERED, port).apply()
     }
+
+    /** What is particular to this head unit's hardware (`hardware` of its profile). */
+    val hardware: HardwareSpec get() = _match.value.profile.hardware
 
     /** null = automatic (ROM declaration, then detection). Takes effect at the next start of the hardware. */
     fun select(id: String?) {
@@ -210,7 +214,7 @@ class PlatformStore private constructor(
                 .sortedBy { it.name }
                 .mapNotNull { f ->
                     try {
-                        PlatformProfiles.fromJson(f.readText(), mcuIds).takeIf { p -> PlatformProfiles.BUILT_IN.none { it.id == p.id } }
+                        PlatformProfiles.fromJson(f.readText(), mcuIds, stored = true).takeIf { p -> PlatformProfiles.BUILT_IN.none { it.id == p.id } }
                             ?: run {
                                 log("Platform: ${f.name} reuses a built-in id, skipped")
                                 null

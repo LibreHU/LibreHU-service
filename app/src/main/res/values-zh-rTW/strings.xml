@@ -58,7 +58,7 @@
     <string name="permission_label">控制車機</string>
     <string name="permission_description">讀取車輛狀態（點火、倒車、車燈），並控制車機的 MCU 和音訊處理器。</string>
     <string name="restart">重新啟動</string>
-    <string name="force_start">無視 ivi-services 強制啟動</string>
+    <string name="force_start">無視廠商服務強制啟動</string>
     <string name="section_audio">音訊處理器</string>
     <string name="section_traffic">MCU 通訊</string>
     <string name="volume">音量</string>
@@ -102,7 +102,7 @@
     <string name="bt_phonebook">電話簿</string>
     <string name="bt_sync">重新下載</string>
     <string name="bt_mode_active">主動</string>
-    <string name="bt_mode_passive">被動：已啟用 Jancar btservice</string>
+    <string name="bt_mode_passive">被動：已啟用廠商藍牙服務</string>
     <string name="bt_discovering">搜尋中…</string>
     <string name="bt_no_call">沒有通話</string>
     <string name="bt_music_off">沒有藍牙音樂</string>
@@ -133,7 +133,6 @@
     <string name="home_protocol">協定：%1$s</string>
     <string name="home_mcu_version">MCU 版本</string>
     <string name="link_stopped">已停止</string>
-    <string name="link_blocked">等待中：Jancar ivi-services 佔用 MCU</string>
     <string name="link_no_mcu">無法連線到 MCU</string>
     <string name="link_running">已連線到 MCU</string>
     <string name="audio_offline">MCU 連線未執行：設定會先儲存，連線啟動時再套用。</string>
@@ -142,7 +141,7 @@
     <string name="audio_outputs">輸出</string>
     <string name="external_amp_hint">REM 輸出隨點火開關</string>
     <string name="android_input_gain">Android 輸入增益</string>
-    <string name="android_input_gain_hint">音訊處理器對 Android 音訊施加的類比增益，位於音量之前。預設 0 dB：餘裕最大。Jancar 韌體在此主機板（%2$s）上設為 +%1$d dB。設得太高時，大聲的歌曲在任何音量下都會失真（晶片最多承受 2.1 Vrms）：高於 +3 dB 時，只有聽不到失真才調高。</string>
+    <string name="android_input_gain_hint">音訊處理器對 Android 音訊施加的類比增益，位於音量之前。預設 0 dB：餘裕最大。廠商韌體在此主機板（%2$s）上設為 +%1$d dB。設得太高時，大聲的歌曲在任何音量下都會失真（晶片最多承受 2.1 Vrms）：高於 +3 dB 時，只有聽不到失真才調高。</string>
     <string name="chip_not_supported">音訊處理器 %1$s（主機板 %2$s）：LibreHU 尚未控制它。音量、音調和此增益維持晶片的預設值。</string>
     <string name="bt_no_phone">未連線手機</string>
     <string name="bt_battery">手機電量</string>
@@ -266,7 +265,7 @@
     <string name="obd_v_fuel_rate">油耗</string>
     <string name="display_lights_on">大燈開啟</string>
     <string name="display_lights_off">大燈關閉</string>
-    <string name="display_lights_unknown">大燈：未知（沒有 MCU 連線，也沒有 ivi-services）</string>
+    <string name="display_lights_unknown">大燈：未知（沒有 MCU 連線，也沒有廠商服務）</string>
     <string name="display_dark">Android 深色模式</string>
     <string name="display_dark_unchanged">保持不變</string>
     <string name="display_dark_light">淺色</string>
@@ -352,7 +351,7 @@
     <string name="time_minutes">%1$d 分鐘</string>
     <string name="time_hours">%1$d 小時</string>
     <string name="touch_calibration">校準</string>
-    <string name="touch_calibration_hint">Goodix 驅動程式的矩陣（gt9xx_props），LibreHU 每次開機都會重新寫入</string>
+    <string name="touch_calibration_hint">Goodix 驅動程式的矩陣，LibreHU 每次開機都會重新寫入</string>
     <string name="touch_matrix">目前矩陣：%1$s</string>
     <string name="touch_no_root">讀取面板和寫入校準需要 root（su）</string>
     <string name="touch_calibrate">校準</string>
@@ -362,7 +361,7 @@
     <string name="touch_keys">前面板按鍵</string>
     <string name="touch_keys_hint">螢幕周圍印刷的按鍵屬於觸控面板：觸碰其中一個，然後將它新增為區域並選擇動作</string>
     <string name="touch_keys_enable">處理前面板按鍵</string>
-    <string name="touch_keys_ivi">ivi-services 執行時請關閉：它也會處理這些按鍵（touch_key.xml）</string>
+    <string name="touch_keys_ivi">廠商服務執行時請關閉：它也會處理這些按鍵</string>
     <string name="touch_reader_error">原始觸控：%1$s</string>
     <string name="touch_live">原始：x=%1$d y=%2$d（%3$s）</string>
     <string name="touch_down">按下</string>
@@ -395,10 +394,10 @@
     <string name="ta_keycode">按鍵代碼</string>
     <string name="cal_title">觸控校準</string>
     <string name="cal_intro">用觸控筆或指尖觸碰 5 個目標各自的中心。新校準會試用 20 秒，除非你保留，否則會還原。</string>
-    <string name="cal_identity_first">從 Jancar 原廠校準開始</string>
-    <string name="cal_identity_hint">pointercal.xml：目前校準偏差太大、觸碰不到角落時使用</string>
-    <string name="cal_jancar">也為 ivi-services 儲存</string>
-    <string name="cal_jancar_hint">寫入 /jancar/config/pointercal.xml（ivi-services 開機時使用）</string>
+    <string name="cal_identity_first">從原廠校準開始</string>
+    <string name="cal_identity_hint">目前校準偏差太大、觸碰不到角落時使用</string>
+    <string name="cal_maker">也為廠商服務儲存</string>
+    <string name="cal_maker_hint">寫入 %1$s（廠商服務開機時使用）</string>
     <string name="cal_start">開始</string>
     <string name="cal_no_matrix">無法讀取驅動程式矩陣（root？）</string>
     <string name="cal_no_raw">沒有從面板收到原始觸控：%1$s</string>
@@ -411,10 +410,10 @@
     <string name="cal_keep">保留</string>
     <string name="cal_revert">還原</string>
     <string name="cal_saved">已儲存校準</string>
-    <string name="cal_lost_touch">Android 沒有收到這次觸碰：目前的校準把它送到螢幕外。請開啟「從 Jancar 原廠校準開始」後再試一次。</string>
-    <string name="touch_factory">Jancar 原廠校準</string>
+    <string name="cal_lost_touch">Android 沒有收到這次觸碰：目前的校準把它送到螢幕外。請開啟「從原廠校準開始」後再試一次。</string>
+    <string name="touch_factory">原廠校準</string>
     <string name="touch_factory_done">已套用原廠校準</string>
-    <string name="touch_factory_none">找不到此面板的原廠校準（/jancar/config/pointercal*.xml）</string>
+    <string name="touch_factory_none">找不到此面板的原廠校準</string>
     <string name="toast_started">LibreHU-service 已啟動</string>
     <string name="toast_started_watchdog">LibreHU-service 已啟動 · MCU 看門狗已解除</string>
     <string name="watchdog_title">MCU 看門狗</string>
@@ -429,7 +428,7 @@
     <string name="mcu_reset_soc">透過 MCU 重新啟動</string>
     <string name="mcu_reset_soc_confirm">MCU 會切斷 SoC 電源再重新開啟（MCU 命令 0E），相當於硬體重設：未儲存的資料會遺失。</string>
     <string name="usb_hub_reset">重設 USB 集線器</string>
-    <string name="usb_hub_reset_hint">切斷 USB 集線器電源 20 ms（GPIO174，與 ivi-services 在點火關閉時的做法相同，LibreHU 關機時也會這樣做）：USB 裝置（手機、隨身碟、轉接器）會中斷連線，然後重新被找到。</string>
+    <string name="usb_hub_reset_hint">切斷 USB 集線器電源 20 ms（GPIO%1$s，與 ivi-services 在點火關閉時的做法相同，LibreHU 關機時也會這樣做）：USB 裝置（手機、隨身碟、轉接器）會中斷連線，然後重新被找到。</string>
     <string name="tab_can">CAN</string>
     <string name="can_hint">由 MCU 轉發的 CAN 盒訊息（訊框 10），以 Hiworld 格式重組（5A A5 LEN CMD … CS）。變更的位元組以橘色顯示；所選車輛設定檔認得的訊息會顯示文字。</string>
     <string name="can_counts">已收到 %1$d 位元組 · %2$d 則訊息 · 訊息外 %3$d 位元組</string>
@@ -440,10 +439,10 @@
     <string name="can_none">尚未收到任何內容（CAN 盒已連接？MCU 連線執行中？）</string>
     <string name="can_stream">最新訊息</string>
     <string name="vehicle_inputs">車輛輸入</string>
-    <string name="turn_gpio">方向燈（GPIO 7 左，6 右）</string>
+    <string name="turn_gpio">方向燈</string>
     <string name="turn_gpio_hint">僅在線組的方向燈線已連接時（360° 攝影機）。過濾方式與 ivi-services 相同（閃爍 = 開啟，3 秒後關閉）；輸入持續低電位 15 秒且未閃爍，視為未接線。</string>
     <string name="vol_overlay">音量面板</string>
-    <string name="vol_overlay_hint">音訊晶片的音量變更時（啟動器、觸控按鍵、應用程式），以 LibreHU Launcher 的顏色顯示在應用程式上層。取代 ivi-services 的音量條。</string>
+    <string name="vol_overlay_hint">音訊晶片的音量變更時（啟動器、觸控按鍵、應用程式），以 LibreHU Launcher 的顏色顯示在應用程式上層。</string>
     <string name="vol_overlay_enable">顯示音量面板</string>
     <string name="vol_overlay_permission">需要「顯示在其他應用程式上層」權限（或：adb shell appops set org.librehu.service SYSTEM_ALERT_WINDOW allow）</string>
     <string name="vol_overlay_allow">允許</string>
@@ -556,7 +555,7 @@
     <string name="ta_standby">待機時鐘（啟動器）</string>
     <string name="touch_zone_long_ms">長按判定時間</string>
     <string name="touch_factory_keys">原廠對應</string>
-    <string name="touch_factory_confirm">以本機前面板按鈕取代這些區域（/jancar/config/touch_key.xml，否則使用 UJC201 的）：靜音（長按：電源選單）、音量 -（長按：上一首）、音量 +（長按：下一首）、返回（長按：播放 / 暫停）、主畫面（長按：應用程式匣）、亮度 + 和 -。</string>
+    <string name="touch_factory_confirm">以本機前面板按鈕取代這些區域。</string>
     <string name="invert_hint">反轉：輸入以相反方式回報（線路為關閉時視為開啟）。適用於訊號方向相反的車輛或接線。</string>
     <string name="invert_reverse">反轉倒車檔</string>
     <string name="invert_handbrake">反轉手煞車</string>
@@ -584,7 +583,7 @@
     <string name="can_talk">與 CAN 盒對話</string>
     <string name="can_talk_hint">與 CAN 盒原本的應用程式相同：確認 CAN 盒的每則訊息，車輛設定檔也會傳送訊息給盒子（Clio 3：車輛類型 0x24、音源、版本查詢）。回應查詢的盒子表示聽得到車機；部分盒子從不確認。</string>
     <string name="can_talk_enable">回應 CAN 盒</string>
-    <string name="can_talk_idle">未執行：服務未掌控 MCU（ivi-services 執行中，或為其他 MCU）。</string>
+    <string name="can_talk_idle">未執行：服務未掌控 MCU（廠商服務執行中，或為其他 MCU）。</string>
     <string name="can_talk_acks">已傳送確認：%1$d</string>
     <string name="can_talk_sent">%1$s：%2$s，傳送於 %3$s</string>
     <string name="can_talk_no_ack">尚未收到 CAN 盒的確認。</string>
@@ -635,8 +634,8 @@
     <string name="standby_mode_off">僅關閉螢幕</string>
     <string name="standby_mode_sleep">待機</string>
     <string name="standby_mode_shutdown">關機</string>
-    <string name="standby_mode_off_hint">與以前相同：關閉螢幕、聲音和擴大機；MCU 自行切斷 SoC（下次啟動時冷開機，除非它仍保有 Jancar 設定的待機時間）。</string>
-    <string name="standby_mode_sleep_hint">暫停媒體、回到主畫面、寫入儲存空間、設定 MCU 待機計時器、Android 休眠：點火恢復時立即啟動。尚未在 UJC201 上測試：請先用較短的時間試試。</string>
+    <string name="standby_mode_off_hint">與以前相同：關閉螢幕、聲音和擴大機；MCU 自行切斷 SoC（下次啟動時冷開機，除非它仍保有已設定的待機時間）。</string>
+    <string name="standby_mode_sleep_hint">暫停媒體、回到主畫面、寫入儲存空間、設定 MCU 待機計時器、Android 休眠：點火恢復時立即啟動。尚未在車機上測試：請先用較短的時間試試。</string>
     <string name="standby_journal">待機日誌</string>
     <string name="standby_journal_hint">每次待機和喚醒的每個步驟，從點火開始計時（MCU 在 t+15 秒切斷 SoC），並附上核心訊息（root）。每一行都會寫入儲存空間：MCU 切斷 SoC 後仍會保留。測試後請匯出並附加到問題回報中。</string>
     <string name="standby_journal_empty">尚無內容：請關閉再開啟點火，或執行測試。</string>
@@ -727,7 +726,7 @@
     <string name="reverse_mode">倒車影像</string>
     <string name="reverse_mode_builtin">LibreHU 影像</string>
     <string name="reverse_mode_app">應用程式</string>
-    <string name="reverse_builtin_hint">LibreHU 自行顯示後方攝影機影像，位於所有應用程式上層，不需要 ivi-services 或 Jancar 的行車記錄器應用程式：導引線、CAN 盒的停車雷達、聲音和移動偵測，都在下方設定。預覽會在螢幕右上四分之一開啟，方便邊看邊調整導引線。</string>
+    <string name="reverse_builtin_hint">LibreHU 自行顯示後方攝影機影像，位於所有應用程式上層：導引線、CAN 盒的停車雷達、聲音和移動偵測，都在下方設定。預覽會在螢幕右上四分之一開啟，方便邊看邊調整導引線。</string>
     <string name="rv_preview_button">預覽</string>
     <string name="rv_close_preview">關閉影像</string>
     <string name="rv_allow_camera">允許使用攝影機</string>
@@ -736,7 +735,7 @@
     <string name="rv_no_overlay">LibreHU 未獲允許「顯示在其他應用程式上層」</string>
     <string name="rv_opening">正在開啟攝影機…</string>
     <string name="rv_no_camera">沒有攝影機回應（%1$s）。\n請在倒車影像設定中選擇。</string>
-    <string name="rv_camera_busy">攝影機 %1$s 被其他應用程式使用（Jancar 的行車記錄器正在錄影？）。\n設定：「停止行車記錄器」。</string>
+    <string name="rv_camera_busy">攝影機 %1$s 被其他應用程式使用（行車記錄器正在錄影？）。\n設定：「停止行車記錄器」。</string>
     <string name="rv_camera_lost">攝影機被其他應用程式佔用</string>
     <string name="rv_camera_error">攝影機錯誤 %1$d</string>
     <string name="rv_camera_error_text">攝影機：%1$s</string>
@@ -746,7 +745,7 @@
     <string name="rv_info_camera">攝影機 %1$s · %2$d×%3$d</string>
     <string name="rv_image_title">攝影機和畫面</string>
     <string name="rv_camera">攝影機</string>
-    <string name="rv_camera_auto">自動（與 Jancar 相同：CVBS 用攝影機 3，AHD 用 2 / 10 / 8，依上方格式而定）</string>
+    <string name="rv_camera_auto">自動</string>
     <string name="rv_camera_id">攝影機 %1$s</string>
     <string name="rv_facing_front">前方</string>
     <string name="rv_facing_back">後方</string>
@@ -761,10 +760,10 @@
     <string name="rv_offset_x">左右移動</string>
     <string name="rv_offset_y">上下移動</string>
     <string name="rv_stop_dvr">停止行車記錄器（root）</string>
-    <string name="rv_stop_dvr_hint">Jancar 的行車記錄器（hd2cam）使用後方攝影機錄影，而攝影機同時只能給一個應用程式使用：開啟影像時會將它停止。</string>
+    <string name="rv_stop_dvr_hint">廠商的行車記錄器（%1$s）使用後方攝影機錄影，而攝影機同時只能給一個應用程式使用：開啟影像時會將它停止。</string>
     <string name="rv_close_delay">退出倒車檔後保留</string>
     <string name="rv_show_info">在畫面上顯示轉向角度和攝影機</string>
-    <string name="rv_image_hint">影像設定會即時套用到預覽。Jancar 的後方 AHD 攝影機 ID 為 10（ivi-config.ini）；開機時的 ARM2 快速倒車有自己的設定（進階 → Autochips）。</string>
+    <string name="rv_image_hint">影像設定會即時套用到預覽。開機時的 ARM2 快速倒車有自己的設定（進階 → Autochips）。</string>
     <string name="rv_widget_title">主畫面小工具</string>
     <string name="rv_widget_live">小工具中顯示即時畫面</string>
     <string name="rv_widget_off">關閉（按鈕）</string>
@@ -819,7 +818,7 @@
     <string name="rv_motion_beep">偵測到移動時嗶聲</string>
     <string name="rv_approach">物體接近（實驗性）</string>
     <string name="rv_approach_hint">依移動區域在畫面中往下移動來推測，嗶聲逐漸加快：不會測量距離，停車雷達較可靠。</string>
-    <string name="led_offline">Jancar MCU 連線未執行：無法傳送任何內容給 LED。</string>
+    <string name="led_offline">MCU 連線未執行：無法傳送任何內容給 LED。</string>
     <string name="led_title">按鍵 LED</string>
     <string name="led_managed">由 LibreHU 設定顏色</string>
     <string name="led_managed_hint">關閉：MCU 保留自己的設定。</string>
@@ -879,7 +878,7 @@
     <string name="atc_usb_host_short">主機</string>
     <string name="atc_usb_device_short">裝置</string>
     <string name="atc_usb_done">已切換連接埠（下次啟動時也會沿用）</string>
-    <string name="atc_usb_hint">與 Jancar 設定相同：立即切換連接埠角色（dual_role_usb data_role），並設定下次啟動用的 metazone 值。裝置模式會開啟 adb。</string>
+    <string name="atc_usb_hint">立即切換連接埠角色（dual_role_usb data_role），並設定下次啟動用的 metazone 值。裝置模式會開啟 adb。</string>
     <string name="atc_mtp_title">與電腦傳輸檔案（MTP）</string>
     <string name="atc_mtp_hint">預設關閉：裝置模式下的連接埠只提供 adb 和充電。開啟：電腦可透過 MTP 看到車機的儲存空間；Jancar ROM 從不啟動 Android 的 MTP 伺服器，因此服務會在每次連線時啟動它。變更時 adb 會短暫中斷。</string>
     <string name="atc_fr_title">快速倒車（ARM2）</string>
@@ -920,7 +919,7 @@
     <string name="atc_screen_driven">核心：%1$s · Android：%2$s · MetaZone 旋轉 %3$d°，屬性 %4$s · 開機載入程式 lcm=%5$s</string>
     <string name="atc_screen_logo_header">logo 分割區：%1$s，開機畫面 %2$s %3$d 位元，面板區塊 %4$s，橋接表 %5$s</string>
     <string name="atc_screen_logo_unknown">logo 分割區：無法讀取標頭（root，或不是 MRF 分割區）</string>
-    <string name="atc_fr_format">攝影機格式（與 Jancar 設定方式相同）</string>
+    <string name="atc_fr_format">攝影機格式</string>
     <string name="atc_fr_format_other">目前的數值不符合任何格式（手動設定或由 ATC Settings 設定）。</string>
     <string name="atc_fr_format_hint">開機時由開機載入程式、ARM2 和攝影機驅動程式讀取：重新啟動後套用於快速倒車和 LibreHU 影像。AHD 720p / 1080p，每秒 25 或 30 格，需與攝影機輸出相同：格式錯誤會沒有畫面或畫面滾動。Jancar 和 Autochips 的設定中都沒有 60 fps 模式。</string>
     <string name="atc_fr_raw">原始數值（進階）</string>
@@ -934,7 +933,7 @@
     <string name="mic_gain">硬體增益（通話、語音助理、CarPlay / Android Auto）</string>
     <string name="mic_rom">ROM</string>
     <string name="mic_ecnr">回音消除 / 降噪（ECNR 1）</string>
-    <string name="mic_hint">與 Jancar 原廠設定相同（Mic gain 1 / 2 / 3、ECNR），不需要 ivi-settings：增益會傳送給音訊 HAL（MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5），每次啟動時重新傳送；ECNR 從下一通電話起生效。有 root 時會保存在 ROM 的屬性中。目前：增益 %1$s，ECNR %2$s。</string>
+    <string name="mic_hint">增益會傳送給音訊 HAL（MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5），每次啟動時重新傳送；ECNR 從下一通電話起生效。有 root 時會保存在 ROM 的屬性中。目前：增益 %1$s，ECNR %2$s。</string>
     <string name="mic_webrtc">WebRTC 回音消除 / 降噪（通話）</string>
     <string name="mic_webrtc_installed">已安裝 LibreHU 的 WebRTC 程式庫：ECNR 開啟時，音訊 HAL 會在通話中使用它。變更在通話中也會立即生效。</string>
     <string name="mic_webrtc_other">音訊 HAL 載入的是另一個 ECNR 程式庫（Jancar 的 uVoice）。要使用 WebRTC：安裝 zip ecnr-webrtc（LibreHU Apps、Zips、Drivers），或使用 LibreHU LineageOS ROM。</string>
@@ -1122,7 +1121,7 @@
     <string name="rv_format_unknown">未讀取格式（需要 root）或為手動設定</string>
     <string name="rv_format_hint">攝影機輸出的格式，寫在其標籤或包裝盒上：CVBS（或 AV、類比，自動偵測 PAL / NTSC）、AHD 720p（1280×720）或 AHD 1080p（1920×1080），每秒 25 或 30 格。格式錯誤會沒有畫面，或畫面滾動、閃爍：請先試另一種影格率。用於快速倒車、Jancar 的應用程式和 LibreHU 影像；重新啟動後套用。</string>
     <string name="rv_role_ahd">AHD 後方攝影機</string>
-    <string name="rv_role_ahd_dvr">AHD 後方攝影機（Jancar 雙錄行車記錄器模式）</string>
+    <string name="rv_role_ahd_dvr">AHD 後方攝影機（雙錄行車記錄器模式）</string>
     <string name="rv_role_ahd_9963">AHD 後方攝影機（9963 晶片）</string>
     <string name="rv_role_cvbs">CVBS / AV 後方攝影機（類比）</string>
     <string name="rv_role_front_9963">前方攝影機（9963 晶片）</string>
@@ -1174,22 +1173,22 @@
     <string name="proj_widget_show">顯示</string>
     <string name="cvbs_app_name">CVBS IN</string>
     <string name="tab_video">視訊</string>
-    <string name="cvbs_pos_av">AV（0/0）</string>
-    <string name="cvbs_pos_unused">空閒（0/1）</string>
-    <string name="cvbs_pos_front">前方攝影機（1/0）</string>
-    <string name="cvbs_pos_rear">後方攝影機（1/1）</string>
+    <string name="cvbs_pos_av">AV</string>
+    <string name="cvbs_pos_unused">空閒</string>
+    <string name="cvbs_pos_front">前方攝影機</string>
+    <string name="cvbs_pos_rear">後方攝影機</string>
     <string name="cvbs_in_n">CVBS IN %1$d</string>
     <string name="cvbs_inputs_title">CVBS 輸入（僅視訊）</string>
-    <string name="cvbs_inputs_hint">CVBS IN 1 和 2 的 RCA 只傳輸視訊（沒有聲音）。車機只有一個 CVBS 解碼器（攝影機 3），前面有一個類比開關（GPIO 167 / 165）：Jancar 將 AV 輸入設在位置 0/0，前方攝影機在 1/0，後方攝影機在 1/1。「測試位置」會即時顯示四個位置：記下每個 RCA 使用的位置。</string>
+    <string name="cvbs_inputs_hint">CVBS IN 1 和 2 的 RCA 只傳輸視訊（沒有聲音）。車機只有一個 CVBS 解碼器（攝影機 %1$s），前面有一個類比開關（GPIO %2$s）：廠商將 AV 輸入設在位置 %3$s，前方攝影機在 %4$s，後方攝影機在 %5$s。「測試位置」會即時顯示四個位置：記下每個 RCA 使用的位置。</string>
     <string name="cvbs_test">測試位置</string>
     <string name="cvbs_in_position">CVBS IN %1$d 的開關位置</string>
     <string name="cvbs_position_hint">預設值（請用測試確認）：IN 1 = AV，IN 2 = 前方攝影機。未接訊號來源時畫面為黑色或藍色。</string>
     <string name="cvbs_handbrake">僅在拉起手煞車時</string>
-    <string name="cvbs_handbrake_hint">與 Jancar 的 AV 應用程式相同：行駛中不對駕駛顯示視訊（道路交通法規）。MCU 連線中斷時會忽略。</string>
+    <string name="cvbs_handbrake_hint">行駛中不對駕駛顯示視訊（道路交通法規）。MCU 連線中斷時會忽略。</string>
     <string name="cvbs_camera">CVBS 解碼器的攝影機</string>
-    <string name="cvbs_camera_hint">Jancar 設定中為 3（[CameraIndex] AV=3, REAR=3）。</string>
+    <string name="cvbs_camera_hint">此車機：%1$s。</string>
     <string name="camapps_title">相機應用程式</string>
-    <string name="camapps_hint">Android 相機應用程式（相機、視訊通話）如何看到每個攝影機。Jancar 的攝影機服務會宣告背後沒有實體的攝影機，且幾乎把每個攝影機都稱為「後置」：相機應用程式會開啟第一個「後置」和第一個「前置」攝影機。請隱藏無效的攝影機，並選擇後置和前置攝影機。需要 21/11/2026 之後建置的 LibreHU ROM（否則不會有任何變化）。</string>
+    <string name="camapps_hint">Android 相機應用程式（相機、視訊通話）如何看到每個攝影機。部分車機的攝影機服務會宣告背後沒有實體的攝影機，且幾乎把每個攝影機都稱為「後置」：相機應用程式會開啟第一個「後置」和第一個「前置」攝影機。請隱藏無效的攝影機，並選擇後置和前置攝影機。需要 21/11/2026 之後建置的 LibreHU ROM（否則不會有任何變化）。</string>
     <string name="camapps_role_auto">依偵測結果</string>
     <string name="camapps_role_hidden">隱藏</string>
     <string name="camapps_role_back">後置</string>
@@ -1213,7 +1212,7 @@
     <string name="camapps_apply_hint">「套用」會重新啟動 Android 的攝影機服務（約 3 秒）：正在顯示攝影機的應用程式會失去畫面，直到重新開啟。使用 AHD 後方攝影機時（9963 晶片上為 8，否則為 2 或 10），變更「倒車影像」頁面後請使用「後置 = 倒車影像攝影機」。</string>
     <string name="cvbs_reverse_title">CVBS 後方攝影機</string>
     <string name="cvbs_reverse_switch">顯示倒車影像前切換到後方攝影機輸入</string>
-    <string name="cvbs_reverse_hint">倒車影像開啟 CVBS 攝影機（3）時，先將開關設到此位置，與 Jancar 的 AV 應用程式倒車時的做法相同。倒車期間，CVBS IN 畫面會交還攝影機。</string>
+    <string name="cvbs_reverse_hint">倒車影像開啟 CVBS 攝影機（%1$s）時，先將開關設到此位置。倒車期間，CVBS IN 畫面會交還攝影機。</string>
     <string name="cvbs_out_title">視訊輸出（VIDEO OUT）</string>
     <string name="cvbs_out_hint">在 VIDEO OUT RCA 上複製螢幕畫面（後座螢幕、頭枕螢幕）。在此車機上，這是由 Jancar 的應用程式 com.jancar.usbdisplay 控制的 USB 顯示晶片（MacroSilicon，CVBS 輸出）：它擷取螢幕並透過 USB 傳送。由 key_rear_display 設定開啟；不使用 Autochips 的「rear display」（metazone）。</string>
     <string name="cvbs_out_app_ok">已安裝 Jancar 輸出應用程式（com.jancar.usbdisplay）</string>
@@ -1244,7 +1243,7 @@
     <string name="app_data_ok">所有應用程式資料目錄的擁有者都正確。</string>
     <string name="app_data_fixed">已修復：%1$s</string>
     <string name="boot_early">提早啟動：%1$s</string>
-    <string name="boot_early_hint">Android 解鎖儲存空間後立即啟動，不必在開機廣播中排隊等候（應用程式逐一接收；緩慢的 Jancar 接收器可能拖住一分鐘）：音效會與聲音同時出現（root）。</string>
+    <string name="boot_early_hint">Android 解鎖儲存空間後立即啟動，不必在開機廣播中排隊等候（應用程式逐一接收；緩慢的接收器可能拖住一分鐘）：音效會與聲音同時出現（root）。</string>
     <string name="tab_phone">電話</string>
     <string name="phone_bt_title">藍牙手機</string>
     <string name="phone_none">未連線手機</string>
@@ -1461,7 +1460,7 @@
     <string name="aot_search">搜尋</string>
     <string name="aot_loading">載入中…</string>
     <string name="aot_list_hint">LibreHU 應用程式（開關：是否自動編譯）和其他已新增的應用程式。「verify」、「quicken」或沒有設定檔的「speed-profile」= 直譯 / JIT，因此較慢；「speed」= 所有程式碼皆為原生。</string>
-    <string name="zyg_title">Zygote 預先載入（Jancar ROM）</string>
+    <string name="zyg_title">Zygote 預先載入</string>
     <string name="zyg_hint">Jancar ROM 中 ro.zygote.preload.enable 為 0。原版 Android 沒有這個屬性：它由 MediaTek / Jancar 加入，很可能是關閉 Zygote 預先載入 Android 類別。設為 0：開機較快，但每個應用程式開啟時都要自行載入這些類別。設為 1：應用程式開啟較快，RAM 用量略多，開機略慢。實際效果需在車機上測量（am start -W）。</string>
     <string name="zyg_now">目前值：%1$s</string>
     <string name="zyg_next">下次啟動時：%1$s（LibreHU 模組）</string>
@@ -1531,7 +1530,7 @@
     <string name="info_others_hint">輕觸一項即可查看其授權。</string>
     <string name="info_close">關閉</string>
     <string name="can_twrp">TWRP</string>
-    <string name="can_twrp_hint">LibreHU 的 TWRP 與 Android 一樣讀取 CAN 盒：上方選擇的設定檔（CAN 盒、對話、方向盤按鍵以及每個按鍵在 TWRP 中的功能）每次變更時都會寫入 /sdcard/TWRP/ujc201_can.conf 供其使用。TWRP 中不需設定。TWRP 第 13 版只能讀取 Hiworld 盒。</string>
+    <string name="can_twrp_hint">LibreHU 的 TWRP 與 Android 一樣讀取 CAN 盒：上方選擇的設定檔（CAN 盒、對話、方向盤按鍵以及每個按鍵在 TWRP 中的功能）每次變更時都會寫入 /sdcard/TWRP/%1$s 供其使用。TWRP 中不需設定。TWRP 第 13 版只能讀取 Hiworld 盒。</string>
     <string name="can_twrp_state">設定檔 %1$s · %2$s · TWRP 中可用 %3$d 個按鍵</string>
     <string name="can_twrp_pending">尚未寫入。</string>
     <string name="can_twrp_unreadable">TWRP 無法讀取此 CAN 盒（未知格式）：TWRP 中沒有按鍵可用。</string>
@@ -1692,10 +1691,9 @@
     <string name="atc_bc_value">目前數值</string>
     <string name="atc_bc_found">本次啟動時：%1$d</string>
     <string name="atc_bc_auto">每次啟動後歸零</string>
-    <string name="atc_bc_why_ujc">否則每六次啟動就有一次先在記憶卡、再在 USB 上尋找更新（jac.upd）。</string>
-    <string name="atc_bc_why_jcac">否則第六次啟動會進入 recovery，而不是 Android。</string>
+    <string name="atc_bc_why_update">否則每 %1$d 次啟動就有一次先在記憶卡、再在 USB 上尋找更新。</string>
+    <string name="atc_bc_why_recovery">否則第 %1$d 次啟動會進入 recovery，而不是 Android。</string>
     <string name="atc_bc_reset">歸零</string>
-    <string name="atc_bc_unsupported">此車機不支援：僅支援 Jancar UJC201（AC8257）和 JCAC10003（AC8227L）。</string>
     <string name="atc_bc_unexpected">非預期的數值：%1$d。未做任何變更。</string>
     <string name="atc_bc_failed">無法存取計數器（%1$s）</string>
     <string name="mcu_port">MCU 連接埠</string>

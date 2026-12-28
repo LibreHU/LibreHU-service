@@ -1,7 +1,6 @@
 package org.librehu.core.platform
 
 import org.librehu.core.mcu.McuProfile
-import org.librehu.core.mcu.McuProfiles
 
 /**
  * What a head unit can do, independently of who makes it. The rest of the service, the UI, the API (AIDL 11) and the
@@ -117,10 +116,9 @@ enum class Capability(
                 if ("watchdogOff" in mcu.outputs) add(MCU_WATCHDOG)
                 if ("ampOn" in mcu.outputs) add(AMPLIFIER)
                 if ("antennaOn" in mcu.outputs) add(ANTENNA_POWER)
-                if (mcu.board.audioChip != null) add(SOUND_PROCESSOR)
+                if (mcu.board.hasAudio) add(SOUND_PROCESSOR)
                 if (mcu.board.turnLeftGpio != null) add(TURN_WIRES)
-                // The LED frames are not in the profiles: only Jancar's JAC_V1 has them (FrontLed).
-                if (mcu.id == McuProfiles.JANCAR_JAC_V1.id) add(FRONT_LED)
+                if ("frontLed" in mcu.outputs || "frontPwm1" in mcu.outputs) add(FRONT_LED)
             }
     }
 }

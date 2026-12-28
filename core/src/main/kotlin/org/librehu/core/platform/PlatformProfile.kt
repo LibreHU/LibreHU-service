@@ -12,6 +12,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.librehu.core.Resources
 import org.librehu.core.mcu.McuProfiles
 import org.librehu.core.mcu.ProfileException
 
@@ -77,13 +78,16 @@ data class PlatformProfile(
     val level: SupportLevel = SupportLevel.EXPERIMENTAL,
     val match: MatchSpec = MatchSpec(),
     val capabilities: Map<Capability, Support> = emptyMap(),
-    /** Driver chosen per axis (`sound`: `bd37534`…); reserved for phase 2, kept as read. */
+    /** Driver chosen per axis (`sound`: `bd37534`…); reserved, kept as read. */
     val drivers: Map<String, String> = emptyMap(),
     val notes: String = "",
     /** Where its data come from (firmware analysed, decompiled service, tester): shown on the Platform page. */
     val sources: List<String> = emptyList(),
+    /** Paths, pins and addresses of this head unit's own hardware. */
+    val hardware: HardwareSpec = HardwareSpec(),
 ) {
-    fun support(c: Capability): Support = capabilities[c] ?: Support.ABSENT
+    /** What the profile says of [c]; a function whose data are missing from [hardware] is absent, whatever it says. */
+    fun support(c: Capability): Support = capabilities[c]?.takeIf { hardware.lacks(c) == null } ?: Support.ABSENT
 }
 
 object PlatformProfiles {
@@ -92,21 +96,11 @@ object PlatformProfiles {
     const val MAX_BYTES = 65536
     const val GENERIC_ID = "generic"
 
-    /** Built-in profiles, in the order of the resources (generic last). */
-    val BUILT_IN_IDS =
-        listOf(
-            "jancar-ujc201",
-            "jancar-jcac10003",
-            "fyt-unisoc",
-            "qf-unisoc",
-            "ksw-px6",
-            "ksw-qualcomm",
-            "ts-junsun",
-            "xy-ac8227l",
-            "xy-ac8257",
-            "xy-sm4250",
-            GENERIC_ID,
-        )
+    /**
+     * Built-in profiles, one file each in `resources/org/librehu/core/platform`, in the order of its `index.json`
+     * (generic last): a new head unit is a file and a line there.
+     */
+    val BUILT_IN_IDS: List<String> by lazy { Resources.index("platform") }
 
     private val KEYS =
         setOf(
@@ -126,6 +120,7 @@ object PlatformProfiles {
             "drivers",
             "notes",
             "sources",
+            "hardware",
         )
     private val CONDITION_KEYS = setOf("prop", "equals", "matches", "file", "pkg", "board")
     private val ID = Regex("[a-z0-9][a-z0-9._-]{0,63}")
@@ -136,12 +131,7 @@ object PlatformProfiles {
 
     val BUILT_IN: List<PlatformProfile> by lazy {
         BUILT_IN_IDS.map { id ->
-            val text =
-                PlatformProfiles::class.java
-                    .getResourceAsStream("/org/librehu/core/platform/$id.json")
-                    ?.use { it.readBytes().decodeToString() }
-                    ?: error("Built-in platform profile $id missing")
-            parse(text, McuProfiles.BUILT_IN.map { it.id }.toSet(), requireMatch = id != GENERIC_ID).also {
+            parse(Resources.text("platform/$id.json"), McuProfiles.BUILT_IN.map { it.id }.toSet(), requireMatch = id != GENERIC_ID).also {
                 check(it.id == id) { "Built-in profile file $id.json holds ${it.id}" }
             }
         }
@@ -149,11 +139,29 @@ object PlatformProfiles {
 
     val GENERIC: PlatformProfile get() = BUILT_IN.last()
 
-    /** A profile from outside (ROM, import): checked strictly, [ProfileException] when anything is wrong. */
+    /**
+     * A profile from outside (ROM, import): checked strictly, [ProfileException] when anything is wrong. Written before
+     * `hardware` existed, it takes the one of the built-in profile of the same SoC and maker, whose values the code
+     * used then. A function that still lacks its data is refused, or with [stored] (a profile already accepted once, or
+     * the ROM's) only absent: see [PlatformProfile.support].
+     */
     fun fromJson(
         text: String,
         mcuIds: Set<String> = McuProfiles.BUILT_IN.map { it.id }.toSet(),
-    ): PlatformProfile = parse(text, mcuIds, requireMatch = true)
+        stored: Boolean = false,
+    ): PlatformProfile {
+        var p = parse(text, mcuIds, requireMatch = true)
+        if (p.hardware == HardwareSpec()) {
+            BUILT_IN.firstOrNull { it.soc == p.soc && it.vendor == p.vendor }?.let { p = p.copy(hardware = it.hardware) }
+        }
+        if (!stored) {
+            for ((c, s) in p.capabilities) {
+                val key = p.hardware.lacks(c) ?: continue
+                if (s != Support.ABSENT) throw ProfileException("\"${c.key}\" needs hardware.$key")
+            }
+        }
+        return p
+    }
 
     private fun parse(
         text: String,
@@ -215,7 +223,13 @@ object PlatformProfiles {
         val notes = root.str("notes") ?: ""
         if (notes.length > 2000) throw ProfileException("notes: 2000 characters at most")
         val sources = (root["sources"] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull }?.take(20) ?: emptyList()
-        return PlatformProfile(id, name, soc, vendor, mcu, mode, serial, priority, level, match, caps, drivers, notes, sources)
+        val hardware =
+            when (val h = root["hardware"]) {
+                null, is JsonNull -> HardwareSpec()
+                is JsonObject -> HardwareJson.parse(h)
+                else -> throw ProfileException("hardware: an object")
+            }
+        return PlatformProfile(id, name, soc, vendor, mcu, mode, serial, priority, level, match, caps, drivers, notes, sources, hardware)
     }
 
     private fun matchOf(o: JsonObject): MatchSpec {
@@ -297,6 +311,7 @@ object PlatformProfiles {
                     },
                 )
                 put("capabilities", JsonObject(p.capabilities.entries.sortedBy { it.key.ordinal }.associate { it.key.key to JsonPrimitive(it.value.name) }))
+                HardwareJson.toJson(p.hardware)?.let { put("hardware", it) }
                 if (p.drivers.isNotEmpty()) put("drivers", JsonObject(p.drivers.mapValues { JsonPrimitive(it.value) }))
                 put("notes", p.notes)
                 if (p.sources.isNotEmpty()) put("sources", buildJsonArray { p.sources.forEach { add(JsonPrimitive(it)) } })

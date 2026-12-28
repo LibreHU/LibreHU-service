@@ -34,10 +34,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import org.librehu.core.platform.HardwareSpec
+import org.librehu.core.platform.RearCameraSpec
 import org.librehu.service.LibreHuService
 import org.librehu.service.R
 import org.librehu.service.can.CanMonitor
 import org.librehu.service.overlay.PanelLayer
+import org.librehu.service.platform.MakerServices
+import org.librehu.service.platform.PlatformStore
 import org.librehu.service.root.RootShell
 import java.util.Locale
 import kotlin.math.abs
@@ -335,23 +339,23 @@ class ReverseView private constructor(
         camThread = thread
         cam = handler
         handler.post {
-            // Jancar's DVR records with the rear camera: stopped first when asked (root), the camera being exclusive.
-            if (s.stopDvr && RootShell.isAvailable()) RootShell.run("am force-stop ${ReverseCamera.HD2CAM}")
+            // The maker's DVR records with the rear camera: stopped first when asked (root), the camera being exclusive.
+            if (s.stopDvr && RootShell.isAvailable()) RootShell.run(MakerServices.cameras(app).joinToString("; ") { "am force-stop $it" })
             // The widget's live picture gives the camera back first.
             ReverseWidgetLive.get(app).release()
             tryOpen(cameraCandidates(s), 0, st, gen, null)
         }
     }
 
-    /** The chosen camera, else the rear one of Jancar's config ("10"), the other usual ids, then the back cameras. */
     /**
      * Camera format last read or set on the Rear view page ([org.librehu.service.atc.CameraFormat] index: 0 CVBS,
-     * 1..4 AHD), -1 when unknown. Chooses Jancar's camera in automatic mode.
+     * 1..4 AHD), -1 when unknown. Chooses which of them comes first in automatic mode.
      */
     var cameraFormat: Int
         get() = prefs.getInt(PREF_FORMAT, -1)
         set(value) = prefs.edit().putInt(PREF_FORMAT, value).apply()
 
+    /** The chosen camera, else the ones the head unit's profile gives, then the back cameras. */
     internal fun cameraCandidates(s: ReverseViewSettings): List<String> {
         if (shownIndex > 0) s.extras.getOrNull(shownIndex - 1)?.let { return listOf(it.id) }
         if (s.cameraId.isNotEmpty()) return listOf(s.cameraId)
@@ -361,9 +365,8 @@ class ReverseView private constructor(
                 runCatching { cameras.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) }.getOrNull() !=
                     CameraCharacteristics.LENS_FACING_FRONT
             }
-        // Jancar's rule (BackCarCommon): CVBS rear camera "3"; AHD "2", "10" in its dual-recording DVR mode, "8" with
-        // the 9963 chip.
-        val auto = if (cameraFormat == 0) listOf(CVBS_ID) + AHD_IDS else AHD_IDS + CVBS_ID
+        val wired = PlatformStore.get(app).hardware.rearCameras ?: RearCameraSpec()
+        val auto = if (cameraFormat == 0) wired.cvbs + wired.ahd else wired.ahd + wired.cvbs
         return (auto + back + listed).distinct()
     }
 
@@ -834,6 +837,17 @@ class ReverseView private constructor(
 
     companion object {
         private const val TAG = "LibreHU-Reverse"
+
+        /** "Automatic", with the cameras tried first on this head unit: "Automatic (CVBS 3, AHD 2 / 10 / 8)". */
+        fun autoTitle(context: Context): String {
+            val wired = PlatformStore.get(context).hardware.rearCameras
+            val ids =
+                listOf("CVBS" to wired?.cvbs.orEmpty(), "AHD" to wired?.ahd.orEmpty())
+                    .filter { it.second.isNotEmpty() }
+                    .joinToString { (kind, list) -> "$kind ${list.joinToString(" / ")}" }
+            return context.getString(R.string.rv_camera_auto) + if (ids.isEmpty()) "" else " ($ids)"
+        }
+
         private const val PREF = "reverse_view"
         private const val ANALYSIS_MS = 120L
         private const val APPROACH_WINDOW_MS = 1200L
@@ -846,23 +860,24 @@ class ReverseView private constructor(
 
         private const val PREF_FORMAT = "reverse_camera_format"
 
-        /** Jancar's camera ids (BackCarCommon of its apps, `[CameraIndex]` of ivi-config.ini). */
-        private const val CVBS_ID = "3"
-        private val AHD_IDS = listOf("2", "10", "8")
-        /** Jancar's role of a camera id (`BackCarCommon`, `[CameraIndex]`), as shown on the settings pages. */
-        fun roleLabel(id: String): Int? = ROLES[id]
+        /** What a camera is on this head unit, as its profile says, for the settings pages; null: not known. */
+        fun roleLabel(
+            context: Context,
+            id: String,
+        ): Int? = ROLES[PlatformStore.get(context).hardware.cameraRoles[id]]
 
+        /** Labels of [HardwareSpec.CAMERA_ROLES]. */
         private val ROLES =
             mapOf(
-                "2" to R.string.rv_role_ahd,
-                "10" to R.string.rv_role_ahd_dvr,
-                "8" to R.string.rv_role_ahd_9963,
-                "3" to R.string.rv_role_cvbs,
-                "9" to R.string.rv_role_front_9963,
-                "11" to R.string.rv_role_front,
-                "6" to R.string.rv_role_left,
-                "7" to R.string.rv_role_right,
-                "0" to R.string.rv_role_web,
+                "rear_ahd" to R.string.rv_role_ahd,
+                "rear_ahd_dvr" to R.string.rv_role_ahd_dvr,
+                "rear_ahd_9963" to R.string.rv_role_ahd_9963,
+                "rear_cvbs" to R.string.rv_role_cvbs,
+                "front_9963" to R.string.rv_role_front_9963,
+                "front" to R.string.rv_role_front,
+                "left" to R.string.rv_role_left,
+                "right" to R.string.rv_role_right,
+                "usb" to R.string.rv_role_web,
             )
 
         @Volatile

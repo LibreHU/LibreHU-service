@@ -10,6 +10,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
 import org.librehu.service.R
+import org.librehu.service.platform.PlatformStore
 import org.librehu.service.root.RootShell
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -60,12 +61,15 @@ object CameraApps {
     private const val PROBE_TIMEOUT_S = 4L
 
     /**
-     * Jancar's HAL gives the USB (UVC) camera this id ("web" camera of its config): on the unit of 21/11/2026 camera 0
-     * left and came back with the webcam (cameraserver REMOVE / ADD device 0, /dev/video0 made at the same time).
+     * The camera that stands for a USB (UVC) one, as the profile of the head unit says: with Jancar's HAL, camera 0 left
+     * and came back with the webcam (cameraserver REMOVE / ADD device 0, /dev/video0 made at the same time).
      */
-    const val USB_ID = "0"
+    fun isUsb(
+        context: Context,
+        id: String,
+    ): Boolean = PlatformStore.get(context).hardware.cameraRoles[id] == "usb"
 
-    /** The ids Jancar's HAL may declare (cameraList of the rear view looks at the same). */
+    /** The ids a camera HAL may declare (cameraList of the rear view looks at the same). */
     val IDS: List<String> = (0..15).map { it.toString() }
 
     /** Roles from the properties now (readable without root). */

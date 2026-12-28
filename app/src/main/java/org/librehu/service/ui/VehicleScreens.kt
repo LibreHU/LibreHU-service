@@ -1,26 +1,26 @@
 package org.librehu.service.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.OutlinedIconToggleButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconToggleButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -56,6 +56,7 @@ import org.librehu.service.car.CarName
 import org.librehu.service.car.FrontLed
 import org.librehu.service.car.LedWhen
 import org.librehu.service.car.PanelType
+import org.librehu.service.platform.turnWiresTitle
 import org.librehu.service.root.RootShell
 
 // --- Vehicle -----------------------------------------------------------------------------------------------------
@@ -220,7 +221,7 @@ private fun VehicleInputsCard() {
         var turn by remember { mutableStateOf(LibreHuService.prefs(context).getBoolean(LibreHuService.PREF_TURN_GPIO, true)) }
         val wires = unitHas(Capability.TURN_WIRES)
         NeedsUnit(Capability.TURN_WIRES) {
-            SwitchRow(stringResource(R.string.turn_gpio), turn && wires, stringResource(R.string.turn_gpio_hint)) { on ->
+            SwitchRow(turnWiresTitle(context), turn && wires, stringResource(R.string.turn_gpio_hint)) { on ->
                 turn = on
                 LibreHuService
                     .prefs(context)
@@ -243,7 +244,7 @@ fun LightsScreen(actions: AppActions) {
     val link by ServiceState.link.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var access by remember { mutableStateOf(led.hasNotificationAccess()) }
-    val online = link.jancar && link.state == LibreHuService.Link.RUNNING
+    val online = link.leds && link.state == LibreHuService.Link.RUNNING
     val has = unitHas(Capability.FRONT_LED)
     Page(stringResource(R.string.tab_lights)) {
         if (!online && has) Card { StatusLine(stringResource(R.string.led_offline), false) }

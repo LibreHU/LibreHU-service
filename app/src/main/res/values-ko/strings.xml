@@ -58,7 +58,7 @@
     <string name="permission_label">헤드 유닛 제어</string>
     <string name="permission_description">차량 상태(시동, 후진, 전조등)를 읽고 헤드 유닛의 MCU와 오디오 프로세서를 제어합니다.</string>
     <string name="restart">다시 시작</string>
-    <string name="force_start">ivi-services가 있어도 시작</string>
+    <string name="force_start">제조사 서비스가 있어도 시작</string>
     <string name="section_audio">오디오 프로세서</string>
     <string name="section_traffic">MCU 통신</string>
     <string name="volume">볼륨</string>
@@ -102,7 +102,7 @@
     <string name="bt_phonebook">전화번호부</string>
     <string name="bt_sync">다시 다운로드</string>
     <string name="bt_mode_active">능동</string>
-    <string name="bt_mode_passive">수동: Jancar btservice 사용 중</string>
+    <string name="bt_mode_passive">수동: 제조사 Bluetooth 서비스 사용 중</string>
     <string name="bt_discovering">검색 중…</string>
     <string name="bt_no_call">통화 없음</string>
     <string name="bt_music_off">블루투스 음악 없음</string>
@@ -133,7 +133,6 @@
     <string name="home_protocol">프로토콜: %1$s</string>
     <string name="home_mcu_version">MCU 버전</string>
     <string name="link_stopped">중지됨</string>
-    <string name="link_blocked">대기 중: Jancar ivi-services가 MCU를 사용 중</string>
     <string name="link_no_mcu">MCU에 연결할 수 없음</string>
     <string name="link_running">MCU에 연결됨</string>
     <string name="audio_offline">MCU 연결이 실행되고 있지 않습니다. 설정은 저장되었다가 연결이 시작되면 적용됩니다.</string>
@@ -142,7 +141,7 @@
     <string name="audio_outputs">출력</string>
     <string name="external_amp_hint">시동과 함께 켜지는 REM 출력</string>
     <string name="android_input_gain">Android 입력 게인</string>
-    <string name="android_input_gain_hint">볼륨 전에 Android 오디오에 적용되는 사운드 프로세서의 아날로그 게인입니다. 기본값 0 dB: 여유가 가장 큽니다. 이 보드(%2$s)에서 Jancar 펌웨어는 +%1$d dB로 설정합니다. 너무 높으면 큰 곡이 어떤 볼륨에서도 왜곡됩니다(칩은 최대 2.1 Vrms만 받음). +3 dB를 넘으면 왜곡이 들리지 않을 때만 올리세요.</string>
+    <string name="android_input_gain_hint">볼륨 전에 Android 오디오에 적용되는 사운드 프로세서의 아날로그 게인입니다. 기본값 0 dB: 여유가 가장 큽니다. 이 보드(%2$s)에서 제조사 펌웨어는 +%1$d dB로 설정합니다. 너무 높으면 큰 곡이 어떤 볼륨에서도 왜곡됩니다(칩은 최대 2.1 Vrms만 받음). +3 dB를 넘으면 왜곡이 들리지 않을 때만 올리세요.</string>
     <string name="chip_not_supported">사운드 프로세서 %1$s(보드 %2$s): 아직 LibreHU가 제어하지 않습니다. 볼륨, 톤, 이 게인은 칩 기본 설정으로 유지됩니다.</string>
     <string name="bt_no_phone">연결된 휴대전화 없음</string>
     <string name="bt_battery">휴대전화 배터리</string>
@@ -266,7 +265,7 @@
     <string name="obd_v_fuel_rate">연료 소비율</string>
     <string name="display_lights_on">전조등 켜짐</string>
     <string name="display_lights_off">전조등 꺼짐</string>
-    <string name="display_lights_unknown">전조등: 알 수 없음(MCU 연결도 ivi-services도 없음)</string>
+    <string name="display_lights_unknown">전조등: 알 수 없음(MCU 연결도 제조사 서비스도 없음)</string>
     <string name="display_dark">Android 다크 모드</string>
     <string name="display_dark_unchanged">그대로 두기</string>
     <string name="display_dark_light">라이트</string>
@@ -352,7 +351,7 @@
     <string name="time_minutes">%1$d분</string>
     <string name="time_hours">%1$d시간</string>
     <string name="touch_calibration">보정</string>
-    <string name="touch_calibration_hint">Goodix 드라이버의 행렬(gt9xx_props), 부팅할 때마다 LibreHU가 다시 적용</string>
+    <string name="touch_calibration_hint">Goodix 드라이버의 행렬, 부팅할 때마다 LibreHU가 다시 적용</string>
     <string name="touch_matrix">현재 행렬: %1$s</string>
     <string name="touch_no_root">패널을 읽고 보정을 쓰려면 루트(su)가 필요합니다</string>
     <string name="touch_calibrate">보정</string>
@@ -362,7 +361,7 @@
     <string name="touch_keys">전면 패널 버튼</string>
     <string name="touch_keys_hint">화면 주위에 인쇄된 버튼은 터치 패널의 일부입니다. 하나를 터치한 다음 영역으로 추가하고 동작을 선택하세요</string>
     <string name="touch_keys_enable">전면 패널 버튼 처리</string>
-    <string name="touch_keys_ivi">ivi-services가 실행 중이면 끄세요. ivi-services도 이 버튼을 처리합니다(touch_key.xml)</string>
+    <string name="touch_keys_ivi">제조사 서비스가 실행 중이면 끄세요. 그 서비스도 이 버튼을 처리합니다</string>
     <string name="touch_reader_error">원시 터치: %1$s</string>
     <string name="touch_live">원시: x=%1$d y=%2$d (%3$s)</string>
     <string name="touch_down">누름</string>
@@ -395,10 +394,10 @@
     <string name="ta_keycode">키 코드</string>
     <string name="cal_title">터치 보정</string>
     <string name="cal_intro">스타일러스나 손끝으로 5개 표적의 중앙을 각각 터치하세요. 새 보정을 20초 동안 시험하며, 유지하지 않으면 되돌립니다.</string>
-    <string name="cal_identity_first">Jancar 공장 보정에서 시작</string>
-    <string name="cal_identity_hint">pointercal.xml: 현재 보정이 너무 틀려 모서리에 닿을 수 없을 때</string>
-    <string name="cal_jancar">ivi-services용으로도 저장</string>
-    <string name="cal_jancar_hint">/jancar/config/pointercal.xml을 씁니다(부팅 시 ivi-services가 사용)</string>
+    <string name="cal_identity_first">공장 보정에서 시작</string>
+    <string name="cal_identity_hint">현재 보정이 너무 틀려 모서리에 닿을 수 없을 때</string>
+    <string name="cal_maker">제조사 서비스용으로도 저장</string>
+    <string name="cal_maker_hint">%1$s을(를) 씁니다(부팅 시 제조사 서비스가 사용)</string>
     <string name="cal_start">시작</string>
     <string name="cal_no_matrix">드라이버 행렬을 읽을 수 없음(루트?)</string>
     <string name="cal_no_raw">패널에서 원시 터치를 받지 못함: %1$s</string>
@@ -411,10 +410,10 @@
     <string name="cal_keep">유지</string>
     <string name="cal_revert">되돌리기</string>
     <string name="cal_saved">보정을 저장했습니다</string>
-    <string name="cal_lost_touch">Android가 이 터치를 받지 못했습니다. 현재 보정이 터치를 화면 밖으로 보냅니다. \"Jancar 공장 보정에서 시작\"을 켜고 다시 시도하세요.</string>
-    <string name="touch_factory">Jancar 공장 보정</string>
+    <string name="cal_lost_touch">Android가 이 터치를 받지 못했습니다. 현재 보정이 터치를 화면 밖으로 보냅니다. \"공장 보정에서 시작\"을 켜고 다시 시도하세요.</string>
+    <string name="touch_factory">공장 보정</string>
     <string name="touch_factory_done">공장 보정을 적용했습니다</string>
-    <string name="touch_factory_none">이 패널의 공장 보정을 찾을 수 없음(/jancar/config/pointercal*.xml)</string>
+    <string name="touch_factory_none">이 패널의 공장 보정을 찾을 수 없음</string>
     <string name="toast_started">LibreHU-service 시작됨</string>
     <string name="toast_started_watchdog">LibreHU-service 시작됨 · MCU 워치독 해제됨</string>
     <string name="watchdog_title">MCU 워치독</string>
@@ -429,7 +428,7 @@
     <string name="mcu_reset_soc">MCU로 다시 시작</string>
     <string name="mcu_reset_soc_confirm">MCU가 SoC 전원을 끊었다가 다시 켭니다(MCU 명령 0E). 하드웨어 리셋과 같으며 저장하지 않은 데이터는 사라집니다.</string>
     <string name="usb_hub_reset">USB 허브 재설정</string>
-    <string name="usb_hub_reset_hint">USB 허브를 20 ms 동안 끊습니다(GPIO174, 시동이 꺼질 때 ivi-services가 하는 것과 같으며 LibreHU도 전원을 끌 때 합니다). USB 기기(휴대전화, USB 메모리, 어댑터)가 연결 해제되었다가 다시 인식됩니다.</string>
+    <string name="usb_hub_reset_hint">USB 허브를 20 ms 동안 끊습니다(GPIO%1$s, 시동이 꺼질 때 ivi-services가 하는 것과 같으며 LibreHU도 전원을 끌 때 합니다). USB 기기(휴대전화, USB 메모리, 어댑터)가 연결 해제되었다가 다시 인식됩니다.</string>
     <string name="tab_can">CAN</string>
     <string name="can_hint">MCU가 전달하는 CAN 박스 메시지(프레임 10)를 Hiworld 프레임 형식(5A A5 LEN CMD … CS)으로 다시 구성합니다. 바뀐 바이트는 주황색, 선택한 차량 프로필이 아는 메시지는 텍스트로 표시합니다.</string>
     <string name="can_counts">%1$d바이트 수신 · 메시지 %2$d개 · 메시지 밖 %3$d바이트</string>
@@ -440,10 +439,10 @@
     <string name="can_none">아직 받은 것이 없음(박스 연결됨? MCU 연결 실행 중?)</string>
     <string name="can_stream">최근 메시지</string>
     <string name="vehicle_inputs">차량 입력</string>
-    <string name="turn_gpio">방향 지시등(GPIO 7 왼쪽, 6 오른쪽)</string>
+    <string name="turn_gpio">방향 지시등</string>
     <string name="turn_gpio_hint">하네스의 방향 지시등 선이 연결된 경우에만(360° 카메라). ivi-services처럼 필터링합니다(깜빡임 = 켜짐, 3초 후 꺼짐). 깜빡임 없이 15초 동안 낮은 입력은 연결되지 않은 것으로 봅니다.</string>
     <string name="vol_overlay">볼륨 패널</string>
-    <string name="vol_overlay_hint">오디오 칩의 볼륨이 바뀔 때(런처, 터치 버튼, 앱) LibreHU Launcher 색상으로 앱 위에 표시됩니다. ivi-services의 볼륨 막대를 대체합니다.</string>
+    <string name="vol_overlay_hint">오디오 칩의 볼륨이 바뀔 때(런처, 터치 버튼, 앱) LibreHU Launcher 색상으로 앱 위에 표시됩니다.</string>
     <string name="vol_overlay_enable">볼륨 패널 표시</string>
     <string name="vol_overlay_permission">\"다른 앱 위에 표시\"가 필요합니다(또는: adb shell appops set org.librehu.service SYSTEM_ALERT_WINDOW allow)</string>
     <string name="vol_overlay_allow">허용</string>
@@ -556,7 +555,7 @@
     <string name="ta_standby">대기 시계(런처)</string>
     <string name="touch_zone_long_ms">길게 누르기 판정 시간</string>
     <string name="touch_factory_keys">공장 매핑</string>
-    <string name="touch_factory_confirm">영역을 이 기기의 전면 패널 버튼으로 바꿉니다(/jancar/config/touch_key.xml, 없으면 UJC201의 것): 음소거(길게: 전원 메뉴), 볼륨 -(길게: 이전), 볼륨 +(길게: 다음), 뒤로(길게: 재생 / 일시정지), 홈(길게: 앱 서랍), 밝기 + 및 -.</string>
+    <string name="touch_factory_confirm">영역을 이 기기의 전면 패널 버튼으로 바꿉니다.</string>
     <string name="invert_hint">반전: 입력을 반대로 보고합니다(선이 꺼짐이면 켜짐). 반대로 작동하는 차량이나 배선용입니다.</string>
     <string name="invert_reverse">후진 기어 반전</string>
     <string name="invert_handbrake">주차 브레이크 반전</string>
@@ -584,7 +583,7 @@
     <string name="can_talk">박스와 통신</string>
     <string name="can_talk_hint">박스 전용 앱처럼: 박스의 각 메시지에 확인 응답을 보내고, 차량 프로필이 박스에 메시지를 보냅니다(Clio 3: 차종 0x24, 오디오 소스, 버전 요청). 요청에 응답하는 박스는 헤드 유닛의 신호를 듣고 있습니다. 일부 박스는 확인 응답을 보내지 않습니다.</string>
     <string name="can_talk_enable">박스에 응답</string>
-    <string name="can_talk_idle">실행 안 됨: 서비스가 MCU를 사용하고 있지 않습니다(ivi-services 실행 중 또는 다른 MCU).</string>
+    <string name="can_talk_idle">실행 안 됨: 서비스가 MCU를 사용하고 있지 않습니다(제조사 서비스 실행 중 또는 다른 MCU).</string>
     <string name="can_talk_acks">보낸 확인 응답: %1$d</string>
     <string name="can_talk_sent">%1$s: %2$s, %3$s에 보냄</string>
     <string name="can_talk_no_ack">아직 박스의 확인 응답이 없습니다.</string>
@@ -635,8 +634,8 @@
     <string name="standby_mode_off">화면만 끄기</string>
     <string name="standby_mode_sleep">대기</string>
     <string name="standby_mode_shutdown">전원 끄기</string>
-    <string name="standby_mode_off_hint">이전과 같음: 화면, 소리, 앰프가 꺼지고 MCU가 스스로 SoC를 차단합니다(다음 시작 시 콜드 부팅, Jancar가 설정한 대기 시간이 남아 있으면 제외).</string>
-    <string name="standby_mode_sleep_hint">미디어 일시정지, 홈 화면, 저장소 기록, MCU 대기 타이머, Android 절전: 시동이 다시 켜지면 즉시 시작합니다. 아직 UJC201에서 시험하지 않았습니다. 먼저 짧은 시간으로 시도하세요.</string>
+    <string name="standby_mode_off_hint">이전과 같음: 화면, 소리, 앰프가 꺼지고 MCU가 스스로 SoC를 차단합니다(다음 시작 시 콜드 부팅, 설정된 대기 시간이 남아 있으면 제외).</string>
+    <string name="standby_mode_sleep_hint">미디어 일시정지, 홈 화면, 저장소 기록, MCU 대기 타이머, Android 절전: 시동이 다시 켜지면 즉시 시작합니다. 아직 헤드 유닛에서 시험하지 않았습니다. 먼저 짧은 시간으로 시도하세요.</string>
     <string name="standby_journal">대기 기록</string>
     <string name="standby_journal_hint">각 대기와 깨어남의 모든 단계를 시동 기준 시간(MCU는 t+15 s에 SoC를 차단), 커널 메시지(루트)와 함께 기록합니다. 줄마다 저장소에 쓰므로 MCU가 SoC를 차단한 뒤에도 남아 있습니다. 테스트 후 내보내 이슈에 첨부하세요.</string>
     <string name="standby_journal_empty">아직 없음: 시동을 껐다가 다시 켜거나 테스트를 실행하세요.</string>
@@ -727,7 +726,7 @@
     <string name="reverse_mode">후방 화면</string>
     <string name="reverse_mode_builtin">LibreHU 화면</string>
     <string name="reverse_mode_app">다른 앱</string>
-    <string name="reverse_builtin_hint">LibreHU가 ivi-services나 Jancar DVR 앱 없이 모든 앱 위에 후방 카메라를 직접 표시합니다. 가이드라인, CAN 박스의 주차 센서, 소리, 움직임 감지는 아래에서 설정합니다. 미리 보기는 화면 오른쪽 위 1/4에 열리므로 보면서 선을 맞출 수 있습니다.</string>
+    <string name="reverse_builtin_hint">LibreHU가 모든 앱 위에 후방 카메라를 직접 표시합니다. 가이드라인, CAN 박스의 주차 센서, 소리, 움직임 감지는 아래에서 설정합니다. 미리 보기는 화면 오른쪽 위 1/4에 열리므로 보면서 선을 맞출 수 있습니다.</string>
     <string name="rv_preview_button">미리 보기</string>
     <string name="rv_close_preview">화면 닫기</string>
     <string name="rv_allow_camera">카메라 허용</string>
@@ -736,7 +735,7 @@
     <string name="rv_no_overlay">LibreHU에 \"다른 앱 위에 표시\"가 허용되지 않음</string>
     <string name="rv_opening">카메라 여는 중…</string>
     <string name="rv_no_camera">응답하는 카메라가 없습니다(%1$s).\n후방 화면 설정에서 선택하세요.</string>
-    <string name="rv_camera_busy">카메라 %1$s을(를) 다른 앱이 사용 중입니다(Jancar DVR 녹화 중?).\n설정: \"DVR 중지\".</string>
+    <string name="rv_camera_busy">카메라 %1$s을(를) 다른 앱이 사용 중입니다(DVR 녹화 중?).\n설정: \"DVR 중지\".</string>
     <string name="rv_camera_lost">다른 앱이 카메라를 가져감</string>
     <string name="rv_camera_error">카메라 오류 %1$d</string>
     <string name="rv_camera_error_text">카메라: %1$s</string>
@@ -746,7 +745,7 @@
     <string name="rv_info_camera">카메라 %1$s · %2$d×%3$d</string>
     <string name="rv_image_title">카메라 및 화면</string>
     <string name="rv_camera">카메라</string>
-    <string name="rv_camera_auto">자동(Jancar처럼: 위 형식에 따라 CVBS는 카메라 3, AHD는 2 / 10 / 8)</string>
+    <string name="rv_camera_auto">자동</string>
     <string name="rv_camera_id">카메라 %1$s</string>
     <string name="rv_facing_front">전면</string>
     <string name="rv_facing_back">후면</string>
@@ -761,10 +760,10 @@
     <string name="rv_offset_x">좌우 이동</string>
     <string name="rv_offset_y">상하 이동</string>
     <string name="rv_stop_dvr">DVR 중지(루트)</string>
-    <string name="rv_stop_dvr_hint">Jancar DVR(hd2cam)은 후방 카메라로 녹화하는데, 카메라는 한 앱만 쓸 수 있습니다. 화면이 열리면 DVR을 중지합니다.</string>
+    <string name="rv_stop_dvr_hint">제조사 DVR(%1$s)은 후방 카메라로 녹화하는데, 카메라는 한 앱만 쓸 수 있습니다. 화면이 열리면 DVR을 중지합니다.</string>
     <string name="rv_close_delay">후진 해제 후 유지 시간</string>
     <string name="rv_show_info">화면에 조향각과 카메라 표시</string>
-    <string name="rv_image_hint">이미지 설정은 미리 보기에 바로 적용됩니다. Jancar 후방 AHD 카메라는 id 10입니다(ivi-config.ini). 시작 시 ARM2 빠른 후방 카메라는 별도 설정이 있습니다(고급 → Autochips).</string>
+    <string name="rv_image_hint">이미지 설정은 미리 보기에 바로 적용됩니다. 시작 시 ARM2 빠른 후방 카메라는 별도 설정이 있습니다(고급 → Autochips).</string>
     <string name="rv_widget_title">홈 화면 위젯</string>
     <string name="rv_widget_live">위젯에 실시간 화면</string>
     <string name="rv_widget_off">꺼짐(버튼)</string>
@@ -819,7 +818,7 @@
     <string name="rv_motion_beep">움직임 시 비프음</string>
     <string name="rv_approach">다가오는 물체(실험적)</string>
     <string name="rv_approach_hint">움직이는 영역이 화면 아래로 내려오는 것으로 추정하며 비프음이 빨라집니다. 거리 측정이 아니므로 주차 센서가 더 믿을 만합니다.</string>
-    <string name="led_offline">Jancar MCU 연결이 실행되지 않음: LED에 아무것도 보낼 수 없습니다.</string>
+    <string name="led_offline">MCU 연결이 실행되지 않음: LED에 아무것도 보낼 수 없습니다.</string>
     <string name="led_title">버튼 LED</string>
     <string name="led_managed">LibreHU에서 색상 설정</string>
     <string name="led_managed_hint">꺼짐: MCU가 자체 설정을 유지합니다.</string>
@@ -879,7 +878,7 @@
     <string name="atc_usb_host_short">호스트</string>
     <string name="atc_usb_device_short">기기</string>
     <string name="atc_usb_done">포트 전환됨(다음 시작 때도 유지되도록 저장)</string>
-    <string name="atc_usb_hint">Jancar 설정처럼: 포트 역할(dual_role_usb data_role)을 즉시 바꾸고, 다음 시작을 위해 metazone 값도 바꿉니다. 기기 모드는 adb를 켭니다.</string>
+    <string name="atc_usb_hint">포트 역할(dual_role_usb data_role)을 즉시 바꾸고, 다음 시작을 위해 metazone 값도 바꿉니다. 기기 모드는 adb를 켭니다.</string>
     <string name="atc_mtp_title">컴퓨터와 파일 전송(MTP)</string>
     <string name="atc_mtp_hint">기본값은 꺼짐: 기기 모드의 포트는 adb와 충전만 제공합니다. 켜면 컴퓨터가 MTP로 헤드 유닛 저장소를 봅니다. Jancar ROM은 Android의 MTP 서버를 시작하지 않으므로 서비스가 연결할 때마다 시작합니다. 이 설정을 바꾸면 adb가 잠시 끊깁니다.</string>
     <string name="atc_fr_title">빠른 후방 카메라(ARM2)</string>
@@ -920,7 +919,7 @@
     <string name="atc_screen_driven">커널: %1$s · Android: %2$s · 회전 MetaZone %3$d°, 속성 %4$s · 부트로더 lcm=%5$s</string>
     <string name="atc_screen_logo_header">로고 파티션: %1$s, 로고 %2$s %3$d비트, 패널 블록 %4$s, 브리지 표 %5$s</string>
     <string name="atc_screen_logo_unknown">로고 파티션: 헤더를 읽을 수 없음(루트, 또는 MRF 파티션이 아님)</string>
-    <string name="atc_fr_format">카메라 형식(Jancar 설정 방식)</string>
+    <string name="atc_fr_format">카메라 형식</string>
     <string name="atc_fr_format_other">현재 값이 어떤 형식과도 맞지 않습니다(직접 또는 ATC Settings로 설정됨).</string>
     <string name="atc_fr_format_hint">시작할 때 부트로더, ARM2, 카메라 드라이버가 읽습니다. 다시 시작한 후 빠른 후방 카메라와 LibreHU 화면에 적용됩니다. 카메라가 보내는 대로 AHD 720p / 1080p, 초당 25 또는 30프레임. 형식이 틀리면 화면이 안 나오거나 흐릅니다. Jancar와 Autochips 설정에는 60 fps 모드가 없습니다.</string>
     <string name="atc_fr_raw">원시 값(고급)</string>
@@ -934,7 +933,7 @@
     <string name="mic_gain">하드웨어 게인(통화, 음성 어시스턴트, CarPlay / Android Auto)</string>
     <string name="mic_rom">ROM</string>
     <string name="mic_ecnr">에코 제거 / 소음 감소(ECNR 1)</string>
-    <string name="mic_hint">Jancar 공장 설정과 같은 설정(Mic gain 1 / 2 / 3, ECNR)을 ivi-settings 없이 제공합니다. 게인은 오디오 HAL에 보내지고(MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) 시작할 때마다 다시 보냅니다. ECNR은 다음 통화부터 적용됩니다. 루트가 있으면 ROM 속성에 유지됩니다. 현재: 게인 %1$s, ECNR %2$s.</string>
+    <string name="mic_hint">게인은 오디오 HAL에 보내지고(MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) 시작할 때마다 다시 보냅니다. ECNR은 다음 통화부터 적용됩니다. 루트가 있으면 ROM 속성에 유지됩니다. 현재: 게인 %1$s, ECNR %2$s.</string>
     <string name="mic_webrtc">WebRTC 에코 제거 / 소음 감소(통화)</string>
     <string name="mic_webrtc_installed">LibreHU의 WebRTC 라이브러리가 설치되어 있습니다. ECNR이 켜져 있으면 오디오 HAL이 통화 중에 사용합니다. 변경 사항은 통화 중에도 적용됩니다.</string>
     <string name="mic_webrtc_other">오디오 HAL이 다른 ECNR 라이브러리(Jancar의 uVoice)를 불러옵니다. WebRTC를 쓰려면: ecnr-webrtc zip(LibreHU Apps, Zips, Drivers) 또는 LibreHU LineageOS ROM.</string>
@@ -1122,7 +1121,7 @@
     <string name="rv_format_unknown">형식을 읽지 못함(루트 필요) 또는 직접 설정됨</string>
     <string name="rv_format_hint">카메라가 보내는 형식으로, 라벨이나 상자에 적혀 있습니다: CVBS(또는 AV, 아날로그, PAL / NTSC 자동 감지), AHD 720p(1280×720) 또는 AHD 1080p(1920×1080), 초당 25 또는 30프레임. 형식이 틀리면 화면이 안 나오거나 흐르거나 깜빡입니다. 먼저 다른 프레임 속도를 시도하세요. 빠른 후방 카메라, Jancar 앱, LibreHU 화면이 사용하며 다시 시작한 후 적용됩니다.</string>
     <string name="rv_role_ahd">AHD 후방 카메라</string>
-    <string name="rv_role_ahd_dvr">AHD 후방 카메라(Jancar 이중 녹화 DVR 모드)</string>
+    <string name="rv_role_ahd_dvr">AHD 후방 카메라(이중 녹화 DVR 모드)</string>
     <string name="rv_role_ahd_9963">AHD 후방 카메라(9963 칩)</string>
     <string name="rv_role_cvbs">CVBS / AV 후방 카메라(아날로그)</string>
     <string name="rv_role_front_9963">전방 카메라(9963 칩)</string>
@@ -1174,22 +1173,22 @@
     <string name="proj_widget_show">표시</string>
     <string name="cvbs_app_name">CVBS IN</string>
     <string name="tab_video">비디오</string>
-    <string name="cvbs_pos_av">AV(0/0)</string>
-    <string name="cvbs_pos_unused">비어 있음(0/1)</string>
-    <string name="cvbs_pos_front">전방 카메라(1/0)</string>
-    <string name="cvbs_pos_rear">후방 카메라(1/1)</string>
+    <string name="cvbs_pos_av">AV</string>
+    <string name="cvbs_pos_unused">비어 있음</string>
+    <string name="cvbs_pos_front">전방 카메라</string>
+    <string name="cvbs_pos_rear">후방 카메라</string>
     <string name="cvbs_in_n">CVBS IN %1$d</string>
     <string name="cvbs_inputs_title">CVBS 입력(비디오 전용)</string>
-    <string name="cvbs_inputs_hint">CVBS IN 1, 2 RCA는 비디오만 전달합니다(소리 없음). 헤드 유닛에는 아날로그 스위치(GPIO 167 / 165) 뒤에 CVBS 디코더(카메라 3)가 하나 있습니다. Jancar는 AV 입력을 0/0, 전방 카메라를 1/0, 후방 카메라를 1/1 위치에 둡니다. \"위치 테스트\"는 네 위치를 실시간으로 보여 줍니다. 각 RCA가 쓰는 위치를 적어 두세요.</string>
+    <string name="cvbs_inputs_hint">CVBS IN 1, 2 RCA는 비디오만 전달합니다(소리 없음). 헤드 유닛에는 아날로그 스위치(GPIO %2$s) 뒤에 CVBS 디코더(카메라 %1$s)가 하나 있습니다. 제조사는 AV 입력을 %3$s, 전방 카메라를 %4$s, 후방 카메라를 %5$s 위치에 둡니다. \"위치 테스트\"는 네 위치를 실시간으로 보여 줍니다. 각 RCA가 쓰는 위치를 적어 두세요.</string>
     <string name="cvbs_test">위치 테스트</string>
     <string name="cvbs_in_position">CVBS IN %1$d의 스위치 위치</string>
     <string name="cvbs_position_hint">기본값(테스트로 확인): IN 1 = AV, IN 2 = 전방 카메라. 소스가 연결되지 않으면 화면이 검거나 파랗습니다.</string>
     <string name="cvbs_handbrake">주차 브레이크를 걸었을 때만</string>
-    <string name="cvbs_handbrake_hint">Jancar AV 앱처럼: 주행 중에는 운전자에게 영상을 보여 주지 않습니다(도로교통법). MCU 연결이 끊기면 무시됩니다.</string>
+    <string name="cvbs_handbrake_hint">주행 중에는 운전자에게 영상을 보여 주지 않습니다(도로교통법). MCU 연결이 끊기면 무시됩니다.</string>
     <string name="cvbs_camera">CVBS 디코더의 카메라</string>
-    <string name="cvbs_camera_hint">Jancar 설정에서는 3([CameraIndex] AV=3, REAR=3).</string>
+    <string name="cvbs_camera_hint">이 헤드 유닛: %1$s.</string>
     <string name="camapps_title">카메라 앱</string>
-    <string name="camapps_hint">Android 카메라 앱(카메라, 영상 통화)이 각 카메라를 보는 방식입니다. Jancar 카메라 서비스는 실제로는 아무것도 연결되지 않은 카메라를 선언하고 거의 모든 카메라를 \"후면\"이라고 부릅니다. 카메라 앱은 첫 번째 \"후면\"과 첫 번째 \"전면\" 카메라를 엽니다. 작동하지 않는 카메라를 숨기고 후면과 전면 카메라를 선택하세요. 21/11/2026 이후 빌드된 LibreHU ROM이 필요합니다(없으면 아무것도 바뀌지 않음).</string>
+    <string name="camapps_hint">Android 카메라 앱(카메라, 영상 통화)이 각 카메라를 보는 방식입니다. 일부 헤드 유닛의 카메라 서비스는 실제로는 아무것도 연결되지 않은 카메라를 선언하고 거의 모든 카메라를 \"후면\"이라고 부릅니다. 카메라 앱은 첫 번째 \"후면\"과 첫 번째 \"전면\" 카메라를 엽니다. 작동하지 않는 카메라를 숨기고 후면과 전면 카메라를 선택하세요. 21/11/2026 이후 빌드된 LibreHU ROM이 필요합니다(없으면 아무것도 바뀌지 않음).</string>
     <string name="camapps_role_auto">감지된 대로</string>
     <string name="camapps_role_hidden">숨김</string>
     <string name="camapps_role_back">후면</string>
@@ -1213,7 +1212,7 @@
     <string name="camapps_apply_hint">적용하면 Android 카메라 서비스가 다시 시작됩니다(약 3초). 카메라를 표시하던 앱은 다시 열 때까지 카메라를 잃습니다. AHD 후방 카메라(9963 칩은 8, 그 외는 2 또는 10)를 쓰면 후방 화면 페이지를 바꾼 후 \"후면 = 후방 카메라\"를 사용하세요.</string>
     <string name="cvbs_reverse_title">CVBS 후방 카메라</string>
     <string name="cvbs_reverse_switch">후방 화면 전에 후방 카메라 입력으로 전환</string>
-    <string name="cvbs_reverse_hint">후방 화면이 CVBS 카메라(3)를 열 때 먼저 스위치를 이 위치로 설정합니다. Jancar AV 앱이 후진 시 하는 것과 같습니다. CVBS IN 화면은 후진 중에 카메라를 넘겨줍니다.</string>
+    <string name="cvbs_reverse_hint">후방 화면이 CVBS 카메라(%1$s)를 열 때 먼저 스위치를 이 위치로 설정합니다. CVBS IN 화면은 후진 중에 카메라를 넘겨줍니다.</string>
     <string name="cvbs_out_title">비디오 출력(VIDEO OUT)</string>
     <string name="cvbs_out_hint">VIDEO OUT RCA로 화면을 복사합니다(뒷좌석 화면, 헤드레스트). 이 헤드 유닛에서는 Jancar 앱 com.jancar.usbdisplay가 제어하는 USB 디스플레이 칩(MacroSilicon, CVBS 출력)으로, 화면을 캡처해 USB로 보냅니다. key_rear_display 설정으로 켜지며, Autochips의 \"rear display\"(metazone)는 사용하지 않습니다.</string>
     <string name="cvbs_out_app_ok">Jancar 출력 앱(com.jancar.usbdisplay) 설치됨</string>
@@ -1244,7 +1243,7 @@
     <string name="app_data_ok">모든 앱 데이터 디렉터리의 소유자가 올바릅니다.</string>
     <string name="app_data_fixed">복구됨: %1$s</string>
     <string name="boot_early">일찍 시작: %1$s</string>
-    <string name="boot_early_hint">부팅 브로드캐스트에서 차례를 기다리지 않고(앱이 하나씩 차례로 받으며, 느린 Jancar 수신기가 1분까지 붙잡을 수 있음) Android가 저장소 잠금을 해제하는 즉시 시작합니다. 오디오 효과가 소리와 함께 시작됩니다(루트).</string>
+    <string name="boot_early_hint">부팅 브로드캐스트에서 차례를 기다리지 않고(앱이 하나씩 차례로 받으며, 느린 수신기가 1분까지 붙잡을 수 있음) Android가 저장소 잠금을 해제하는 즉시 시작합니다. 오디오 효과가 소리와 함께 시작됩니다(루트).</string>
     <string name="tab_phone">전화</string>
     <string name="phone_bt_title">블루투스 휴대전화</string>
     <string name="phone_none">연결된 휴대전화 없음</string>
@@ -1461,7 +1460,7 @@
     <string name="aot_search">검색</string>
     <string name="aot_loading">불러오는 중…</string>
     <string name="aot_list_hint">LibreHU 앱(스위치: 자동 컴파일 여부)과 추가한 다른 앱. 프로필 없는 \"verify\", \"quicken\", \"speed-profile\" = 인터프리터 / JIT라 더 느림. \"speed\" = 모든 코드가 네이티브.</string>
-    <string name="zyg_title">Zygote 사전 로드(Jancar ROM)</string>
+    <string name="zyg_title">Zygote 사전 로드</string>
     <string name="zyg_hint">Jancar ROM에서 ro.zygote.preload.enable은 0입니다. 이 속성은 기본 Android에 없으며 MediaTek / Jancar가 추가한 것으로, Zygote의 Android 클래스 사전 로드를 끄는 것으로 보입니다. 0이면 부팅이 빠르지만 앱마다 열 때 이 클래스를 불러옵니다. 1이면 앱이 빨리 열리지만 RAM을 조금 더 쓰고 부팅이 약간 길어집니다. 실제 효과는 헤드 유닛에서 측정해야 합니다(am start -W).</string>
     <string name="zyg_now">현재 값: %1$s</string>
     <string name="zyg_next">다음 시작 시: %1$s(LibreHU 모듈)</string>
@@ -1531,7 +1530,7 @@
     <string name="info_others_hint">탭하면 라이선스를 볼 수 있습니다.</string>
     <string name="info_close">닫기</string>
     <string name="can_twrp">TWRP</string>
-    <string name="can_twrp_hint">LibreHU TWRP는 Android처럼 CAN 박스를 읽습니다. 위에서 선택한 프로필(박스, 통신, 스티어링 휠 버튼과 TWRP에서 각 버튼의 동작)이 바뀔 때마다 /sdcard/TWRP/ujc201_can.conf에 기록됩니다. TWRP에서 설정할 것은 없습니다. TWRP 빌드 13은 Hiworld 박스만 읽습니다.</string>
+    <string name="can_twrp_hint">LibreHU TWRP는 Android처럼 CAN 박스를 읽습니다. 위에서 선택한 프로필(박스, 통신, 스티어링 휠 버튼과 TWRP에서 각 버튼의 동작)이 바뀔 때마다 /sdcard/TWRP/%1$s에 기록됩니다. TWRP에서 설정할 것은 없습니다. TWRP 빌드 13은 Hiworld 박스만 읽습니다.</string>
     <string name="can_twrp_state">프로필 %1$s · %2$s · TWRP에서 쓸 수 있는 버튼 %3$d개</string>
     <string name="can_twrp_pending">아직 기록되지 않음.</string>
     <string name="can_twrp_unreadable">TWRP가 이 박스를 읽을 수 없습니다(알 수 없는 프레임 형식). TWRP에서 버튼 없음.</string>
@@ -1692,10 +1691,9 @@
     <string name="atc_bc_value">현재 값</string>
     <string name="atc_bc_found">이번 부팅 시: %1$d</string>
     <string name="atc_bc_auto">부팅할 때마다 0으로 초기화</string>
-    <string name="atc_bc_why_ujc">그러지 않으면 여섯 번에 한 번은 메모리 카드, 이어서 USB에서 업데이트(jac.upd)를 찾습니다.</string>
-    <string name="atc_bc_why_jcac">그러지 않으면 여섯 번째 부팅에서 Android 대신 리커버리가 열립니다.</string>
+    <string name="atc_bc_why_update">그러지 않으면 %1$d번에 한 번은 메모리 카드, 이어서 USB에서 업데이트를 찾습니다.</string>
+    <string name="atc_bc_why_recovery">그러지 않으면 %1$d번째 부팅에서 Android 대신 리커버리가 열립니다.</string>
     <string name="atc_bc_reset">0으로 초기화</string>
-    <string name="atc_bc_unsupported">이 헤드 유닛에서는 지원되지 않습니다. Jancar UJC201 (AC8257)과 JCAC10003 (AC8227L)에서만 지원됩니다.</string>
     <string name="atc_bc_unexpected">예상 밖의 값: %1$d. 아무것도 변경하지 않았습니다.</string>
     <string name="atc_bc_failed">카운터에 접근할 수 없음 (%1$s)</string>
     <string name="mcu_port">MCU 포트</string>

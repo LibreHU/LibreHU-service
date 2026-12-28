@@ -15,8 +15,10 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import android.view.WindowManager
+import org.librehu.core.platform.BootCounterSpec
 import org.librehu.core.platform.Capability
 import org.librehu.core.unit.BootCounter
+import org.librehu.core.unit.Mtz
 import org.librehu.service.platform.PlatformStore
 import org.librehu.service.root.RootShell
 import java.io.File
@@ -26,45 +28,6 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.min
 import kotlin.math.roundToInt
-
-/** Metazone addresses of Autochips' settings (ATC Settings, `AtcDisplaySettingsUtils` / `OtherFragment`). */
-object Mtz {
-    /** Rear display on / off. */
-    const val REAR_DISPLAY = 65550
-
-    /** Fast reverse mirror, CVBS source: 1 left ↔ right + 2 upside down. */
-    const val CVBS_MIRROR = 65588
-
-    /** Fast reverse crop, CVBS source: x, y, width, height (4 addresses). */
-    const val CVBS_CROP = 65594
-    const val SHARPNESS = 65598
-    const val DITHER = 65599
-
-    /** Same as [CVBS_MIRROR] / [CVBS_CROP] for the MIPI (AHD) source. */
-    const val MIPI_MIRROR = 65600
-    const val MIPI_CROP = 65601
-
-    /** AHD camera: 4 = 720p, 6 = 1080p. */
-    const val AHD_MODE = 65605
-
-    /** AVM camera: 0 auto, 1 NTSC, 2 PAL, 3 720p25, 4 720p30, 5 1080p25, 6 1080p30. */
-    const val AVM_MODE = 65606
-
-    /** Fast reverse source: 0 debug, 1 CVBS, 2 MIPI (AHD), 3 360. */
-    const val SOURCE = 65607
-    const val FAST_AVM = 65608
-    const val CVBS_AVM = 65611
-
-    /** USB port 0: 2 host, 1 device. */
-    const val USB_MODE = 65616
-
-    /** Jancar's sensor value (`ADDR_AHD_SENSOR_VALUE`): 0 AHD 720p25, 1 1080p25, 2 720p30, 3 1080p30. */
-    const val SENSOR = 66018
-
-    val FAST_REVERSE =
-        listOf(SOURCE, AHD_MODE, AVM_MODE, SENSOR, CVBS_MIRROR, MIPI_MIRROR, SHARPNESS, DITHER, FAST_AVM, CVBS_AVM, REAR_DISPLAY) +
-            (0..3).map { CVBS_CROP + it } + (0..3).map { MIPI_CROP + it }
-}
 
 /**
  * Rear camera format, as Jancar's settings set it on the AC8257 (`ImportSingleConfigUtil.importBackCarVideoSource`,
@@ -276,19 +239,20 @@ object AtcTools {
     private val PQ_STOPPED = mapOf("error" to "the root helper stopped without an answer")
 
     /**
-     * The boot loader's counter of [unit], set back to 0 with [reset]. One helper for the reading and the write: a
+     * The boot loader's counter that [spec] describes, set back to 0 with [reset]. One helper for the reading and the write: a
      * value that is not a count is never overwritten. See [BootCounterReset].
      */
     fun bootCounter(
         context: Context,
-        unit: BootCounter.JancarUnit,
+        spec: BootCounterSpec,
         reset: Boolean,
     ): BootCounter.Reading {
-        val driver = unit == BootCounter.JancarUnit.JCAC10003
         if (!RootShell.isAvailable()) return BootCounter.Reading.NoRoot
-        val args = "bootcount ${unit.access}" + if (reset) " reset" else ""
+        // The driver's calls are those of a 32-bit program, made from this app's own library.
+        val driver = spec.access == BootCounterSpec.Access.IOCTL
+        val args = BootCounter.arguments(spec, reset)
         // Root is there: no answer at all is a failure of the helper, not a missing root.
-        return BootCounter.parse(helper(context, args, bits32 = driver, ownLibs = driver) ?: emptyMap())
+        return BootCounter.parse(helper(context, args, bits32 = driver, ownLibs = driver) ?: emptyMap(), spec.max)
     }
 
     /** The ARM2 (fast reverse before Android) takes the metazone settings. */
@@ -304,19 +268,19 @@ object AtcTools {
      */
     fun arm2Ready(context: Context): Map<String, String>? = helper(context, "arm2ready")
 
-    /**
-     * Data role files of the USB OTG port: the kernel's `dual_role_usb` class, as Jancar's settings write it
-     * (`GlobalPresenter.setADBEnable`: "host" / "device"), then the musb path of the AC8227L boards.
-     */
-    private const val ROLE_FILES =
-        "/sys/class/dual_role_usb/dual-role-usb20/data_role /sys/class/dual_role_usb/*/data_role " +
-            "/sys/devices/platform/mt_usb/musb-hdrc.0.auto/dual_role_usb/otg/data_role"
+    /** Data role files of the USB OTG port ("host" / "device"), from the head unit's profile (checked when it is read). */
+    private fun roleFiles(context: Context): String =
+        PlatformStore
+            .get(context)
+            .hardware.usbRole
+            .joinToString(" ")
 
     /** Current data role of the port ("host" / "device"), null when unknown. */
-    fun usbRole(): String? {
-        if (!RootShell.isAvailable()) return null
+    fun usbRole(context: Context): String? {
+        val files = roleFiles(context)
+        if (files.isEmpty() || !RootShell.isAvailable()) return null
         return RootShell
-            .run("for f in $ROLE_FILES; do [ -f \"\$f\" ] && cat \"\$f\" && break; done")
+            .run("for f in $files; do [ -f \"\$f\" ] && cat \"\$f\" && break; done")
             ?.trim()
             ?.lineSequence()
             ?.firstOrNull()
@@ -337,11 +301,11 @@ object AtcTools {
         if (!RootShell.isAvailable()) return "root"
         val role = if (host) "host" else "device"
         RootShell.run(
-            "for f in $ROLE_FILES; do [ -f \"\$f\" ] && echo $role > \"\$f\" && break; done",
+            "for f in ${roleFiles(context)}; do [ -f \"\$f\" ] && echo $role > \"\$f\" && break; done",
         )
         writeZone(context, mapOf(Mtz.USB_MODE to if (host) 2 else 1))
         if (!host) RootShell.run("settings put global adb_enabled 1")
-        return if (usbRole() == role) null else "data_role"
+        return if (usbRole(context) == role) null else "data_role"
     }
 
     fun reboot() {
@@ -364,16 +328,6 @@ object AtcTools {
         val out = "/sdcard/LibreHU/logo-$stamp.img"
         return RootShell.run("mkdir -p /sdcard/LibreHU && dd if=$block of=$out bs=1M 2>&1 && sync", timeoutS = 60)?.let { out }
     }
-
-    /** MetaZone addresses of the panel, as the LibreHU / stock kernel and the boot loader read them. */
-    private const val MZ_ROTATION = 0x10033
-    private const val MZ_LCM_TYPE = 0x1019C
-    private const val MZ_MIPI_LANE = 0x101DA
-    private const val MZ_MIPI_TABLE_LEN = 0x101DB
-    private const val MZ_MIPI_CLK = 0x101DC
-    private const val MZ_WIDTH = 0x101DD
-    private const val MZ_HEIGHT = 0x101DE
-    private const val MZ_BIT = 0x101EE
 
     /**
      * What is known of the screen: panel of the MetaZone (size, interface, rotation), what the kernel drives
@@ -405,7 +359,7 @@ object AtcTools {
     fun screenInfo(context: Context): ScreenInfo? {
         if (!RootShell.isAvailable()) return null
         val mz =
-            (read(context, listOf(MZ_ROTATION, MZ_LCM_TYPE, MZ_MIPI_LANE, MZ_MIPI_TABLE_LEN, MZ_MIPI_CLK, MZ_WIDTH, MZ_HEIGHT, MZ_BIT)) as? Result.Values)
+            (read(context, listOf(Mtz.ROTATION, Mtz.LCM_TYPE, Mtz.MIPI_LANE, Mtz.MIPI_TABLE_LEN, Mtz.MIPI_CLK, Mtz.WIDTH, Mtz.HEIGHT, Mtz.BIT)) as? Result.Values)
                 ?.values
         val logo =
             logoBlock()?.let { block ->
@@ -418,14 +372,14 @@ object AtcTools {
         context.getSystemService(WindowManager::class.java).defaultDisplay.getRealSize(size)
         val cmdline = RootShell.read("/proc/cmdline").orEmpty()
         return ScreenInfo(
-            mzWidth = mz?.get(MZ_WIDTH),
-            mzHeight = mz?.get(MZ_HEIGHT),
-            mzRotation = mz?.get(MZ_ROTATION),
-            mzLcmType = mz?.get(MZ_LCM_TYPE),
-            mipiLanes = mz?.get(MZ_MIPI_LANE),
-            mipiClock = mz?.get(MZ_MIPI_CLK),
-            mipiCommands = mz?.get(MZ_MIPI_TABLE_LEN),
-            bits = mz?.get(MZ_BIT),
+            mzWidth = mz?.get(Mtz.WIDTH),
+            mzHeight = mz?.get(Mtz.HEIGHT),
+            mzRotation = mz?.get(Mtz.ROTATION),
+            mzLcmType = mz?.get(Mtz.LCM_TYPE),
+            mipiLanes = mz?.get(Mtz.MIPI_LANE),
+            mipiClock = mz?.get(Mtz.MIPI_CLK),
+            mipiCommands = mz?.get(Mtz.MIPI_TABLE_LEN),
+            bits = mz?.get(Mtz.BIT),
             propRotation = RootShell.run("getprop persist.vendor.hwc.hwrotation")?.trim()?.toIntOrNull(),
             kernelMode = RootShell.read("/sys/class/graphics/fb0/modes")?.trim()?.lineSequence()?.firstOrNull(),
             androidSize = "${size.x}x${size.y}",

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONObject
 import org.librehu.service.LibreHuService
+import org.librehu.service.platform.MakerServices
 import org.librehu.service.root.RootShell
 
 /** What happens when the reverse gear is released. */
@@ -183,7 +184,7 @@ class ReverseCamera private constructor(
      * (`Settings.Global avm_hd2cam`, set by Jancar's settings app: 1 = AVM 360, else the hd2cam DVR).
      */
     fun detect(): String? =
-        (if (avmSelected()) listOf(AVM, HD2CAM) else listOf(HD2CAM, AVM)).firstOrNull { pkg ->
+        MakerServices.cameras(context).let { if (avmSelected()) listOf(AVM) + it else it + AVM }.firstOrNull { pkg ->
             try {
                 context.packageManager.getPackageInfo(pkg, 0)
                 context.packageManager.getLaunchIntentForPackage(pkg) != null
@@ -229,9 +230,6 @@ class ReverseCamera private constructor(
 
         private const val ACTION_BACKCAR_STARTED = "android.backcar.action.STARTED"
         private const val ACTION_BACKCAR_FINISH = "android.backcar.action.FINISH"
-
-        /** Jancar's DVR (dual recording); with ivi-services it shows the rear camera itself, in an overlay window. */
-        const val HD2CAM = "com.jancar.hd2cam"
 
         /** `JACSettings.Global.KEY_AVM_HD2CAM` of the ROM: camera type, 1 = AVM 360. */
         private const val KEY_CAMERA_TYPE = "avm_hd2cam"

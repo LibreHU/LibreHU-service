@@ -117,19 +117,6 @@ object JacDebug {
 
     fun simVersion() = McuFrame(Mcu.CMD_VERSION, SIM_VERSION.toByteArray(Charsets.US_ASCII))
 
-    /** Node ivi-services reads to pick its audio driver (MCU-tools-app docs/ivi_audio.md §2). */
-    const val BOARD_ID_NODE = org.librehu.core.unit.BoardProfiles.BOARD_ID_NODE
-
-    /**
-     * Audio chip of a board id, with ivi-services' rule (`Platform.identifyBoardTypeAC8257`, see [BoardProfiles]):
-     * 4th character A -> BD37534; A1 boards: B -> none, other -> AK7604; other boards: other -> BU32107.
-     */
-    fun audioChip(boardId: String?): String? {
-        val id = boardId?.trim()
-        if (id == null || id.length < 4) return null
-        return org.librehu.core.unit.BoardProfiles.forBoardId(id).chip?.label
-    }
-
     // --- Descriptions --------------------------------------------------------------------------------------------
 
     fun nameToMcu(cmd: Int): String =

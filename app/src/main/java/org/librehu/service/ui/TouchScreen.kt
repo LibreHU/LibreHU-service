@@ -37,6 +37,7 @@ import org.librehu.core.touch.TouchSample
 import org.librehu.core.touch.TouchZone
 import org.librehu.core.touch.ZoneAction
 import org.librehu.service.R
+import org.librehu.service.platform.PlatformStore
 import org.librehu.service.root.RootShell
 import org.librehu.service.touch.TouchKeys
 import org.librehu.service.touch.TouchPanel
@@ -61,6 +62,10 @@ fun TouchScreen(actions: AppActions) {
 
     // Live raw coordinates while this page is open (learning a zone needs them).
     val has = unitHas(Capability.TOUCH_KEYS)
+    val match by PlatformStore.get(context).match.collectAsStateWithLifecycle()
+    val factoryKeys = match.profile.hardware.touchPanel?.hasFactoryKeys == true
+    val keysFile = match.profile.hardware.touchPanel?.keysFile.orEmpty()
+    var keysMessage by remember { mutableStateOf("") }
     DisposableEffect(has) {
         if (!has) return@DisposableEffect onDispose {}
         val l: (TouchSample) -> Unit = {}
@@ -79,7 +84,7 @@ fun TouchScreen(actions: AppActions) {
             if (root == false) Hint(stringResource(R.string.touch_no_root))
             Actions {
                 Pill(stringResource(R.string.touch_calibrate), enabled = root == true, onClick = actions.calibrateTouch)
-                Pill(stringResource(R.string.touch_factory), enabled = root == true) {
+                Pill(stringResource(R.string.touch_factory), enabled = root == true && panel.hasFactoryCalibration) {
                     Thread {
                         message =
                             context.getString(if (panel.restoreFactory()) R.string.touch_factory_done else R.string.touch_factory_none)
@@ -137,8 +142,9 @@ fun TouchScreen(actions: AppActions) {
             }
             Actions {
                 Pill(stringResource(R.string.touch_add_zone), icon = Icons.Default.Add) { learning = true }
-                Pill(stringResource(R.string.touch_factory_keys)) { confirmFactory = true }
+                Pill(stringResource(R.string.touch_factory_keys), enabled = factoryKeys) { confirmFactory = true }
             }
+            if (keysMessage.isNotEmpty()) Hint(keysMessage)
             Hint(stringResource(R.string.touch_add_hint))
         }
     }
@@ -151,7 +157,7 @@ fun TouchScreen(actions: AppActions) {
             confirmButton = {
                 TextButton(onClick = {
                     confirmFactory = false
-                    Thread { keys.loadFactory() }.start()
+                    Thread { if (!keys.loadFactory()) keysMessage = context.getString(R.string.atc_tools_absent, keysFile) }.start()
                 }) { Text(stringResource(android.R.string.ok)) }
             },
             dismissButton = { TextButton(onClick = { confirmFactory = false }) { Text(stringResource(android.R.string.cancel)) } },

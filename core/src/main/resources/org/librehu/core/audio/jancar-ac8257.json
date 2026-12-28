@@ -1,0 +1,26 @@
+{
+  "format": "librehu-audio-boards",
+  "version": 1,
+  "id": "jancar-ac8257",
+  "name": "Jancar boards with an Autochips AC8257 (UJC201)",
+  "legacyChip": "bd37534",
+  "bus": 6,
+  "unreadable": ["NULL"],
+  "tuners": { "T": "....T.*", "W": "....W.*" },
+  "templates": {
+    "bd37534": { "chip": "bd37534", "resetGpio": 168, "androidInput": 11, "radioInput": 3, "auxInput": 0, "avInput": 0, "androidGainDb": 4, "radioGainDb": 2, "auxGainDb": 5, "avGainDb": 5, "subBaseDb": -10, "configSection": "Audio_A0_AN" },
+    "bu32107": { "chip": "bu32107", "resetGpio": 168, "androidInput": 16, "radioInput": 3, "auxInput": 4, "avInput": 4, "androidGainDb": 0, "radioGainDb": 11, "auxGainDb": 5, "avGainDb": 5, "subBaseDb": -18, "configSection": "Audio_A1" },
+    "ak7604": { "chip": "ak7604", "resetGpio": 14, "androidInput": 16, "radioInput": 6, "auxInput": 1, "avInput": 1, "androidGainDb": 3, "radioGainDb": 4, "auxGainDb": -2, "avGainDb": -2, "subBaseDb": null, "configSection": "Audio_A1", "bus": 5 }
+  },
+  "boards": [
+    { "id": "A1.A.*", "use": "bd37534", "platform": "Platform_AutoChips_8257A1_37534", "androidGainDb": 5, "radioGainDb": 13, "subBaseDb": -5, "configSection": "Audio_A1" },
+    { "id": "A1.B.*", "use": "bd37534", "platform": "none", "chip": null },
+    { "id": "A1.*", "use": "ak7604", "platform": "Platform_AutoChips_8257A1_Ak7604" },
+    { "id": "D0.A.*", "use": "bd37534", "platform": "Platform_Ac8257D_37534" },
+    { "id": "D0.*", "use": "bu32107", "platform": "Platform_Ac8257D_32107" },
+    { "id": "...A.*", "use": "bd37534", "platform": "Platform_AutoChips_8257_37534" },
+    { "id": ".*", "use": "bu32107", "platform": "Platform_AutoChips_8257_32107" },
+    { "use": "bd37534", "platform": "Platform_AutoChips_8257_37534" }
+  ],
+  "notes": "What Jancar's ivi-services sets for each board (Platform.identifyBoardTypeAC8257 and the Platform_* classes of com.jancar.services.platform.AC8257, ivi-services 3.0.0 of the UJC201 firmware): by the first two characters of the board id and the 4th one. Last line: id unknown or unreadable, taken as an A0_AN board, the most common one."
+}

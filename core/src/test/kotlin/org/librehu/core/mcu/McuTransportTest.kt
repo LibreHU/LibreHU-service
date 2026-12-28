@@ -51,6 +51,7 @@ class McuTransportTest {
                         if (frame.cmd == 0xC0) acked.countDown()
                     }
                 },
+                JAC,
                 ackTimeoutMs = 50,
             )
         t.start()
@@ -72,6 +73,7 @@ class McuTransportTest {
                         got.put(frame)
                     }
                 },
+                JAC,
                 ackTimeoutMs = 50,
             )
         t.start()
@@ -97,6 +99,7 @@ class McuTransportTest {
                         release.await(5, TimeUnit.SECONDS)
                     }
                 },
+                JAC,
                 ackTimeoutMs = 50,
             )
         t.start()
@@ -143,6 +146,7 @@ class McuTransportTest {
                         errors += e
                     }
                 },
+                JAC,
             )
         t.start()
         val deadline = System.currentTimeMillis() + 2_000
@@ -183,6 +187,7 @@ class McuTransportTest {
                 object : McuTransport.Listener {
                     override fun onFrame(frame: McuFrame) {}
                 },
+                JAC,
             )
         t.start()
         Thread.sleep(400)

@@ -1,6 +1,5 @@
 package org.librehu.service
 
-import org.librehu.core.platform.Capability
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -32,6 +31,9 @@ import org.librehu.core.mcu.McuFrame
 import org.librehu.core.mcu.McuProfiles
 import org.librehu.core.mcu.McuProtocol
 import org.librehu.core.mcu.McuTransport
+import org.librehu.core.platform.Capability
+import org.librehu.core.touch.TouchAction
+import org.librehu.core.touch.ZoneAction
 import org.librehu.core.unit.HeadUnit
 import org.librehu.core.unit.HeadUnitSettings
 import org.librehu.core.unit.VehicleInput
@@ -55,8 +57,6 @@ import org.librehu.service.overlay.LevelOverlay
 import org.librehu.service.root.RootShell
 import org.librehu.service.time.TimeController
 import org.librehu.service.touch.TouchKeys
-import org.librehu.core.touch.ZoneAction
-import org.librehu.core.touch.TouchAction
 import org.librehu.service.touch.TouchPanel
 import java.io.IOException
 import java.time.LocalDateTime
@@ -66,9 +66,9 @@ import java.util.concurrent.ScheduledExecutorService
 /**
  * LibreHU-service: owns the MCU link, the SoC GPIOs and the audio chip, and exposes them through [ILibreHuService].
  *
- * It refuses to touch the hardware while Jancar ivi-services is enabled: two programs on `/dev/ttyS1` would steal each
- * other's bytes. Disable it first (`adb shell pm disable-user --user 0 com.jancar.services`) or force the start from
- * the app (for tests).
+ * It refuses to touch the hardware while the maker's service that holds the MCU is enabled: two programs on the same
+ * serial port would steal each other's bytes. Disable it first (`adb shell pm disable-user --user 0 <package>`) or
+ * force the start from the app (for tests).
  */
 class LibreHuService : Service() {
     /** New states only at the end (their names go to the API and the bridge). */
@@ -90,13 +90,14 @@ class LibreHuService : Service() {
 
     private var protocolName = ""
 
-    /** Board read from the kernel (jancar_board_id) at the hardware start; A0_AN profile while unknown. */
-    private var boardProfile = org.librehu.core.unit.BoardProfiles.forBoardId(null)
+    /** Sound board, from the MCU profile and the board id the kernel shows; read again at each hardware start. */
+    private var boardProfile = org.librehu.core.unit.BoardProfile.NONE
 
     /** Sound processor driven by this service, null when none (unknown chip, BU32107 driver off, I2C error). */
     @Volatile
     private var soundProcessor: org.librehu.core.audio.SoundProcessor? = null
     private var jancar = false
+    private var leds = false
     private var protocol: McuProtocol? = null
 
     /** The head unit's platform (detected, declared by the ROM or chosen): what may start here. */
@@ -272,7 +273,7 @@ class LibreHuService : Service() {
             org.librehu.service.display.PanelPicture
                 .restoreLater(this, ::log)
         }
-        // Boot loader's counter back to 0 once Android has started, as Jancar's Android does (UJC201 and JCAC10003).
+        // Boot loader's counter back to 0 once Android has started, as the maker's Android does.
         if (platform.has(Capability.BOOT_COUNTER)) org.librehu.service.atc.BootCounterReset.start(this)
         org.librehu.service.power.Standby.get(this).apply {
             sleepTimer = { units -> unit?.setSleepTimer(units) }
@@ -419,9 +420,12 @@ class LibreHuService : Service() {
     private fun startHardware() {
         val mcuCap = org.librehu.core.platform.Capability.MCU_LINK
         val forced = prefs(this).getBoolean(PREF_FORCE, false)
-        if (isIviServicesEnabled(this) && !forced) {
-            platform.setRuntime(mcuCap, org.librehu.core.platform.CapabilityStatus(org.librehu.core.platform.Support.BLOCKED_BY_VENDOR, "com.jancar.services is enabled"))
-            setLink(Link.BLOCKED_BY_IVI, "com.jancar.services is enabled")
+        // Until the chip is asked on the bus, below: the board as if it answered.
+        boardProfile = soundBoard { _, _ -> true }
+        val holder = org.librehu.service.platform.MakerServices.mcuHolder(this)?.service
+        if (holder != null && !forced) {
+            platform.setRuntime(mcuCap, org.librehu.core.platform.CapabilityStatus(org.librehu.core.platform.Support.BLOCKED_BY_VENDOR, "$holder is enabled"))
+            setLink(Link.BLOCKED_BY_IVI, "$holder is enabled")
             return
         }
         platform.setRuntime(mcuCap, null)
@@ -465,18 +469,15 @@ class LibreHuService : Service() {
             return
         }
         val protocol = McuProfiles.protocolFor(profile)
-        jancar = protocol === JacProtocol
+        jancar = protocol is JacProtocol
+        leds = org.librehu.core.platform.Capability.FRONT_LED in org.librehu.core.platform.Capability.ofMcu(profile)
         this.protocol = protocol
-        // Port and speed: the platform's candidates (first port that exists), else the protocol's own choice by
-        // platform properties (QF, FYT); Jancar keeps its profile's port. The port chosen by hand on the MCU page wins
-        // over all of them. Several possible speeds (FYT without ro.fyt.mcu_type): listened to one after the other,
-        // nothing written, before the link starts.
+        // Port and speed: the platform's candidates (first port that exists), else the MCU profile's, by the unit's
+        // properties when it has variants (QF, FYT). The port chosen by hand on the MCU page wins over all of them.
+        // Several possible speeds (FYT without ro.fyt.mcu_type): listened to one after the other, nothing written, before
+        // the link starts.
         val auto =
-            if (protocol === JacProtocol) {
-                org.librehu.core.platform.PortChoice(profile.serial.port, listOf(profile.serial.baud))
-            } else {
-                org.librehu.core.platform.McuPorts.choose(match.profile, protocol, org.librehu.service.mcu.VendorTakeover::systemProperty) { java.io.File(it).exists() }
-            }
+            org.librehu.core.platform.McuPorts.choose(match.profile, protocol, org.librehu.service.mcu.VendorTakeover::systemProperty) { java.io.File(it).exists() }
         val manual = platform.mcuPort.value
         val choice = org.librehu.core.platform.McuPorts.withManual(auto, manual)
         if (manual != null) org.librehu.service.platform.McuPortAccess.ensure(choice.port, ::log)
@@ -498,23 +499,11 @@ class LibreHuService : Service() {
                 return
             }
         ServiceState.updateMcuPort { ServiceState.McuPort(auto.port, serial.port, ServiceState.PortState.WAITING) }
-        // AC8227L boards have their own table, and their sound processor may have to be looked for on the bus.
-        val ac8227l = profile.board.audioChip == org.librehu.core.mcu.BoardSpec.AUDIO_AC8227L
-        boardProfile =
-            when {
-                ac8227l ->
-                    org.librehu.core.unit.BoardProfiles.forAc8227l(org.librehu.core.unit.BoardProfiles.readBoardId()) {
-                        tm2313Answers(profile.board.audioBus)
-                    }
-                profile.board.audioChip == "tm2313" ->
-                    org.librehu.core.unit.BoardProfiles
-                        .tm2313(profile.board.audioBus, profile.board.audioAndroidInput, profile.board.audioAuxInput)
-                profile.board.audioChip == null -> org.librehu.core.unit.BoardProfiles.NONE
-                else -> org.librehu.core.unit.BoardProfiles.current()
-            }
+        // The sound processor of some boards has to be looked for on the bus.
+        boardProfile = soundBoard(::chipAnswers)
         val bp = boardProfile
         log(
-            "Board ${bp.boardId ?: "unknown (${org.librehu.core.unit.BoardProfiles.readBoardAdc() ?: "no board id node"})"}: " +
+            "Board ${bp.boardId ?: "unknown (${org.librehu.core.unit.BoardIds.readRaw() ?: "no board id node"})"}: " +
                 "${bp.chip?.label ?: "no audio platform"} (${bp.platform})",
         )
         // Each chip gets its own driver: commands of one chip sent to another would set wrong registers. The BU32107
@@ -522,7 +511,7 @@ class LibreHuService : Service() {
         val buOn = prefs(this).getBoolean(PREF_BU32107, false)
         val akOn = prefs(this).getBoolean(PREF_AK7604, false)
         val dsp: org.librehu.core.audio.SoundProcessor? =
-            if (profile.board.audioChip == null) {
+            if (!profile.board.hasAudio) {
                 null
             } else if (bp.chip == null) {
                 log("No sound processor on this board: volume and tone stay with Android")
@@ -534,20 +523,14 @@ class LibreHuService : Service() {
                 try {
                     when (bp.chip) {
                         org.librehu.core.unit.AudioChip.BD37534 -> {
-                            // Jancar's subwoofer base of the board (A0 -10 dB, A1 -5 dB); old levels moved once.
+                            // The maker's subwoofer base for this board (-10 or -5 dB); old levels moved once.
                             val subBase = bp.subBaseDb ?: Bd37534.SUB_BASE_DB
                             migrateSubwooferBase(this, subBase)
-                            val dev =
-                                if (ac8227l) {
-                                    I2cDevice.open(bp.i2cBus, Bd37534.I2C_ADDRESS)
-                                } else {
-                                    I2cDevice.open(profile.board.audioBus, profile.board.audioAddress)
-                                }
-                            Bd37534(dev, subBaseDb = subBase, auxInput = if (ac8227l) bp.auxInput else Bd37534.INPUT_AUX)
+                            Bd37534(I2cDevice.open(bp.i2cBus, bp.address), subBaseDb = subBase, auxInput = bp.auxInput)
                         }
                         org.librehu.core.unit.AudioChip.BU32107 ->
                             if (buOn) {
-                                I2cBlockDevice.open(bp.i2cBus, org.librehu.core.audio.Bu32107.I2C_ADDRESS).let { dev ->
+                                I2cBlockDevice.open(bp.i2cBus, bp.address).let { dev ->
                                     org.librehu.core.audio.Bu32107(dev, auxInput = bp.auxInput, auxGainDb = bp.auxGainDb, reader = dev)
                                 }
                             } else {
@@ -567,7 +550,7 @@ class LibreHuService : Service() {
                                 }
                                 else ->
                                     org.librehu.core.audio.Ak7604(
-                                        org.librehu.service.hw.I2cRawDevice.open(bp.i2cBus, org.librehu.core.audio.Ak7604.I2C_ADDRESS),
+                                        org.librehu.service.hw.I2cRawDevice.open(bp.i2cBus, bp.address),
                                         program,
                                         { high -> SocGpio.set(bp.resetGpio, high) },
                                         auxInput = bp.auxInput,
@@ -577,8 +560,7 @@ class LibreHuService : Service() {
                         }
                         org.librehu.core.unit.AudioChip.TM2313 -> {
                             // One command byte per transfer, no register address (Jancar's AudioTM2313::write).
-                            val address = if (ac8227l) org.librehu.core.audio.Tm2313.I2C_ADDRESS else profile.board.audioAddress
-                            val dev = org.librehu.service.hw.I2cRawDevice.open(bp.i2cBus, address)
+                            val dev = org.librehu.service.hw.I2cRawDevice.open(bp.i2cBus, bp.address)
                             org.librehu.core.audio.Tm2313(
                                 { v -> dev.write(byteArrayOf(v.toByte())) },
                                 androidInput = bp.androidInput,
@@ -646,13 +628,19 @@ class LibreHuService : Service() {
             headUnit.simulate(f)
         }
         headUnit.start(t::send)
-        // Talking back to the CAN box (MCU 10, copied to its serial link): Jancar MCU only.
-        // Through the MCU unless the CAN box is reached another way (CanBoxPorts: USB, Bluetooth, serial port).
-        if (jancar && CanBoxPorts.viaMcu) CanBoxTalk.start(headUnit::sendToMcu, { headUnit.sendToMcu(McuFrame(0x10, it)) })
-        // Front panel LEDs: Jancar MCU only (0F 04).
+        // Talking back to the CAN box: only through an MCU known to copy the bytes to it (canRelay of its profile), and
+        // unless the box is reached another way (CanBoxPorts: USB, Bluetooth, serial port).
+        val bauds = protocol.canBauds
+        if (bauds != null && CanBoxPorts.viaMcu) {
+            CanBoxTalk.start(
+                send = { bytes -> protocol.canData(bytes)?.let(headUnit::sendToMcu) },
+                bauds = bauds,
+                setSpeed = { b -> protocol.canSpeed(b)?.also(headUnit::sendToMcu) },
+            )
+        }
         org.librehu.service.car.FrontLed
             .get(this)
-            .also { it.sender = if (jancar) headUnit::sendToMcu else null }
+            .also { it.output = if (leds) org.librehu.service.car.FrontLed.Output(protocol, headUnit::sendToMcu) else null }
             .also { it.onHeadlights(DisplayController.get(this).headlights.value) }
         ServiceState.dsp = dsp as? Bd37534
         // The head unit's thread or the MCU threads stuck: the service ends and Android starts it again.
@@ -676,7 +664,7 @@ class LibreHuService : Service() {
         if (CanBoxPorts.viaMcu) CanBoxTalk.stop()
         org.librehu.service.car.FrontLed
             .get(this)
-            .sender = null
+            .output = null
         ServiceState.simulator = null
         ServiceState.dsp = null
         soundProcessor = null
@@ -696,7 +684,7 @@ class LibreHuService : Service() {
     ) {
         link = l
         linkDetail = detail
-        ServiceState.setLink(ServiceState.Link(l, detail, protocolName, jancar))
+        ServiceState.setLink(ServiceState.Link(l, detail, protocolName, jancar, leds))
         log("Link: $l $detail")
     }
 
@@ -1206,7 +1194,7 @@ class LibreHuService : Service() {
             }
 
             override fun sendCanData(data: ByteArray?) {
-                if (data != null) unit?.sendToMcu(McuFrame(0x10, data))
+                if (data != null) protocol?.canData(data)?.let { unit?.sendToMcu(it) }
             }
 
             override fun registerCallback(callback: ILibreHuCallback?) {
@@ -1341,12 +1329,23 @@ class LibreHuService : Service() {
         fromMcu: Boolean,
     ): String = if (jancar) "$f   ${JacDebug.describe(f, fromMcu)}" else f.toString()
 
+    /** The sound board of the MCU profile in force, [BoardProfile.NONE][org.librehu.core.unit.BoardProfile.NONE] without one. */
+    private fun soundBoard(answers: (org.librehu.core.unit.AudioChip, Int) -> Boolean): org.librehu.core.unit.BoardProfile {
+        val spec = platform.mcuProfile()?.board ?: return org.librehu.core.unit.BoardProfile.NONE
+        return org.librehu.core.unit.AudioTables.resolve(spec, org.librehu.core.unit.BoardIds.read(), answers)
+    }
+
     /**
-     * True when a TM2313 acknowledges a write on `/dev/i2c-<bus>`: the way ivi-services tells the AC8227L boards that
-     * have one from those without any sound processor. The byte sent is the first one of the chip's own start-up.
+     * True when [chip] acknowledges a write on `/dev/i2c-<bus>`: the way ivi-services tells the boards that have a TM2313
+     * from those without any sound processor. The byte sent is the first one of that chip's own start-up; no other chip
+     * is asked this way, a byte could change its settings.
      */
-    private fun tm2313Answers(bus: Int): Boolean {
-        val address = org.librehu.core.audio.Tm2313.I2C_ADDRESS
+    private fun chipAnswers(
+        chip: org.librehu.core.unit.AudioChip,
+        bus: Int,
+    ): Boolean {
+        if (chip != org.librehu.core.unit.AudioChip.TM2313) return false
+        val address = chip.address
         val hw = org.librehu.service.hw.NativeHw
         val fd = hw.i2cOpen(bus, address)
         if (fd < 0) {
@@ -1504,8 +1503,6 @@ class LibreHuService : Service() {
             prefs(context).edit().putStringSet(PREF_INVERTED, names).apply()
         }
 
-        const val IVI_PACKAGE = "com.jancar.services"
-
         fun start(
             context: Context,
             restart: Boolean = false,
@@ -1531,19 +1528,8 @@ class LibreHuService : Service() {
 
         fun prefs(context: Context) = context.createDeviceProtectedStorageContext().getSharedPreferences("service", Context.MODE_PRIVATE)
 
-        /** True when Jancar ivi-services is installed and not disabled. */
-        fun isIviServicesEnabled(context: Context): Boolean {
-            val pm = context.packageManager
-            return try {
-                val info = pm.getApplicationInfo(IVI_PACKAGE, 0)
-                val setting = pm.getApplicationEnabledSetting(IVI_PACKAGE)
-                info.enabled &&
-                    setting != PackageManager.COMPONENT_ENABLED_STATE_DISABLED &&
-                    setting != PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
-            } catch (_: PackageManager.NameNotFoundException) {
-                false
-            }
-        }
+        /** True when a maker's service that holds the MCU is installed and not disabled. */
+        fun isIviServicesEnabled(context: Context): Boolean = org.librehu.service.platform.MakerServices.mcuHolder(context) != null
     }
 }
 

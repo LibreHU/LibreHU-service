@@ -16,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.librehu.core.platform.Capability
+import org.librehu.core.platform.VideoSwitchSpec
 import org.librehu.service.R
 import org.librehu.service.car.CameraApps
 import org.librehu.service.car.CameraAppsInfo
@@ -26,6 +27,7 @@ import org.librehu.service.car.CvbsPosition
 import org.librehu.service.car.ReverseView
 import org.librehu.service.car.UvcCameras
 import org.librehu.service.car.VideoOut
+import org.librehu.service.platform.PlatformStore
 
 /** CVBS IN 1 / 2 (video only), the CVBS rear camera's input and the rear video output (VIDEO OUT / AUDIO OUT). */
 @Composable
@@ -39,13 +41,32 @@ fun VideoScreen() {
     }
 }
 
+/** The analog video switch of the head unit in force (its choice can change while the page is shown). */
+@Composable
+private fun videoSwitch(): VideoSwitchSpec? {
+    val match by PlatformStore.get(LocalContext.current).match.collectAsStateWithLifecycle()
+    return match.profile.hardware.videoSwitch
+}
+
 @Composable
 private fun CvbsInputsCard() {
     val context = LocalContext.current
     val s by CvbsInput.get(context).collectAsStateWithLifecycle()
-    val positions = CvbsPosition.entries.map { it to stringResource(it.label) }
+    val switch = videoSwitch()
+    val positions = CvbsInput.positions(context).map { it to it.title(context) }
     Card(stringResource(R.string.cvbs_inputs_title), needs = Capability.VIDEO_INPUT) {
-        Hint(stringResource(R.string.cvbs_inputs_hint))
+        if (switch != null) {
+            Hint(
+                stringResource(
+                    R.string.cvbs_inputs_hint,
+                    switch.camera,
+                    switch.gpios.joinToString(" / "),
+                    CvbsInput.levels(context, CvbsPosition.AV) ?: "–",
+                    CvbsInput.levels(context, CvbsPosition.FRONT) ?: "–",
+                    CvbsInput.levels(context, CvbsPosition.REAR) ?: "–",
+                ),
+            )
+        }
         Actions {
             Pill(stringResource(R.string.cvbs_in_n, 1)) { CvbsActivity.open(context, 1) }
             Pill(stringResource(R.string.cvbs_in_n, 2)) { CvbsActivity.open(context, 2) }
@@ -61,7 +82,7 @@ private fun CvbsInputsCard() {
         }
         BodyText(stringResource(R.string.cvbs_camera))
         Choices((0..15).map { it.toString() to it.toString() }, s.cameraId) { id -> CvbsInput.update(context) { it.copy(cameraId = id) } }
-        Hint(stringResource(R.string.cvbs_camera_hint))
+        if (switch != null) Hint(stringResource(R.string.cvbs_camera_hint, switch.camera))
     }
 }
 
@@ -70,11 +91,11 @@ private fun CvbsReverseCard() {
     val context = LocalContext.current
     val s by CvbsInput.get(context).collectAsStateWithLifecycle()
     Card(stringResource(R.string.cvbs_reverse_title), needs = Capability.VIDEO_INPUT) {
-        SwitchRow(stringResource(R.string.cvbs_reverse_switch), s.switchForReverse, stringResource(R.string.cvbs_reverse_hint)) { on ->
+        SwitchRow(stringResource(R.string.cvbs_reverse_switch), s.switchForReverse, stringResource(R.string.cvbs_reverse_hint, s.cameraId.ifEmpty { "–" })) { on ->
             CvbsInput.update(context) { it.copy(switchForReverse = on) }
         }
         if (s.switchForReverse) {
-            Choices(CvbsPosition.entries.map { it to stringResource(it.label) }, s.reverse) { p ->
+            Choices(CvbsInput.positions(context).map { it to it.title(context) }, s.reverse) { p ->
                 CvbsInput.update(context) { it.copy(reverse = p) }
             }
         }
@@ -123,11 +144,11 @@ private fun CameraAppsCard() {
                     listOfNotNull(info.facing?.let { facingLabel[it] }, info.size.ifEmpty { null }).joinToString(" · ")
                 }
             val used = id in inUse
-            // Jancar's role of the id; camera 0 is the USB (UVC) camera of Jancar's HAL: it comes and goes with it
-            val jancarRole = ReverseView.roleLabel(id)?.let { stringResource(it) }
+            // what the id is on this head unit; the camera that stands for a USB (UVC) one comes and goes with it
+            val roleName = ReverseView.roleLabel(context, id)?.let { stringResource(it) }
             val usbName =
-                if (id == CameraApps.USB_ID && usb.isNotEmpty()) stringResource(R.string.camapps_usb, usb.joinToString(", ")) else null
-            val label = listOfNotNull(stringResource(R.string.camapps_camera, id, detail), jancarRole, usbName).joinToString(" · ")
+                if (CameraApps.isUsb(context, id) && usb.isNotEmpty()) stringResource(R.string.camapps_usb, usb.joinToString(", ")) else null
+            val label = listOfNotNull(stringResource(R.string.camapps_camera, id, detail), roleName, usbName).joinToString(" · ")
             BodyText(label + if (used) " · " + stringResource(R.string.camapps_in_use) else "")
             val role = roles[id] ?: CameraRole.AUTO
             Choices(if (used) options.filter { it.first != CameraRole.HIDDEN } else options, role) { r ->

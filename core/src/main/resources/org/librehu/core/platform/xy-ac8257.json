@@ -47,9 +47,22 @@
     "keys.touch": "EXPERIMENTAL",
     "usb.role": "EXPERIMENTAL", "audio.microphone": "EXPERIMENTAL"
   },
+  "hardware": {
+    "touchPanel": {
+      "device": "mtk-tpd",
+      "matrix": "/sys/devices/platform/touch/gt9xx_props",
+      "panelId": "/proc/gt9xx_config",
+      "retryProbe": "/sys/module/mtk_tpd/parameters/retry_probe"
+    },
+    "usbRole": [
+      "/sys/class/dual_role_usb/dual-role-usb20/data_role",
+      "/sys/class/dual_role_usb/*/data_role",
+      "/sys/devices/platform/mt_usb/musb-hdrc.0.auto/dual_role_usb/otg/data_role"
+    ],
+    "rearCameras": { "cvbs": ["3"], "ahd": ["2", "10", "8"] }
+  },
   "notes": "XY Auto MCU (STM32F030 class), 5A A5 LEN data CHK frames at 115200, decoded from the firmware. The maker's MCU service runs inside system_server (NewkeypadMonitor): it cannot be turned off without a ROM, so LibreHU only captures the port on request. Port /dev/ttyS2 (static DevPath of the YT7260B and YT5760D builds).",
   "sources": [
-    "XY Auto YT7260B and YT5760D firmwares, mediatek-services.vdex read offline 02/12/2026",
-    "vault: PROTOCOLE-XY.md"
+    "XY Auto YT7260B and YT5760D firmwares, mediatek-services.vdex read offline 02/12/2026"
   ]
 }

@@ -21,14 +21,13 @@ import org.librehu.core.touch.TouchSample
 import org.librehu.core.touch.TouchZone
 import org.librehu.core.touch.TouchZoneEngine
 import org.librehu.core.touch.ZoneAction
-import org.librehu.core.unit.BootCounter
 import org.librehu.service.LibreHuService
 import org.librehu.service.overlay.PanelLayer
 import org.librehu.service.platform.PlatformStore
 import org.librehu.service.root.RootShell
 
 /**
- * Front panel "buttons" that are really the touch panel outside the LCD (ivi-services: `/jancar/config/touch_key.xml`):
+ * Front panel "buttons" that are really the touch panel outside the LCD (Jancar: `touch_key.xml` of its service):
  * zones learnt in the Touch tab, each with a click action and a long-press (or repeat) action.
  *
  * Volume goes through the service's audio chip when it drives it ([volumeHook]), else Android's media volume.
@@ -48,12 +47,12 @@ class TouchKeys private constructor(
     val zones: StateFlow<List<TouchZone>> = _zones.asStateFlow()
 
     /**
-     * The zones kept, else the factory buttons of the UJC201 on a UJC201, so that its front panel works out of the box
-     * (other head units: other places on the panel, to learn on the Touch page).
+     * The zones kept, else the buttons that the head unit's profile gives, so that its front panel works out of the box
+     * (none given: to learn on the Touch page).
      */
     private fun savedZones(): List<TouchZone> =
         prefs.getString(KEY_ZONES, null)?.let(TouchZoneEngine::fromJson)
-            ?: if (BootCounter.unit(unit.match.value.profile) == BootCounter.JancarUnit.UJC201) JancarTouchKeys.parse(JancarTouchKeys.UJC201) else emptyList()
+            ?: if (unit.has(Capability.TOUCH_KEYS)) unit.hardware.touchPanel?.keys.orEmpty() else emptyList()
 
     /** On by default once ivi-services is disabled (it handles the same zones: two actions per press otherwise). */
     private val _enabled = MutableStateFlow(prefs.getBoolean(KEY_ENABLED, !LibreHuService.isIviServicesEnabled(app)))
@@ -137,15 +136,16 @@ class TouchKeys private constructor(
     fun delete(id: Int) = save(_zones.value.filter { it.id != id })
 
     /**
-     * Factory mapping: the unit's touch_key.xml (read as root), else the UJC201 one. Replaces the zones; returns
-     * them.
+     * Factory mapping: the maker's file on this head unit (read as root), else the buttons of its profile. Replaces the
+     * zones; false, and the zones kept, when neither gives any.
      */
-    fun loadFactory(): List<TouchZone> {
-        val zones =
-            RootShell.read(JancarTouchKeys.PATH)?.let(JancarTouchKeys::parse)?.takeIf { it.isNotEmpty() }
-                ?: JancarTouchKeys.parse(JancarTouchKeys.UJC201)
+    fun loadFactory(): Boolean {
+        val panel = unit.hardware.touchPanel ?: return false
+        val file = panel.keysFile?.let { RootShell.read(it) }?.let(JancarTouchKeys::parse).orEmpty()
+        val zones = file.ifEmpty { panel.keys }
+        if (zones.isEmpty()) return false
         save(zones)
-        return zones
+        return true
     }
 
     fun nextId(): Int = (_zones.value.maxOfOrNull { it.id } ?: 0) + 1

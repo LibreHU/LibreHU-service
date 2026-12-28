@@ -5,10 +5,12 @@ import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.librehu.core.platform.TouchPanelSpec
 import org.librehu.core.touch.Gt9xxMatrix
 import org.librehu.core.touch.InputEventParser
 import org.librehu.core.touch.Pointercal
 import org.librehu.core.touch.TouchSample
+import org.librehu.service.platform.PlatformStore
 import org.librehu.service.root.RootShell
 import java.io.File
 import java.io.FileInputStream
@@ -16,15 +18,17 @@ import java.io.InputStream
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
- * The Goodix touch panel of the UJC201 (`mtk-tpd` input device): calibration matrix of the driver, raw events
- * (front panel "buttons" printed outside the LCD are only seen there: Android drops touches outside the screen).
- * Paths from ivi-services `Platform_AutoChips_8257_Base` / `TouchEventUtil` and ivi-settings `TouchCheckActivity`.
+ * The touch panel of the head unit: calibration matrix of its driver, raw events (front panel "buttons" printed outside
+ * the LCD are only seen there: Android drops touches outside the screen). Its input device, its driver's files and the
+ * maker's come from the head unit's profile ([TouchPanelSpec]); what the profile does not give is left alone.
  */
 class TouchPanel private constructor(
     context: Context,
 ) {
     private val app = context.applicationContext
     private val prefs = context.applicationContext.createDeviceProtectedStorageContext().getSharedPreferences("touch", Context.MODE_PRIVATE)
+
+    private val spec: TouchPanelSpec? get() = PlatformStore.get(app).hardware.touchPanel
 
     private val listeners = CopyOnWriteArraySet<(TouchSample) -> Unit>()
 
@@ -44,19 +48,20 @@ class TouchPanel private constructor(
 
     // --- Calibration ---------------------------------------------------------------------------------------------
 
-    fun hasDriverNode(): Boolean = File(PROPS).exists()
+    fun readMatrix(): Gt9xxMatrix? = spec?.matrix?.let { Gt9xxMatrix.parse(RootShell.read(it)) }
 
-    fun readMatrix(): Gt9xxMatrix? = Gt9xxMatrix.parse(RootShell.read(PROPS))
-
-    /** Panel id used by pointercal.xml: first 19 characters of `/proc/gt9xx_config`. */
-    fun panelId(): String? = RootShell.read(CONFIG)?.take(19)?.takeIf { it.isNotBlank() }
+    /** Panel id used by the maker's calibration files: first 19 characters of the driver's file. */
+    fun panelId(): String? = spec?.panelId?.let { RootShell.read(it) }?.take(19)?.takeIf { it.isNotBlank() }
 
     /** Same text as ivi-services (`TouchEventUtil.initTouchParameter`): the 7 values, each followed by a space. */
-    fun writeMatrix(m: Gt9xxMatrix): Boolean = RootShell.write(PROPS, m.values().joinToString("") { "$it " })
+    fun writeMatrix(m: Gt9xxMatrix): Boolean = spec?.matrix?.let { node -> RootShell.write(node, m.values().joinToString("") { "$it " }) } ?: false
+
+    /** The maker keeps the calibration of this head unit in files. */
+    val hasFactoryCalibration: Boolean get() = !spec?.calibration.isNullOrEmpty()
 
     /**
-     * Jancar's calibration of this panel, as ivi-services applies it at boot: `pointercal-<long>x<short>.xml` first
-     * when the screen is not 1024x600, then `pointercal.xml`; the node of the panel id (or the only node).
+     * The maker's calibration of this panel, as its service applies it at boot: the first of [pointercalFiles] with the
+     * node of the panel id (or a single node).
      */
     fun factoryMatrix(): Gt9xxMatrix? {
         val id = panelId()
@@ -71,7 +76,7 @@ class TouchPanel private constructor(
         return null
     }
 
-    /** pointercal files ivi-services reads, in its order. */
+    /** Calibration files the maker's service reads for this screen, in its order. */
     fun pointercalFiles(): List<String> {
         val dm = app.resources.displayMetrics
         val wm = app.getSystemService(android.view.WindowManager::class.java)
@@ -80,10 +85,10 @@ class TouchPanel private constructor(
         runCatching { wm.defaultDisplay.getRealSize(size) }
         val w = maxOf(size.x, size.y).takeIf { it > 0 } ?: maxOf(dm.widthPixels, dm.heightPixels)
         val h = minOf(size.x, size.y).takeIf { it > 0 } ?: minOf(dm.widthPixels, dm.heightPixels)
-        return listOfNotNull(if (w != 1024 || h != 600) "/jancar/config/pointercal-${w}x$h.xml" else null, POINTERCAL)
+        return spec?.calibrationFiles(w, h).orEmpty()
     }
 
-    /** Jancar's calibration back in the driver (and LibreHU's own forgotten). */
+    /** The maker's calibration back in the driver (and LibreHU's own forgotten). */
     fun restoreFactory(): Boolean {
         val m = factoryMatrix() ?: return false
         if (!writeMatrix(m)) return false
@@ -92,23 +97,24 @@ class TouchPanel private constructor(
     }
 
     /**
-     * Applies and remembers [m]; also stores it in Jancar's pointercal.xml when [forJancar]. [previous] (the matrix in
+     * Applies and remembers [m]; also stores it in the maker's file when [forMaker]. [previous] (the matrix in
      * force before the calibration) is kept once as the backup.
      */
     fun saveCalibration(
         m: Gt9xxMatrix,
-        forJancar: Boolean,
+        forMaker: Boolean,
         previous: Gt9xxMatrix? = readMatrix(),
     ): Boolean {
         if (!writeMatrix(m)) return false
         val e = prefs.edit().putString(KEY_MATRIX, m.toString())
         if (previous != null && prefs.getString(KEY_BACKUP, null) == null) e.putString(KEY_BACKUP, previous.toString())
         e.apply()
-        if (forJancar) {
+        if (forMaker) {
             val id = panelId()
-            // The file ivi-services reads first for this screen.
-            val target = pointercalFiles().firstOrNull { RootShell.read(it) != null } ?: POINTERCAL
-            if (id != null) RootShell.write(target, Pointercal.upsert(RootShell.read(target), id, m))
+            // The file the maker's service reads first for this screen.
+            val files = pointercalFiles()
+            val target = files.firstOrNull { RootShell.read(it) != null } ?: files.lastOrNull()
+            if (id != null && target != null) RootShell.write(target, Pointercal.upsert(RootShell.read(target), id, m))
         }
         return true
     }
@@ -126,11 +132,12 @@ class TouchPanel private constructor(
     }
 
     /**
-     * At service start: the driver forgets the matrix at each boot and only ivi-services wrote it (from
-     * pointercal.xml); without it the touches land in the wrong place, as in TWRP. LibreHU's calibration when there is
-     * one, else Jancar's.
+     * At service start: the driver forgets the matrix at each boot and only the maker's service wrote it (from its
+     * file); without it the touches land in the wrong place, as in TWRP. LibreHU's calibration when there is one, else
+     * the maker's. Nothing on a head unit whose profile gives no such driver.
      */
     fun applySaved() {
+        if (spec?.matrix == null) return
         val m = savedMatrix() ?: factoryMatrix()
         if (m == null) {
             Log.w(TAG, "No touch calibration to apply (no LibreHU calibration, no pointercal entry for ${panelId()})")
@@ -144,17 +151,19 @@ class TouchPanel private constructor(
     private val recovering = java.util.concurrent.atomic.AtomicBoolean(false)
 
     /**
-     * No `mtk-tpd` (30/11/2026: Android started with the ignition off, the controller had no supply and every touch
+     * No touch device (30/11/2026: Android started with the ignition off, the controller had no supply and every touch
      * driver failed its one probe; LibreHU/android_device_alps_ac8257_demo#3). Kernels of 01/12/2026 try the drivers
-     * again at each screen on, and at once when asked ([RETRY_PROBE]). Once the panel is back: the calibration again
+     * again at each screen on, and at once when asked ([TouchPanelSpec.retryProbe]). Once the panel is back: the calibration again
      * and the raw reader (front panel keys) started again; Android takes the device by itself. Nothing to do when the
-     * panel is there. Blocking (root, [RECOVER_WAIT_MS] at most): off the main thread.
+     * panel is there, nor on a head unit without this request. Blocking (root, [RECOVER_WAIT_MS] at most): off the
+     * main thread.
      */
     fun recoverIfMissing(reason: String) {
+        val retry = spec?.retryProbe ?: return
         if (devicePath() != null) return
         if (!recovering.compareAndSet(false, true)) return
         try {
-            val asked = RootShell.write(RETRY_PROBE, "1")
+            val asked = RootShell.write(retry, "1")
             Log.i(TAG, "Touch panel missing ($reason): " + if (asked) "kernel asked to probe again" else "kernel without retry_probe, waiting for its screen-on try")
             val deadline = android.os.SystemClock.uptimeMillis() + RECOVER_WAIT_MS
             while (android.os.SystemClock.uptimeMillis() < deadline) {
@@ -187,8 +196,9 @@ class TouchPanel private constructor(
     }
 
     private fun devicePath(): String? {
+        val name = spec?.device ?: return null
         val devices = RootShell.read("/proc/bus/input/devices") ?: return null
-        return InputEventParser.findHandler(devices, DEVICE_NAME)?.let { "/dev/input/$it" }
+        return InputEventParser.findHandler(devices, name)?.let { "/dev/input/$it" }
     }
 
     @Synchronized
@@ -197,7 +207,7 @@ class TouchPanel private constructor(
         reader =
             Thread({
                 try {
-                    val path = devicePath() ?: throw IllegalStateException("touch panel \"$DEVICE_NAME\" not found")
+                    val path = devicePath() ?: throw IllegalStateException("touch panel \"${spec?.device ?: "?"}\" not found")
                     // Size of the records: that of the process reading the device, this one or root's cat
                     var reader64Bit = android.os.Process.is64Bit()
                     val input: InputStream =
@@ -251,13 +261,6 @@ class TouchPanel private constructor(
 
     companion object {
         private const val TAG = "LibreHU-Touch"
-        const val DEVICE_NAME = "mtk-tpd"
-        const val PROPS = "/sys/devices/platform/touch/gt9xx_props"
-        const val CONFIG = "/proc/gt9xx_config"
-        const val POINTERCAL = "/jancar/config/pointercal.xml"
-
-        /** Kernel request to try the touch drivers again (mtk_tpd.c, 01/12/2026), root only. */
-        const val RETRY_PROBE = "/sys/module/mtk_tpd/parameters/retry_probe"
 
         /** The kernel's own try comes 1 s after the screen on; a probe with its reset takes about 1 s more. */
         private const val RECOVER_WAIT_MS = 6_000L

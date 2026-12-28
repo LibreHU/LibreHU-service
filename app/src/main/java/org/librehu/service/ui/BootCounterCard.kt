@@ -39,6 +39,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.librehu.core.platform.BootCounterSpec
+import org.librehu.core.platform.Capability
 import org.librehu.core.unit.BootCounter
 import org.librehu.service.R
 import org.librehu.service.atc.BootCounterReset
@@ -55,9 +57,9 @@ fun BootCounterCard() {
     val match by PlatformStore.get(context).match.collectAsStateWithLifecycle()
     val reading by BootCounterReset.reading.collectAsStateWithLifecycle()
     val found by BootCounterReset.found.collectAsStateWithLifecycle()
-    var auto by remember { mutableStateOf(BootCounterReset.enabled(context)) }
+    var auto by remember(match) { mutableStateOf(BootCounterReset.enabled(context)) }
     var busy by remember { mutableStateOf(false) }
-    val unit = BootCounter.unit(match.profile)
+    val spec = BootCounter.of(match.profile)
 
     fun access(reset: Boolean) {
         if (busy) return
@@ -67,9 +69,10 @@ fun BootCounterCard() {
             busy = false
         }
     }
-    LaunchedEffect(unit) { if (unit != null) access(reset = false) }
+    LaunchedEffect(spec) { if (spec != null) access(reset = false) }
     BootCounterRows(
-        unit = unit,
+        spec = spec,
+        absent = unitLacks(Capability.BOOT_COUNTER).orEmpty(),
         reading = reading,
         found = found,
         auto = auto,
@@ -83,11 +86,12 @@ fun BootCounterCard() {
     )
 }
 
-/** The card for a state: [unit] null = not supported here, [reading] null = not read yet. */
+/** The card for a state: [spec] null = not supported here, for the reason [absent]; [reading] null = not read yet. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun BootCounterRows(
-    unit: BootCounter.JancarUnit?,
+    spec: BootCounterSpec?,
+    absent: String,
     reading: BootCounter.Reading?,
     found: Int?,
     auto: Boolean,
@@ -96,7 +100,7 @@ internal fun BootCounterRows(
     onReset: () -> Unit,
     onReload: () -> Unit,
 ) {
-    val supported = unit != null
+    val supported = spec != null
     val value = (reading as? BootCounter.Reading.Value).takeIf { supported }
     val rows = if (supported) 2 else 3
     Column(Modifier.fillMaxWidth()) {
@@ -111,7 +115,7 @@ internal fun BootCounterRows(
                         verticalAlignment = Alignment.CenterVertically,
                         colors = rowColors(),
                         contentPadding = RowPadding,
-                    ) { Text(stringResource(R.string.atc_bc_unsupported), style = MaterialTheme.typography.bodyMedium) }
+                    ) { Text(absent, style = MaterialTheme.typography.bodyMedium) }
                 }
                 SegmentedListItem(
                     shapes = ListItemDefaults.segmentedShapes(rows - 2, rows),
@@ -141,7 +145,7 @@ internal fun BootCounterRows(
                             .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.large)
                             .semantics { role = Role.Switch },
                     enabled = supported,
-                    supportingContent = unit?.let { { Text(stringResource(why(it))) } },
+                    supportingContent = spec?.let { { Text(why(it)) } },
                     trailingContent = { Switch(checked = on, onCheckedChange = null, enabled = supported) },
                     verticalAlignment = Alignment.CenterVertically,
                     colors = rowColors(),
@@ -149,10 +153,10 @@ internal fun BootCounterRows(
                 ) { Text(stringResource(R.string.atc_bc_auto)) }
             }
             // One action at a time: set back what can be, else read again; none at 0 nor on another head unit.
-            if (supported && reading != null) {
+            if (spec != null && reading != null) {
                 if (value == null) {
                     ActionButton(stringResource(R.string.atc_reload), !busy, onReload)
-                } else if (BootCounter.needsReset(value.now)) {
+                } else if (BootCounter.needsReset(value.now, spec.max)) {
                     ActionButton(stringResource(R.string.atc_bc_reset), !busy, onReset)
                 }
             }
@@ -200,11 +204,15 @@ private fun rowColors() =
         )
     }
 
-private fun why(unit: BootCounter.JancarUnit): Int =
-    when (unit) {
-        BootCounter.JancarUnit.UJC201 -> R.string.atc_bc_why_ujc
-        BootCounter.JancarUnit.JCAC10003 -> R.string.atc_bc_why_jcac
-    }
+@Composable
+private fun why(spec: BootCounterSpec): String =
+    stringResource(
+        when (spec.overflow) {
+            BootCounterSpec.Overflow.UPDATE -> R.string.atc_bc_why_update
+            BootCounterSpec.Overflow.RECOVERY -> R.string.atc_bc_why_recovery
+        },
+        spec.max + 1,
+    )
 
 /** Line under « current value »: what this start found, or why there is no value. */
 @Composable

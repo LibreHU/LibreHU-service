@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.librehu.service.LibreHuService
 import org.librehu.service.ServiceState
 import org.librehu.service.overlay.LevelOverlay
+import org.librehu.service.platform.MakerServices
 import org.librehu.service.root.RootShell
 
 /** Android dark mode choice. */
@@ -68,7 +69,10 @@ class DisplayController private constructor(
     fun start() {
         if (started) return
         started = true
-        if (LibreHuService.isIviServicesEnabled(app)) ivi = IviHeadlights(app) { on -> main.post { setHeadlights(on, fromIvi = true) } }
+        val maker = MakerServices.mcuHolder(app)
+        val pkg = maker?.service
+        // The only way to read them so far: Jancar's (MakerApps.HEADLIGHT_DRIVERS).
+        if (pkg != null && maker.headlights != null) ivi = IviHeadlights(app, pkg) { on -> main.post { setHeadlights(on, fromIvi = true) } }
         apply()
     }
 
@@ -213,9 +217,10 @@ class DisplayController private constructor(
         )
     }
 
-    /** Polls `ICar.getHeadLightStatus` of ivi-services every 2 s (raw binder call, no Jancar classes). */
+    /** Driver `jancar-icar`: polls `ICar.getHeadLightStatus` of ivi-services every 2 s (raw binder call, no Jancar classes). */
     private class IviHeadlights(
         private val context: Context,
+        pkg: String,
         private val onChange: (Boolean?) -> Unit,
     ) {
         private val thread = HandlerThread("ivi-headlights").apply { start() }
@@ -251,7 +256,7 @@ class DisplayController private constructor(
             bound =
                 try {
                     context.bindService(
-                        Intent("com.jancar.services.action.car").setPackage("com.jancar.services"),
+                        Intent("com.jancar.services.action.car").setPackage(pkg),
                         connection,
                         Context.BIND_AUTO_CREATE,
                     )

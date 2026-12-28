@@ -7,10 +7,8 @@ import org.librehu.core.audio.SoundProcessor
 import org.librehu.core.audio.SubConfig
 import org.librehu.core.audio.ToneSetup
 import org.librehu.core.mcu.BoardSpec
-import org.librehu.core.mcu.JacProtocol
 import org.librehu.core.mcu.McuEvent
 import org.librehu.core.mcu.McuFrame
-import org.librehu.core.mcu.McuProfiles
 import org.librehu.core.mcu.McuProtocol
 import org.librehu.core.mcu.McuTransport
 import java.time.LocalDateTime
@@ -28,22 +26,6 @@ interface Gpio {
 
     /** Level 0/1, or -1 on error. Reading also switches the pin to input (driver behaviour): inputs only. */
     fun read(gpio: Int): Int
-}
-
-/** GPIO numbers of board A0_AN (from ivi-services `Platform_AutoChips_8257_Base`). */
-object BoardGpio {
-    const val REVERSE = 2 // input, active low
-    const val BACKLIGHT = 5 // output, 1 = on
-    const val TURN_RIGHT = 6 // input, active low
-    const val TURN_LEFT = 7 // input, active low
-    const val AMP_MUTE = 166 // output, 1 = muted
-    const val RADIO_ANTENNA = 110 // output, 1 = antenna powered (with MCU 0x43)
-    const val USB_HUB_RESET = 174 // output, low pulse = USB hub reset (`resetUsbHub()`)
-
-    // Analog video switch in front of the CVBS decoder (camera "3"), `platformSelectInput`: SW1 / SW2 = 0 / 0 AV,
-    // 1 / 0 front camera, 1 / 1 rear camera (0 / 1 unused by Jancar).
-    const val VIDEO_SW1 = 167 // output
-    const val VIDEO_SW2 = 165 // output
 }
 
 /** Vehicle inputs whose polarity can be inverted (wiring or car active the other way). */
@@ -122,9 +104,9 @@ class HeadUnit(
     private val store: SettingsStore,
     private val executor: ScheduledExecutorService,
     private val listener: Listener,
+    private val protocol: McuProtocol,
+    private val board: BoardSpec,
     private val clock: () -> LocalDateTime = { LocalDateTime.now() },
-    private val protocol: McuProtocol = JacProtocol,
-    private val board: BoardSpec = McuProfiles.JANCAR_JAC_V1.board,
     /** Set Android's clock from the MCU's RTC (once per start, see [Listener.onMcuClock]). */
     private val clockFromMcu: () -> Boolean = { true },
     /** Send Android's clock to the MCU every minute. */

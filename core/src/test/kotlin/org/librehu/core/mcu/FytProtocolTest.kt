@@ -13,7 +13,7 @@ import org.junit.Test
  */
 class FytProtocolTest {
     private var now = 0L
-    private val fyt = FytProtocol(nowMs = { now })
+    private val fyt = FytProtocol(McuProfiles.builtIn("fyt-uis7862"), nowMs = { now })
 
     private fun hex(s: String) = McuProfiles.parseHex(s).map { it.toByte() }.toByteArray()
 
@@ -109,23 +109,23 @@ class FytProtocolTest {
         assertEquals(SerialConfig("/dev/ttyS2", 115200), fyt.serialFor { if (it == "ro.fyt.mcu_type") "1" else null })
         assertEquals(SerialConfig("/dev/ttyS2", 38400), fyt.serialFor { null })
         assertEquals(SerialConfig("/dev/ttyS2", 38400), fyt.serialFor { if (it == "ro.fyt.mcu_type") "0" else null })
-        val qf = McuProfiles.protocolFor(McuProfiles.QF_UIS7862)
+        val qf = McuProfiles.protocolFor(McuProfiles.builtIn("qf-uis7862"))
         assertEquals("/dev/ttyHS3", qf.serialFor { if (it == "ro.qf.platform") "6125" else null }.port)
         assertEquals("/dev/ttySPRD0", qf.serialFor { if (it == "ro.qf.platform") "786212yk" else null }.port)
         assertEquals("/dev/ttyS0", qf.serialFor { null }.port)
-        assertEquals("/dev/ttyS1", McuProfiles.protocolFor(McuProfiles.JANCAR_JAC_V1).serialFor { "6125" }.port)
+        assertEquals("/dev/ttyS1", McuProfiles.protocolFor(McuProfiles.builtIn("jancar-jac-v1")).serialFor { "6125" }.port)
     }
 
     @Test
     fun twoByteLengthSurvivesJson() {
-        val p = McuProfiles.fromJson(McuProfiles.toJson(McuProfiles.FYT_UIS7862))
-        assertEquals(McuProfiles.FYT_UIS7862.frame, p.frame)
+        val p = McuProfiles.fromJson(McuProfiles.toJson(McuProfiles.builtIn("fyt-uis7862")))
+        assertEquals(McuProfiles.builtIn("fyt-uis7862").frame, p.frame)
         assertTrue(McuProfiles.protocolFor(p) is FytProtocol)
     }
 
     @Test(expected = ProfileException::class)
     fun commandCannotSitInTheLengthField() {
-        val json = McuProfiles.toJson(McuProfiles.FYT_UIS7862).replace("\"cmdOffset\": 4", "\"cmdOffset\": 3")
+        val json = McuProfiles.toJson(McuProfiles.builtIn("fyt-uis7862")).replace("\"cmdOffset\": 4", "\"cmdOffset\": 3")
         McuProfiles.fromJson(json)
     }
 }

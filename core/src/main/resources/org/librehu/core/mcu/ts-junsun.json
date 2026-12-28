@@ -1,0 +1,23 @@
+{
+  "format": "librehu-mcu-profile",
+  "version": 1,
+  "id": "ts-junsun",
+  "name": "Junsun TS (experimental)",
+  "description": "Junsun « TS » firmware (com.ts.MainUI, libts70xhw.so) on AC8227L / AC8257: /dev/ttyMT2 at 38400 on the Junsun V1 (/dev/ttyMT0 seen on an FF5000; DSP on /dev/ttyMT3, 8A A8 frames), 23 CMD LEN data XOR frames both ways, 43 = CAN box, 4B = key, 53 = state. Ignition and reverse bits of the MCU's state not known yet: the maker's MainUI is not replaced. Not tried on a head unit by LibreHU.",
+  "engine": "ts",
+  "serial": { "port": "/dev/ttyMT2", "baud": 38400 },
+  "frame": {
+    "header": "23",
+    "lengthOffset": 2,
+    "lengthCounts": "data",
+    "lengthAdd": 0,
+    "cmdOffset": 1,
+    "checksum": "xor8",
+    "checksumFrom": 1,
+    "checksumAdjust": 0,
+    "maxData": 80
+  },
+  "inputs": [{"signal": "key", "cmd": "4B"}, {"signal": "can", "cmd": "43"}],
+  "outputs": { "can": "43 {data}" },
+  "notes": "Junsun « TS » firmware (com.ts.MainUI) on Autochips AC8227L and AC8257 units, also sold as Tmotec, Alps, Radical: 23 CMD LEN data XOR, the XOR over CMD, LEN and the data; CMD 43 = a CAN box frame. From ebjerk01/android-headunit-re and iscle/MainUI. The engine adds the start-up and the head unit's state, sent as a heartbeat. Experimental: which bits of the MCU's state are the ignition and the reverse gear is not known."
+}

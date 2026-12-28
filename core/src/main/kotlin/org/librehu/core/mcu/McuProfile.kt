@@ -1,6 +1,7 @@
 package org.librehu.core.mcu
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -15,6 +16,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
+import org.librehu.core.Resources
+import org.librehu.core.unit.AudioTables
 
 /** What the length byte counts. */
 enum class LengthCounts { DATA, CMD_DATA, FRAME, AFTER_LENGTH }
@@ -90,26 +93,54 @@ data class BoardSpec(
     val antennaGpio: Int? = null,
     /** Output pulsed low to reset the USB hub (ivi-services `resetUsbHub()`, GPIO174 on the AC8257 boards). */
     val usbHubResetGpio: Int? = null,
-    /**
-     * [AUDIO_CHIPS] entry (`bd37534`, `tm2313`, or [AUDIO_AC8227L]: found by the service at each start) or null when the
-     * audio processor is not driven by the service.
-     */
+    /** Boards told apart by their id ([org.librehu.core.unit.AudioTables]): their chip, bus and inputs. */
+    val audioTable: String? = null,
+    /** Without a table: [AUDIO_CHIPS] entry, or null when the service drives no sound processor. */
     val audioChip: String? = null,
-    val audioBus: Int = 6,
-    val audioAddress: Int = 0x40,
+    /** I2C bus and address of the sound processor; null = the table's, the chip's. */
+    val audioBus: Int? = null,
+    val audioAddress: Int? = null,
     /** Chip input of the SoC's audio (TM2313: 0..2 = stereo 1..3); null = the driver's default. */
     val audioAndroidInput: Int? = null,
     /** Chip input of the AUX / AV jack (TM2313: 0..2); null = the driver's default. */
     val audioAuxInput: Int? = null,
 ) {
-    companion object {
-        /** Sound processors a profile can name; BD37534 boards with another chip are told apart by `jancar_board_id`. */
-        val AUDIO_CHIPS = setOf("bd37534", "tm2313", "ac8227l")
+    /** The head unit has a sound processor that LibreHU may drive. */
+    val hasAudio: Boolean get() = audioTable != null || audioChip != null
 
-        /** Chip, bus and inputs taken from the board id and the bus: [org.librehu.core.unit.BoardProfiles.forAc8227l]. */
-        const val AUDIO_AC8227L = "ac8227l"
+    companion object {
+        /** Sound processors a profile can name without a table of boards. */
+        val AUDIO_CHIPS = setOf("bd37534", "tm2313")
     }
 }
+
+/**
+ * Port and speed on the units whose system property [prop] is [equals], or matches [matches] (a regular expression,
+ * whole value): what is given replaces the profile's. The first variant that applies wins.
+ */
+data class SerialVariant(
+    val prop: String,
+    val equals: String? = null,
+    val matches: String? = null,
+    val port: String? = null,
+    val baud: Int? = null,
+) {
+    private val regex: Regex? by lazy { matches?.let(::Regex) }
+
+    fun applies(value: String?): Boolean {
+        val v = value?.trim().orEmpty()
+        return v.isNotEmpty() && if (equals != null) v == equals else regex?.matches(v) == true
+    }
+}
+
+/**
+ * The MCU copies the `can` output as it is to the CAN box: LibreHU may talk to the box through it. Only on an MCU seen
+ * doing it. [speed] is the frame (output template) that sets the box's speed, `{index}` = the position in [bauds].
+ */
+data class CanRelaySpec(
+    val bauds: List<Int>,
+    val speed: String,
+)
 
 /**
  * A head unit model's MCU protocol, stored as JSON ("librehu-mcu-profile", version 1) so that users can add other
@@ -136,8 +167,22 @@ data class McuProfile(
      * while one is enabled the link waits, and LibreHU replaces them only on the user's request (see TakeoverGuard).
      */
     val vendorPackages: List<String> = emptyList(),
+    /** Program that adds the dialogue a profile cannot describe, one of [ENGINES]; null = the profile alone. */
+    val engine: String? = null,
+    val serialVariants: List<SerialVariant> = emptyList(),
+    val canRelay: CanRelaySpec? = null,
+    /** Where the data come from, what is proven and what is left out. */
+    val notes: String = "",
 ) {
     companion object {
+        /** Engines a profile can name. */
+        val ENGINES: Map<String, (McuProfile) -> McuProtocol> =
+            mapOf(
+                "jac" to { p -> JacProtocol(p) },
+                "qf" to { p -> QfProtocol(p) },
+                "fyt" to { p -> FytProtocol(p) },
+                "ts" to { p -> TsProtocol(p) },
+            )
         const val FORMAT = "librehu-mcu-profile"
         const val VERSION = 1
         val OUTPUT_KEYS =
@@ -158,6 +203,9 @@ data class McuProfile(
                 "sleepTimer",
                 "beat",
                 "volume",
+                "frontLed",
+                "frontPwm1",
+                "frontPwm2",
             )
     }
 }
@@ -169,419 +217,25 @@ class ProfileException(
 /** JSON reading / writing of [McuProfile]s, and the built-in profiles. */
 object McuProfiles {
     private val json = Json { prettyPrint = true }
+    private val PORT = Regex("/dev/tty[A-Za-z0-9]{1,16}")
+    private const val DEFAULT_BAUD = 115200
 
     const val FILE_EXTENSION = "json"
 
-    /** Jancar JAC_V1, as a profile: the reference for writing others (the service uses [JacProtocol] for it). */
-    val JANCAR_JAC_V1 =
-        McuProfile(
-            id = JacProtocol.id,
-            name = JacProtocol.name,
-            description = "Jancar UJC201 / AC8257 (board A0_AN), MCU HK32C030. Native implementation.",
-            serial = JacProtocol.serial,
-            frame =
-                FrameSpec(
-                    header = listOf(0xEE, 0xFA),
-                    lengthOffset = 2,
-                    lengthCounts = LengthCounts.CMD_DATA,
-                    cmdOffset = 3,
-                    checksum = ChecksumType.SUM8,
-                    checksumFrom = 0,
-                    maxData = JacFrame.MAX_DATA,
-                ),
-            ack = AckSpec(cmd = JacFrame.CMD_ACK, ackedByte = 0, needs = Mcu.NEEDS_ACK, timeoutMs = 500, tries = 5),
-            inputs =
-                listOf(
-                    InputSpec(Signal.ACC, Mcu.CMD_ACC),
-                    InputSpec(Signal.HANDBRAKE, Mcu.CMD_HANDBRAKE),
-                    InputSpec(Signal.HEADLIGHT, Mcu.CMD_HEADLIGHT),
-                    InputSpec(Signal.BACKLIGHT, Mcu.CMD_BACKLIGHT),
-                    InputSpec(Signal.VERSION, Mcu.CMD_VERSION),
-                    InputSpec(
-                        Signal.DATE,
-                        Mcu.CMD_DATE_TIME,
-                        match = mapOf(0 to 0),
-                        fields =
-                            mapOf(
-                                "yearHi" to 1,
-                                "yearLo" to 2,
-                                "month" to 3,
-                                "day" to 4,
-                            ),
-                    ),
-                    InputSpec(
-                        Signal.TIME,
-                        Mcu.CMD_DATE_TIME,
-                        match = mapOf(0 to 1),
-                        fields =
-                            mapOf(
-                                "hour" to 1,
-                                "minute" to 2,
-                                "second" to 3,
-                            ),
-                    ),
-                    InputSpec(Signal.KEY, Mcu.CMD_KEY),
-                    InputSpec(Signal.CAN, Mcu.CMD_CAN),
-                ),
-            outputs =
-                mapOf(
-                    "pcReady" to "1F 01",
-                    "muteOn" to "08 01",
-                    "muteOff" to "08 00",
-                    "ampOn" to "44 01",
-                    "ampOff" to "44 00",
-                    "antennaOn" to "43 01",
-                    "antennaOff" to "43 00",
-                    "date" to "09 00 {yearHi} {yearLo} {month} {day}",
-                    "time" to "09 01 {hour} {minute} {second}",
-                    "can" to "10 {data}",
-                    "queryClock" to "F0 09 00",
-                    "watchdogOff" to "1F 05",
-                    "resetSoc" to "0E 00 00 00",
-                    "sleepTimer" to "F1 {units}",
-                ),
-            board =
-                BoardSpec(
-                    reverseGpio = 2,
-                    turnLeftGpio = 7,
-                    turnRightGpio = 6,
-                    backlightGpio = 5,
-                    ampMuteGpio = 166,
-                    antennaGpio = 110,
-                    usbHubResetGpio = 174,
-                    audioChip = "bd37534",
-                    audioBus = 6,
-                    audioAddress = 0x40,
-                ),
-        )
-
     /**
-     * Jancar AC8227L units (PCB JAC10003): MCU JCCM10 / JCCM20 (8051) or JCMM30 (Cortex-M), JAC_V1 frames with a
-     * smaller command set (no CAN relay 10, no antenna 43 or amplifier 44 outputs), decoded from the stock MCU
-     * firmware files. The MCU answers on /dev/ttyMT1 at 115200 (LibreHU's TWRP read its version and the ignition).
-     * Run by the generic engine. These boards exist with several sound processors or none: the service finds which one
-     * at each start. Amplifier mute: GPIO 26 (1 = muted) on every AC8227L board of the stock ivi-services.
+     * The profiles that come with the service, one file each in `resources/org/librehu/core/mcu`, in the order of its
+     * `index.json`: a new head unit is a file and a line there.
      */
-    val JANCAR_JC_8227L =
-        McuProfile(
-            id = "jancar-jc-8227l",
-            name = "Jancar JC (AC8227L: JCCM10, JCCM20, JCMM30)",
-            description =
-                "MCU of Jancar AC8227L head units (JCAC10003): same frame as JAC_V1, smaller command set (no CAN relay, " +
-                    "antenna or amplifier outputs). Sound processor found at start (TM2313, BD37534 or none). /dev/ttyMT1 at 115200, checked with LibreHU's TWRP; the service " +
-                    "itself not tried on a unit yet. On the stock firmware ivi-services holds the port.",
-            serial = SerialConfig("/dev/ttyMT1", 115200),
-            frame =
-                FrameSpec(
-                    header = listOf(0xEE, 0xFA),
-                    lengthOffset = 2,
-                    lengthCounts = LengthCounts.CMD_DATA,
-                    cmdOffset = 3,
-                    checksum = ChecksumType.SUM8,
-                    checksumFrom = 0,
-                    maxData = JacFrame.MAX_DATA,
-                ),
-            ack = AckSpec(cmd = JacFrame.CMD_ACK, ackedByte = 0, needs = Mcu.NEEDS_ACK, timeoutMs = 500, tries = 5),
-            inputs =
-                listOf(
-                    InputSpec(Signal.ACC, Mcu.CMD_ACC),
-                    InputSpec(Signal.VERSION, Mcu.CMD_VERSION),
-                    InputSpec(
-                        Signal.DATE,
-                        Mcu.CMD_DATE_TIME,
-                        match = mapOf(0 to 0),
-                        fields =
-                            mapOf(
-                                "yearHi" to 1,
-                                "yearLo" to 2,
-                                "month" to 3,
-                                "day" to 4,
-                            ),
-                    ),
-                    InputSpec(
-                        Signal.TIME,
-                        Mcu.CMD_DATE_TIME,
-                        match = mapOf(0 to 1),
-                        fields =
-                            mapOf(
-                                "hour" to 1,
-                                "minute" to 2,
-                                "second" to 3,
-                            ),
-                    ),
-                    InputSpec(Signal.KEY, Mcu.CMD_KEY),
-                ),
-            outputs =
-                mapOf(
-                    "pcReady" to "1F 01",
-                    "muteOn" to "08 01",
-                    "muteOff" to "08 00",
-                    "date" to "09 00 {yearHi} {yearLo} {month} {day}",
-                    "time" to "09 01 {hour} {minute} {second}",
-                    "sleepTimer" to "F1 {units}",
-                ),
-            board = BoardSpec(ampMuteGpio = 26, audioChip = BoardSpec.AUDIO_AC8227L, audioBus = 3),
-            vendorPackages = listOf("com.jancar.services"),
-        )
-
-    /**
-     * KSW, the MCU of the Android screens that sit in front of the car's own system (BMW, Mercedes-Benz…): frames
-     * `F2 00 CMD LEN DATA SUM`, SUM = (bytes 1 to the last data byte) xor 0xFF, the same both ways. From VincentZ4's
-     * « KSW API – Commands » v2.12 (PX6, Android 9, BMW F1x CIC: port, framing, commands 60-79), McuCommunicator
-     * (KswCarProject, GPL-3.0: heartbeat, events) and KSW's own centre service as KswCarProject published it
-     * (KswCenterService: 115200 baud, version request 61 00, ACC 10 / 11 05, reverse 11 01, screen and voice frames).
-     * The car data (frames A1, sub-command in D0) go whole to the CAN engine, read by a car profile; the handbrake is
-     * read here too. Left out: the commands that change what the MCU stores (car type, CAN protocol, cameras…), its
-     * upgrade mode and the power off.
-     */
-    val KSW_PX6 =
-        McuProfile(
-            id = "ksw-px6",
-            name = "KSW PX6",
-            description =
-                "KSW MCU (Android screens of BMW, Mercedes-Benz…), F2 00 frames. /dev/ttyS3 on PX6 (KSW API v2.12); Snapdragon " +
-                    "units: /dev/ttyMSM1 (/dev/ttyHSL1 on MSM8937, /dev/ttyHS1 on M600 with Android 11+): export, change port " +
-                    "and id, import. Not tried on a head unit yet.",
-            serial = SerialConfig("/dev/ttyS3", 115200),
-            frame =
-                FrameSpec(
-                    header = listOf(0xF2, 0x00),
-                    lengthOffset = 3,
-                    lengthCounts = LengthCounts.DATA,
-                    cmdOffset = 2,
-                    checksum = ChecksumType.TWOS8,
-                    checksumFrom = 1,
-                    checksumAdjust = -1,
-                ),
-            inputs =
-                listOf(
-                    InputSpec(Signal.ACC, 0x10, mask = 0x01),
-                    InputSpec(Signal.ACC, 0x11, match = mapOf(0 to 0x05), byte = 1, mask = 0x01),
-                    InputSpec(Signal.REVERSE, 0x11, match = mapOf(0 to 0x01), byte = 1, mask = 0x01),
-                    InputSpec(Signal.VERSION, 0x12),
-                    InputSpec(Signal.HANDBRAKE, 0xA1, match = mapOf(0 to 0x10), byte = 1, mask = 0x08),
-                    InputSpec(Signal.CAN, 0xA1, byte = -1),
-                ),
-            outputs =
-                mapOf(
-                    "pcReady" to "61 00",
-                    "time" to "64 {yearLo} {month} {day} {hour} {minute} {second} 00",
-                    "beat" to "68 08 00",
-                ),
-            beatMs = 1000,
-            vendorPackages = listOf("com.wits.pms"),
-            commands =
-                mapOf(
-                    "Screen: Android" to "69 12 01",
-                    "Screen: car (OEM)" to "69 12 02",
-                    "Sound: car (OEM)" to "67 00",
-                    "Sound: Android music" to "67 01",
-                    "Screen on" to "6C 02 01",
-                    "Screen off" to "6C 02 00",
-                    "Voice control on" to "69 13 01 00",
-                    "Voice control off" to "69 13 00 00",
-                    "Playing" to "69 14 01",
-                    "Not playing" to "69 14 00",
-                    "A/C temperature +" to "60 01",
-                    "A/C temperature -" to "61 01 81",
-                    "Front camera on" to "66 01 01",
-                    "Front camera off" to "66 00 01",
-                ),
-        )
-
-    /**
-     * QF (Qianfeng) units on Unisoc UIS7862 (Roco K706 and others), from QF's own framework (`QF_Framework.apk`,
-     * `com.qf.framework.mcu.McuManagerService` and `protocol/Carsyso*`, decompiled 02/12/2026) and the notes of
-     * mason-coks/qf-headunit-notes (frames checked on a K706). Frame = type (0 command, 1 message, 2 ACK) as the command
-     * byte, then the message id and its values as data. Driven by [QfProtocol]: start-up and wake-up messages, ACK of each
-     * message of the MCU. The ACC value is inverted (1 = ignition off). Never send ids 11, 12 (power off, recovery), 30
-     * or 33 (MCU update), nor the system values 05 (upgrade) to 08 (reset, reboot, shutdown).
-     */
-    val QF_UIS7862 =
-        McuProfile(
-            id = "qf-uis7862",
-            name = "QF UIS7862 (experimental)",
-            description =
-                "QF / Qianfeng units (Roco K706, Unisoc UIS7862): /dev/ttyS0 at 115200 (/dev/ttyS2 on 8581 and 7861, " +
-                    "/dev/ttyHS3 on 6125, /dev/ttySPRD0 on 786212yk), FF FE FD frames from the MCU, FF FD FE to it, XOR " +
-                    "checksum, FF end byte. Replaces com.qf.framework, which must be disabled first. Not tried on a head unit.",
-            serial = SerialConfig("/dev/ttyS0", 115200),
-            frame =
-                FrameSpec(
-                    header = listOf(0xFF, 0xFE, 0xFD),
-                    txHeader = listOf(0xFF, 0xFD, 0xFE),
-                    lengthOffset = 3,
-                    lengthCounts = LengthCounts.CMD_DATA,
-                    cmdOffset = 4,
-                    checksum = ChecksumType.XOR8,
-                    checksumFrom = 4,
-                    trailer = listOf(0xFF),
-                ),
-            inputs =
-                listOf(
-                    InputSpec(Signal.HEADLIGHT, QfProtocol.MESSAGE, match = mapOf(0 to 0x22), byte = 1),
-                    InputSpec(Signal.HANDBRAKE, QfProtocol.MESSAGE, match = mapOf(0 to 0x23), byte = 1),
-                    InputSpec(Signal.ACC, QfProtocol.MESSAGE, match = mapOf(0 to 0x24), byte = 1, invert = true),
-                    InputSpec(Signal.VERSION, QfProtocol.MESSAGE, match = mapOf(0 to 0x25), byte = 1),
-                    InputSpec(Signal.REVERSE, QfProtocol.MESSAGE, match = mapOf(0 to 0x28), byte = 1),
-                    InputSpec(Signal.CAN, QfProtocol.MESSAGE, match = mapOf(0 to 0x41), byte = 1),
-                    // Keys (20) and extended keys (27): the raw code, the channel being the id; QF maps them to Android
-                    // keys from XML files of the unit, not in its framework.
-                    InputSpec(Signal.KEY, QfProtocol.MESSAGE, match = mapOf(0 to 0x20), byte = 0),
-                    InputSpec(Signal.KEY, QfProtocol.MESSAGE, match = mapOf(0 to 0x27), byte = 0),
-                ),
-            outputs =
-                mapOf(
-                    "pcReady" to "01 10 00",
-                    "sleepTimer" to "01 10 01",
-                    "can" to "01 40 {data}",
-                    // CarsysoSoundEffectFactory: mute (82: on, duration), volume (83, 0 to 32); amplifier switch (87).
-                    "muteOn" to "01 82 01 00",
-                    "muteOff" to "01 82 00 00",
-                    "volume" to "01 83 {level}",
-                    "ampOn" to "01 87 01",
-                    "ampOff" to "01 87 00",
-                ),
-            vendorPackages = listOf("com.qf.framework"),
-        )
-
-    /**
-     * Junsun « TS » firmware (`com.ts.MainUI`) on Autochips AC8227L and AC8257 units (also sold as Tmotec, Alps,
-     * Radical…), from ebjerk01/android-headunit-re (libts50xhw.so, `com.yyw.ts70xhw.Mcu`): `23 CMD LEN data XOR`, the XOR
-     * over CMD, LEN and the data; CMD 43 = a CAN box frame. Experimental: only the head unit's side of the framing is
-     * documented, the MCU's commands and the speed of /dev/ttyMT0 are not.
-     */
-    val TS_JUNSUN =
-        McuProfile(
-            id = "ts-junsun",
-            name = "Junsun TS (experimental)",
-            description =
-                "Junsun « TS » firmware (com.ts.MainUI, libts70xhw.so) on AC8227L / AC8257: /dev/ttyMT2 at 38400 on the Junsun V1 " +
-                    "(/dev/ttyMT0 seen on an FF5000; DSP on /dev/ttyMT3, 8A A8 frames), 23 CMD LEN data XOR frames both ways, " +
-                    "43 = CAN box, 4B = key, 53 = state. Ignition and reverse bits of the MCU's state not known yet: the maker's " +
-                    "MainUI is not replaced. Not tried on a head unit by LibreHU.",
-            serial = SerialConfig("/dev/ttyMT2", 38400),
-            frame =
-                FrameSpec(
-                    header = listOf(0x23),
-                    lengthOffset = 2,
-                    lengthCounts = LengthCounts.DATA,
-                    cmdOffset = 1,
-                    checksum = ChecksumType.XOR8,
-                    checksumFrom = 1,
-                    maxData = 0x50,
-                ),
-            inputs =
-                listOf(
-                    // 4B: key type, value, mode (iscle/MainUI mcu.c); 43: CAN box data.
-                    InputSpec(Signal.KEY, TsProtocol.KEY, byte = 0),
-                    InputSpec(Signal.CAN, TsProtocol.CAN, byte = 0),
-                ),
-            outputs = mapOf("can" to "43 {data}"),
-        )
-
-    /**
-     * FYT / Joying units (UIS7862, SC9853i…), from FYT's own service `com.syu.ms` (decompiled, PimpinPumpkin/fyt7862-mods)
-     * and cssbruno/cabin: `88 55 LEN_HI LEN_LO payload XOR`, the same both ways, the XOR over the length and the
-     * payload, the payload's first byte as the command (01 = main board, E3 = CAN box). Driven by [FytProtocol]: start-up
-     * `01 AA 55` / `01 AA 56`, the standby dialogue led by the MCU (`01 00 89 53/54/55`). Port by platform family
-     * (`/dev/ttyS2`, `/dev/ttyS3`, `/dev/ttyS0`…), speed 38400 or 115200 (`ro.fyt.mcu_type`).
-     */
-    val FYT_UIS7862 =
-        McuProfile(
-            id = "fyt-uis7862",
-            name = "FYT / Joying (experimental)",
-            description =
-                "FYT / Joying units (com.syu.ms): 88 55 LEN16 payload XOR frames, the same both ways. Port depends on the " +
-                    "platform family (/dev/ttyS2 here; /dev/ttyS3 or /dev/ttyS0 on others: import a profile to change it), " +
-                    "38400 or 115200 (ro.fyt.mcu_type = 1). Replaces com.syu.ms, which must be disabled first. Not tried on a " +
-                    "head unit.",
-            serial = SerialConfig("/dev/ttyS2", 38400),
-            frame =
-                FrameSpec(
-                    header = listOf(0x88, 0x55),
-                    lengthOffset = 2,
-                    lengthBytes = 2,
-                    lengthCounts = LengthCounts.CMD_DATA,
-                    cmdOffset = 4,
-                    checksum = ChecksumType.XOR8,
-                    checksumFrom = 2,
-                    maxData = 511,
-                ),
-            inputs =
-                listOf(
-                    InputSpec(Signal.ACC, FytProtocol.MAIN, match = mapOf(0 to 0x00, 1 to 0x00, 2 to 0x31), byte = 2, mask = 0x01),
-                    InputSpec(Signal.ACC, FytProtocol.MAIN, match = mapOf(0 to 0x00, 1 to 0x00, 2 to 0x32), byte = 2, mask = 0x01),
-                    InputSpec(Signal.ACC, FytProtocol.MAIN, match = mapOf(0 to 0x00, 1 to 0x00, 2 to 0x22), byte = 2, mask = 0x01),
-                    InputSpec(Signal.HEADLIGHT, FytProtocol.MAIN, match = mapOf(0 to 0x00, 1 to 0x00, 2 to 0x13), byte = 2, mask = 0x01),
-                    InputSpec(Signal.HEADLIGHT, FytProtocol.MAIN, match = mapOf(0 to 0x00, 1 to 0x00, 2 to 0x12), byte = 2, mask = 0x01),
-                    InputSpec(Signal.HANDBRAKE, FytProtocol.MAIN, match = mapOf(0 to 0x00, 1 to 0x06), byte = 2),
-                    InputSpec(Signal.CAN, FytProtocol.CANBOX, byte = 0),
-                ),
-            outputs =
-                mapOf(
-                    "pcReady" to "01 AA 55",
-                    "can" to "E3 {data}",
-                ),
-            vendorPackages = listOf("com.syu.ms"),
-        )
-
-    /**
-     * XY Auto (XYGALA) units on Autochips AC8227L / AC8257 and Qualcomm SM4250, from the maker's firmwares analysed offline
-     * on 02/12/2026 (vault: PROTOCOLE-XY.md): the service `com.android.server.xy.NewkeypadMonitor` inside system_server
-     * and the MCU's own firmware (STM32F030 class, USART1 at 115200). Frames `5A A5 LEN D0 … Dn CHK` both ways, LEN = the
-     * data bytes + the checksum, CHK = (−sum of the data) & FF; D0 is the command. **Listen only**: no output, no
-     * command (the maker's service cannot be stopped without a ROM, and 43 / 46 / 44 / 79 would start an MCU update).
-     * The state message `12 st` gives the signals: st 1/2 headlights off/on, 3/4 ignition off/on, 5/6 handbrake
-     * released/applied, 7/8 reverse camera off/on (each pair told apart by one bit of st).
-     */
-    val XY_AUTO =
-        McuProfile(
-            id = "xy-auto",
-            name = "XY Auto (listen only)",
-            description =
-                "XY Auto units (AC8227L: /dev/ttyMT2; AC8257 / AC8259: /dev/ttyS2; SM4250: /dev/ttyHS1), 115200 baud, " +
-                    "5A A5 LEN data CHK frames. The maker's service lives in system_server: LibreHU only reads the port, " +
-                    "on request, and never writes to it.",
-            serial = SerialConfig("/dev/ttyS2", 115200),
-            frame =
-                FrameSpec(
-                    header = listOf(0x5A, 0xA5),
-                    lengthOffset = 2,
-                    lengthCounts = LengthCounts.CMD_DATA,
-                    lengthAdd = 1,
-                    cmdOffset = 3,
-                    checksum = ChecksumType.TWOS8,
-                    checksumFrom = 3,
-                    maxData = 200,
-                ),
-            inputs =
-                listOf(
-                    InputSpec(Signal.HEADLIGHT, XY_STATE, match = mapOf(0 to 1), byte = 0, mask = 0x02),
-                    InputSpec(Signal.HEADLIGHT, XY_STATE, match = mapOf(0 to 2), byte = 0, mask = 0x02),
-                    InputSpec(Signal.ACC, XY_STATE, match = mapOf(0 to 3), byte = 0, mask = 0x04),
-                    InputSpec(Signal.ACC, XY_STATE, match = mapOf(0 to 4), byte = 0, mask = 0x04),
-                    InputSpec(Signal.HANDBRAKE, XY_STATE, match = mapOf(0 to 5), byte = 0, mask = 0x02),
-                    InputSpec(Signal.HANDBRAKE, XY_STATE, match = mapOf(0 to 6), byte = 0, mask = 0x02),
-                    InputSpec(Signal.REVERSE, XY_STATE, match = mapOf(0 to 7), byte = 0, mask = 0x08),
-                    InputSpec(Signal.REVERSE, XY_STATE, match = mapOf(0 to 8), byte = 0, mask = 0x08),
-                ),
-        )
-
-    /** XY Auto: the MCU's state message (`12 st`). */
-    const val XY_STATE = 0x12
-
-    val BUILT_IN = listOf(JANCAR_JAC_V1, JANCAR_JC_8227L, KSW_PX6, QF_UIS7862, FYT_UIS7862, TS_JUNSUN, XY_AUTO)
-
-    /** Protocol to run for [profile]: the native one for Jancar, the generic engine otherwise. */
-    fun protocolFor(profile: McuProfile): McuProtocol =
-        when (profile.id) {
-            JacProtocol.id -> JacProtocol
-            QF_UIS7862.id -> QfProtocol(profile)
-            FYT_UIS7862.id -> FytProtocol(profile)
-            TS_JUNSUN.id -> TsProtocol(profile)
-            else -> ProfileProtocol(profile)
+    val BUILT_IN: List<McuProfile> by lazy {
+        Resources.index("mcu").map { id ->
+            fromJson(Resources.text("mcu/$id.json")).also { check(it.id == id) { "Built-in MCU profile $id.json holds ${it.id}" } }
         }
+    }
+
+    fun builtIn(id: String): McuProfile = BUILT_IN.firstOrNull { it.id == id } ?: throw ProfileException("Unknown MCU profile \"$id\"")
+
+    /** Protocol to run for [profile]: the engine it names, else the profile alone. */
+    fun protocolFor(profile: McuProfile): McuProtocol = profile.engine?.let { McuProfile.ENGINES.getValue(it)(profile) } ?: ProfileProtocol(profile)
 
     // --- JSON ----------------------------------------------------------------------------------------------------
 
@@ -594,11 +248,30 @@ object McuProfiles {
                 put("id", p.id)
                 put("name", p.name)
                 put("description", p.description)
+                p.engine?.let { put("engine", it) }
                 put(
                     "serial",
                     buildJsonObject {
                         put("port", p.serial.port)
                         put("baud", p.serial.baud)
+                        if (p.serialVariants.isNotEmpty()) {
+                            put(
+                                "variants",
+                                buildJsonArray {
+                                    for (v in p.serialVariants) {
+                                        add(
+                                            buildJsonObject {
+                                                put("prop", v.prop)
+                                                v.equals?.let { put("equals", it) }
+                                                v.matches?.let { put("matches", it) }
+                                                v.port?.let { put("port", it) }
+                                                v.baud?.let { put("baud", it) }
+                                            },
+                                        )
+                                    }
+                                },
+                            )
+                        }
                     },
                 )
                 put(
@@ -665,6 +338,15 @@ object McuProfiles {
                 if (p.beatMs > 0) put("beatMs", p.beatMs)
                 if (p.commands.isNotEmpty()) put("commands", buildJsonObject { p.commands.forEach { (k, v) -> put(k, v) } })
                 if (p.vendorPackages.isNotEmpty()) put("vendorPackages", buildJsonArray { p.vendorPackages.forEach { add(JsonPrimitive(it)) } })
+                p.canRelay?.let { r ->
+                    put(
+                        "canRelay",
+                        buildJsonObject {
+                            put("bauds", buildJsonArray { r.bauds.forEach { add(JsonPrimitive(it)) } })
+                            put("speed", r.speed)
+                        },
+                    )
+                }
                 put(
                     "board",
                     buildJsonObject {
@@ -675,13 +357,15 @@ object McuProfiles {
                         putNullable("ampMuteGpio", p.board.ampMuteGpio)
                         putNullable("antennaGpio", p.board.antennaGpio)
                         putNullable("usbHubResetGpio", p.board.usbHubResetGpio)
-                        if (p.board.audioChip == null) put("audioChip", JsonNull) else put("audioChip", p.board.audioChip)
-                        put("audioBus", p.board.audioBus)
-                        put("audioAddress", hex(p.board.audioAddress))
+                        put("audioTable", p.board.audioTable?.let(::JsonPrimitive) ?: JsonNull)
+                        put("audioChip", p.board.audioChip?.let(::JsonPrimitive) ?: JsonNull)
+                        p.board.audioBus?.let { put("audioBus", it) }
+                        p.board.audioAddress?.let { put("audioAddress", hex(it)) }
                         p.board.audioAndroidInput?.let { put("audioAndroidInput", it) }
                         p.board.audioAuxInput?.let { put("audioAuxInput", it) }
                     },
                 )
+                if (p.notes.isNotEmpty()) put("notes", p.notes)
             },
         )
 
@@ -699,7 +383,10 @@ object McuProfiles {
         if (version > McuProfile.VERSION) throw ProfileException("Profile version $version is newer than this service")
         val id = root.str("id")?.trim().orEmpty()
         if (!Regex("[a-z0-9][a-z0-9._-]{1,63}").matches(id)) throw ProfileException("Invalid id \"$id\" (a-z, 0-9, . _ -)")
-        val serial = root.obj("serial")
+        val engine = root.str("engine")
+        if (engine != null && engine !in McuProfile.ENGINES) {
+            throw ProfileException("Unknown engine \"$engine\" (known: ${McuProfile.ENGINES.keys.joinToString()}; none = the profile alone)")
+        }
         val f = root.obj("frame") ?: throw ProfileException("Missing \"frame\"")
         val frame =
             FrameSpec(
@@ -727,6 +414,11 @@ object McuProfiles {
                 lengthBytes = f.int("lengthBytes") ?: 1,
             )
         validate(frame)
+        val serial = root.obj("serial") ?: throw ProfileException("Missing \"serial\"")
+        val port = serial.str("port") ?: throw ProfileException("Missing serial.port")
+        if (!PORT.matches(port)) throw ProfileException("Bad serial.port \"$port\"")
+        val variants = (serial["variants"] as? JsonArray)?.map { variantOf(it) }.orEmpty()
+        if (variants.size > 16) throw ProfileException("serial.variants: 16 at most")
         val ack =
             root.obj("ack")?.let { a ->
                 AckSpec(
@@ -809,17 +501,26 @@ object McuProfiles {
             }
         }
         val vendorPackages =
-            (root["vendorPackages"] as? kotlinx.serialization.json.JsonArray)
+            (root["vendorPackages"] as? JsonArray)
                 ?.map { it.jsonPrimitive.content.trim() }
                 .orEmpty()
         for (pkg in vendorPackages) {
             if (!Regex("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+").matches(pkg)) throw ProfileException("Bad package \"$pkg\" in vendorPackages")
         }
+        val canRelay = root.obj("canRelay")?.let(::relayOf)
+        if (canRelay != null && "can" !in outputs) throw ProfileException("canRelay without a \"can\" output")
         if (vendorPackages.size > 8) throw ProfileException("vendorPackages: 8 at most")
         val beatMs = root.int("beatMs") ?: 0
         if (beatMs != 0 && beatMs !in 100..60_000) throw ProfileException("beatMs: 100 to 60000 (or 0)")
         if (beatMs > 0 && "beat" !in outputs) throw ProfileException("beatMs without a \"beat\" output")
         val b = root.obj("board")
+        val chip = b?.str("audioChip")?.lowercase()?.takeIf { it.isNotBlank() }
+        val tableId = b?.str("audioTable")?.takeIf { it.isNotBlank() }
+        if (tableId != null && AudioTables.byId(tableId) == null) {
+            throw ProfileException("Unknown board.audioTable \"$tableId\" (known: ${AudioTables.ALL.joinToString { it.id }})")
+        }
+        // Profiles written before the tables: the chip's name meant the table of its boards.
+        val table = tableId ?: if (b != null && "audioTable" !in b) AudioTables.legacy(chip)?.id else null
         val board =
             BoardSpec(
                 reverseGpio = b?.int("reverseGpio"),
@@ -829,13 +530,10 @@ object McuProfiles {
                 ampMuteGpio = b?.int("ampMuteGpio"),
                 antennaGpio = b?.int("antennaGpio"),
                 usbHubResetGpio = b?.int("usbHubResetGpio"),
-                audioChip = b?.str("audioChip")?.lowercase()?.takeIf { it.isNotBlank() },
-                // Default bus: 3 on the AC8227L boards, 6 on the AC8257 ones.
-                audioBus = b?.int("audioBus") ?: if (b?.str("audioChip")?.lowercase() in setOf("tm2313", BoardSpec.AUDIO_AC8227L)) 3 else 6,
-                // Default address of the chip named: TM2313 0x44 (88h), BD37534 0x40 (80h).
-                audioAddress =
-                    b?.str("audioAddress")?.let { hexByte(it, "board.audioAddress") }
-                        ?: if (b?.str("audioChip")?.lowercase() == "tm2313") 0x44 else 0x40,
+                audioTable = table,
+                audioChip = chip.takeIf { table == null },
+                audioBus = b?.int("audioBus"),
+                audioAddress = b?.str("audioAddress")?.let { hexByte(it, "board.audioAddress") },
                 audioAndroidInput = b?.int("audioAndroidInput"),
                 audioAuxInput = b?.int("audioAuxInput"),
             )
@@ -849,7 +547,7 @@ object McuProfiles {
             id = id,
             name = root.str("name")?.ifBlank { null } ?: id,
             description = root.str("description").orEmpty(),
-            serial = SerialConfig(serial?.str("port") ?: "/dev/ttyS1", serial?.int("baud") ?: 115200),
+            serial = SerialConfig(port, serial.int("baud") ?: DEFAULT_BAUD),
             frame = frame,
             ack = ack,
             inputs = inputs,
@@ -858,7 +556,36 @@ object McuProfiles {
             beatMs = beatMs,
             vendorPackages = vendorPackages,
             commands = commands,
+            engine = engine,
+            serialVariants = variants,
+            canRelay = canRelay,
+            notes = root.str("notes").orEmpty().take(4000),
         )
+    }
+
+    private fun variantOf(e: JsonElement): SerialVariant {
+        val o = e as? JsonObject ?: throw ProfileException("serial.variants: objects { prop, equals or matches, port, baud }")
+        val v = SerialVariant(o.str("prop") ?: "", o.str("equals"), o.str("matches"), o.str("port"), o.int("baud"))
+        if (!Regex("[A-Za-z0-9._-]{1,90}").matches(v.prop)) throw ProfileException("serial.variants: bad property \"${v.prop}\"")
+        if ((v.equals == null) == (v.matches == null)) throw ProfileException("serial.variants: one of equals, matches")
+        if (v.port == null && v.baud == null) throw ProfileException("serial.variants: a port or a baud")
+        if (v.port != null && !PORT.matches(v.port)) throw ProfileException("serial.variants: bad port \"${v.port}\"")
+        if (v.matches != null && (v.matches.length > 200 || runCatching { Regex(v.matches) }.isFailure)) {
+            throw ProfileException("serial.variants: bad regex \"${v.matches}\"")
+        }
+        return v
+    }
+
+    private fun relayOf(o: JsonObject): CanRelaySpec {
+        val bauds = (o["bauds"] as? JsonArray)?.map { it.jsonPrimitive.intOrNull ?: 0 }.orEmpty()
+        if (bauds.isEmpty() || bauds.size > 16 || bauds.any { it !in 1200..921600 }) throw ProfileException("canRelay.bauds: 1 to 16 speeds")
+        val speed = o.str("speed") ?: throw ProfileException("Missing canRelay.speed")
+        try {
+            template(speed, emptyMap(), ByteArray(0))
+        } catch (e: Exception) {
+            throw ProfileException("Bad canRelay.speed: ${e.message}")
+        }
+        return CanRelaySpec(bauds, speed)
     }
 
     private fun validate(f: FrameSpec) {
@@ -943,7 +670,7 @@ object McuProfiles {
     }
 }
 
-/** Generic engine running a [McuProfile]. */
+/** Generic engine: a [McuProfile] alone. */
 class ProfileProtocol(
     val profile: McuProfile,
 ) : McuProtocol {
@@ -1187,6 +914,13 @@ class ProfileProtocol(
         data: ByteArray = ByteArray(0),
     ): McuFrame? = profile.outputs[key]?.let { McuProfiles.template(it, values, data) }
 
+    private fun variant(prop: (String) -> String?) = profile.serialVariants.firstOrNull { it.applies(prop(it.prop)) }
+
+    override fun serialFor(prop: (String) -> String?): SerialConfig =
+        variant(prop)?.let { SerialConfig(it.port ?: serial.port, it.baud ?: serial.baud) } ?: serial
+
+    override fun serialDecided(prop: (String) -> String?): Boolean = variant(prop)?.baud != null
+
     override fun pcReady() = out("pcReady")
 
     override fun mute(on: Boolean) = out(if (on) "muteOn" else "muteOff")
@@ -1238,6 +972,29 @@ class ProfileProtocol(
     fun command(name: String): McuFrame? = profile.commands[name]?.let { McuProfiles.template(it, emptyMap(), ByteArray(0)) }
 
     override fun canData(bytes: ByteArray) = out("can", data = bytes)
+
+    override val canBauds: List<Int>? get() = profile.canRelay?.bauds
+
+    override fun canSpeed(baud: Int): McuFrame? {
+        val r = profile.canRelay ?: return null
+        val i = r.bauds.indexOf(baud)
+        return if (i < 0) null else McuProfiles.template(r.speed, mapOf("index" to i), ByteArray(0))
+    }
+
+    override fun frontLed(
+        red: Int,
+        green: Int,
+        blue: Int,
+        mode: Int,
+    ) = out(
+        "frontLed",
+        mapOf("red" to red.coerceIn(0, 99), "green" to green.coerceIn(0, 99), "blue" to blue.coerceIn(0, 99), "mode" to mode),
+    )
+
+    override fun frontPwm(
+        channel: Int,
+        percent: Int,
+    ) = out(if (channel == 2) "frontPwm2" else "frontPwm1", mapOf("percent" to percent.coerceIn(5, 100)))
 
     override fun queryClock() = out("queryClock")
 

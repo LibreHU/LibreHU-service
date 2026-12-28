@@ -15,14 +15,15 @@ interface FrameParser {
 
 /** Serial port of the MCU. */
 data class SerialConfig(
-    val port: String = "/dev/ttyS1",
-    val baud: Int = 115200,
+    val port: String,
+    val baud: Int,
 )
 
 /**
  * The MCU protocol of a head unit model: framing, acknowledgements, what received frames mean and the frames that
- * drive the hardware. [JacProtocol] is the native Jancar one; [ProfileProtocol] reads any other from a JSON profile
- * ([McuProfiles]). A null frame means "not supported by this MCU".
+ * drive the hardware. [ProfileProtocol] runs a JSON profile ([McuProfiles]) as it is; an engine named by the profile
+ * ([JacProtocol], [QfProtocol], [FytProtocol], [TsProtocol]) adds the dialogue a profile cannot describe. A null frame
+ * means "not supported by this MCU".
  */
 interface McuProtocol {
     val id: String
@@ -64,6 +65,29 @@ interface McuProtocol {
 
     /** Raw bytes for the CAN box, when the MCU relays them. */
     fun canData(bytes: ByteArray): McuFrame?
+
+    /** Speeds of the CAN box's serial link behind the MCU; null = LibreHU does not talk to a box through this MCU. */
+    val canBauds: List<Int>? get() = null
+
+    /** Sets the speed of the CAN box's serial link behind the MCU to [baud], one of [canBauds]. */
+    fun canSpeed(baud: Int): McuFrame? = null
+
+    /**
+     * Colour LEDs of the front panel: red, green and blue 0..99, [mode] 1 = colour cycle always lit, 2 = this colour
+     * with the headlights, 3 = colour cycle with the headlights.
+     */
+    fun frontLed(
+        red: Int,
+        green: Int,
+        blue: Int,
+        mode: Int,
+    ): McuFrame? = null
+
+    /** White LEDs of the front panel: brightness 5..100 % of output [channel] (1 or 2). */
+    fun frontPwm(
+        channel: Int,
+        percent: Int,
+    ): McuFrame? = null
 
     /** Asks the MCU for its date and time (answered with the date and time frames). */
     fun queryClock(): McuFrame?
@@ -147,68 +171,17 @@ interface McuProtocol {
     ): McuFrame? = null
 }
 
-/** Jancar `JAC_V1` (UJC201 / AC8257), implemented natively: [JacFrame], [JacParser], [Mcu], [McuEvent.decode]. */
-object JacProtocol : McuProtocol {
-    override val id = "jancar-jac-v1"
-    override val name = "Jancar JAC_V1 (UJC201, AC8257)"
-    override val serial = SerialConfig("/dev/ttyS1", 115200)
-    override val ackTimeoutMs = 500L
-    override val maxTries = 5
-
-    override fun newParser(onFrame: (McuFrame) -> Unit): FrameParser {
-        val p = JacParser(onFrame)
-        return object : FrameParser {
-            override val errors get() = p.errors
-
-            override fun feed(
-                bytes: ByteArray,
-                offset: Int,
-                length: Int,
-            ) = p.feed(bytes, offset, length)
-
-            override fun reset() = p.reset()
-        }
-    }
-
-    override fun encode(frame: McuFrame) = JacFrame.encode(frame.cmd, frame.data)
-
-    override fun ackedCommand(frame: McuFrame) = if (frame.cmd == JacFrame.CMD_ACK && frame.data.isNotEmpty()) frame.u(0) else null
-
-    override fun needsAck(frame: McuFrame) = frame.cmd in Mcu.NEEDS_ACK
-
-    override fun decode(frame: McuFrame) = McuEvent.decode(frame)
-
-    override fun pcReady() = Mcu.pcReady()
-
-    override fun mute(on: Boolean) = Mcu.mute(on)
-
-    override fun externalAmp(on: Boolean) = Mcu.externalAmp(on)
-
-    override fun antenna(on: Boolean) = Mcu.antenna(on)
-
-    override fun date(
-        year: Int,
-        month: Int,
-        day: Int,
-    ) = Mcu.date(year, month, day)
-
-    override fun time(
-        hour: Int,
-        minute: Int,
-        second: Int,
-    ) = Mcu.time(hour, minute, second)
-
-    override fun sleepTimer(units: Int) = Mcu.sleepTimer(units)
-
-    override fun canData(bytes: ByteArray) = Mcu.canData(bytes)
-
-    override fun queryClock() = Mcu.query(Mcu.CMD_DATE_TIME)
+/**
+ * Jancar `JAC_V1`: the frames are the profile's; this adds what a profile cannot say: the learnt keys (`30`), the
+ * questions about the inputs the MCU only reports when they change, and headlights that go off with the ignition.
+ */
+class JacProtocol(
+    profile: McuProfile,
+    private val base: ProfileProtocol = ProfileProtocol(profile),
+) : McuProtocol by base {
+    override fun decode(frame: McuFrame): McuEvent = if (frame.cmd == Mcu.CMD_KEY_LEARN) McuEvent.decode(frame) else base.decode(frame)
 
     override fun queryInputs() = listOf(Mcu.query(Mcu.CMD_HEADLIGHT), Mcu.query(Mcu.CMD_HANDBRAKE))
 
     override val headlightNeedsIgnition = true
-
-    override fun watchdogOff() = Mcu.watchdogOff()
-
-    override fun resetSoc() = Mcu.resetSoc()
 }

@@ -8,7 +8,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
@@ -24,14 +23,15 @@ import org.librehu.core.bt.Mru
 import org.librehu.core.bt.PhoneNumbers
 import org.librehu.core.bt.PhonePhase
 import org.librehu.service.phone.PhoneInfo
+import org.librehu.service.platform.MakerServices
 
 /**
  * Bluetooth of the head unit, the LibreHU counterpart of Jancar's `ivi-btservice` (`com.jancar.btservice`): it drives
  * Android's car profiles (hands-free client, A2DP sink + AVRCP controller, PBAP client) and exposes them through
  * [ILibreHuBluetooth]. All state lives on the main thread; binder calls are posted to it.
  *
- * Passive while Jancar's btservice is enabled (status, calls and commands work, but no auto-connect, ringtone or
- * pairing answers, which btservice already does): see [BtStatus.activeMode].
+ * Passive while the maker's Bluetooth service is enabled (status, calls and commands work, but no auto-connect, ringtone or
+ * pairing answers, which it already does): see [BtStatus.activeMode].
  */
 @SuppressLint("MissingPermission")
 class BluetoothModule(
@@ -719,26 +719,14 @@ class BluetoothModule(
 
     private fun autoAnswer() = prefs.getBoolean(KEY_AUTO_ANSWER, false)
 
-    /** Jancar's btservice off (or forced from the diagnostics app): this module answers the Bluetooth events. */
-    fun activeMode(): Boolean = prefs.getBoolean(KEY_FORCE_ACTIVE, false) || !isPackageEnabled(JANCAR_BTSERVICE)
+    /** The maker's Bluetooth service off (or forced from the diagnostics app): this module answers the Bluetooth events. */
+    fun activeMode(): Boolean = prefs.getBoolean(KEY_FORCE_ACTIVE, false) || MakerServices.bluetooth(context).isEmpty()
 
     fun setForceActive(force: Boolean) {
         prefs.edit().putBoolean(KEY_FORCE_ACTIVE, force).apply()
         main.post {
             refreshStatus()
             restartAutoConnect()
-        }
-    }
-
-    private fun isPackageEnabled(pkg: String): Boolean {
-        val pm = context.packageManager
-        return try {
-            val setting = pm.getApplicationEnabledSetting(pkg)
-            pm.getApplicationInfo(pkg, 0).enabled &&
-                setting != PackageManager.COMPONENT_ENABLED_STATE_DISABLED &&
-                setting != PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
-        } catch (_: Exception) {
-            false
         }
     }
 
@@ -1037,6 +1025,5 @@ class BluetoothModule(
         private const val PAIRING_VARIANT_PASSKEY_CONFIRMATION = 2
         private const val PAIRING_VARIANT_CONSENT = 3
 
-        const val JANCAR_BTSERVICE = "com.jancar.btservice"
     }
 }

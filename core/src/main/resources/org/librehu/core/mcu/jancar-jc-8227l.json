@@ -1,0 +1,48 @@
+{
+  "format": "librehu-mcu-profile",
+  "version": 1,
+  "id": "jancar-jc-8227l",
+  "name": "Jancar JC (AC8227L: JCCM10, JCCM20, JCMM30)",
+  "description": "MCU of Jancar AC8227L head units (JCAC10003): same frame as JAC_V1, smaller command set (no CAN relay, antenna or amplifier outputs). Sound processor found at start (TM2313, BD37534 or none). /dev/ttyMT1 at 115200, checked with LibreHU's TWRP; the service itself not tried on a unit yet. On the stock firmware ivi-services holds the port.",
+  "serial": { "port": "/dev/ttyMT1", "baud": 115200 },
+  "frame": {
+    "header": "EE FA",
+    "lengthOffset": 2,
+    "lengthCounts": "cmd_data",
+    "lengthAdd": 0,
+    "cmdOffset": 3,
+    "checksum": "sum8",
+    "checksumFrom": 0,
+    "checksumAdjust": 0,
+    "maxData": 130
+  },
+  "ack": { "cmd": "C0", "ackedByte": 0, "needs": ["01", "08", "1F", "80", "F1"], "timeoutMs": 500, "tries": 5 },
+  "inputs": [
+    { "signal": "acc", "cmd": "00" },
+    { "signal": "version", "cmd": "0A" },
+    {
+      "signal": "date",
+      "cmd": "09",
+      "match": { "0": "00" },
+      "fields": { "yearHi": 1, "yearLo": 2, "month": 3, "day": 4 }
+    },
+    {
+      "signal": "time",
+      "cmd": "09",
+      "match": { "0": "01" },
+      "fields": { "hour": 1, "minute": 2, "second": 3 }
+    },
+    { "signal": "key", "cmd": "20" }
+  ],
+  "outputs": {
+    "pcReady": "1F 01",
+    "muteOn": "08 01",
+    "muteOff": "08 00",
+    "date": "09 00 {yearHi} {yearLo} {month} {day}",
+    "time": "09 01 {hour} {minute} {second}",
+    "sleepTimer": "F1 {units}"
+  },
+  "vendorPackages": ["com.jancar.services"],
+  "board": { "ampMuteGpio": 26, "audioTable": "jancar-ac8227l" },
+  "notes": "MCU JCCM10 / JCCM20 (8051) or JCMM30 (Cortex-M): JAC_V1 frames with a smaller command set (no CAN relay 10, no antenna 43, no amplifier 44), from the maker's MCU firmware files. The MCU answers on /dev/ttyMT1 at 115200 (version and ignition read by LibreHU's TWRP). These boards exist with several sound processors or none: the service finds which one at each start. Amplifier mute: GPIO 26 (1 = muted) on every AC8227L board of the maker's ivi-services."
+}

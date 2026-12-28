@@ -58,7 +58,7 @@
     <string name="permission_label">ovládat autorádio</string>
     <string name="permission_description">Čtení stavu vozu (zapalování, couvání, světla) a ovládání MCU a zvukového procesoru autorádia.</string>
     <string name="restart">Restartovat</string>
-    <string name="force_start">Spustit i přes ivi-services</string>
+    <string name="force_start">Spustit i přes službu výrobce</string>
     <string name="section_audio">Zvukový procesor</string>
     <string name="section_traffic">Provoz MCU</string>
     <string name="volume">Hlasitost</string>
@@ -102,7 +102,7 @@
     <string name="bt_phonebook">Telefonní seznam</string>
     <string name="bt_sync">Stáhnout znovu</string>
     <string name="bt_mode_active">aktivní</string>
-    <string name="bt_mode_passive">pasivní: btservice Jancar zapnuta</string>
+    <string name="bt_mode_passive">pasivní: služba Bluetooth výrobce zapnuta</string>
     <string name="bt_discovering">Hledání…</string>
     <string name="bt_no_call">Žádný hovor</string>
     <string name="bt_music_off">Žádná hudba přes Bluetooth</string>
@@ -133,7 +133,6 @@
     <string name="home_protocol">Protokol: %1$s</string>
     <string name="home_mcu_version">Verze MCU</string>
     <string name="link_stopped">Zastaveno</string>
-    <string name="link_blocked">Čeká se: MCU ovládá ivi-services od Jancaru</string>
     <string name="link_no_mcu">MCU nedostupná</string>
     <string name="link_running">Připojeno k MCU</string>
     <string name="audio_offline">Spojení s MCU neběží: nastavení se uloží a použijí po jeho spuštění.</string>
@@ -142,7 +141,7 @@
     <string name="audio_outputs">Výstupy</string>
     <string name="external_amp_hint">Výstup REM spínaný se zapalováním</string>
     <string name="android_input_gain">Zisk vstupu Androidu</string>
-    <string name="android_input_gain_hint">Analogový zisk zvukového procesoru na zvuku Androidu, před hlasitostí. Ve výchozím stavu 0 dB: největší rezerva. Firmware Jancar na této desce nastavuje +%1$d dB (%2$s). Při příliš vysokém zisku hlasité skladby zkreslují při jakékoli hlasitosti (čip snese nejvýše 2,1 Vrms): nad +3 dB zvyšujte jen tehdy, když neslyšíte zkreslení.</string>
+    <string name="android_input_gain_hint">Analogový zisk zvukového procesoru na zvuku Androidu, před hlasitostí. Ve výchozím stavu 0 dB: největší rezerva. Firmware výrobce na této desce nastavuje +%1$d dB (%2$s). Při příliš vysokém zisku hlasité skladby zkreslují při jakékoli hlasitosti (čip snese nejvýše 2,1 Vrms): nad +3 dB zvyšujte jen tehdy, když neslyšíte zkreslení.</string>
     <string name="chip_not_supported">Zvukový procesor %1$s (deska %2$s): LibreHU ho zatím neřídí. Hlasitost, tónové korekce a tento zisk zůstávají na výchozích hodnotách čipu.</string>
     <string name="bt_no_phone">Není připojen žádný telefon</string>
     <string name="bt_battery">Baterie telefonu</string>
@@ -266,7 +265,7 @@
     <string name="obd_v_fuel_rate">Spotřeba</string>
     <string name="display_lights_on">Světlomety zapnuty</string>
     <string name="display_lights_off">Světlomety vypnuty</string>
-    <string name="display_lights_unknown">Světlomety: neznámé (žádné spojení s MCU ani ivi-services)</string>
+    <string name="display_lights_unknown">Světlomety: neznámé (žádné spojení s MCU ani služba výrobce)</string>
     <string name="display_dark">Tmavý režim Androidu</string>
     <string name="display_dark_unchanged">Neměnit</string>
     <string name="display_dark_light">Světlý</string>
@@ -352,7 +351,7 @@
     <string name="time_minutes">%1$d min</string>
     <string name="time_hours">%1$d h</string>
     <string name="touch_calibration">Kalibrace</string>
-    <string name="touch_calibration_hint">Matice ovladače Goodix (gt9xx_props), kterou LibreHU znovu nastaví při každém startu</string>
+    <string name="touch_calibration_hint">Matice ovladače Goodix, kterou LibreHU znovu nastaví při každém startu</string>
     <string name="touch_matrix">Aktuální matice: %1$s</string>
     <string name="touch_no_root">Ke čtení panelu a zápisu jeho kalibrace je potřeba root (su)</string>
     <string name="touch_calibrate">Kalibrovat</string>
@@ -362,7 +361,7 @@
     <string name="touch_keys">Tlačítka na čelním panelu</string>
     <string name="touch_keys_hint">Natištěná tlačítka kolem obrazovky jsou součástí dotykového panelu: dotkněte se jednoho, pak ho přidejte jako zónu a zvolte jeho akci</string>
     <string name="touch_keys_enable">Obsluhovat tlačítka čelního panelu</string>
-    <string name="touch_keys_ivi">Vypněte, pokud běží ivi-services: obsluhuje je také (touch_key.xml)</string>
+    <string name="touch_keys_ivi">Vypněte, pokud běží služba výrobce: tato tlačítka obsluhuje také</string>
     <string name="touch_reader_error">Surový dotyk: %1$s</string>
     <string name="touch_live">Surový: x=%1$d y=%2$d (%3$s)</string>
     <string name="touch_down">stisknuto</string>
@@ -395,10 +394,10 @@
     <string name="ta_keycode">Kód klávesy</string>
     <string name="cal_title">Kalibrace dotyku</string>
     <string name="cal_intro">Dotkněte se středu každého z 5 terčů stylusem nebo špičkou prstu. Nová kalibrace se 20 s zkouší a pak se vrátí, pokud si ji neponecháte.</string>
-    <string name="cal_identity_first">Začít od tovární kalibrace Jancar</string>
-    <string name="cal_identity_hint">pointercal.xml: když je aktuální kalibrace tak špatná, že nelze dosáhnout rohů</string>
-    <string name="cal_jancar">Uložit také pro ivi-services</string>
-    <string name="cal_jancar_hint">Zapíše /jancar/config/pointercal.xml (čte ho ivi-services při startu)</string>
+    <string name="cal_identity_first">Začít od tovární kalibrace</string>
+    <string name="cal_identity_hint">Když je aktuální kalibrace tak špatná, že nelze dosáhnout rohů</string>
+    <string name="cal_maker">Uložit také pro službu výrobce</string>
+    <string name="cal_maker_hint">Zapíše %1$s (čte ho služba výrobce při startu)</string>
     <string name="cal_start">Začít</string>
     <string name="cal_no_matrix">Nelze přečíst matici ovladače (root?)</string>
     <string name="cal_no_raw">Z panelu nepřišel žádný surový dotyk: %1$s</string>
@@ -411,10 +410,10 @@
     <string name="cal_keep">Ponechat</string>
     <string name="cal_revert">Vrátit</string>
     <string name="cal_saved">Kalibrace uložena</string>
-    <string name="cal_lost_touch">Android tento dotyk nepřijal: aktuální kalibrace ho posílá mimo obrazovku. Zapněte „Začít od tovární kalibrace Jancar“ a zkuste to znovu.</string>
-    <string name="touch_factory">Tovární kalibrace Jancar</string>
+    <string name="cal_lost_touch">Android tento dotyk nepřijal: aktuální kalibrace ho posílá mimo obrazovku. Zapněte „Začít od tovární kalibrace“ a zkuste to znovu.</string>
+    <string name="touch_factory">Tovární kalibrace</string>
     <string name="touch_factory_done">Tovární kalibrace použita</string>
-    <string name="touch_factory_none">Pro tento panel nebyla nalezena žádná tovární kalibrace (/jancar/config/pointercal*.xml)</string>
+    <string name="touch_factory_none">Pro tento panel nebyla nalezena žádná tovární kalibrace</string>
     <string name="toast_started">LibreHU-service spuštěna</string>
     <string name="toast_started_watchdog">LibreHU-service spuštěna · watchdog MCU deaktivován</string>
     <string name="watchdog_title">Watchdog MCU</string>
@@ -429,7 +428,7 @@
     <string name="mcu_reset_soc">Restartovat přes MCU</string>
     <string name="mcu_reset_soc_confirm">MCU přeruší napájení SoC a znovu ho zapne (příkaz MCU 0E), jako hardwarový reset: neuložená data budou ztracena.</string>
     <string name="usb_hub_reset">Resetovat USB hub</string>
-    <string name="usb_hub_reset_hint">Odpojí USB hub na 20 ms (GPIO174, jako ivi-services při vypnutí zapalování, což LibreHU dělá i při vypnutí): zařízení USB (telefon, flash disky, adaptéry) se odpojí a znovu najdou.</string>
+    <string name="usb_hub_reset_hint">Odpojí USB hub na 20 ms (GPIO%1$s, jako ivi-services při vypnutí zapalování, což LibreHU dělá i při vypnutí): zařízení USB (telefon, flash disky, adaptéry) se odpojí a znovu najdou.</string>
     <string name="tab_can">CAN</string>
     <string name="can_hint">Zprávy CAN boxu předávané MCU (rámce 10), sestavené podle rámování Hiworld (5A A5 LEN CMD … CS). Změněné bajty oranžově; text u zpráv, které vybraný profil vozu zná.</string>
     <string name="can_counts">Přijato bajtů: %1$d · zpráv: %2$d · bajtů mimo zprávy: %3$d</string>
@@ -440,10 +439,10 @@
     <string name="can_none">Zatím nic nepřijato (box připojen? spojení s MCU běží?)</string>
     <string name="can_stream">Poslední zprávy</string>
     <string name="vehicle_inputs">Vstupy vozu</string>
-    <string name="turn_gpio">Směrovky (GPIO 7 levá, 6 pravá)</string>
+    <string name="turn_gpio">Směrovky</string>
     <string name="turn_gpio_hint">Jen když jsou připojeny vodiče směrovek ze svazku (kamera 360°). Filtrováno jako v ivi-services (blikání = zapnuto, vypnuto po 3 s); vstup v nízké úrovni 15 s bez blikání se považuje za nezapojený.</string>
     <string name="vol_overlay">Panel hlasitosti</string>
-    <string name="vol_overlay_hint">Zobrazí se přes aplikace, když se změní hlasitost zvukového čipu (launcher, dotyková tlačítka, aplikace), v barvách LibreHU Launcheru. Nahrazuje lištu hlasitosti ivi-services.</string>
+    <string name="vol_overlay_hint">Zobrazí se přes aplikace, když se změní hlasitost zvukového čipu (launcher, dotyková tlačítka, aplikace), v barvách LibreHU Launcheru.</string>
     <string name="vol_overlay_enable">Zobrazovat panel hlasitosti</string>
     <string name="vol_overlay_permission">Vyžaduje „Zobrazení přes jiné aplikace“ (nebo: adb shell appops set org.librehu.service SYSTEM_ALERT_WINDOW allow)</string>
     <string name="vol_overlay_allow">Povolit</string>
@@ -556,7 +555,7 @@
     <string name="ta_standby">Hodiny v pohotovosti (launcher)</string>
     <string name="touch_zone_long_ms">Dlouhé stisknutí po</string>
     <string name="touch_factory_keys">Tovární přiřazení</string>
-    <string name="touch_factory_confirm">Nahradit zóny tlačítky čelního panelu jednotky (/jancar/config/touch_key.xml, jinak to z UJC201): ztlumit (dlouze: nabídka napájení), hlasitost - (dlouze: předchozí), hlasitost + (dlouze: další), zpět (dlouze: přehrát / pozastavit), domů (dlouze: panel aplikací), jas + a -.</string>
+    <string name="touch_factory_confirm">Nahradit zóny tlačítky čelního panelu jednotky.</string>
     <string name="invert_hint">Invertováno: vstup se hlásí obráceně (zapnuto, když vodič říká vypnuto). Pro auto nebo zapojení aktivní opačně.</string>
     <string name="invert_reverse">Invertovat zpátečku</string>
     <string name="invert_handbrake">Invertovat ruční brzdu</string>
@@ -584,7 +583,7 @@
     <string name="can_talk">Komunikace s boxem</string>
     <string name="can_talk_hint">Jako vlastní aplikace boxu: každá zpráva boxu se potvrdí a profil vozu posílá boxu jeho zprávy (Clio 3: typ vozu 0x24, zdroj zvuku, dotaz na verzi). Box, který odpoví na dotaz, slyší autorádio; některé boxy nikdy nepotvrzují.</string>
     <string name="can_talk_enable">Odpovídat boxu</string>
-    <string name="can_talk_idle">Neběží: služba nedrží MCU (běží ivi-services nebo jiná MCU).</string>
+    <string name="can_talk_idle">Neběží: služba nedrží MCU (běží služba výrobce nebo jiná MCU).</string>
     <string name="can_talk_acks">Odeslaná potvrzení: %1$d</string>
     <string name="can_talk_sent">%1$s: %2$s, odesláno v %3$s</string>
     <string name="can_talk_no_ack">Zatím žádné potvrzení od boxu.</string>
@@ -635,8 +634,8 @@
     <string name="standby_mode_off">Jen vypnout obrazovku</string>
     <string name="standby_mode_sleep">Pohotovost</string>
     <string name="standby_mode_shutdown">Vypnout</string>
-    <string name="standby_mode_off_hint">Jako dříve: obrazovka, zvuk a zesilovač vypnuty; MCU odpojí SoC sama (studený start při příštím spuštění, pokud nemá stále nastavenou dobu pohotovosti od Jancaru).</string>
-    <string name="standby_mode_sleep_hint">Média pozastavena, domovská obrazovka, úložiště zapsáno, časovač pohotovosti MCU, Android uspán: okamžitý start po zapnutí zapalování. Na UJC201 zatím nevyzkoušeno: zkuste nejdřív krátkou dobu.</string>
+    <string name="standby_mode_off_hint">Jako dříve: obrazovka, zvuk a zesilovač vypnuty; MCU odpojí SoC sama (studený start při příštím spuštění, pokud nemá stále nastavenou dobu pohotovosti).</string>
+    <string name="standby_mode_sleep_hint">Média pozastavena, domovská obrazovka, úložiště zapsáno, časovač pohotovosti MCU, Android uspán: okamžitý start po zapnutí zapalování. Na autorádiu zatím nevyzkoušeno: zkuste nejdřív krátkou dobu.</string>
     <string name="standby_journal">Deník pohotovosti</string>
     <string name="standby_journal_hint">Každý krok každého uspání a probuzení, časovaný od vypnutí zapalování (MCU odpojí SoC v t+15 s), s tím, co hlásí jádro (root). Zapisuje se do úložiště po každém řádku: zůstane i poté, co MCU odpojí SoC. Po testu ho exportujte a přiložte k hlášení (issue).</string>
     <string name="standby_journal_empty">Zatím nic: vypněte a znovu zapněte zapalování, nebo spusťte test.</string>
@@ -727,7 +726,7 @@
     <string name="reverse_mode">Zadní pohled</string>
     <string name="reverse_mode_builtin">Pohled LibreHU</string>
     <string name="reverse_mode_app">Aplikace</string>
-    <string name="reverse_builtin_hint">LibreHU zobrazuje couvací kameru sám, přes všechny aplikace, bez ivi-services i bez aplikace DVR od Jancaru: vodicí čáry, parkovací senzory CAN boxu, zvuky a detekce pohybu, nastavené níže. Náhled se otevře v pravé horní čtvrtině obrazovky, abyste mohli čáry nastavovat a přitom je sledovat.</string>
+    <string name="reverse_builtin_hint">LibreHU zobrazuje couvací kameru sám, přes všechny aplikace: vodicí čáry, parkovací senzory CAN boxu, zvuky a detekce pohybu, nastavené níže. Náhled se otevře v pravé horní čtvrtině obrazovky, abyste mohli čáry nastavovat a přitom je sledovat.</string>
     <string name="rv_preview_button">Náhled</string>
     <string name="rv_close_preview">Zavřít pohled</string>
     <string name="rv_allow_camera">Povolit kameru</string>
@@ -736,7 +735,7 @@
     <string name="rv_no_overlay">LibreHU nemá povoleno „Zobrazení přes jiné aplikace“</string>
     <string name="rv_opening">Otevírání kamery…</string>
     <string name="rv_no_camera">Žádná kamera neodpovídá (%1$s).\nVyberte ji v nastavení zadního pohledu.</string>
-    <string name="rv_camera_busy">Kameru %1$s používá jiná aplikace (nahrává DVR od Jancaru?).\nNastavení: „Zastavit DVR“.</string>
+    <string name="rv_camera_busy">Kameru %1$s používá jiná aplikace (nahrává DVR?).\nNastavení: „Zastavit DVR“.</string>
     <string name="rv_camera_lost">Kameru převzala jiná aplikace</string>
     <string name="rv_camera_error">Chyba kamery %1$d</string>
     <string name="rv_camera_error_text">Kamera: %1$s</string>
@@ -746,7 +745,7 @@
     <string name="rv_info_camera">Kamera %1$s · %2$d×%3$d</string>
     <string name="rv_image_title">Kamera a obraz</string>
     <string name="rv_camera">Kamera</string>
-    <string name="rv_camera_auto">Automaticky (jako Jancar: kamera 3 pro CVBS, 2 / 10 / 8 pro AHD, podle formátu výše)</string>
+    <string name="rv_camera_auto">Automaticky</string>
     <string name="rv_camera_id">Kamera %1$s</string>
     <string name="rv_facing_front">přední</string>
     <string name="rv_facing_back">zadní</string>
@@ -761,10 +760,10 @@
     <string name="rv_offset_x">Posun vlevo / vpravo</string>
     <string name="rv_offset_y">Posun nahoru / dolů</string>
     <string name="rv_stop_dvr">Zastavit DVR (root)</string>
-    <string name="rv_stop_dvr_hint">DVR od Jancaru (hd2cam) nahrává zadní kamerou, kterou může používat jen jedna aplikace: při otevření pohledu se zastaví.</string>
+    <string name="rv_stop_dvr_hint">DVR výrobce (%1$s) nahrává zadní kamerou, kterou může používat jen jedna aplikace: při otevření pohledu se zastaví.</string>
     <string name="rv_close_delay">Zůstat po vyřazení zpátečky</string>
     <string name="rv_show_info">Úhel volantu a kamera v obraze</string>
-    <string name="rv_image_hint">Nastavení obrazu se v náhledu projeví hned. Zadní kamera AHD od Jancaru má id 10 (ivi-config.ini); rychlá couvací kamera ARM2 při startu má vlastní nastavení (Pokročilé → Autochips).</string>
+    <string name="rv_image_hint">Nastavení obrazu se v náhledu projeví hned. Rychlá couvací kamera ARM2 při startu má vlastní nastavení (Pokročilé → Autochips).</string>
     <string name="rv_widget_title">Widget na domovské obrazovce</string>
     <string name="rv_widget_live">Živý obraz ve widgetu</string>
     <string name="rv_widget_off">Vypnuto (tlačítko)</string>
@@ -819,7 +818,7 @@
     <string name="rv_motion_beep">Pípnutí při pohybu</string>
     <string name="rv_approach">Něco se přibližuje (experimentální)</string>
     <string name="rv_approach_hint">Odhaduje se z pohybující se zóny, která v obraze klesá, stále rychlejší pípání: neměří vzdálenost, parkovací senzory jsou spolehlivější.</string>
-    <string name="led_offline">Spojení s MCU Jancar neběží: do LED nelze nic odeslat.</string>
+    <string name="led_offline">Spojení s MCU neběží: do LED nelze nic odeslat.</string>
     <string name="led_title">LED tlačítek</string>
     <string name="led_managed">Nastavovat barvu z LibreHU</string>
     <string name="led_managed_hint">Vypnuto: MCU si ponechá vlastní nastavení.</string>
@@ -879,7 +878,7 @@
     <string name="atc_usb_host_short">Host</string>
     <string name="atc_usb_device_short">Zařízení</string>
     <string name="atc_usb_done">Port přepnut (uloženo i pro příští start)</string>
-    <string name="atc_usb_hint">Jako nastavení Jancar: role portu (dual_role_usb data_role) hned a hodnota v metazone pro příští start. Režim zařízení zapne adb.</string>
+    <string name="atc_usb_hint">Role portu (dual_role_usb data_role) hned a hodnota v metazone pro příští start. Režim zařízení zapne adb.</string>
     <string name="atc_mtp_title">Přenos souborů s počítačem (MTP)</string>
     <string name="atc_mtp_hint">Ve výchozím stavu vypnuto: port v režimu zařízení nabízí jen adb a nabíjení. Zapnuto: počítač vidí úložiště autorádia přes MTP; ROM Jancar server MTP Androidu nikdy nespustí, takže ho služba spouští při každém připojení. Při změně se adb na chvíli odpojí.</string>
     <string name="atc_fr_title">Rychlá couvací kamera (ARM2)</string>
@@ -920,7 +919,7 @@
     <string name="atc_screen_driven">Jádro: %1$s · Android: %2$s · otočení MetaZone %3$d°, vlastnost %4$s · zavaděč lcm=%5$s</string>
     <string name="atc_screen_logo_header">Oddíl loga: %1$s, logo %2$s %3$d bitů, blok panelu %4$s, tabulka můstku %5$s</string>
     <string name="atc_screen_logo_unknown">Oddíl loga: hlavička nečitelná (root, nebo nejde o oddíl MRF)</string>
-    <string name="atc_fr_format">Formát kamery (jak ho nastavuje Jancar)</string>
+    <string name="atc_fr_format">Formát kamery</string>
     <string name="atc_fr_format_other">Aktuální hodnoty neodpovídají žádnému formátu (nastaveno ručně nebo přes ATC Settings).</string>
     <string name="atc_fr_format_hint">Při startu ho čte zavaděč, ARM2 a ovladač kamery: platí pro rychlou couvací kameru i pro pohled LibreHU, po restartu. AHD 720p / 1080p při 25 nebo 30 snímcích za sekundu, jak je kamera posílá: špatný formát nedá žádný obraz nebo obraz roluje. V nastavení Jancaru ani Autochips není režim 60 fps.</string>
     <string name="atc_fr_raw">Surové hodnoty (pokročilé)</string>
@@ -934,7 +933,7 @@
     <string name="mic_gain">Hardwarový zisk (hovory, hlasový asistent, CarPlay / Android Auto)</string>
     <string name="mic_rom">ROM</string>
     <string name="mic_ecnr">Potlačení ozvěny / redukce šumu (ECNR 1)</string>
-    <string name="mic_hint">Stejná nastavení jako tovární nastavení Jancar (Mic gain 1 / 2 / 3, ECNR), bez ivi-settings: zisk se posílá do zvukového HAL (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) a znovu při každém startu; ECNR platí od příštího hovoru. S rootem se uchovají i ve vlastnostech ROM. Nyní: zisk %1$s, ECNR %2$s.</string>
+    <string name="mic_hint">Zisk se posílá do zvukového HAL (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) a znovu při každém startu; ECNR platí od příštího hovoru. S rootem se uchovají i ve vlastnostech ROM. Nyní: zisk %1$s, ECNR %2$s.</string>
     <string name="mic_webrtc">Potlačení ozvěny / redukce šumu WebRTC (hovory)</string>
     <string name="mic_webrtc_installed">Knihovna WebRTC od LibreHU je nainstalována: zvukový HAL ji používá při hovorech, když je ECNR zapnuto. Změny platí i během hovoru.</string>
     <string name="mic_webrtc_other">Zvukový HAL načítá jinou knihovnu ECNR (uVoice od Jancaru). Pro použití WebRTC: zip ecnr-webrtc (LibreHU Apps, Zips, Ovladače), nebo ROM LibreHU LineageOS.</string>
@@ -1122,7 +1121,7 @@
     <string name="rv_format_unknown">Formát nepřečten (je potřeba root) nebo nastaven ručně</string>
     <string name="rv_format_hint">Co kamera posílá, uvedeno na jejím štítku nebo krabici: CVBS (nebo AV, analogová, PAL / NTSC se rozpozná samo), AHD 720p (1280×720) nebo AHD 1080p (1920×1080), při 25 nebo 30 snímcích za sekundu. Špatný formát nedá žádný obraz, nebo obraz roluje či bliká: nejdřív zkuste druhou snímkovou frekvenci. Používá ho rychlá couvací kamera, aplikace Jancar a pohled LibreHU; platí po restartu.</string>
     <string name="rv_role_ahd">Zadní kamera AHD</string>
-    <string name="rv_role_ahd_dvr">Zadní kamera AHD (režim DVR Jancar s dvojím záznamem)</string>
+    <string name="rv_role_ahd_dvr">Zadní kamera AHD (režim DVR s dvojím záznamem)</string>
     <string name="rv_role_ahd_9963">Zadní kamera AHD (čip 9963)</string>
     <string name="rv_role_cvbs">Zadní kamera CVBS / AV (analogová)</string>
     <string name="rv_role_front_9963">Přední kamera (čip 9963)</string>
@@ -1174,22 +1173,22 @@
     <string name="proj_widget_show">Zobrazit</string>
     <string name="cvbs_app_name">CVBS IN</string>
     <string name="tab_video">Video</string>
-    <string name="cvbs_pos_av">AV (0/0)</string>
-    <string name="cvbs_pos_unused">Volné (0/1)</string>
-    <string name="cvbs_pos_front">Přední kamera (1/0)</string>
-    <string name="cvbs_pos_rear">Zadní kamera (1/1)</string>
+    <string name="cvbs_pos_av">AV</string>
+    <string name="cvbs_pos_unused">Volné</string>
+    <string name="cvbs_pos_front">Přední kamera</string>
+    <string name="cvbs_pos_rear">Zadní kamera</string>
     <string name="cvbs_in_n">CVBS IN %1$d</string>
     <string name="cvbs_inputs_title">Vstupy CVBS (jen video)</string>
-    <string name="cvbs_inputs_hint">Konektory RCA CVBS IN 1 a 2 nesou jen video (bez zvuku). Autorádio má jeden dekodér CVBS (kamera 3) za analogovým přepínačem (GPIO 167 / 165): Jancar dává svůj vstup AV na pozici 0/0, přední kameru na 1/0 a zadní kameru na 1/1. „Vyzkoušet pozice“ ukáže všechny čtyři pozice živě: poznamenejte si, kterou používá každý konektor RCA.</string>
+    <string name="cvbs_inputs_hint">Konektory RCA CVBS IN 1 a 2 nesou jen video (bez zvuku). Autorádio má jeden dekodér CVBS (kamera %1$s) za analogovým přepínačem (GPIO %2$s): výrobce dává svůj vstup AV na pozici %3$s, přední kameru na %4$s a zadní kameru na %5$s. „Vyzkoušet pozice“ ukáže všechny čtyři pozice živě: poznamenejte si, kterou používá každý konektor RCA.</string>
     <string name="cvbs_test">Vyzkoušet pozice</string>
     <string name="cvbs_in_position">Pozice přepínače pro CVBS IN %1$d</string>
     <string name="cvbs_position_hint">Výchozí (ověřte testem): IN 1 = AV, IN 2 = přední kamera. Bez připojeného zdroje je obraz černý nebo modrý.</string>
     <string name="cvbs_handbrake">Jen se zataženou ruční brzdou</string>
-    <string name="cvbs_handbrake_hint">Jako aplikace AV od Jancaru: za jízdy žádné video pro řidiče (pravidla silničního provozu). Ignoruje se, když spojení s MCU neběží.</string>
+    <string name="cvbs_handbrake_hint">Za jízdy žádné video pro řidiče (pravidla silničního provozu). Ignoruje se, když spojení s MCU neběží.</string>
     <string name="cvbs_camera">Kamera dekodéru CVBS</string>
-    <string name="cvbs_camera_hint">3 v konfiguraci Jancar ([CameraIndex] AV=3, REAR=3).</string>
+    <string name="cvbs_camera_hint">Na tomto autorádiu: %1$s.</string>
     <string name="camapps_title">Aplikace kamery</string>
-    <string name="camapps_hint">Jak aplikace kamery Androidu (Fotoaparát, videohovory) vidí jednotlivé kamery. Služba kamer Jancar deklaruje kamery, za kterými nic není, a téměř každou kameru označuje jako „zadní“: aplikace Fotoaparát otevře první „zadní“ a první „přední“. Mrtvé skryjte, zvolte zadní a přední kameru. Vyžaduje ROM LibreHU sestavenou po 21/11/2026 (bez ní se nic nezmění).</string>
+    <string name="camapps_hint">Jak aplikace kamery Androidu (Fotoaparát, videohovory) vidí jednotlivé kamery. Služba kamer výrobce může deklarovat kamery, za kterými nic není, a téměř každou kameru označuje jako „zadní“: aplikace Fotoaparát otevře první „zadní“ a první „přední“. Mrtvé skryjte, zvolte zadní a přední kameru. Vyžaduje ROM LibreHU sestavenou po 21/11/2026 (bez ní se nic nezmění).</string>
     <string name="camapps_role_auto">Podle rozpoznání</string>
     <string name="camapps_role_hidden">Skrytá</string>
     <string name="camapps_role_back">Zadní</string>
@@ -1213,7 +1212,7 @@
     <string name="camapps_apply_hint">Použít restartuje službu kamer Androidu (asi 3 s): aplikace, která zobrazuje kameru, ji ztratí, dokud ji znovu neotevře. Se zadní kamerou AHD (8 na čipu 9963, jinak 2 nebo 10) použijte po změně na stránce Couvání „Zadní = kamera zadního pohledu“.</string>
     <string name="cvbs_reverse_title">Couvací kamera CVBS</string>
     <string name="cvbs_reverse_switch">Před zadním pohledem přepnout na vstup zadní kamery</string>
-    <string name="cvbs_reverse_hint">Když zadní pohled otevře kameru CVBS (3), přepínač se nejdřív nastaví do této pozice, jako to dělá aplikace AV od Jancaru při couvání. Obrazovka CVBS IN během couvání kameru uvolní.</string>
+    <string name="cvbs_reverse_hint">Když zadní pohled otevře kameru CVBS (%1$s), přepínač se nejdřív nastaví do této pozice. Obrazovka CVBS IN během couvání kameru uvolní.</string>
     <string name="cvbs_out_title">Video výstup (VIDEO OUT)</string>
     <string name="cvbs_out_hint">Kopie obrazovky na konektoru RCA VIDEO OUT (zadní obrazovka, opěrky hlavy). V tomto autorádiu jde o čip USB displeje (MacroSilicon, výstup CVBS) řízený aplikací Jancar com.jancar.usbdisplay: snímá obrazovku a posílá ji přes USB. Zapíná se nastavením key_rear_display; „zadní displej“ Autochips (metazone) se nepoužívá.</string>
     <string name="cvbs_out_app_ok">Výstupní aplikace Jancar (com.jancar.usbdisplay) nainstalována</string>
@@ -1244,7 +1243,7 @@
     <string name="app_data_ok">Všechny datové adresáře aplikací mají správného vlastníka.</string>
     <string name="app_data_fixed">Opraveno: %1$s</string>
     <string name="boot_early">Spouštět dříve: %1$s</string>
-    <string name="boot_early_hint">Spustí se, jakmile Android odemkne úložiště, místo čekání na své pořadí ve vysílání po startu (jedna aplikace po druhé; pomalý přijímač Jancar ho může zdržet o minutu): zvukové efekty přijdou se zvukem (root).</string>
+    <string name="boot_early_hint">Spustí se, jakmile Android odemkne úložiště, místo čekání na své pořadí ve vysílání po startu (jedna aplikace po druhé; pomalý přijímač ho může zdržet o minutu): zvukové efekty přijdou se zvukem (root).</string>
     <string name="tab_phone">Telefon</string>
     <string name="phone_bt_title">Telefon Bluetooth</string>
     <string name="phone_none">Není připojen žádný telefon</string>
@@ -1461,7 +1460,7 @@
     <string name="aot_search">Hledat</string>
     <string name="aot_loading">Načítání…</string>
     <string name="aot_list_hint">Aplikace LibreHU (přepínač: kompilovat automaticky, nebo ne) a další přidané aplikace. „verify“, „quicken“ nebo „speed-profile“ bez profilu = interpretováno / JIT, tedy pomaleji; „speed“ = veškerý kód nativní.</string>
-    <string name="zyg_title">Předběžné načítání Zygote (ROM Jancar)</string>
+    <string name="zyg_title">Předběžné načítání Zygote</string>
     <string name="zyg_hint">ro.zygote.preload.enable je v ROM Jancar 0. Tato vlastnost není v původním Androidu: přidal ji MediaTek / Jancar a nejspíš vypíná předběžné načítání tříd Androidu procesem Zygote. Při 0: rychlejší start, ale každá aplikace si tyto třídy načte při otevření. Při 1: rychlejší otevírání aplikací, o něco více RAM a o něco delší start. Skutečný účinek je třeba změřit v autorádiu (am start -W).</string>
     <string name="zyg_now">Aktuální hodnota: %1$s</string>
     <string name="zyg_next">Při příštím startu: %1$s (modul LibreHU)</string>
@@ -1531,7 +1530,7 @@
     <string name="info_others_hint">Klepnutím zobrazíte licenci.</string>
     <string name="info_close">Zavřít</string>
     <string name="can_twrp">TWRP</string>
-    <string name="can_twrp_hint">TWRP od LibreHU čte CAN box stejně jako Android: profil zvolený výše (box, komunikace, tlačítka na volantu a co tam které tlačítko dělá) se mu při každé změně zapíše do /sdcard/TWRP/ujc201_can.conf. V TWRP není co nastavovat. TWRP build 13 čte jen boxy Hiworld.</string>
+    <string name="can_twrp_hint">TWRP od LibreHU čte CAN box stejně jako Android: profil zvolený výše (box, komunikace, tlačítka na volantu a co tam které tlačítko dělá) se mu při každé změně zapíše do /sdcard/TWRP/%1$s. V TWRP není co nastavovat. TWRP build 13 čte jen boxy Hiworld.</string>
     <string name="can_twrp_state">Profil %1$s · %2$s · tlačítka použitelná v TWRP: %3$d</string>
     <string name="can_twrp_pending">Zatím nezapsáno.</string>
     <string name="can_twrp_unreadable">TWRP tento box neumí číst (neznámé rámování): žádná tlačítka v něm.</string>
@@ -1692,10 +1691,9 @@
     <string name="atc_bc_value">Aktuální hodnota</string>
     <string name="atc_bc_found">Při tomto spuštění: %1$d</string>
     <string name="atc_bc_auto">Vynulovat po každém spuštění</string>
-    <string name="atc_bc_why_ujc">Jinak každé šesté spuštění hledá aktualizaci (jac.upd) na paměťové kartě a pak na USB.</string>
-    <string name="atc_bc_why_jcac">Jinak šesté spuštění otevře recovery místo Androidu.</string>
+    <string name="atc_bc_why_update">Jinak jedno spuštění z %1$d hledá aktualizaci na paměťové kartě a pak na USB.</string>
+    <string name="atc_bc_why_recovery">Jinak %1$d. spuštění otevře recovery místo Androidu.</string>
     <string name="atc_bc_reset">Vynulovat</string>
-    <string name="atc_bc_unsupported">Na tomto autorádiu není podporováno: jen na Jancar UJC201 (AC8257) a JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">Neočekávaná hodnota: %1$d. Nic se nezměnilo.</string>
     <string name="atc_bc_failed">Počítadlo není dostupné (%1$s)</string>
     <string name="mcu_port">Port MCU</string>

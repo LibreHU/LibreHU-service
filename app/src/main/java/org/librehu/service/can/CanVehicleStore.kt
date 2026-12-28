@@ -12,9 +12,9 @@ import org.librehu.core.can.CanVehicle
 import org.librehu.core.can.CanVehicleException
 import org.librehu.core.can.CanVehicles
 import org.librehu.core.can.TwrpCanConf
-import java.io.File
 import org.librehu.core.platform.Capability
 import org.librehu.service.platform.PlatformStore
+import java.io.File
 
 /**
  * Car profiles for the CAN box decoding: the packs by make of LibreHU-car-profiles, downloaded in the CAN tab
@@ -103,9 +103,11 @@ class CanVehicleStore private constructor(
         v: CanVehicle,
         force: Boolean = false,
     ) {
-        if (!PlatformStore.get(app).has(Capability.TWRP_CAN)) return
+        val platform = PlatformStore.get(app)
+        val name = platform.hardware.twrpCan ?: return
+        if (!platform.has(Capability.TWRP_CAN)) return
         val text = TwrpCanConf.of(v)
-        val f = File(android.os.Environment.getExternalStorageDirectory(), "TWRP/ujc201_can.conf")
+        val f = File(android.os.Environment.getExternalStorageDirectory(), "TWRP/$name")
         val same = !force && runCatching { f.readText() }.getOrNull() == text
         val ok =
             same ||
@@ -116,7 +118,7 @@ class CanVehicleStore private constructor(
                 (
                     org.librehu.service.root.RootShell.isAvailable() &&
                         org.librehu.service.root.RootShell.run("mkdir -p /data/media/0/TWRP") != null &&
-                        org.librehu.service.root.RootShell.write("/data/media/0/TWRP/ujc201_can.conf", text)
+                        org.librehu.service.root.RootShell.write("/data/media/0/TWRP/$name", text)
                 )
         _twrp.value = TwrpSync(v.name, v.family.name, TwrpCanConf.framing(v) != null, text.lineSequence().count { it.startsWith("key ") }, ok)
         if (!same) android.util.Log.i("LibreHU-CAN", if (ok) "TWRP CAN dialogue written for ${v.id}" else "TWRP CAN dialogue not written (storage)")

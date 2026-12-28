@@ -58,7 +58,7 @@
     <string name="permission_label">ควบคุมจอติดรถยนต์</string>
     <string name="permission_description">อ่านสถานะรถ (สวิตช์กุญแจ เกียร์ถอย ไฟ) และควบคุม MCU กับตัวประมวลผลเสียงของจอติดรถยนต์</string>
     <string name="restart">รีสตาร์ท</string>
-    <string name="force_start">เริ่มทำงานแม้มี ivi-services</string>
+    <string name="force_start">เริ่มทำงานแม้มีบริการของผู้ผลิต</string>
     <string name="section_audio">ตัวประมวลผลเสียง</string>
     <string name="section_traffic">การรับส่งข้อมูล MCU</string>
     <string name="volume">ระดับเสียง</string>
@@ -102,7 +102,7 @@
     <string name="bt_phonebook">สมุดโทรศัพท์</string>
     <string name="bt_sync">ดาวน์โหลดอีกครั้ง</string>
     <string name="bt_mode_active">แอ็กทีฟ</string>
-    <string name="bt_mode_passive">พาสซีฟ: btservice ของ Jancar เปิดอยู่</string>
+    <string name="bt_mode_passive">พาสซีฟ: บริการ Bluetooth ของผู้ผลิตเปิดอยู่</string>
     <string name="bt_discovering">กำลังค้นหา…</string>
     <string name="bt_no_call">ไม่มีสาย</string>
     <string name="bt_music_off">ไม่มีเพลงจาก บลูทูธ</string>
@@ -133,7 +133,6 @@
     <string name="home_protocol">โปรโตคอล: %1$s</string>
     <string name="home_mcu_version">เวอร์ชัน MCU</string>
     <string name="link_stopped">หยุดแล้ว</string>
-    <string name="link_blocked">กำลังรอ: ivi-services ของ Jancar ครอบครอง MCU อยู่</string>
     <string name="link_no_mcu">ติดต่อ MCU ไม่ได้</string>
     <string name="link_running">เชื่อมต่อกับ MCU แล้ว</string>
     <string name="audio_offline">การเชื่อมต่อ MCU ไม่ได้ทำงาน: การตั้งค่าจะถูกบันทึกและนำไปใช้เมื่อเริ่มทำงาน</string>
@@ -142,7 +141,7 @@
     <string name="audio_outputs">เอาต์พุต</string>
     <string name="external_amp_hint">เอาต์พุต REM เปิด/ปิดตามสวิตช์กุญแจ</string>
     <string name="android_input_gain">อัตราขยายอินพุต Android</string>
-    <string name="android_input_gain_hint">อัตราขยายแอนะล็อกของตัวประมวลผลเสียงที่ใช้กับเสียงของ Android ก่อนระดับเสียง ค่าเริ่มต้น 0 dB: เผื่อระดับได้มากที่สุด เฟิร์มแวร์ของ Jancar ตั้ง +%1$d dB บนบอร์ดนี้ (%2$s) ถ้าสูงเกินไป เพลงที่ดังจะแตกพร่าได้ทุกระดับเสียง (ชิปรับได้สูงสุด 2.1 Vrms): เกิน +3 dB ให้เพิ่มเฉพาะเมื่อไม่ได้ยินเสียงแตก</string>
+    <string name="android_input_gain_hint">อัตราขยายแอนะล็อกของตัวประมวลผลเสียงที่ใช้กับเสียงของ Android ก่อนระดับเสียง ค่าเริ่มต้น 0 dB: เผื่อระดับได้มากที่สุด เฟิร์มแวร์ของผู้ผลิต ตั้ง +%1$d dB บนบอร์ดนี้ (%2$s) ถ้าสูงเกินไป เพลงที่ดังจะแตกพร่าได้ทุกระดับเสียง (ชิปรับได้สูงสุด 2.1 Vrms): เกิน +3 dB ให้เพิ่มเฉพาะเมื่อไม่ได้ยินเสียงแตก</string>
     <string name="chip_not_supported">ตัวประมวลผลเสียง %1$s (บอร์ด %2$s): LibreHU ยังไม่ได้ควบคุม ระดับเสียง โทนเสียง และอัตราขยายนี้จะอยู่ที่ค่าเริ่มต้นของชิป</string>
     <string name="bt_no_phone">ไม่มีโทรศัพท์ที่เชื่อมต่อ</string>
     <string name="bt_battery">แบตเตอรี่โทรศัพท์</string>
@@ -266,7 +265,7 @@
     <string name="obd_v_fuel_rate">อัตราสิ้นเปลืองน้ำมัน</string>
     <string name="display_lights_on">ไฟหน้าเปิด</string>
     <string name="display_lights_off">ไฟหน้าปิด</string>
-    <string name="display_lights_unknown">ไฟหน้า: ไม่ทราบ (ไม่มีการเชื่อมต่อ MCU และไม่มี ivi-services)</string>
+    <string name="display_lights_unknown">ไฟหน้า: ไม่ทราบ (ไม่มีการเชื่อมต่อ MCU และไม่มีบริการของผู้ผลิต)</string>
     <string name="display_dark">โหมดมืดของ Android</string>
     <string name="display_dark_unchanged">ไม่เปลี่ยน</string>
     <string name="display_dark_light">สว่าง</string>
@@ -352,7 +351,7 @@
     <string name="time_minutes">%1$d นาที</string>
     <string name="time_hours">%1$d ชม.</string>
     <string name="touch_calibration">การปรับเทียบ</string>
-    <string name="touch_calibration_hint">เมทริกซ์ของไดรเวอร์ Goodix (gt9xx_props) ซึ่ง LibreHU ตั้งใหม่ทุกครั้งที่บูต</string>
+    <string name="touch_calibration_hint">เมทริกซ์ของไดรเวอร์ Goodix ซึ่ง LibreHU ตั้งใหม่ทุกครั้งที่บูต</string>
     <string name="touch_matrix">เมทริกซ์ปัจจุบัน: %1$s</string>
     <string name="touch_no_root">ต้องใช้รูท (su) เพื่ออ่านแผงสัมผัสและเขียนค่าปรับเทียบ</string>
     <string name="touch_calibrate">ปรับเทียบ</string>
@@ -362,7 +361,7 @@
     <string name="touch_keys">ปุ่มหน้าเครื่อง</string>
     <string name="touch_keys_hint">ปุ่มที่พิมพ์ไว้รอบหน้าจอเป็นส่วนหนึ่งของแผงสัมผัส: แตะปุ่มหนึ่ง แล้วเพิ่มเป็นโซนและเลือกการทำงาน</string>
     <string name="touch_keys_enable">จัดการปุ่มหน้าเครื่อง</string>
-    <string name="touch_keys_ivi">ปิดไว้ขณะ ivi-services ทำงาน: ivi-services จัดการปุ่มเหล่านี้ด้วย (touch_key.xml)</string>
+    <string name="touch_keys_ivi">ปิดไว้ขณะบริการของผู้ผลิตทำงาน: บริการนั้นจัดการปุ่มเหล่านี้ด้วย</string>
     <string name="touch_reader_error">การสัมผัสดิบ: %1$s</string>
     <string name="touch_live">ดิบ: x=%1$d y=%2$d (%3$s)</string>
     <string name="touch_down">กด</string>
@@ -395,10 +394,10 @@
     <string name="ta_keycode">รหัสปุ่ม</string>
     <string name="cal_title">ปรับเทียบการสัมผัส</string>
     <string name="cal_intro">แตะกึ่งกลางของเป้าทั้ง 5 จุดด้วยปากกาสไตลัสหรือปลายนิ้ว ค่าปรับเทียบใหม่จะถูกทดลองใช้ 20 วินาที และย้อนกลับถ้าคุณไม่เก็บไว้</string>
-    <string name="cal_identity_first">เริ่มจากค่าปรับเทียบโรงงานของ Jancar</string>
-    <string name="cal_identity_hint">pointercal.xml: เมื่อค่าปรับเทียบปัจจุบันผิดมากจนแตะมุมจอไม่ถึง</string>
-    <string name="cal_jancar">บันทึกให้ ivi-services ด้วย</string>
-    <string name="cal_jancar_hint">เขียน /jancar/config/pointercal.xml (ivi-services ใช้ตอนบูต)</string>
+    <string name="cal_identity_first">เริ่มจากค่าปรับเทียบโรงงาน</string>
+    <string name="cal_identity_hint">เมื่อค่าปรับเทียบปัจจุบันผิดมากจนแตะมุมจอไม่ถึง</string>
+    <string name="cal_maker">บันทึกให้บริการของผู้ผลิตด้วย</string>
+    <string name="cal_maker_hint">เขียน %1$s (บริการของผู้ผลิตใช้ตอนบูต)</string>
     <string name="cal_start">เริ่ม</string>
     <string name="cal_no_matrix">อ่านเมทริกซ์ของไดรเวอร์ไม่ได้ (รูท?)</string>
     <string name="cal_no_raw">ไม่ได้รับการสัมผัสดิบจากแผงสัมผัส: %1$s</string>
@@ -411,10 +410,10 @@
     <string name="cal_keep">เก็บไว้</string>
     <string name="cal_revert">ย้อนกลับ</string>
     <string name="cal_saved">บันทึกค่าปรับเทียบแล้ว</string>
-    <string name="cal_lost_touch">Android ไม่ได้รับการแตะนี้: ค่าปรับเทียบปัจจุบันส่งการแตะออกนอกจอ เปิด «เริ่มจากค่าปรับเทียบโรงงานของ Jancar» แล้วลองอีกครั้ง</string>
-    <string name="touch_factory">ค่าปรับเทียบโรงงานของ Jancar</string>
+    <string name="cal_lost_touch">Android ไม่ได้รับการแตะนี้: ค่าปรับเทียบปัจจุบันส่งการแตะออกนอกจอ เปิด «เริ่มจากค่าปรับเทียบโรงงาน» แล้วลองอีกครั้ง</string>
+    <string name="touch_factory">ค่าปรับเทียบโรงงาน</string>
     <string name="touch_factory_done">ใช้ค่าปรับเทียบโรงงานแล้ว</string>
-    <string name="touch_factory_none">ไม่พบค่าปรับเทียบโรงงานสำหรับแผงนี้ (/jancar/config/pointercal*.xml)</string>
+    <string name="touch_factory_none">ไม่พบค่าปรับเทียบโรงงานสำหรับแผงนี้</string>
     <string name="toast_started">LibreHU-service เริ่มทำงานแล้ว</string>
     <string name="toast_started_watchdog">LibreHU-service เริ่มทำงานแล้ว · ปลด watchdog ของ MCU แล้ว</string>
     <string name="watchdog_title">Watchdog ของ MCU</string>
@@ -429,7 +428,7 @@
     <string name="mcu_reset_soc">รีสตาร์ทผ่าน MCU</string>
     <string name="mcu_reset_soc_confirm">MCU ตัดไฟ SoC แล้วจ่ายไฟใหม่ (คำสั่ง MCU 0E) เหมือนการรีเซ็ตฮาร์ดแวร์: ข้อมูลที่ยังไม่บันทึกจะหายไป</string>
     <string name="usb_hub_reset">รีเซ็ตฮับ USB</string>
-    <string name="usb_hub_reset_hint">ตัดไฟฮับ USB 20 ms (GPIO174 เหมือนที่ ivi-services ทำเมื่อปิดกุญแจ และที่ LibreHU ทำตอนปิดเครื่องด้วย): อุปกรณ์ USB (โทรศัพท์ แฟลชไดรฟ์ อะแดปเตอร์) จะถูกตัดการเชื่อมต่อแล้วตรวจพบใหม่</string>
+    <string name="usb_hub_reset_hint">ตัดไฟฮับ USB 20 ms (GPIO%1$s เหมือนที่ ivi-services ทำเมื่อปิดกุญแจ และที่ LibreHU ทำตอนปิดเครื่องด้วย): อุปกรณ์ USB (โทรศัพท์ แฟลชไดรฟ์ อะแดปเตอร์) จะถูกตัดการเชื่อมต่อแล้วตรวจพบใหม่</string>
     <string name="tab_can">CAN</string>
     <string name="can_hint">ข้อความของกล่อง CAN ที่ MCU ส่งต่อ (เฟรม 10) สร้างใหม่ด้วยรูปแบบเฟรมของ Hiworld (5A A5 LEN CMD … CS) ไบต์ที่เปลี่ยนเป็นสีส้ม และมีคำอธิบายสำหรับข้อความที่โปรไฟล์รถที่เลือกรู้จัก</string>
     <string name="can_counts">รับ %1$d ไบต์ · %2$d ข้อความ · %3$d ไบต์นอกข้อความ</string>
@@ -440,10 +439,10 @@
     <string name="can_none">ยังไม่ได้รับอะไรเลย (เชื่อมต่อกล่องแล้วหรือยัง การเชื่อมต่อ MCU ทำงานอยู่หรือไม่)</string>
     <string name="can_stream">ข้อความล่าสุด</string>
     <string name="vehicle_inputs">อินพุตจากรถ</string>
-    <string name="turn_gpio">ไฟเลี้ยว (GPIO 7 ซ้าย, 6 ขวา)</string>
+    <string name="turn_gpio">ไฟเลี้ยว</string>
     <string name="turn_gpio_hint">เฉพาะเมื่อต่อสายไฟเลี้ยวของชุดสายไฟแล้ว (กล้อง 360°) กรองแบบเดียวกับ ivi-services (กะพริบ = เปิด, ปิดหลัง 3 วินาที) อินพุตที่ต่ำนาน 15 วินาทีโดยไม่กะพริบจะถือว่าไม่ได้ต่อสาย</string>
     <string name="vol_overlay">แผงระดับเสียง</string>
-    <string name="vol_overlay_hint">แสดงทับแอปเมื่อระดับเสียงของชิปเสียงเปลี่ยน (ลอนเชอร์ ปุ่มสัมผัส แอป) ด้วยสีของ LibreHU Launcher ใช้แทนแถบระดับเสียงของ ivi-services</string>
+    <string name="vol_overlay_hint">แสดงทับแอปเมื่อระดับเสียงของชิปเสียงเปลี่ยน (ลอนเชอร์ ปุ่มสัมผัส แอป) ด้วยสีของ LibreHU Launcher</string>
     <string name="vol_overlay_enable">แสดงแผงระดับเสียง</string>
     <string name="vol_overlay_permission">ต้องใช้ «แสดงทับแอปอื่น» (หรือ: adb shell appops set org.librehu.service SYSTEM_ALERT_WINDOW allow)</string>
     <string name="vol_overlay_allow">อนุญาต</string>
@@ -556,7 +555,7 @@
     <string name="ta_standby">นาฬิกาสแตนด์บาย (ลอนเชอร์)</string>
     <string name="touch_zone_long_ms">กดค้างหลังจาก</string>
     <string name="touch_factory_keys">การกำหนดปุ่มจากโรงงาน</string>
-    <string name="touch_factory_confirm">แทนที่โซนด้วยปุ่มหน้าเครื่องของจอ (/jancar/config/touch_key.xml ไม่เช่นนั้นใช้ของ UJC201): ปิดเสียง (กดค้าง: เมนูเปิด/ปิดเครื่อง) ระดับเสียง - (กดค้าง: ก่อนหน้า) ระดับเสียง + (กดค้าง: ถัดไป) ย้อนกลับ (กดค้าง: เล่น / หยุดชั่วคราว) หน้าหลัก (กดค้าง: ลิ้นชักแอป) ความสว่าง + และ -</string>
+    <string name="touch_factory_confirm">แทนที่โซนด้วยปุ่มหน้าเครื่องของจอ</string>
     <string name="invert_hint">กลับด้าน: อินพุตจะรายงานกลับกัน (เปิดเมื่อสายบอกว่าปิด) สำหรับรถหรือการเดินสายที่ทำงานกลับด้าน</string>
     <string name="invert_reverse">กลับด้านเกียร์ถอย</string>
     <string name="invert_handbrake">กลับด้านเบรกมือ</string>
@@ -584,7 +583,7 @@
     <string name="can_talk">สื่อสารกับกล่อง</string>
     <string name="can_talk_hint">เหมือนแอปของกล่องเอง: ตอบรับทุกข้อความของกล่อง และโปรไฟล์รถส่งข้อความของตัวเองไปยังกล่อง (Clio 3: ประเภทรถ 0x24 แหล่งเสียง ขอเวอร์ชัน) กล่องที่ตอบคำขอแปลว่าได้ยินจอติดรถยนต์ กล่องบางรุ่นไม่ตอบรับเลย</string>
     <string name="can_talk_enable">ตอบกล่อง</string>
-    <string name="can_talk_idle">ไม่ทำงาน: บริการไม่ได้ควบคุม MCU (ivi-services ทำงานอยู่ หรือเป็น MCU อื่น)</string>
+    <string name="can_talk_idle">ไม่ทำงาน: บริการไม่ได้ควบคุม MCU (บริการของผู้ผลิตทำงานอยู่ หรือเป็น MCU อื่น)</string>
     <string name="can_talk_acks">ส่งการตอบรับแล้ว: %1$d</string>
     <string name="can_talk_sent">%1$s: %2$s ส่งเมื่อ %3$s</string>
     <string name="can_talk_no_ack">ยังไม่มีการตอบรับจากกล่อง</string>
@@ -635,8 +634,8 @@
     <string name="standby_mode_off">ปิดหน้าจอเท่านั้น</string>
     <string name="standby_mode_sleep">สแตนด์บาย</string>
     <string name="standby_mode_shutdown">ปิดเครื่อง</string>
-    <string name="standby_mode_off_hint">แบบเดิม: ปิดหน้าจอ เสียง และแอมป์ MCU ตัดไฟ SoC เอง (บูตเย็นในการเริ่มครั้งถัดไป เว้นแต่ยังมีเวลาสแตนด์บายที่ Jancar ตั้งไว้)</string>
-    <string name="standby_mode_sleep_hint">หยุดสื่อชั่วคราว กลับหน้าหลัก เขียนหน่วยความจำ ตั้งตัวจับเวลาสแตนด์บายของ MCU Android หลับ: เปิดทันทีเมื่อบิดกุญแจอีกครั้ง ยังไม่ได้ทดสอบบน UJC201: ลองด้วยเวลาสั้นๆ ก่อน</string>
+    <string name="standby_mode_off_hint">แบบเดิม: ปิดหน้าจอ เสียง และแอมป์ MCU ตัดไฟ SoC เอง (บูตเย็นในการเริ่มครั้งถัดไป เว้นแต่ยังมีเวลาสแตนด์บายที่ตั้งไว้)</string>
+    <string name="standby_mode_sleep_hint">หยุดสื่อชั่วคราว กลับหน้าหลัก เขียนหน่วยความจำ ตั้งตัวจับเวลาสแตนด์บายของ MCU Android หลับ: เปิดทันทีเมื่อบิดกุญแจอีกครั้ง ยังไม่ได้ทดสอบบนเครื่องเสียงรถ: ลองด้วยเวลาสั้นๆ ก่อน</string>
     <string name="standby_journal">บันทึกสแตนด์บาย</string>
     <string name="standby_journal_hint">ทุกขั้นตอนของการเข้าสแตนด์บายและการตื่นแต่ละครั้ง จับเวลาจากสวิตช์กุญแจ (MCU ตัดไฟ SoC ที่ t+15 วินาที) พร้อมสิ่งที่เคอร์เนลรายงาน (รูท) เขียนลงหน่วยความจำทุกบรรทัด: ยังอยู่แม้ MCU ตัดไฟ SoC แล้ว ส่งออกหลังการทดสอบแล้วแนบไปกับ issue</string>
     <string name="standby_journal_empty">ยังไม่มี: ปิดกุญแจแล้วบิดใหม่ หรือเรียกใช้การทดสอบ</string>
@@ -727,7 +726,7 @@
     <string name="reverse_mode">ภาพด้านหลัง</string>
     <string name="reverse_mode_builtin">มุมมองของ LibreHU</string>
     <string name="reverse_mode_app">แอป</string>
-    <string name="reverse_builtin_hint">LibreHU แสดงกล้องหลังเองทับทุกแอป โดยไม่ต้องใช้ ivi-services หรือแอป DVR ของ Jancar: เส้นกะระยะ เซ็นเซอร์จอดรถจากกล่อง CAN เสียง และการตรวจจับการเคลื่อนไหว ตั้งค่าได้ด้านล่าง ภาพตัวอย่างจะเปิดที่มุมขวาบนของหน้าจอเพื่อให้ปรับเส้นได้ขณะดู</string>
+    <string name="reverse_builtin_hint">LibreHU แสดงกล้องหลังเองทับทุกแอป: เส้นกะระยะ เซ็นเซอร์จอดรถจากกล่อง CAN เสียง และการตรวจจับการเคลื่อนไหว ตั้งค่าได้ด้านล่าง ภาพตัวอย่างจะเปิดที่มุมขวาบนของหน้าจอเพื่อให้ปรับเส้นได้ขณะดู</string>
     <string name="rv_preview_button">ดูตัวอย่าง</string>
     <string name="rv_close_preview">ปิดมุมมอง</string>
     <string name="rv_allow_camera">อนุญาตกล้อง</string>
@@ -736,7 +735,7 @@
     <string name="rv_no_overlay">LibreHU ไม่ได้รับอนุญาต «แสดงทับแอปอื่น»</string>
     <string name="rv_opening">กำลังเปิดกล้อง…</string>
     <string name="rv_no_camera">ไม่มีกล้องตอบ (%1$s)\nเลือกกล้องในการตั้งค่าภาพด้านหลัง</string>
-    <string name="rv_camera_busy">แอปอื่นใช้กล้อง %1$s อยู่ (DVR ของ Jancar กำลังบันทึก?)\nการตั้งค่า: «หยุด DVR»</string>
+    <string name="rv_camera_busy">แอปอื่นใช้กล้อง %1$s อยู่ (DVR กำลังบันทึก?)\nการตั้งค่า: «หยุด DVR»</string>
     <string name="rv_camera_lost">แอปอื่นแย่งกล้องไป</string>
     <string name="rv_camera_error">ข้อผิดพลาดกล้อง %1$d</string>
     <string name="rv_camera_error_text">กล้อง: %1$s</string>
@@ -746,7 +745,7 @@
     <string name="rv_info_camera">กล้อง %1$s · %2$d×%3$d</string>
     <string name="rv_image_title">กล้องและภาพ</string>
     <string name="rv_camera">กล้อง</string>
-    <string name="rv_camera_auto">อัตโนมัติ (แบบ Jancar: กล้อง 3 สำหรับ CVBS, 2 / 10 / 8 สำหรับ AHD ตามรูปแบบด้านบน)</string>
+    <string name="rv_camera_auto">อัตโนมัติ</string>
     <string name="rv_camera_id">กล้อง %1$s</string>
     <string name="rv_facing_front">หน้า</string>
     <string name="rv_facing_back">หลัง</string>
@@ -761,10 +760,10 @@
     <string name="rv_offset_x">เลื่อนซ้าย / ขวา</string>
     <string name="rv_offset_y">เลื่อนขึ้น / ลง</string>
     <string name="rv_stop_dvr">หยุด DVR (รูท)</string>
-    <string name="rv_stop_dvr_hint">DVR ของ Jancar (hd2cam) บันทึกด้วยกล้องหลัง ซึ่งใช้ได้ทีละแอปเดียว: จะถูกหยุดเมื่อมุมมองเปิด</string>
+    <string name="rv_stop_dvr_hint">DVR ของผู้ผลิต (%1$s) บันทึกด้วยกล้องหลัง ซึ่งใช้ได้ทีละแอปเดียว: จะถูกหยุดเมื่อมุมมองเปิด</string>
     <string name="rv_close_delay">คงไว้หลังออกจากเกียร์ถอย</string>
     <string name="rv_show_info">มุมพวงมาลัยและกล้องบนภาพ</string>
-    <string name="rv_image_hint">การตั้งค่าภาพมีผลกับภาพตัวอย่างทันที กล้อง AHD หลังของ Jancar คือ id 10 (ivi-config.ini) กล้องถอยหลังแบบเร็วของ ARM2 ตอนเปิดเครื่องมีการตั้งค่าแยก (ขั้นสูง → Autochips)</string>
+    <string name="rv_image_hint">การตั้งค่าภาพมีผลกับภาพตัวอย่างทันที กล้องถอยหลังแบบเร็วของ ARM2 ตอนเปิดเครื่องมีการตั้งค่าแยก (ขั้นสูง → Autochips)</string>
     <string name="rv_widget_title">วิดเจ็ตหน้าหลัก</string>
     <string name="rv_widget_live">ภาพสดในวิดเจ็ต</string>
     <string name="rv_widget_off">ปิด (ปุ่ม)</string>
@@ -819,7 +818,7 @@
     <string name="rv_motion_beep">บี๊บเมื่อมีการเคลื่อนไหว</string>
     <string name="rv_approach">มีบางอย่างเข้าใกล้ (ทดลอง)</string>
     <string name="rv_approach_hint">คาดเดาจากโซนที่เคลื่อนไหวเลื่อนลงในภาพ เสียงบี๊บถี่ขึ้นเรื่อยๆ: ไม่ได้วัดระยะ เซ็นเซอร์จอดรถเชื่อถือได้มากกว่า</string>
-    <string name="led_offline">การเชื่อมต่อ MCU ของ Jancar ไม่ได้ทำงาน: ส่งอะไรไปยัง LED ไม่ได้</string>
+    <string name="led_offline">การเชื่อมต่อ MCU ไม่ได้ทำงาน: ส่งอะไรไปยัง LED ไม่ได้</string>
     <string name="led_title">LED ของปุ่ม</string>
     <string name="led_managed">ตั้งสีจาก LibreHU</string>
     <string name="led_managed_hint">ปิด: MCU ใช้การตั้งค่าของตัวเอง</string>
@@ -879,7 +878,7 @@
     <string name="atc_usb_host_short">โฮสต์</string>
     <string name="atc_usb_device_short">อุปกรณ์</string>
     <string name="atc_usb_done">สลับพอร์ตแล้ว (บันทึกไว้สำหรับการเปิดเครื่องครั้งถัดไปด้วย)</string>
-    <string name="atc_usb_hint">เหมือนการตั้งค่าของ Jancar: บทบาทของพอร์ต (dual_role_usb data_role) ทันที และค่าใน metazone สำหรับการเปิดเครื่องครั้งถัดไป โหมดอุปกรณ์จะเปิด adb</string>
+    <string name="atc_usb_hint">บทบาทของพอร์ต (dual_role_usb data_role) ทันที และค่าใน metazone สำหรับการเปิดเครื่องครั้งถัดไป โหมดอุปกรณ์จะเปิด adb</string>
     <string name="atc_mtp_title">โอนไฟล์กับคอมพิวเตอร์ (MTP)</string>
     <string name="atc_mtp_hint">ปิดเป็นค่าเริ่มต้น: พอร์ตในโหมดอุปกรณ์มีแค่ adb และการชาร์จ เปิด: คอมพิวเตอร์จะเห็นหน่วยความจำของจอติดรถยนต์ผ่าน MTP ROM ของ Jancar ไม่เคยเริ่มเซิร์ฟเวอร์ MTP ของ Android บริการจึงเริ่มให้ทุกครั้งที่เชื่อมต่อ adb จะหลุดชั่วครู่เมื่อเปลี่ยนค่านี้</string>
     <string name="atc_fr_title">กล้องถอยหลังแบบเร็ว (ARM2)</string>
@@ -920,7 +919,7 @@
     <string name="atc_screen_driven">เคอร์เนล: %1$s · Android: %2$s · การหมุน MetaZone %3$d° คุณสมบัติ %4$s · bootloader lcm=%5$s</string>
     <string name="atc_screen_logo_header">พาร์ติชันโลโก้: %1$s โลโก้ %2$s %3$d บิต บล็อกจอ %4$s ตารางบริดจ์ %5$s</string>
     <string name="atc_screen_logo_unknown">พาร์ติชันโลโก้: อ่านส่วนหัวไม่ได้ (รูท หรือไม่ใช่พาร์ติชัน MRF)</string>
-    <string name="atc_fr_format">รูปแบบกล้อง (แบบที่ Jancar ตั้ง)</string>
+    <string name="atc_fr_format">รูปแบบกล้อง</string>
     <string name="atc_fr_format_other">ค่าปัจจุบันไม่ตรงกับรูปแบบใด (ตั้งเองหรือตั้งโดย ATC Settings)</string>
     <string name="atc_fr_format_hint">bootloader, ARM2 และไดรเวอร์กล้องอ่านตอนเปิดเครื่อง: มีผลกับกล้องถอยหลังแบบเร็วและมุมมองของ LibreHU หลังรีสตาร์ท AHD 720p / 1080p ที่ 25 หรือ 30 เฟรมต่อวินาที ตามที่กล้องส่ง: รูปแบบผิดจะไม่มีภาพหรือภาพเลื่อน ไม่มีโหมด 60 fps ในการตั้งค่าของ Jancar หรือ Autochips</string>
     <string name="atc_fr_raw">ค่าดิบ (ขั้นสูง)</string>
@@ -934,7 +933,7 @@
     <string name="mic_gain">อัตราขยายฮาร์ดแวร์ (การโทร ผู้ช่วยเสียง CarPlay / Android Auto)</string>
     <string name="mic_rom">ROM</string>
     <string name="mic_ecnr">ตัดเสียงสะท้อน / ลดเสียงรบกวน (ECNR 1)</string>
-    <string name="mic_hint">การตั้งค่าเดียวกับการตั้งค่าโรงงานของ Jancar (Mic gain 1 / 2 / 3, ECNR) โดยไม่ต้องใช้ ivi-settings: อัตราขยายจะส่งไปยัง HAL เสียง (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) และส่งอีกครั้งทุกครั้งที่เริ่ม ECNR มีผลตั้งแต่การโทรครั้งถัดไป รูทจะเก็บไว้ในคุณสมบัติของ ROM ตอนนี้: อัตราขยาย %1$s, ECNR %2$s</string>
+    <string name="mic_hint">อัตราขยายจะส่งไปยัง HAL เสียง (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) และส่งอีกครั้งทุกครั้งที่เริ่ม ECNR มีผลตั้งแต่การโทรครั้งถัดไป รูทจะเก็บไว้ในคุณสมบัติของ ROM ตอนนี้: อัตราขยาย %1$s, ECNR %2$s</string>
     <string name="mic_webrtc">ตัดเสียงสะท้อน / ลดเสียงรบกวน WebRTC (การโทร)</string>
     <string name="mic_webrtc_installed">ติดตั้งไลบรารี WebRTC ของ LibreHU แล้ว: HAL เสียงใช้ระหว่างการโทรเมื่อเปิด ECNR การเปลี่ยนแปลงมีผลแม้ระหว่างการโทร</string>
     <string name="mic_webrtc_other">HAL เสียงโหลดไลบรารี ECNR ตัวอื่น (uVoice ของ Jancar) หากต้องการใช้ WebRTC: zip ecnr-webrtc (LibreHU Apps, Zips, Drivers) หรือ ROM LibreHU LineageOS</string>
@@ -1122,7 +1121,7 @@
     <string name="rv_format_unknown">ยังไม่ได้อ่านรูปแบบ (ต้องใช้รูท) หรือตั้งเอง</string>
     <string name="rv_format_hint">สิ่งที่กล้องส่ง ดูที่ฉลากหรือกล่อง: CVBS (หรือ AV แอนะล็อก ตรวจ PAL / NTSC เอง) AHD 720p (1280×720) หรือ AHD 1080p (1920×1080) ที่ 25 หรือ 30 เฟรมต่อวินาที รูปแบบผิดจะไม่มีภาพ หรือภาพเลื่อนหรือกะพริบ: ลองอัตราเฟรมอีกค่าก่อน ใช้โดยกล้องถอยหลังแบบเร็ว แอปของ Jancar และมุมมองของ LibreHU มีผลหลังรีสตาร์ท</string>
     <string name="rv_role_ahd">กล้องหลัง AHD</string>
-    <string name="rv_role_ahd_dvr">กล้องหลัง AHD (โหมด DVR บันทึกคู่ของ Jancar)</string>
+    <string name="rv_role_ahd_dvr">กล้องหลัง AHD (โหมด DVR บันทึกคู่)</string>
     <string name="rv_role_ahd_9963">กล้องหลัง AHD (ชิป 9963)</string>
     <string name="rv_role_cvbs">กล้องหลัง CVBS / AV (แอนะล็อก)</string>
     <string name="rv_role_front_9963">กล้องหน้า (ชิป 9963)</string>
@@ -1174,22 +1173,22 @@
     <string name="proj_widget_show">แสดง</string>
     <string name="cvbs_app_name">CVBS IN</string>
     <string name="tab_video">วิดีโอ</string>
-    <string name="cvbs_pos_av">AV (0/0)</string>
-    <string name="cvbs_pos_unused">ว่าง (0/1)</string>
-    <string name="cvbs_pos_front">กล้องหน้า (1/0)</string>
-    <string name="cvbs_pos_rear">กล้องหลัง (1/1)</string>
+    <string name="cvbs_pos_av">AV</string>
+    <string name="cvbs_pos_unused">ว่าง</string>
+    <string name="cvbs_pos_front">กล้องหน้า</string>
+    <string name="cvbs_pos_rear">กล้องหลัง</string>
     <string name="cvbs_in_n">CVBS IN %1$d</string>
     <string name="cvbs_inputs_title">อินพุต CVBS (วิดีโอเท่านั้น)</string>
-    <string name="cvbs_inputs_hint">ช่อง RCA CVBS IN 1 และ 2 รับวิดีโอเท่านั้น (ไม่มีเสียง) จอติดรถยนต์มีตัวถอดรหัส CVBS ตัวเดียว (กล้อง 3) ต่อหลังสวิตช์แอนะล็อก (GPIO 167 / 165): Jancar ใช้ตำแหน่ง 0/0 สำหรับอินพุต AV, 1/0 สำหรับกล้องหน้า และ 1/1 สำหรับกล้องหลัง «ทดสอบตำแหน่ง» จะแสดงทั้งสี่ตำแหน่งแบบสด: จดตำแหน่งที่ RCA แต่ละช่องใช้</string>
+    <string name="cvbs_inputs_hint">ช่อง RCA CVBS IN 1 และ 2 รับวิดีโอเท่านั้น (ไม่มีเสียง) จอติดรถยนต์มีตัวถอดรหัส CVBS ตัวเดียว (กล้อง %1$s) ต่อหลังสวิตช์แอนะล็อก (GPIO %2$s): ผู้ผลิตใช้ตำแหน่ง %3$s สำหรับอินพุต AV, %4$s สำหรับกล้องหน้า และ %5$s สำหรับกล้องหลัง «ทดสอบตำแหน่ง» จะแสดงทั้งสี่ตำแหน่งแบบสด: จดตำแหน่งที่ RCA แต่ละช่องใช้</string>
     <string name="cvbs_test">ทดสอบตำแหน่ง</string>
     <string name="cvbs_in_position">ตำแหน่งสวิตช์ของ CVBS IN %1$d</string>
     <string name="cvbs_position_hint">ค่าเริ่มต้น (ตรวจด้วยการทดสอบ): IN 1 = AV, IN 2 = กล้องหน้า ถ้าไม่มีแหล่งสัญญาณเสียบอยู่ ภาพจะเป็นสีดำหรือน้ำเงิน</string>
     <string name="cvbs_handbrake">เฉพาะเมื่อดึงเบรกมือ</string>
-    <string name="cvbs_handbrake_hint">เหมือนแอป AV ของ Jancar: ไม่แสดงวิดีโอให้คนขับขณะขับรถ (กฎจราจร) ไม่สนใจเมื่อการเชื่อมต่อ MCU ขาด</string>
+    <string name="cvbs_handbrake_hint">ไม่แสดงวิดีโอให้คนขับขณะขับรถ (กฎจราจร) ไม่สนใจเมื่อการเชื่อมต่อ MCU ขาด</string>
     <string name="cvbs_camera">กล้องของตัวถอดรหัส CVBS</string>
-    <string name="cvbs_camera_hint">3 ในการกำหนดค่าของ Jancar ([CameraIndex] AV=3, REAR=3)</string>
+    <string name="cvbs_camera_hint">บนจอติดรถยนต์นี้: %1$s</string>
     <string name="camapps_title">แอปกล้อง</string>
-    <string name="camapps_hint">วิธีที่แอปกล้องของ Android (กล้อง วิดีโอคอล) มองเห็นกล้องแต่ละตัว บริการกล้องของ Jancar ประกาศกล้องที่ไม่มีอะไรอยู่จริง และเรียกเกือบทุกกล้องว่า «หลัง»: แอปกล้องจะเปิดกล้อง «หลัง» ตัวแรกและกล้อง «หน้า» ตัวแรก ซ่อนกล้องที่ใช้ไม่ได้ แล้วเลือกกล้องหลังและหน้า ต้องใช้ ROM LibreHU ที่สร้างหลัง 21/11/2026 (ถ้าไม่ใช่ จะไม่มีอะไรเปลี่ยน)</string>
+    <string name="camapps_hint">วิธีที่แอปกล้องของ Android (กล้อง วิดีโอคอล) มองเห็นกล้องแต่ละตัว บริการกล้องของเครื่องบางรุ่น ประกาศกล้องที่ไม่มีอะไรอยู่จริง และเรียกเกือบทุกกล้องว่า «หลัง»: แอปกล้องจะเปิดกล้อง «หลัง» ตัวแรกและกล้อง «หน้า» ตัวแรก ซ่อนกล้องที่ใช้ไม่ได้ แล้วเลือกกล้องหลังและหน้า ต้องใช้ ROM LibreHU ที่สร้างหลัง 21/11/2026 (ถ้าไม่ใช่ จะไม่มีอะไรเปลี่ยน)</string>
     <string name="camapps_role_auto">ตามที่ตรวจพบ</string>
     <string name="camapps_role_hidden">ซ่อน</string>
     <string name="camapps_role_back">หลัง</string>
@@ -1213,7 +1212,7 @@
     <string name="camapps_apply_hint">«ใช้» จะรีสตาร์ทบริการกล้องของ Android (ประมาณ 3 วินาที): แอปที่แสดงกล้องอยู่จะเสียกล้องจนกว่าจะเปิดใหม่ ถ้าใช้กล้องหลัง AHD (8 บนชิป 9963 ไม่เช่นนั้น 2 หรือ 10) ให้ใช้ «หลัง = กล้องภาพด้านหลัง» หลังจากเปลี่ยนหน้าภาพด้านหลัง</string>
     <string name="cvbs_reverse_title">กล้องหลัง CVBS</string>
     <string name="cvbs_reverse_switch">สลับไปที่อินพุตกล้องหลังก่อนแสดงภาพด้านหลัง</string>
-    <string name="cvbs_reverse_hint">เมื่อมุมมองด้านหลังเปิดกล้อง CVBS (3) สวิตช์จะถูกตั้งไปที่ตำแหน่งนี้ก่อน เหมือนที่แอป AV ของ Jancar ทำเมื่อเข้าเกียร์ถอย หน้าจอ CVBS IN จะคืนกล้องให้ระหว่างถอยหลัง</string>
+    <string name="cvbs_reverse_hint">เมื่อมุมมองด้านหลังเปิดกล้อง CVBS (%1$s) สวิตช์จะถูกตั้งไปที่ตำแหน่งนี้ก่อน หน้าจอ CVBS IN จะคืนกล้องให้ระหว่างถอยหลัง</string>
     <string name="cvbs_out_title">เอาต์พุตวิดีโอ (VIDEO OUT)</string>
     <string name="cvbs_out_hint">สำเนาหน้าจอที่ช่อง RCA VIDEO OUT (จอเบาะหลัง พนักพิงศีรษะ) บนจอติดรถยนต์นี้เป็นชิปแสดงผล USB (MacroSilicon เอาต์พุต CVBS) ที่ควบคุมโดยแอป com.jancar.usbdisplay ของ Jancar: แอปจับภาพหน้าจอแล้วส่งผ่าน USB เปิดด้วยการตั้งค่า key_rear_display ไม่ได้ใช้ «rear display» (metazone) ของ Autochips</string>
     <string name="cvbs_out_app_ok">ติดตั้งแอปเอาต์พุตของ Jancar (com.jancar.usbdisplay) แล้ว</string>
@@ -1244,7 +1243,7 @@
     <string name="app_data_ok">ไดเรกทอรีข้อมูลแอปทั้งหมดมีเจ้าของถูกต้อง</string>
     <string name="app_data_fixed">ซ่อมแล้ว: %1$s</string>
     <string name="boot_early">เริ่มก่อน: %1$s</string>
-    <string name="boot_early_hint">เริ่มทันทีที่ Android ปลดล็อกพื้นที่จัดเก็บ แทนที่จะรอคิวใน broadcast ตอนบูต (ทีละแอป ตัวรับของ Jancar ที่ช้าอาจทำให้รอถึงหนึ่งนาที): เอฟเฟกต์เสียงพร้อมตั้งแต่มีเสียง (รูท)</string>
+    <string name="boot_early_hint">เริ่มทันทีที่ Android ปลดล็อกพื้นที่จัดเก็บ แทนที่จะรอคิวใน broadcast ตอนบูต (ทีละแอป ตัวรับที่ช้าอาจทำให้รอถึงหนึ่งนาที): เอฟเฟกต์เสียงพร้อมตั้งแต่มีเสียง (รูท)</string>
     <string name="tab_phone">โทรศัพท์</string>
     <string name="phone_bt_title">โทรศัพท์ บลูทูธ</string>
     <string name="phone_none">ไม่มีโทรศัพท์ที่เชื่อมต่อ</string>
@@ -1461,7 +1460,7 @@
     <string name="aot_search">ค้นหา</string>
     <string name="aot_loading">กำลังโหลด…</string>
     <string name="aot_list_hint">แอป LibreHU (สวิตช์: คอมไพล์อัตโนมัติหรือไม่) และแอปอื่นที่เพิ่มไว้ \"verify\", \"quicken\" หรือ \"speed-profile\" ที่ไม่มีโปรไฟล์ = แปลคำสั่ง / JIT จึงช้ากว่า \"speed\" = โค้ดทั้งหมดเป็นเนทีฟ</string>
-    <string name="zyg_title">การโหลดล่วงหน้าของ Zygote (ROM ของ Jancar)</string>
+    <string name="zyg_title">การโหลดล่วงหน้าของ Zygote</string>
     <string name="zyg_hint">ro.zygote.preload.enable เป็น 0 ใน ROM ของ Jancar พร็อพเพอร์ตีนี้ไม่มีใน Android มาตรฐาน: MediaTek / Jancar เพิ่มเข้ามา และน่าจะปิดการโหลดคลาสของ Android ล่วงหน้าโดย Zygote ค่า 0: บูตเร็วขึ้น แต่แต่ละแอปจะโหลดคลาสเหล่านี้เองตอนเปิด ค่า 1: เปิดแอปเร็วขึ้น ใช้ RAM มากขึ้นเล็กน้อย และบูตนานขึ้นเล็กน้อย ผลจริงต้องวัดบนจอติดรถยนต์ (am start -W)</string>
     <string name="zyg_now">ค่าตอนนี้: %1$s</string>
     <string name="zyg_next">เมื่อเริ่มครั้งถัดไป: %1$s (โมดูล LibreHU)</string>
@@ -1531,7 +1530,7 @@
     <string name="info_others_hint">แตะเพื่ออ่านสัญญาอนุญาต</string>
     <string name="info_close">ปิด</string>
     <string name="can_twrp">TWRP</string>
-    <string name="can_twrp_hint">TWRP ของ LibreHU อ่านกล่อง CAN แบบเดียวกับ Android: โปรไฟล์ที่เลือกด้านบน (กล่อง โปรโตคอล ปุ่มบนพวงมาลัย และหน้าที่ของแต่ละปุ่มใน TWRP) จะเขียนไปที่ /sdcard/TWRP/ujc201_can.conf ทุกครั้งที่เปลี่ยน ไม่ต้องตั้งค่าอะไรใน TWRP TWRP บิลด์ 13 อ่านได้เฉพาะกล่อง Hiworld</string>
+    <string name="can_twrp_hint">TWRP ของ LibreHU อ่านกล่อง CAN แบบเดียวกับ Android: โปรไฟล์ที่เลือกด้านบน (กล่อง โปรโตคอล ปุ่มบนพวงมาลัย และหน้าที่ของแต่ละปุ่มใน TWRP) จะเขียนไปที่ /sdcard/TWRP/%1$s ทุกครั้งที่เปลี่ยน ไม่ต้องตั้งค่าอะไรใน TWRP TWRP บิลด์ 13 อ่านได้เฉพาะกล่อง Hiworld</string>
     <string name="can_twrp_state">โปรไฟล์ %1$s · %2$s · ใช้ปุ่มได้ %3$d ปุ่มใน TWRP</string>
     <string name="can_twrp_pending">ยังไม่ได้เขียน</string>
     <string name="can_twrp_unreadable">TWRP อ่านกล่องนี้ไม่ได้ (ไม่รู้จักรูปแบบเฟรม): ไม่มีปุ่มใน TWRP</string>
@@ -1692,10 +1691,9 @@
     <string name="atc_bc_value">ค่าปัจจุบัน</string>
     <string name="atc_bc_found">เมื่อเริ่มระบบครั้งนี้: %1$d</string>
     <string name="atc_bc_auto">รีเซ็ตเป็น 0 หลังเริ่มระบบทุกครั้ง</string>
-    <string name="atc_bc_why_ujc">มิฉะนั้นทุกการเริ่มครั้งที่หกจะค้นหาอัปเดต (jac.upd) ในการ์ดหน่วยความจำ แล้วจึงค้นใน USB</string>
-    <string name="atc_bc_why_jcac">มิฉะนั้นการเริ่มครั้งที่หกจะเปิด recovery แทน Android</string>
+    <string name="atc_bc_why_update">มิฉะนั้นการเริ่มหนึ่งใน %1$d ครั้งจะค้นหาอัปเดตในการ์ดหน่วยความจำ แล้วจึงค้นใน USB</string>
+    <string name="atc_bc_why_recovery">มิฉะนั้นการเริ่มครั้งที่ %1$d จะเปิด recovery แทน Android</string>
     <string name="atc_bc_reset">รีเซ็ตเป็น 0</string>
-    <string name="atc_bc_unsupported">ไม่รองรับในเครื่องนี้: รองรับเฉพาะ Jancar UJC201 (AC8257) และ JCAC10003 (AC8227L)</string>
     <string name="atc_bc_unexpected">ค่าไม่ปกติ: %1$d ไม่มีการเปลี่ยนแปลงใด ๆ</string>
     <string name="atc_bc_failed">เข้าถึงตัวนับไม่ได้ (%1$s)</string>
     <string name="mcu_port">พอร์ต MCU</string>

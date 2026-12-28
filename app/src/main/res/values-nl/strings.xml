@@ -29,7 +29,7 @@
     <string name="permission_label">de autoradio aansturen</string>
     <string name="permission_description">Voertuigstatus lezen (contact, achteruit, verlichting) en de MCU en de audioprocessor van de autoradio aansturen.</string>
     <string name="restart">Opnieuw starten</string>
-    <string name="force_start">Starten ondanks ivi-services</string>
+    <string name="force_start">Starten ondanks de dienst van de fabrikant</string>
     <string name="section_audio">Audioprocessor</string>
     <string name="section_traffic">MCU-verkeer</string>
     <string name="volume">Volume</string>
@@ -73,7 +73,7 @@
     <string name="bt_phonebook">Telefoonboek</string>
     <string name="bt_sync">Opnieuw downloaden</string>
     <string name="bt_mode_active">actief</string>
-    <string name="bt_mode_passive">passief: Jancar btservice ingeschakeld</string>
+    <string name="bt_mode_passive">passief: Bluetooth-dienst van de fabrikant ingeschakeld</string>
     <string name="bt_discovering">Zoeken…</string>
     <string name="bt_no_call">Geen oproep</string>
     <string name="bt_music_off">Geen Bluetooth-muziek</string>
@@ -104,7 +104,6 @@
     <string name="home_protocol">Protocol: %1$s</string>
     <string name="home_mcu_version">MCU-versie</string>
     <string name="link_stopped">Gestopt</string>
-    <string name="link_blocked">Wachten: Jancar ivi-services beheert de MCU</string>
     <string name="link_no_mcu">MCU niet bereikbaar</string>
     <string name="link_running">Verbonden met de MCU</string>
     <string name="audio_offline">De MCU-verbinding draait niet: instellingen worden bewaard en toegepast zodra ze start.</string>
@@ -113,7 +112,7 @@
     <string name="audio_outputs">Uitgangen</string>
     <string name="external_amp_hint">REM-uitgang geschakeld met het contact</string>
     <string name="android_input_gain">Ingangsversterking Android</string>
-    <string name="android_input_gain_hint">Analoge versterking van de geluidsprocessor op het geluid van Android, vóór het volume. Standaard 0 dB: de meeste headroom. De firmware van Jancar zet +%1$d dB op deze printplaat (%2$s). Te hoog en luide nummers vervormen bij elk volume (de chip neemt hoogstens 2,1 Vrms aan): boven +3 dB alleen verhogen als je geen vervorming hoort.</string>
+    <string name="android_input_gain_hint">Analoge versterking van de geluidsprocessor op het geluid van Android, vóór het volume. Standaard 0 dB: de meeste headroom. De firmware van de fabrikant zet +%1$d dB op deze printplaat (%2$s). Te hoog en luide nummers vervormen bij elk volume (de chip neemt hoogstens 2,1 Vrms aan): boven +3 dB alleen verhogen als je geen vervorming hoort.</string>
     <string name="chip_not_supported">Geluidsprocessor %1$s (printplaat %2$s): nog niet aangestuurd door LibreHU. Volume, klank en deze versterking blijven op de standaardinstellingen van de chip.</string>
     <string name="bt_no_phone">Geen telefoon verbonden</string>
     <string name="bt_battery">Telefoonbatterij</string>
@@ -237,7 +236,7 @@
     <string name="obd_v_fuel_rate">Verbruik</string>
     <string name="display_lights_on">Koplampen aan</string>
     <string name="display_lights_off">Koplampen uit</string>
-    <string name="display_lights_unknown">Koplampen: onbekend (geen MCU-verbinding en geen ivi-services)</string>
+    <string name="display_lights_unknown">Koplampen: onbekend (geen MCU-verbinding en geen dienst van de fabrikant)</string>
     <string name="display_dark">Donkere modus van Android</string>
     <string name="display_dark_unchanged">Laten zoals het is</string>
     <string name="display_dark_light">Licht</string>
@@ -323,7 +322,7 @@
     <string name="time_minutes">%1$d min</string>
     <string name="time_hours">%1$d u</string>
     <string name="touch_calibration">Kalibratie</string>
-    <string name="touch_calibration_hint">Matrix van de Goodix-driver (gt9xx_props), bij elke start opnieuw aangepast door LibreHU</string>
+    <string name="touch_calibration_hint">Matrix van de Goodix-driver, bij elke start opnieuw aangepast door LibreHU</string>
     <string name="touch_matrix">Huidige matrix: %1$s</string>
     <string name="touch_no_root">Root (su) is nodig om het paneel te lezen en de kalibratie te schrijven</string>
     <string name="touch_calibrate">Kalibreren</string>
@@ -333,7 +332,7 @@
     <string name="touch_keys">Toetsen op het front</string>
     <string name="touch_keys_hint">De gedrukte toetsen rond het scherm horen bij het aanraakpaneel: raak er een aan, voeg hem toe als zone en kies zijn actie</string>
     <string name="touch_keys_enable">Toetsen op het front afhandelen</string>
-    <string name="touch_keys_ivi">Zet dit uit zolang ivi-services draait: die handelt ze ook af (touch_key.xml)</string>
+    <string name="touch_keys_ivi">Zet dit uit zolang de dienst van de fabrikant draait: die verwerkt deze toetsen ook</string>
     <string name="touch_reader_error">Ruwe aanraking: %1$s</string>
     <string name="touch_live">Ruw: x=%1$d y=%2$d (%3$s)</string>
     <string name="touch_down">ingedrukt</string>
@@ -366,10 +365,10 @@
     <string name="ta_keycode">Toetscode</string>
     <string name="cal_title">Aanraakkalibratie</string>
     <string name="cal_intro">Raak het midden van elk van de 5 doelen aan met een stylus of een vingertop. De nieuwe kalibratie wordt 20 s uitgeprobeerd en teruggedraaid als je hem niet houdt.</string>
-    <string name="cal_identity_first">Beginnen bij de fabriekskalibratie van Jancar</string>
-    <string name="cal_identity_hint">pointercal.xml: als de huidige kalibratie te ver afwijkt om de hoeken te bereiken</string>
-    <string name="cal_jancar">Ook opslaan voor ivi-services</string>
-    <string name="cal_jancar_hint">Schrijft /jancar/config/pointercal.xml (bij het opstarten gebruikt door ivi-services)</string>
+    <string name="cal_identity_first">Beginnen bij de fabriekskalibratie</string>
+    <string name="cal_identity_hint">Als de huidige kalibratie te ver afwijkt om de hoeken te bereiken</string>
+    <string name="cal_maker">Ook opslaan voor de dienst van de fabrikant</string>
+    <string name="cal_maker_hint">Schrijft %1$s (bij het opstarten gebruikt door de dienst van de fabrikant)</string>
     <string name="cal_start">Beginnen</string>
     <string name="cal_no_matrix">Kan de matrix van de driver niet lezen (root?)</string>
     <string name="cal_no_raw">Geen ruwe aanraking van het paneel ontvangen: %1$s</string>
@@ -382,10 +381,10 @@
     <string name="cal_keep">Houden</string>
     <string name="cal_revert">Terugdraaien</string>
     <string name="cal_saved">Kalibratie opgeslagen</string>
-    <string name="cal_lost_touch">Android heeft deze aanraking niet ontvangen: de huidige kalibratie stuurt hem buiten het scherm. Zet \"Beginnen bij de fabriekskalibratie van Jancar\" aan en probeer opnieuw.</string>
-    <string name="touch_factory">Fabriekskalibratie van Jancar</string>
+    <string name="cal_lost_touch">Android heeft deze aanraking niet ontvangen: de huidige kalibratie stuurt hem buiten het scherm. Zet \"Beginnen bij de fabriekskalibratie\" aan en probeer opnieuw.</string>
+    <string name="touch_factory">Fabriekskalibratie</string>
     <string name="touch_factory_done">Fabriekskalibratie toegepast</string>
-    <string name="touch_factory_none">Geen fabriekskalibratie gevonden voor dit paneel (/jancar/config/pointercal*.xml)</string>
+    <string name="touch_factory_none">Geen fabriekskalibratie gevonden voor dit paneel</string>
     <string name="toast_started">LibreHU-service gestart</string>
     <string name="toast_started_watchdog">LibreHU-service gestart · MCU-watchdog uitgeschakeld</string>
     <string name="watchdog_title">MCU-watchdog</string>
@@ -400,7 +399,7 @@
     <string name="mcu_reset_soc">Opnieuw opstarten via de MCU</string>
     <string name="mcu_reset_soc_confirm">De MCU schakelt de voeding van de SoC uit en weer in (MCU-commando 0E), zoals een hardwarereset: niet-opgeslagen gegevens gaan verloren.</string>
     <string name="usb_hub_reset">USB-hub resetten</string>
-    <string name="usb_hub_reset_hint">Schakelt de USB-hub 20 ms uit (GPIO174, zoals ivi-services doet als het contact uitgaat, en LibreHU ook bij het uitschakelen): USB-apparaten (telefoon, sticks, adapters) worden losgekoppeld en opnieuw gevonden.</string>
+    <string name="usb_hub_reset_hint">Schakelt de USB-hub 20 ms uit (GPIO%1$s, zoals ivi-services doet als het contact uitgaat, en LibreHU ook bij het uitschakelen): USB-apparaten (telefoon, sticks, adapters) worden losgekoppeld en opnieuw gevonden.</string>
     <string name="tab_can">CAN</string>
     <string name="can_hint">Berichten van de CAN-box die de MCU doorgeeft (frames 10), opnieuw opgebouwd met de Hiworld-framing (5A A5 LEN CMD … CS). Gewijzigde bytes in oranje; tekst voor de berichten die het gekozen autoprofiel kent.</string>
     <string name="can_counts">%1$d bytes ontvangen · %2$d berichten · %3$d bytes buiten berichten</string>
@@ -411,10 +410,10 @@
     <string name="can_none">Nog niets ontvangen (box aangesloten? MCU-verbinding actief?)</string>
     <string name="can_stream">Laatste berichten</string>
     <string name="vehicle_inputs">Voertuigingangen</string>
-    <string name="turn_gpio">Richtingaanwijzers (GPIO 7 links, 6 rechts)</string>
+    <string name="turn_gpio">Richtingaanwijzers</string>
     <string name="turn_gpio_hint">Alleen als de draden van de richtingaanwijzers in de kabelboom aangesloten zijn (360°-camera). Gefilterd zoals ivi-services (knipperen = aan, uit na 3 s); een ingang die 15 s laag is zonder knipperen, geldt als niet aangesloten.</string>
     <string name="vol_overlay">Volumepaneel</string>
-    <string name="vol_overlay_hint">Getoond over de apps als het volume van de audiochip verandert (launcher, aanraaktoetsen, apps), in de kleuren van LibreHU Launcher. Vervangt de volumebalk van ivi-services.</string>
+    <string name="vol_overlay_hint">Getoond over de apps als het volume van de audiochip verandert (launcher, aanraaktoetsen, apps), in de kleuren van LibreHU Launcher.</string>
     <string name="vol_overlay_enable">Volumepaneel tonen</string>
     <string name="vol_overlay_permission">Vereist \"Weergeven over andere apps\" (of: adb shell appops set org.librehu.service SYSTEM_ALERT_WINDOW allow)</string>
     <string name="vol_overlay_allow">Toestaan</string>
@@ -527,7 +526,7 @@
     <string name="ta_standby">Stand-byklok (launcher)</string>
     <string name="touch_zone_long_ms">Lang indrukken na</string>
     <string name="touch_factory_keys">Fabriekstoewijzing</string>
-    <string name="touch_factory_confirm">De zones vervangen door de knoppen op het front van het toestel (/jancar/config/touch_key.xml, anders die van de UJC201): dempen (lang: aan/uit-menu), volume - (lang: vorige), volume + (lang: volgende), terug (lang: afspelen / pauzeren), start (lang: app-lade), helderheid + en -.</string>
+    <string name="touch_factory_confirm">De zones vervangen door de knoppen op het front van het toestel.</string>
     <string name="invert_hint">Omgekeerd: de ingang wordt andersom gemeld (aan als de draad uit zegt). Voor een auto of bedrading die andersom werkt.</string>
     <string name="invert_reverse">Achteruitversnelling omkeren</string>
     <string name="invert_handbrake">Handrem omkeren</string>
@@ -555,7 +554,7 @@
     <string name="can_talk">Dialoog met de box</string>
     <string name="can_talk_hint">Zoals de eigen app van de box: elk bericht van de box wordt bevestigd, en het autoprofiel stuurt de box zijn berichten (Clio 3: autotype 0x24, audiobron, versieverzoek). Een box die op een verzoek antwoordt, hoort de autoradio; sommige boxen bevestigen nooit.</string>
     <string name="can_talk_enable">De box antwoorden</string>
-    <string name="can_talk_idle">Niet actief: de service beheert de MCU niet (ivi-services actief, of een andere MCU).</string>
+    <string name="can_talk_idle">Niet actief: de service beheert de MCU niet (dienst van de fabrikant actief, of een andere MCU).</string>
     <string name="can_talk_acks">Bevestigingen verstuurd: %1$d</string>
     <string name="can_talk_sent">%1$s: %2$s, verstuurd om %3$s</string>
     <string name="can_talk_no_ack">Nog geen bevestiging van de box.</string>
@@ -606,8 +605,8 @@
     <string name="standby_mode_off">Alleen scherm uit</string>
     <string name="standby_mode_sleep">Stand-by</string>
     <string name="standby_mode_shutdown">Uitschakelen</string>
-    <string name="standby_mode_off_hint">Zoals vroeger: scherm, geluid en versterker uit; de MCU schakelt de SoC zelf uit (koude start bij de volgende start, tenzij er nog een stand-bytijd van Jancar is ingesteld).</string>
-    <string name="standby_mode_sleep_hint">Media gepauzeerd, startscherm, opslag geschreven, stand-bytimer van de MCU, Android slaapt: direct aan als het contact terugkomt. Nog niet getest op de UJC201: probeer het eerst met een korte tijd.</string>
+    <string name="standby_mode_off_hint">Zoals vroeger: scherm, geluid en versterker uit; de MCU schakelt de SoC zelf uit (koude start bij de volgende start, tenzij er nog een stand-bytijd is ingesteld).</string>
+    <string name="standby_mode_sleep_hint">Media gepauzeerd, startscherm, opslag geschreven, stand-bytimer van de MCU, Android slaapt: direct aan als het contact terugkomt. Nog niet getest op een autoradio: probeer het eerst met een korte tijd.</string>
     <string name="standby_journal">Stand-bylogboek</string>
     <string name="standby_journal_hint">Elke stap van elke stand-by en elk ontwaken, getimed vanaf het contact (de MCU schakelt de SoC uit op t+15 s), met wat de kernel zegt (root). Bij elke regel naar de opslag geschreven: nog aanwezig nadat de MCU de SoC uitschakelde. Exporteer het na een test en voeg het toe aan een issue.</string>
     <string name="standby_journal_empty">Nog niets: zet het contact uit en weer aan, of voer de test uit.</string>
@@ -698,7 +697,7 @@
     <string name="reverse_mode">Achteruitrijbeeld</string>
     <string name="reverse_mode_builtin">LibreHU-beeld</string>
     <string name="reverse_mode_app">Een app</string>
-    <string name="reverse_builtin_hint">LibreHU toont de achteruitrijcamera zelf, over elke app, zonder ivi-services of de DVR-app van Jancar: hulplijnen, parkeersensoren van de CAN-box, geluiden en bewegingsdetectie, hieronder in te stellen. Het voorbeeld opent in het kwart rechtsboven van het scherm, zodat je de lijnen kunt instellen terwijl je ze ziet.</string>
+    <string name="reverse_builtin_hint">LibreHU toont de achteruitrijcamera zelf, over elke app: hulplijnen, parkeersensoren van de CAN-box, geluiden en bewegingsdetectie, hieronder in te stellen. Het voorbeeld opent in het kwart rechtsboven van het scherm, zodat je de lijnen kunt instellen terwijl je ze ziet.</string>
     <string name="rv_preview_button">Voorbeeld</string>
     <string name="rv_close_preview">Beeld sluiten</string>
     <string name="rv_allow_camera">Camera toestaan</string>
@@ -707,7 +706,7 @@
     <string name="rv_no_overlay">\"Weergeven over andere apps\" niet toegestaan voor LibreHU</string>
     <string name="rv_opening">Camera openen…</string>
     <string name="rv_no_camera">Geen camera antwoordt (%1$s).\nKies hem in de instellingen van het achteruitrijbeeld.</string>
-    <string name="rv_camera_busy">Camera %1$s in gebruik door een andere app (neemt de DVR van Jancar op?).\nInstelling: \"DVR stoppen\".</string>
+    <string name="rv_camera_busy">Camera %1$s in gebruik door een andere app (neemt de DVR op?).\nInstelling: \"DVR stoppen\".</string>
     <string name="rv_camera_lost">Camera overgenomen door een andere app</string>
     <string name="rv_camera_error">Camerafout %1$d</string>
     <string name="rv_camera_error_text">Camera: %1$s</string>
@@ -717,7 +716,7 @@
     <string name="rv_info_camera">Camera %1$s · %2$d×%3$d</string>
     <string name="rv_image_title">Camera en beeld</string>
     <string name="rv_camera">Camera</string>
-    <string name="rv_camera_auto">Automatisch (zoals Jancar: camera 3 voor CVBS, 2 / 10 / 8 voor AHD, volgens het formaat hierboven)</string>
+    <string name="rv_camera_auto">Automatisch</string>
     <string name="rv_camera_id">Camera %1$s</string>
     <string name="rv_facing_front">voor</string>
     <string name="rv_facing_back">achter</string>
@@ -732,10 +731,10 @@
     <string name="rv_offset_x">Verschuiven links / rechts</string>
     <string name="rv_offset_y">Verschuiven omhoog / omlaag</string>
     <string name="rv_stop_dvr">DVR stoppen (root)</string>
-    <string name="rv_stop_dvr_hint">De DVR van Jancar (hd2cam) neemt op met de achteruitrijcamera, die maar één app kan gebruiken: hij wordt gestopt als het beeld opent.</string>
+    <string name="rv_stop_dvr_hint">De DVR van de fabrikant (%1$s) neemt op met de achteruitrijcamera, die maar één app kan gebruiken: hij wordt gestopt als het beeld opent.</string>
     <string name="rv_close_delay">Blijft na de achteruitversnelling</string>
     <string name="rv_show_info">Stuurhoek en camera op het beeld</string>
-    <string name="rv_image_hint">Beeldinstellingen gelden direct voor het voorbeeld. De AHD-achteruitrijcamera van Jancar is id 10 (ivi-config.ini); de snelle ARM2-achteruitrijcamera bij het opstarten heeft eigen instellingen (Geavanceerd → Autochips).</string>
+    <string name="rv_image_hint">Beeldinstellingen gelden direct voor het voorbeeld. De snelle ARM2-achteruitrijcamera bij het opstarten heeft eigen instellingen (Geavanceerd → Autochips).</string>
     <string name="rv_widget_title">Widget op het startscherm</string>
     <string name="rv_widget_live">Live beeld in de widget</string>
     <string name="rv_widget_off">Uit (knop)</string>
@@ -790,7 +789,7 @@
     <string name="rv_motion_beep">Piep bij beweging</string>
     <string name="rv_approach">Iets komt dichterbij (experimenteel)</string>
     <string name="rv_approach_hint">Afgeleid uit de bewegende zone die in het beeld omlaag gaat, steeds snellere piepjes: geen afstandsmeting, de parkeersensoren zijn betrouwbaarder.</string>
-    <string name="led_offline">Jancar-MCU-verbinding draait niet: er kan niets naar de leds worden gestuurd.</string>
+    <string name="led_offline">MCU-verbinding draait niet: er kan niets naar de leds worden gestuurd.</string>
     <string name="led_title">Knop-leds</string>
     <string name="led_managed">Kleur instellen vanuit LibreHU</string>
     <string name="led_managed_hint">Uit: de MCU houdt zijn eigen instelling.</string>
@@ -850,7 +849,7 @@
     <string name="atc_usb_host_short">Host</string>
     <string name="atc_usb_device_short">Apparaat</string>
     <string name="atc_usb_done">Poort omgeschakeld (ook opgeslagen voor de volgende start)</string>
-    <string name="atc_usb_hint">Zoals de instellingen van Jancar: de rol van de poort (dual_role_usb data_role) direct, en de metazone-waarde voor de volgende start. Apparaatmodus zet adb aan.</string>
+    <string name="atc_usb_hint">De rol van de poort (dual_role_usb data_role) direct, en de metazone-waarde voor de volgende start. Apparaatmodus zet adb aan.</string>
     <string name="atc_mtp_title">Bestandsoverdracht met een computer (MTP)</string>
     <string name="atc_mtp_hint">Standaard uit: de poort in apparaatmodus biedt alleen adb en laden. Aan: de computer ziet de opslag van de autoradio via MTP; de Jancar-ROM start de MTP-server van Android nooit, dus de service start hem bij elke verbinding. adb valt even weg als dit verandert.</string>
     <string name="atc_fr_title">Snelle achteruitrijcamera (ARM2)</string>
@@ -891,7 +890,7 @@
     <string name="atc_screen_driven">Kernel: %1$s · Android: %2$s · rotatie MetaZone %3$d°, eigenschap %4$s · bootloader lcm=%5$s</string>
     <string name="atc_screen_logo_header">Logopartitie: %1$s, logo %2$s %3$d bits, paneelblok %4$s, brugtabel %5$s</string>
     <string name="atc_screen_logo_unknown">Logopartitie: header onleesbaar (root, of geen MRF-partitie)</string>
-    <string name="atc_fr_format">Cameraformaat (zoals Jancar het instelt)</string>
+    <string name="atc_fr_format">Cameraformaat</string>
     <string name="atc_fr_format_other">Huidige waarden passen bij geen enkel formaat (met de hand ingesteld of via ATC Settings).</string>
     <string name="atc_fr_format_hint">Bij het opstarten gelezen door de bootloader, de ARM2 en de cameradriver: het geldt voor de snelle achteruitrijcamera en voor het LibreHU-beeld, na een herstart. AHD 720p / 1080p met 25 of 30 beelden per seconde, zoals de camera het stuurt: een verkeerd formaat geeft geen beeld of een rollend beeld. Geen 60 fps-modus in de instellingen van Jancar of Autochips.</string>
     <string name="atc_fr_raw">Ruwe waarden (geavanceerd)</string>
@@ -905,7 +904,7 @@
     <string name="mic_gain">Hardwareversterking (gesprekken, spraakassistent, CarPlay / Android Auto)</string>
     <string name="mic_rom">ROM</string>
     <string name="mic_ecnr">Echo-onderdrukking / ruisonderdrukking (ECNR 1)</string>
-    <string name="mic_hint">Dezelfde instellingen als de fabrieksinstellingen van Jancar (Mic gain 1 / 2 / 3, ECNR), zonder ivi-settings: de versterking gaat naar de audio-HAL (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) en opnieuw bij elke start; ECNR geldt vanaf het volgende gesprek. Root bewaart ze in de eigenschappen van de ROM. Nu: versterking %1$s, ECNR %2$s.</string>
+    <string name="mic_hint">De versterking gaat naar de audio-HAL (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) en opnieuw bij elke start; ECNR geldt vanaf het volgende gesprek. Root bewaart ze in de eigenschappen van de ROM. Nu: versterking %1$s, ECNR %2$s.</string>
     <string name="mic_webrtc">WebRTC-echo-onderdrukking / ruisonderdrukking (gesprekken)</string>
     <string name="mic_webrtc_installed">De WebRTC-bibliotheek van LibreHU is geïnstalleerd: de audio-HAL gebruikt hem tijdens gesprekken als ECNR aan staat. Wijzigingen gelden ook tijdens een gesprek.</string>
     <string name="mic_webrtc_other">De audio-HAL laadt een andere ECNR-bibliotheek (uVoice van Jancar). Om WebRTC te gebruiken: zip ecnr-webrtc (LibreHU Apps, Zips, Drivers), of de LibreHU-LineageOS-ROM.</string>
@@ -1093,7 +1092,7 @@
     <string name="rv_format_unknown">Formaat niet gelezen (root nodig) of met de hand ingesteld</string>
     <string name="rv_format_hint">Wat de camera stuurt, vermeld op het etiket of de doos: CVBS (of AV, analoog, PAL / NTSC wordt vanzelf herkend), AHD 720p (1280×720) of AHD 1080p (1920×1080), met 25 of 30 beelden per seconde. Een verkeerd formaat geeft geen beeld, of een beeld dat rolt of flikkert: probeer eerst de andere beeldsnelheid. Gebruikt door de snelle achteruitrijcamera, de apps van Jancar en het LibreHU-beeld; toegepast na een herstart.</string>
     <string name="rv_role_ahd">AHD-achteruitrijcamera</string>
-    <string name="rv_role_ahd_dvr">AHD-achteruitrijcamera (Jancar-DVR-modus met dubbele opname)</string>
+    <string name="rv_role_ahd_dvr">AHD-achteruitrijcamera (DVR-modus met dubbele opname)</string>
     <string name="rv_role_ahd_9963">AHD-achteruitrijcamera (9963-chip)</string>
     <string name="rv_role_cvbs">CVBS- / AV-achteruitrijcamera (analoog)</string>
     <string name="rv_role_front_9963">Voorcamera (9963-chip)</string>
@@ -1145,22 +1144,22 @@
     <string name="proj_widget_show">Tonen</string>
     <string name="cvbs_app_name">CVBS IN</string>
     <string name="tab_video">Video</string>
-    <string name="cvbs_pos_av">AV (0/0)</string>
-    <string name="cvbs_pos_unused">Vrij (0/1)</string>
-    <string name="cvbs_pos_front">Voorcamera (1/0)</string>
-    <string name="cvbs_pos_rear">Achteruitrijcamera (1/1)</string>
+    <string name="cvbs_pos_av">AV</string>
+    <string name="cvbs_pos_unused">Vrij</string>
+    <string name="cvbs_pos_front">Voorcamera</string>
+    <string name="cvbs_pos_rear">Achteruitrijcamera</string>
     <string name="cvbs_in_n">CVBS IN %1$d</string>
     <string name="cvbs_inputs_title">CVBS-ingangen (alleen video)</string>
-    <string name="cvbs_inputs_hint">De tulpstekkers CVBS IN 1 en 2 dragen alleen video (geen geluid). De autoradio heeft één CVBS-decoder (camera 3) achter een analoge schakelaar (GPIO 167 / 165): Jancar zet de AV-ingang op stand 0/0, de voorcamera op 1/0 en de achteruitrijcamera op 1/1. \"Standen testen\" toont de vier standen live: noteer welke elke tulpstekker gebruikt.</string>
+    <string name="cvbs_inputs_hint">De tulpstekkers CVBS IN 1 en 2 dragen alleen video (geen geluid). De autoradio heeft één CVBS-decoder (camera %1$s) achter een analoge schakelaar (GPIO %2$s): de fabrikant zet de AV-ingang op stand %3$s, de voorcamera op %4$s en de achteruitrijcamera op %5$s. \"Standen testen\" toont de vier standen live: noteer welke elke tulpstekker gebruikt.</string>
     <string name="cvbs_test">Standen testen</string>
     <string name="cvbs_in_position">Schakelaarstand van CVBS IN %1$d</string>
     <string name="cvbs_position_hint">Standaard (met de test te controleren): IN 1 = AV, IN 2 = voorcamera. Zonder aangesloten bron is het beeld zwart of blauw.</string>
     <string name="cvbs_handbrake">Alleen met de handrem aan</string>
-    <string name="cvbs_handbrake_hint">Zoals de AV-app van Jancar: geen video voor de bestuurder tijdens het rijden (verkeersregels). Genegeerd als de MCU-verbinding wegvalt.</string>
+    <string name="cvbs_handbrake_hint">Geen video voor de bestuurder tijdens het rijden (verkeersregels). Genegeerd als de MCU-verbinding wegvalt.</string>
     <string name="cvbs_camera">Camera van de CVBS-decoder</string>
-    <string name="cvbs_camera_hint">3 in de configuratie van Jancar ([CameraIndex] AV=3, REAR=3).</string>
+    <string name="cvbs_camera_hint">Op deze autoradio: %1$s.</string>
     <string name="camapps_title">Camera-apps</string>
-    <string name="camapps_hint">Hoe de camera-apps van Android (Camera, videogesprekken) elke camera zien. De cameraservice van Jancar meldt camera\'s waar niets achter zit en noemt bijna elke camera \"achter\": de Camera-app opent de eerste \"achter\" en de eerste \"voor\". Verberg de dode, kies de achter- en voorcamera. Vereist een LibreHU-ROM gebouwd na 21/11/2026 (zonder die verandert er niets).</string>
+    <string name="camapps_hint">Hoe de camera-apps van Android (Camera, videogesprekken) elke camera zien. De cameraservice van sommige autoradio\'s meldt camera\'s waar niets achter zit en noemt bijna elke camera \"achter\": de Camera-app opent de eerste \"achter\" en de eerste \"voor\". Verberg de dode, kies de achter- en voorcamera. Vereist een LibreHU-ROM gebouwd na 21/11/2026 (zonder die verandert er niets).</string>
     <string name="camapps_role_auto">Zoals herkend</string>
     <string name="camapps_role_hidden">Verborgen</string>
     <string name="camapps_role_back">Achter</string>
@@ -1184,7 +1183,7 @@
     <string name="camapps_apply_hint">Toepassen herstart de cameraservice van Android (ongeveer 3 s): een app die een camera toont, verliest hem tot hij hem opnieuw opent. Met een AHD-achteruitrijcamera (8 op de 9963-chip, anders 2 of 10): gebruik \"Achter = achteruitrijcamera\" na een wijziging op de pagina Achteruitrijbeeld.</string>
     <string name="cvbs_reverse_title">CVBS-achteruitrijcamera</string>
     <string name="cvbs_reverse_switch">Vóór het achteruitrijbeeld naar de ingang van de achteruitrijcamera schakelen</string>
-    <string name="cvbs_reverse_hint">Als het achteruitrijbeeld de CVBS-camera (3) opent, wordt de schakelaar eerst in deze stand gezet, zoals de AV-app van Jancar doet bij achteruitrijden. Het scherm CVBS IN geeft de camera vrij tijdens het achteruitrijden.</string>
+    <string name="cvbs_reverse_hint">Als het achteruitrijbeeld de CVBS-camera (%1$s) opent, wordt de schakelaar eerst in deze stand gezet. Het scherm CVBS IN geeft de camera vrij tijdens het achteruitrijden.</string>
     <string name="cvbs_out_title">Video-uitgang (VIDEO OUT)</string>
     <string name="cvbs_out_hint">Kopie van het scherm op de tulpstekker VIDEO OUT (scherm achterin, hoofdsteunen). Op deze autoradio is dat een USB-displaychip (MacroSilicon, CVBS-uitgang) aangestuurd door de Jancar-app com.jancar.usbdisplay: die neemt het scherm op en stuurt het via USB. Hij wordt aangezet door de instelling key_rear_display; de \"rear display\" van Autochips (metazone) wordt niet gebruikt.</string>
     <string name="cvbs_out_app_ok">Uitgangsapp van Jancar (com.jancar.usbdisplay) geïnstalleerd</string>
@@ -1215,7 +1214,7 @@
     <string name="app_data_ok">Alle gegevensmappen van apps hebben de juiste eigenaar.</string>
     <string name="app_data_fixed">Hersteld: %1$s</string>
     <string name="boot_early">Vroeg starten: %1$s</string>
-    <string name="boot_early_hint">Gestart zodra Android de opslag ontgrendelt, in plaats van te wachten op zijn beurt in de opstartbroadcast (de ene app na de andere; een trage Jancar-ontvanger kan die een minuut ophouden): de audio-effecten komen met het geluid (root).</string>
+    <string name="boot_early_hint">Gestart zodra Android de opslag ontgrendelt, in plaats van te wachten op zijn beurt in de opstartbroadcast (de ene app na de andere; een trage ontvanger kan die een minuut ophouden): de audio-effecten komen met het geluid (root).</string>
     <string name="tab_phone">Telefoon</string>
     <string name="phone_bt_title">Bluetooth-telefoon</string>
     <string name="phone_none">Geen telefoon verbonden</string>
@@ -1432,7 +1431,7 @@
     <string name="aot_search">Zoeken</string>
     <string name="aot_loading">Laden…</string>
     <string name="aot_list_hint">LibreHU-apps (schakelaar: automatisch gecompileerd of niet) en andere toegevoegde apps. \"verify\", \"quicken\" of \"speed-profile\" zonder profiel = geïnterpreteerd / JIT, dus trager; \"speed\" = alle code native.</string>
-    <string name="zyg_title">Zygote-preload (Jancar-ROM)</string>
+    <string name="zyg_title">Zygote-preload</string>
     <string name="zyg_hint">ro.zygote.preload.enable is 0 in de Jancar-ROM. Deze eigenschap zit niet in standaard-Android: toegevoegd door MediaTek / Jancar, schakelt ze waarschijnlijk het vooraf laden van de Android-klassen door Zygote uit. Op 0: sneller opstarten, maar elke app laadt deze klassen bij het openen. Op 1: apps openen sneller, iets meer RAM en een iets langere opstart. Het echte effect moet op de autoradio gemeten worden (am start -W).</string>
     <string name="zyg_now">Waarde nu: %1$s</string>
     <string name="zyg_next">Bij de volgende start: %1$s (LibreHU-module)</string>
@@ -1502,7 +1501,7 @@
     <string name="info_others_hint">Tik er een aan om de licentie te lezen.</string>
     <string name="info_close">Sluiten</string>
     <string name="can_twrp">TWRP</string>
-    <string name="can_twrp_hint">De TWRP van LibreHU leest de CAN-box zoals Android: het hierboven gekozen profiel (box, dialoog, stuurwielknoppen en wat elke knop daar doet) wordt er bij elke wijziging voor naar /sdcard/TWRP/ujc201_can.conf geschreven. Niets in te stellen in TWRP. TWRP-build 13 leest alleen Hiworld-boxen.</string>
+    <string name="can_twrp_hint">De TWRP van LibreHU leest de CAN-box zoals Android: het hierboven gekozen profiel (box, dialoog, stuurwielknoppen en wat elke knop daar doet) wordt er bij elke wijziging voor naar /sdcard/TWRP/%1$s geschreven. Niets in te stellen in TWRP. TWRP-build 13 leest alleen Hiworld-boxen.</string>
     <string name="can_twrp_state">Profiel %1$s · %2$s · %3$d knoppen bruikbaar in TWRP</string>
     <string name="can_twrp_pending">Nog niet geschreven.</string>
     <string name="can_twrp_unreadable">TWRP kan deze box niet lezen (onbekende framing): daar geen knoppen.</string>
@@ -1692,10 +1691,9 @@
     <string name="atc_bc_value">Huidige waarde</string>
     <string name="atc_bc_found">Bij deze start: %1$d</string>
     <string name="atc_bc_auto">Na elke start op 0 zetten</string>
-    <string name="atc_bc_why_ujc">Anders zoekt één op de zes starts een update (jac.upd) op de geheugenkaart en daarna op USB.</string>
-    <string name="atc_bc_why_jcac">Anders opent de zesde start de recovery in plaats van Android.</string>
+    <string name="atc_bc_why_update">Anders zoekt één op de %1$d starts een update op de geheugenkaart en daarna op USB.</string>
+    <string name="atc_bc_why_recovery">Anders opent start nr. %1$d de recovery in plaats van Android.</string>
     <string name="atc_bc_reset">Op 0 zetten</string>
-    <string name="atc_bc_unsupported">Niet ondersteund op deze autoradio: alleen op Jancar UJC201 (AC8257) en JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">Onverwachte waarde: %1$d. Er is niets gewijzigd.</string>
     <string name="atc_bc_failed">Teller niet bereikbaar (%1$s)</string>
     <string name="mcu_port">MCU-poort</string>

@@ -38,3 +38,10 @@ tasks.register<JavaExec>("phoneProbe") {
     mainClass.set("org.librehu.core.adb.PhoneProbeKt")
     args = (project.findProperty("probeArgs") as String? ?: "").split(" ").filter { it.isNotEmpty() }
 }
+
+// NothingHardCodedTest also reads the sources and the manifest of the app: run again when they change.
+tasks.test {
+    inputs.dir("../app/src/main/java").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("../app/src/main/AndroidManifest.xml").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree("../app/src/main/res") { include("values*/strings.xml") }).withPathSensitivity(PathSensitivity.RELATIVE)
+}

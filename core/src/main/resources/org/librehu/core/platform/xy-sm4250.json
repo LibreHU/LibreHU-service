@@ -47,7 +47,6 @@
   },
   "notes": "XY Auto MCU (STM32F030 class), 5A A5 LEN data CHK frames at 115200, decoded from the firmware. The maker's MCU service runs inside system_server (NewkeypadMonitor): it cannot be turned off without a ROM, so LibreHU only captures the port on request. Port /dev/ttyHS1 (services.jar decompiled). The ro.xy.* properties were read on the Autochips builds only.",
   "sources": [
-    "XY Auto SM4250 firmware, services.jar decompiled 02/12/2026",
-    "vault: PROTOCOLE-XY.md"
+    "XY Auto SM4250 firmware, services.jar decompiled 02/12/2026"
   ]
 }

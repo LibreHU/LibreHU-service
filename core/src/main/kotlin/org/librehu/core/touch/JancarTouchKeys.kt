@@ -1,27 +1,11 @@
 package org.librehu.core.touch
 
 /**
- * Factory front panel keys of Jancar units: `/jancar/config/touch_key.xml` read by ivi-services, one
+ * Factory front panel keys of Jancar units: `touch_key.xml` read by ivi-services (`touchPanel.keysFile`), one
  * `<item xPos yPos KeyType KeyType_Long Radius Repetitive ActiveTime />` per printed button, in driver coordinates
  * (the buttons are above the LCD: negative y).
  */
 object JancarTouchKeys {
-    const val PATH = "/jancar/config/touch_key.xml"
-
-    /** touch_key.xml of the UJC201 (dump of this unit), used when the file cannot be read. */
-    val UJC201 =
-        """
-        <key>
-        <item xPos="586" yPos="-46" KeyType="mute_or_powup" KeyType_Long="power" Radius="40" Repetitive="0" ActiveTime="500" />
-        <item xPos="226" yPos="-51" KeyType="del_volume" KeyType_Long="prev" Radius="40" Repetitive="0" ActiveTime="500" />
-        <item xPos="511" yPos="-53" KeyType="home" KeyType_Long="all_app" Radius="40" Repetitive="0" ActiveTime="500" />
-        <item xPos="406" yPos="-48" KeyType="back" KeyType_Long="play_pause" Radius="40" Repetitive="0" ActiveTime="500" />
-        <item xPos="326" yPos="-55" KeyType="add_volume" KeyType_Long="next" Radius="40" Repetitive="0" ActiveTime="500" />
-        <item xPos="132" yPos="-52" KeyType="bl_add" KeyType_Long="none" Radius="40" Repetitive="0" ActiveTime="500" />
-        <item xPos="55" yPos="-35" KeyType="bl_del" KeyType_Long="none" Radius="40" Repetitive="0" ActiveTime="500" />
-        </key>
-        """.trimIndent()
-
     /** LibreHU action of a factory `KeyType` (NONE when there is no equivalent). */
     fun action(keyType: String?): TouchAction =
         when (keyType?.trim()?.lowercase()) {

@@ -9,11 +9,11 @@ import org.junit.Test
 import kotlin.random.Random
 
 /**
- * XY Auto framing (vault: PROTOCOLE-XY.md, read in NewkeypadMonitor and the MCU firmware): `5A A5 LEN D0..Dn CHK`,
+ * XY Auto framing (read in NewkeypadMonitor and the MCU firmware): `5A A5 LEN D0..Dn CHK`,
  * LEN = n + 2, CHK = (−sum D) & FF. The version request `23` is `5A A5 02 23 DD` in the maker's service.
  */
 class XyProfileTest {
-    private val xy = McuProfiles.protocolFor(McuProfiles.XY_AUTO)
+    private val xy = McuProfiles.protocolFor(McuProfiles.builtIn("xy-auto"))
 
     private fun hex(s: String) = McuProfiles.parseHex(s).map { it.toByte() }.toByteArray()
 
@@ -48,8 +48,8 @@ class XyProfileTest {
 
     @Test
     fun listenOnlyProfileSendsNothing() {
-        assertTrue(McuProfiles.XY_AUTO.outputs.isEmpty())
-        assertTrue(McuProfiles.XY_AUTO.commands.isEmpty())
+        assertTrue(McuProfiles.builtIn("xy-auto").outputs.isEmpty())
+        assertTrue(McuProfiles.builtIn("xy-auto").commands.isEmpty())
         assertNull(xy.pcReady())
     }
 

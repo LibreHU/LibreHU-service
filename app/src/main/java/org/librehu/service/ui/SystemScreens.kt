@@ -1,6 +1,5 @@
 package org.librehu.service.ui
 
-import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,12 +38,12 @@ import org.librehu.service.LibreHuService
 import org.librehu.service.R
 import org.librehu.service.ServiceState
 import org.librehu.service.config.ServiceConfig
-import org.librehu.service.mcu.VendorTakeover
 import org.librehu.service.display.DarkMode
 import org.librehu.service.display.DisplayController
 import org.librehu.service.display.DisplayRotation
 import org.librehu.service.display.PanelPicture
 import org.librehu.service.mcu.ProfileStore
+import org.librehu.service.mcu.VendorTakeover
 import org.librehu.service.overlay.OverlayKind
 import org.librehu.service.platform.PlatformStore
 
@@ -409,12 +409,7 @@ fun DiagScreen(
     val running = link.state == LibreHuService.Link.RUNNING
     val boardId =
         remember {
-            runCatching {
-                java.io
-                    .File(JacDebug.BOARD_ID_NODE)
-                    .readText()
-                    .trim()
-            }.getOrNull()
+            org.librehu.core.unit.BoardIds.read()
         }
     // The running service's own reading of the board: the AC8227L boards do not follow the AC8257 table.
     val board = remember(client.api, link.state) { runCatching { client.api?.boardInfo }.getOrNull() }
@@ -426,7 +421,7 @@ fun DiagScreen(
                     "link=${link.state} ${link.detail}",
                     "protocol=${link.protocol}",
                     "api=${client.api != null} bt=${client.bt != null}",
-                    "board=${boardId ?: "? (adc ${org.librehu.core.unit.BoardProfiles.readBoardAdc() ?: "-"})"} " +
+                    "board=${boardId ?: "? (adc ${org.librehu.core.unit.BoardIds.readRaw() ?: "-"})"} " +
                         "audio=${board?.getString("chip")?.ifEmpty { null } ?: "?"} platform=${board?.getString("platform")?.ifEmpty { null } ?: "?"}",
                     "vehicle=$v",
                 ).joinToString("\n"),

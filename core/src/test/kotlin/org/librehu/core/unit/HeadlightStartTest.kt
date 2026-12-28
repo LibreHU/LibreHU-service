@@ -5,6 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.librehu.core.audio.Bd37534
+import org.librehu.core.mcu.JAC
+import org.librehu.core.mcu.JAC_BOARD
 import org.librehu.core.mcu.Mcu
 import org.librehu.core.mcu.McuFrame
 import java.util.concurrent.CopyOnWriteArrayList
@@ -38,7 +40,7 @@ class HeadlightStartTest {
         }
     private val executor = Executors.newSingleThreadScheduledExecutor()
     private val sent = CopyOnWriteArrayList<McuFrame>()
-    private val unit = HeadUnit(gpio, chip, store, executor, object : HeadUnit.Listener {})
+    private val unit = HeadUnit(gpio, chip, store, executor, object : HeadUnit.Listener {}, JAC, JAC_BOARD)
     private val ask = Mcu.query(Mcu.CMD_HEADLIGHT)
 
     @After fun stop() {

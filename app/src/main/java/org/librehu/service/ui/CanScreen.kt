@@ -1,6 +1,5 @@
 package org.librehu.service.ui
 
-import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -11,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,6 +19,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -32,6 +33,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.librehu.core.can.WheelKeySpec
 import org.librehu.core.platform.Capability
 import org.librehu.core.touch.TouchAction
@@ -41,6 +44,8 @@ import org.librehu.service.can.CanBoxTalk
 import org.librehu.service.can.CanMonitor
 import org.librehu.service.can.CanVehicleStore
 import org.librehu.service.can.CanWheelKeys
+import org.librehu.service.platform.McuPortAccess
+import org.librehu.service.platform.PlatformStore
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -300,15 +305,8 @@ internal fun CanBoxPortCard() {
                 Choices(list.entries.map { it.key to it.value }, s.btAddress) { org.librehu.service.can.CanBoxPorts.set(s.copy(btAddress = it)) }
             }
             org.librehu.service.can.CanBoxPorts.Kind.SERIAL -> {
-                val list =
-                    remember {
-                        runCatching { java.io.File("/dev").list()?.toList() }.getOrNull().orEmpty()
-                            .filter { Regex("tty(S|MT|HS|AMA)[0-9]{1,2}").matches(it) }
-                            .sorted()
-                            .map { "/dev/$it" }
-                            .ifEmpty { listOf("/dev/ttyS1", "/dev/ttyS2", "/dev/ttyS3", "/dev/ttyMT1") }
-                    }
-                Choices((list + s.serialPath).distinct().map { it to it.removePrefix("/dev/") }, s.serialPath) {
+                val list by produceState(emptyList<String>()) { value = withContext(Dispatchers.IO) { McuPortAccess.list().sorted() } }
+                Choices((list + s.serialPath).filter { it.isNotEmpty() }.distinct().map { it to it.removePrefix("/dev/") }, s.serialPath) {
                     org.librehu.service.can.CanBoxPorts.set(s.copy(serialPath = it))
                 }
             }
@@ -512,7 +510,8 @@ private fun CanTwrpCard() {
     val store = CanVehicleStore.get(LocalContext.current)
     val sync by store.twrp.collectAsStateWithLifecycle()
     Card(stringResource(R.string.can_twrp), needs = Capability.TWRP_CAN) {
-        Hint(stringResource(R.string.can_twrp_hint))
+        val match by PlatformStore.get(LocalContext.current).match.collectAsStateWithLifecycle()
+        Hint(stringResource(R.string.can_twrp_hint, match.profile.hardware.twrpCan ?: "…"))
         val s = sync
         if (s == null) {
             if (unitHas(Capability.TWRP_CAN)) BodyText(stringResource(R.string.can_twrp_pending))

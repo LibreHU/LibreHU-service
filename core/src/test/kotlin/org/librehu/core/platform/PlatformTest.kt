@@ -51,8 +51,8 @@ class CapabilityTest {
             assertTrue(mcu.id, has.intersect(boards).isEmpty())
             assertEquals(mcu.id, "watchdogOff" in mcu.outputs, Capability.MCU_WATCHDOG in has)
             assertEquals(mcu.id, "ampOn" in mcu.outputs, Capability.AMPLIFIER in has)
-            assertEquals(mcu.id, mcu.id == McuProfiles.JANCAR_JAC_V1.id, Capability.FRONT_LED in has)
-            assertEquals(mcu.id, mcu.board.audioChip != null, Capability.SOUND_PROCESSOR in has)
+            assertEquals(mcu.id, mcu.id == McuProfiles.builtIn("jancar-jac-v1").id, Capability.FRONT_LED in has)
+            assertEquals(mcu.id, mcu.board.hasAudio, Capability.SOUND_PROCESSOR in has)
         }
     }
 }
@@ -148,7 +148,7 @@ class PlatformProfileTest {
         assertEquals("/dev/ttyMT1", mcu.serial.port)
         assertEquals(listOf("com.jancar.services"), mcu.vendorPackages)
         // Sound processor found by the service at each start: several boards share this head unit's name.
-        assertEquals("ac8227l", mcu.board.audioChip)
+        assertEquals("jancar-ac8227l", mcu.board.audioTable)
     }
 
     /** Greyed out on the head units of other makers: what only the Autochips / Jancar boards have. */
@@ -417,7 +417,7 @@ class CapabilityReportTest {
 class McuPortsTest {
     private fun platform(id: String) = PlatformProfiles.BUILT_IN.first { it.id == id }
 
-    private val fyt = org.librehu.core.mcu.FytProtocol()
+    private val fyt = McuProfiles.protocolFor(McuProfiles.builtIn("fyt-uis7862"))
 
     @Test
     fun fytWithoutMcuTypeListensAtBothSpeeds() {
@@ -434,16 +434,16 @@ class McuPortsTest {
 
     @Test
     fun firstExistingCandidatePortIsTaken() {
-        val ksw = org.librehu.core.mcu.McuProfiles.protocolFor(org.librehu.core.mcu.McuProfiles.KSW_PX6)
+        val ksw = McuProfiles.protocolFor(McuProfiles.builtIn("ksw-px6"))
         assertEquals("/dev/ttyMSM1", McuPorts.choose(platform("ksw-qualcomm"), ksw, { null }, { it == "/dev/ttyMSM1" }).port)
         assertEquals("/dev/ttyHS1", McuPorts.choose(platform("ksw-qualcomm"), ksw, { null }, { false }).port)
     }
 
     @Test
     fun withoutCandidatesTheProtocolChooses() {
-        val qf = org.librehu.core.mcu.QfProtocol()
+        val qf = McuProfiles.protocolFor(McuProfiles.builtIn("qf-uis7862"))
         assertEquals(PortChoice("/dev/ttyS2", listOf(115200)), McuPorts.choose(platform("qf-unisoc"), qf, { if (it == "ro.qf.platform") "8581" else null }, { true }))
-        val jac = org.librehu.core.mcu.JacProtocol
+        val jac = org.librehu.core.mcu.JAC
         val c = McuPorts.choose(platform("jancar-ujc201"), jac, { null }, { true })
         assertEquals(jac.serial.port, c.port)
         assertFalse(c.needsProbe)

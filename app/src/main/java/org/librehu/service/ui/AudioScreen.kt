@@ -81,8 +81,7 @@ fun linkLabel(l: LibreHuService.Link): String =
     stringResource(
         when (l) {
             LibreHuService.Link.STOPPED -> R.string.link_stopped
-            LibreHuService.Link.BLOCKED_BY_IVI -> R.string.link_blocked
-            LibreHuService.Link.BLOCKED_BY_VENDOR -> R.string.link_blocked_vendor
+            LibreHuService.Link.BLOCKED_BY_IVI, LibreHuService.Link.BLOCKED_BY_VENDOR -> R.string.link_blocked_vendor
             LibreHuService.Link.NO_PLATFORM -> R.string.link_no_platform
             LibreHuService.Link.LISTEN_ONLY -> R.string.link_listen_only
             LibreHuService.Link.NO_MCU -> R.string.link_no_mcu
@@ -344,7 +343,7 @@ private fun MicrophoneCard() {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             now =
                 org.librehu.service.Microphone
-                    .current()
+                    .current(context)
             library =
                 org.librehu.service.Microphone
                     .ecnrLibrary()

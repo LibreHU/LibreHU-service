@@ -1,0 +1,31 @@
+{
+  "format": "librehu-mcu-profile",
+  "version": 1,
+  "id": "xy-auto",
+  "name": "XY Auto (listen only)",
+  "description": "XY Auto units (AC8227L: /dev/ttyMT2; AC8257 / AC8259: /dev/ttyS2; SM4250: /dev/ttyHS1), 115200 baud, 5A A5 LEN data CHK frames. The maker's service lives in system_server: LibreHU only reads the port, on request, and never writes to it.",
+  "serial": { "port": "/dev/ttyS2", "baud": 115200 },
+  "frame": {
+    "header": "5A A5",
+    "lengthOffset": 2,
+    "lengthCounts": "cmd_data",
+    "lengthAdd": 1,
+    "cmdOffset": 3,
+    "checksum": "twos8",
+    "checksumFrom": 3,
+    "checksumAdjust": 0,
+    "maxData": 200
+  },
+  "inputs": [
+    { "signal": "headlight", "cmd": "12", "match": { "0": "01" }, "mask": "02" },
+    { "signal": "headlight", "cmd": "12", "match": { "0": "02" }, "mask": "02" },
+    { "signal": "acc", "cmd": "12", "match": { "0": "03" }, "mask": "04" },
+    { "signal": "acc", "cmd": "12", "match": { "0": "04" }, "mask": "04" },
+    { "signal": "handbrake", "cmd": "12", "match": { "0": "05" }, "mask": "02" },
+    { "signal": "handbrake", "cmd": "12", "match": { "0": "06" }, "mask": "02" },
+    { "signal": "reverse", "cmd": "12", "match": { "0": "07" }, "mask": "08" },
+    { "signal": "reverse", "cmd": "12", "match": { "0": "08" }, "mask": "08" }
+  ],
+  "outputs": {},
+  "notes": "XY Auto (XYGALA) units on Autochips AC8227L / AC8257 and Qualcomm SM4250, from the maker's firmwares: the service com.android.server.xy.NewkeypadMonitor inside system_server and the MCU's own firmware (115200). Frames 5A A5 LEN D0 .. Dn CHK both ways, LEN = the data bytes + the checksum, CHK = (minus the sum of the data) & FF; D0 is the command. Listen only: no output, no command (the maker's service cannot be stopped without a ROM, and 43, 44, 46 and 79 would start an MCU update). The state message 12 st: st 1 / 2 headlights off / on, 3 / 4 ignition off / on, 5 / 6 handbrake released / applied, 7 / 8 reverse camera off / on (each pair told apart by one bit of st)."
+}

@@ -7,6 +7,7 @@ import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.librehu.core.platform.BootCounterSpec
 import org.librehu.core.unit.BootCounter
 import org.librehu.service.LibreHuService
 import org.librehu.service.ServiceState
@@ -16,14 +17,14 @@ import org.librehu.service.root.RootShell
 import org.librehu.service.ui.UiPrefs
 
 /**
- * Sets the boot loader's counter ([BootCounter]) back to 0 once Android has started, as Jancar's own Android does:
- * without it, LineageOS leaves the count going up and the sixth start does not go straight to Android. On by default,
- * and only on the two Jancar units that have the counter, once the head unit is settled ([BootCounter.allowed]).
+ * Sets the boot loader's counter ([BootCounter]) back to 0 once Android has started, as the maker's own Android does:
+ * without it, LineageOS leaves the count going up until a start does not go straight to Android. Only on a head unit
+ * whose profile has the counter, once it is settled ([BootCounter.allowed]); by default where LibreHU checked it.
  */
 object BootCounterReset {
     private const val TAG = "LibreHU-BootCounter"
 
-    /** Saved choice ([LibreHuService.prefs]), true by default. */
+    /** Saved choice ([LibreHuService.prefs]); without one: [BootCounter.checked]. */
     const val PREF_AUTO = "boot_counter_auto"
     private const val PREF_BOOT = "boot_counter_boot"
     private const val PREF_FOUND = "boot_counter_found"
@@ -42,7 +43,8 @@ object BootCounterReset {
     /** Count found when Android started this time, null when it was not looked at. */
     val found: StateFlow<Int?> = _found.asStateFlow()
 
-    fun enabled(context: Context): Boolean = LibreHuService.prefs(context).getBoolean(PREF_AUTO, true)
+    fun enabled(context: Context): Boolean =
+        LibreHuService.prefs(context).getBoolean(PREF_AUTO, BootCounter.checked(PlatformStore.get(context).match.value.profile))
 
     fun setEnabled(
         context: Context,
@@ -64,14 +66,14 @@ object BootCounterReset {
         context: Context,
         reset: Boolean,
     ): BootCounter.Reading? {
-        val unit = unitAllowed(context) ?: return null
-        return AtcTools.bootCounter(context, unit, reset).also { _reading.value = it }
+        val spec = allowed(context) ?: return null
+        return AtcTools.bootCounter(context, spec, reset).also { _reading.value = it }
     }
 
     /** At the service's start: once per boot, after Android has finished starting. */
     fun start(context: Context) {
         val app = context.applicationContext
-        if (BootCounter.unit(PlatformStore.get(app).match.value.profile) == null) return
+        if (BootCounter.of(PlatformStore.get(app).match.value.profile) == null) return
         _found.value = foundAtThisStart(app)
         if (_found.value != null || !enabled(app)) return
         Thread({ run(app) }, "boot-counter").start()
@@ -111,7 +113,7 @@ object BootCounterReset {
     private fun waitStarted(context: Context): Boolean {
         var waited = 0L
         while (waited < WAIT_MS) {
-            if (property("sys.boot_completed") == "1" && unitAllowed(context) != null) return true
+            if (property("sys.boot_completed") == "1" && allowed(context) != null) return true
             try {
                 Thread.sleep(POLL_MS)
             } catch (_: InterruptedException) {
@@ -122,9 +124,9 @@ object BootCounterReset {
         return false
     }
 
-    private fun unitAllowed(context: Context): BootCounter.JancarUnit? {
+    private fun allowed(context: Context): BootCounterSpec? {
         val match = PlatformStore.get(context).match.value
-        return if (BootCounter.allowed(match, UiPrefs.isSetupDone(context))) BootCounter.unit(match.profile) else null
+        return if (BootCounter.allowed(match, UiPrefs.isSetupDone(context))) BootCounter.of(match.profile) else null
     }
 
     /** Android's own count of its starts: tells this start from the previous one. */

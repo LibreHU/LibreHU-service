@@ -25,7 +25,6 @@ import org.librehu.service.can.CanWheelKeys
 import org.librehu.service.car.CameraLayout
 import org.librehu.service.car.CarName
 import org.librehu.service.car.CvbsInput
-import org.librehu.service.car.CvbsPosition
 import org.librehu.service.car.DriverSide
 import org.librehu.service.car.EngageSound
 import org.librehu.service.car.EngineProfile
@@ -65,8 +64,11 @@ import org.librehu.service.overlay.StatusOsd
 import org.librehu.service.perf.AppCompiler
 import org.librehu.service.perf.ZygotePreload
 import org.librehu.service.phone.PhoneInfo
+import org.librehu.service.platform.MakerServices
 import org.librehu.service.platform.PlatformStore
 import org.librehu.service.platform.Present
+import org.librehu.service.platform.absentReason
+import org.librehu.service.platform.turnWiresTitle
 import org.librehu.service.power.BootApps
 import org.librehu.service.power.EarlyStart
 import org.librehu.service.power.Standby
@@ -602,7 +604,7 @@ object BridgeSettings {
                 switch("invert_${input.name}", r(label), get = { input in inverted }) { on -> LibreHuService.setInverted(app, input, on) }
             }
             needs(lacks(app, Capability.TURN_WIRES)) {
-                switch("turn_gpio", r(R.string.turn_gpio), r(R.string.turn_gpio_hint), get = {
+                switch("turn_gpio", turnWiresTitle(app), r(R.string.turn_gpio_hint), get = {
                     LibreHuService.prefs(app).getBoolean(LibreHuService.PREF_TURN_GPIO, true)
                 }) { on -> LibreHuService.prefs(app).edit().putBoolean(LibreHuService.PREF_TURN_GPIO, on).apply() }
             }
@@ -657,7 +659,7 @@ object BridgeSettings {
         fun set(t: (ReverseViewSettings) -> ReverseViewSettings) = view.update(t)
         section(r(R.string.rv_image_title))
         val cameras = runCatching { view.cameraList() }.getOrDefault(emptyList())
-        pick("camera", r(R.string.rv_camera), listOf("" to r(R.string.rv_camera_auto)) + cameras.map { it.id to "${it.id} · ${it.label}" }, get = { v.cameraId }) { id ->
+        pick("camera", r(R.string.rv_camera), listOf("" to ReverseView.autoTitle(app)) + cameras.map { it.id to "${it.id} · ${it.label}" }, get = { v.cameraId }) { id ->
             set { it.copy(cameraId = id) }
         }
         switch("mirror", r(R.string.rv_mirror), get = { v.mirror }) { on -> set { it.copy(mirror = on) } }
@@ -667,9 +669,15 @@ object BridgeSettings {
         slider("zoom", r(R.string.rv_zoom), 50..300, display = ::pct, get = { v.zoom }) { z -> set { it.copy(zoom = z) } }
         slider("offset_x", r(R.string.rv_offset_x), -30..30, display = ::pct, get = { v.offsetX }) { x -> set { it.copy(offsetX = x) } }
         slider("offset_y", r(R.string.rv_offset_y), -30..30, display = ::pct, get = { v.offsetY }) { y -> set { it.copy(offsetY = y) } }
-        val dvr = org.librehu.service.car.ReverseCamera.HD2CAM
-        needs(if (Present.app(app, dvr)) null else r(R.string.atc_tools_absent).format(dvr)) {
-            switch("stop_dvr", r(R.string.rv_stop_dvr), r(R.string.rv_stop_dvr_hint), get = { v.stopDvr }) { on -> set { it.copy(stopDvr = on) } }
+        val dvr = MakerServices.camera(app)
+        val noDvr =
+            when {
+                dvr == null -> PlatformStore.get(app).match.value.absentReason(app)
+                Present.app(app, dvr) -> null
+                else -> r(R.string.atc_tools_absent).format(dvr)
+            }
+        needs(noDvr) {
+            switch("stop_dvr", r(R.string.rv_stop_dvr), dvr?.let { r(R.string.rv_stop_dvr_hint).format(it.substringAfterLast('.')) }.orEmpty(), get = { v.stopDvr }) { on -> set { it.copy(stopDvr = on) } }
         }
         slider("close_delay", r(R.string.rv_close_delay), 0..20, display = { String.format(Locale.ROOT, "%.1f s", it * 0.5) }, get = { v.closeDelayMs / 500 }) { d ->
             set { it.copy(closeDelayMs = d * 500) }
@@ -761,7 +769,7 @@ object BridgeSettings {
         r: (Int) -> String,
     ) = page("video", r(R.string.tab_video), "video") {
         val s = CvbsInput.get(app).value
-        val positions = CvbsPosition.entries.map { it to r(it.label) }
+        val positions = CvbsInput.positions(app).map { it to it.title(app) }
         needs(lacks(app, Capability.VIDEO_INPUT)) {
             section(r(R.string.cvbs_inputs_title))
             pick("in1", r(R.string.cvbs_in_position).format(1), positions, get = { s.in1 }) { p -> CvbsInput.update(app) { it.copy(in1 = p) } }
@@ -769,7 +777,7 @@ object BridgeSettings {
             switch("handbrake", r(R.string.cvbs_handbrake), r(R.string.cvbs_handbrake_hint), get = { s.handbrakeOnly }) { on -> CvbsInput.update(app) { it.copy(handbrakeOnly = on) } }
             pick("camera", r(R.string.cvbs_camera), (0..15).map { it.toString() to it.toString() }, get = { s.cameraId }) { id -> CvbsInput.update(app) { it.copy(cameraId = id) } }
             section(r(R.string.cvbs_reverse_title))
-            switch("switch_reverse", r(R.string.cvbs_reverse_switch), r(R.string.cvbs_reverse_hint), get = { s.switchForReverse }) { on ->
+            switch("switch_reverse", r(R.string.cvbs_reverse_switch), r(R.string.cvbs_reverse_hint).format(s.cameraId.ifEmpty { "–" }), get = { s.switchForReverse }) { on ->
                 CvbsInput.update(app) { it.copy(switchForReverse = on) }
             }
             if (s.switchForReverse) pick("reverse", r(R.string.cvbs_reverse_title), positions, get = { s.reverse }) { p -> CvbsInput.update(app) { it.copy(reverse = p) } }
@@ -1100,7 +1108,7 @@ object BridgeSettings {
             button("reset_soc", r(R.string.mcu_reset_soc), confirm = true, hint = r(R.string.mcu_reset_soc_confirm)) { LibreHuService.resetSoc(app) }
         }
         needs(lacks(app, Capability.USB_HUB_RESET)) {
-            button("usb_hub_reset", r(R.string.usb_hub_reset), confirm = true, hint = r(R.string.usb_hub_reset_hint)) { LibreHuService.resetUsbHub(app) }
+            button("usb_hub_reset", r(R.string.usb_hub_reset), confirm = true, hint = r(R.string.usb_hub_reset_hint).format(PlatformStore.get(app).mcuProfile()?.board?.usbHubResetGpio ?: "–")) { LibreHuService.resetUsbHub(app) }
         }
         button("safe_shutdown", r(R.string.safe_shutdown), confirm = true) {
             app.startForegroundService(Intent(app, LibreHuService::class.java).setAction(LibreHuService.ACTION_SAFE_SHUTDOWN))

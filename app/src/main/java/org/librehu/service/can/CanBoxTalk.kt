@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * The service talks back to the CAN box while it holds the MCU: the selected car profile's link ([CanBoxLink]:
- * acknowledgements of the box's messages, car type), sent in MCU frames `10`, which the MCU copies as they are to the
+ * acknowledgements of the box's messages, car type), sent in the MCU's CAN frames, which it copies as they are to the
  * box's serial link. As the box's own app does; without it a Hiworld box waits and sends no steering wheel key.
  * Never while ivi-services runs (it talks to the box itself, and the service does not hold the MCU then).
  *
@@ -50,13 +50,13 @@ object CanBoxTalk {
     @Volatile
     private var sender: ((ByteArray) -> Unit)? = null
 
-    /** MCU configuration frames (`0F 00 <speed>`). */
+    /** Sets the box's speed (bit/s): the MCU frame sent for it, or null on a port of LibreHU's own ([CanBoxPorts]). */
     @Volatile
-    private var mcu: ((org.librehu.core.mcu.McuFrame) -> Unit)? = null
+    private var setSpeed: ((Int) -> org.librehu.core.mcu.McuFrame?)? = null
 
-    /** Speed of a port other than the MCU (bit/s), see [CanBoxPorts]. */
+    /** The speeds the way to the box can take; null = any. */
     @Volatile
-    private var portBaud: ((Int) -> Unit)? = null
+    private var speeds: List<Int>? = null
 
     @Volatile
     private var link: CanBoxLink? = null
@@ -104,19 +104,20 @@ object CanBoxTalk {
     }
 
     /**
-     * The way to the box is up: [send] writes the bytes to the box; through the Jancar MCU, [mcuFrame] sends an MCU
-     * frame (the box's speed is MCU `0F 00`); through another port ([CanBoxPorts]), [baud] sets its speed instead.
+     * The way to the box is up: [send] writes the bytes to the box, [setSpeed] sets its speed (bit/s) and returns the MCU
+     * frame sent for it, null through a port of LibreHU's own ([CanBoxPorts]). [bauds]: the speeds this way can take, null
+     * for any.
      */
     fun start(
-        mcuFrame: (org.librehu.core.mcu.McuFrame) -> Unit,
         send: (ByteArray) -> Unit,
-        baud: ((Int) -> Unit)? = null,
+        bauds: List<Int>?,
+        setSpeed: (Int) -> org.librehu.core.mcu.McuFrame?,
     ) {
         val speed =
             synchronized(lock) {
                 sender = send
-                mcu = mcuFrame
-                portBaud = baud
+                speeds = bauds
+                this.setSpeed = setSpeed
                 if (timer == null) {
                     tickBeat = System.nanoTime()
                     timer =
@@ -163,10 +164,10 @@ object CanBoxTalk {
         try {
             rebuildIfChanged()
             val now = SystemClock.elapsedRealtime()
-            baudAgain?.let { (at, i) ->
+            baudAgain?.let { (at, b) ->
                 if (now >= at) {
                     baudAgain = null
-                    sendBaud(i, "again")
+                    sendBaud(b, "again")
                 }
             }
             link?.tick(now)
@@ -198,10 +199,10 @@ object CanBoxTalk {
         synchronized(lock) { if (changed(CanMonitor.vehicle)) rebuildLocked() else null }?.let(::sendSpeed)
     }
 
-    /** The box's speed of the profile ([rebuildLocked]), as its app sets it at each start: index in the MCU's list. */
-    private fun sendSpeed(i: Int) = sendBaud(i, "${org.librehu.core.mcu.JacDebug.CAN_BAUDS[i]} bit/s")
+    /** The box's speed of the profile ([rebuildLocked]), as its app sets it at each start. */
+    private fun sendSpeed(baud: Int) = sendBaud(baud, "$baud bit/s")
 
-    /** Under [lock]: the new link; returns the box's speed to send once the lock is released (index), or null. */
+    /** Under [lock]: the new link; returns the box's speed to send once the lock is released (bit/s), or null. */
     private fun rebuildLocked(): Int? {
         val v = CanMonitor.vehicle
         linkFor = v
@@ -217,13 +218,9 @@ object CanBoxTalk {
             "box link (${v.family.name}, ${v.id}): acknowledgements ${if (l.ack) "on" else "off"}" +
                 l.send.joinToString("") { ", ${it.name} 0x%02X every ${it.everyMs} ms".format(it.cmd) },
         )
-        // The box's speed, as its app sets it at each start (CanBusService.sendBaudRateData): MCU 0F 00 <index>.
-        val speed =
-            v.baud
-                ?.let { b ->
-                    org.librehu.core.mcu.JacDebug.CAN_BAUDS
-                        .indexOf(b)
-                }?.takeIf { it >= 0 }
+        // The box's speed, as its app sets it at each start (CanBusService.sendBaudRateData).
+        val can = speeds ?: org.librehu.core.can.CanBoxFamilies.BAUDS
+        val speed = v.baud?.takeIf { it in can }
         baudAgain = speed?.let { SystemClock.elapsedRealtime() + BAUD_AGAIN_MS to it }
         _status.value = Status(running = true)
         link =
@@ -256,22 +253,18 @@ object CanBoxTalk {
         override fun text(name: String): String? = null
     }
 
-    /** MCU `0F 00 <index>`: speed of the box's serial link. */
+    /** Speed of the box's serial link. */
     private fun sendBaud(
-        i: Int,
+        baud: Int,
         why: String,
     ) {
-        portBaud?.let { set ->
-            runCatching { set(org.librehu.core.mcu.JacDebug.CAN_BAUDS[i]) }
-            Log.i(TAG, "box port speed ${org.librehu.core.mcu.JacDebug.CAN_BAUDS[i]} bit/s ($why)")
+        val frame = runCatching { setSpeed?.invoke(baud) }.getOrNull()
+        if (frame == null) {
+            Log.i(TAG, "box port speed $baud bit/s ($why)")
             return
         }
-        mcu?.invoke(
-            org.librehu.core.mcu.JacDebug
-                .canBaud(i),
-        )
-        CanMonitor.recordSent("MCU 0F 00 %02X".format(i), "box serial speed ($why)")
-        Log.i(TAG, "box serial link: MCU 0F 00 %02X ($why)".format(i))
+        CanMonitor.recordSent("MCU $frame", "box serial speed ($why)")
+        Log.i(TAG, "box serial link: MCU $frame ($why)")
     }
 
     private fun send(

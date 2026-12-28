@@ -2,7 +2,7 @@ package org.librehu.core.mcu
 
 /**
  * FYT / Joying MCU, as FYT's own service drives it (`com.syu.ms`, decompiled: `z/k.b` framing, `t0/a` start-up loop,
- * `t0/d.b` ready, `z/i.j` system messages). The framing and the inputs are those of the [McuProfiles.FYT_UIS7862]
+ * `t0/d.b` ready, `z/i.j` system messages). The framing and the inputs are those of the `fyt-uis7862`
  * profile (`88 55 LEN_HI LEN_LO payload XOR`, the payload's first byte as the command); this adds the power dialogue:
  * - start-up and wake-up: `01 AA 55` (SoC not ready), resent until the MCU speaks, then `01 AA 56` (SoC ready);
  * - standby, led by the MCU: `01 00 89 53` repeated (prepare; `01 AA 55` back, `01 AA 5F` from the 5th), `01 00 89 54`
@@ -11,7 +11,7 @@ package org.librehu.core.mcu
  * No ACK of the MCU's messages was seen in `com.syu.ms`.
  */
 class FytProtocol(
-    profile: McuProfile = McuProfiles.FYT_UIS7862,
+    profile: McuProfile,
     private val base: ProfileProtocol = ProfileProtocol(profile),
     private val nowMs: () -> Long = { System.nanoTime() / 1_000_000 },
 ) : McuProtocol by base {
@@ -75,16 +75,6 @@ class FytProtocol(
 
     /** The MCU leads the standby (`89 53` to `89 55`): no timer to send. */
     override fun sleepTimer(units: Int): McuFrame? = null
-
-    /**
-     * `App.m()` in `com.syu.ms` (per cssbruno/cabin's audit): 115200 when `ro.fyt.mcu_type` is 1, else 38400 (the
-     * platform subtypes 9, 24 and 39 also use 115200, but their mapping from the properties is not known). The port
-     * depends on the platform family: the profile's default, changeable by importing a profile.
-     */
-    override fun serialFor(prop: (String) -> String?): SerialConfig =
-        prop("ro.fyt.mcu_type")?.trim()?.ifEmpty { null }?.let { serial.copy(baud = if (it == "1") 115200 else 38400) } ?: serial
-
-    override fun serialDecided(prop: (String) -> String?): Boolean = !prop("ro.fyt.mcu_type")?.trim().isNullOrEmpty()
 
     private fun soc(value: Int) = McuFrame.of(MAIN, SOC, value)
 

@@ -16,8 +16,8 @@ import org.junit.Test
  * Also the frame options they need (header per direction, fixed bytes, end bytes), through JSON.
  */
 class OtherUnitsProfileTest {
-    private val qf = McuProfiles.protocolFor(McuProfiles.QF_UIS7862)
-    private val ts = McuProfiles.protocolFor(McuProfiles.TS_JUNSUN)
+    private val qf = McuProfiles.protocolFor(McuProfiles.builtIn("qf-uis7862"))
+    private val ts = McuProfiles.protocolFor(McuProfiles.builtIn("ts-junsun"))
 
     private fun hex(s: String) = McuProfiles.parseHex(s).map { it.toByte() }.toByteArray()
 
@@ -68,7 +68,7 @@ class OtherUnitsProfileTest {
 
     @Test
     fun qfSystemMessagesAsCarsysoSystemFactory() {
-        val p = McuProfiles.protocolFor(McuProfiles.QF_UIS7862)
+        val p = McuProfiles.protocolFor(McuProfiles.builtIn("qf-uis7862"))
         assertTrue(p is QfProtocol)
         assertArrayEquals(hex("FF FD FE 03 01 10 00 11 FF"), p.encode(p.pcReady()!!)) // MPU_BOOT_NORMAL
         assertArrayEquals(hex("FF FD FE 03 01 10 02 13 FF"), p.encode(p.resumeReady()!!)) // MPU_GOTO_WAKEUP_FROM_SLEEP
@@ -77,7 +77,7 @@ class OtherUnitsProfileTest {
 
     @Test
     fun qfAcknowledgesTheMcuAsSendAckSuccess() {
-        val p = McuProfiles.protocolFor(McuProfiles.QF_UIS7862)
+        val p = McuProfiles.protocolFor(McuProfiles.builtIn("qf-uis7862"))
         // ACC message → FF FD FE 02 02 24 (02 ^ 24 = 26) FF.
         assertArrayEquals(hex("FF FD FE 02 02 24 26 FF"), p.encode(p.reply(McuFrame.of(0x01, 0x24, 0x00))!!))
         // Not acknowledged: battery (29), CAN box (41), tuner (B0), and the MCU's own ACKs.
@@ -94,7 +94,7 @@ class OtherUnitsProfileTest {
 
     @Test
     fun qfSoundAndKeysAsCarsysoSoundEffectFactory() {
-        val p = McuProfiles.protocolFor(McuProfiles.QF_UIS7862)
+        val p = McuProfiles.protocolFor(McuProfiles.builtIn("qf-uis7862"))
         assertTrue(p.audioOnMcu)
         // FF FD FE LEN 01 82 on 00 XOR FF (requestSystemShortMute), 01 83 level (requestSetVolume, 0 to 32).
         assertArrayEquals(hex("FF FD FE 04 01 82 01 00 82 FF"), p.encode(p.mute(true)!!))
@@ -108,14 +108,14 @@ class OtherUnitsProfileTest {
         assertArrayEquals(intArrayOf(0x54), key.values)
         assertTrue(p.decode(McuFrame.of(0x01, 0x27, 0x01, 0x02)) is McuEvent.Key)
         // Jancar and KSW keep their audio on the board's chip.
-        assertFalse(McuProfiles.protocolFor(McuProfiles.JANCAR_JAC_V1).audioOnMcu)
-        assertFalse(McuProfiles.protocolFor(McuProfiles.KSW_PX6).audioOnMcu)
-        assertNull(McuProfiles.protocolFor(McuProfiles.JANCAR_JAC_V1).volume(10, 40))
+        assertFalse(McuProfiles.protocolFor(McuProfiles.builtIn("jancar-jac-v1")).audioOnMcu)
+        assertFalse(McuProfiles.protocolFor(McuProfiles.builtIn("ksw-px6")).audioOnMcu)
+        assertNull(McuProfiles.protocolFor(McuProfiles.builtIn("jancar-jac-v1")).volume(10, 40))
     }
 
     @Test
     fun otherProtocolsKeepTheirHandshake() {
-        val jac = McuProfiles.protocolFor(McuProfiles.JANCAR_JAC_V1)
+        val jac = McuProfiles.protocolFor(McuProfiles.builtIn("jancar-jac-v1"))
         assertEquals(jac.pcReady(), jac.resumeReady())
         assertNull(jac.reply(McuFrame.of(0x01, 0x24)))
         assertFalse(jac.endsHandshake(McuFrame.of(0x02, 0x10, 0x00)))
@@ -134,7 +134,7 @@ class OtherUnitsProfileTest {
 
     @Test
     fun newFrameOptionsSurviveJson() {
-        for (p in listOf(McuProfiles.QF_UIS7862, McuProfiles.TS_JUNSUN)) {
+        for (p in listOf(McuProfiles.builtIn("qf-uis7862"), McuProfiles.builtIn("ts-junsun"))) {
             val back = McuProfiles.fromJson(McuProfiles.toJson(p))
             assertEquals(p.frame, back.frame)
             assertArrayEquals(
@@ -146,13 +146,13 @@ class OtherUnitsProfileTest {
 
     @Test(expected = ProfileException::class)
     fun txHeaderMustMatchTheHeaderSize() {
-        val json = McuProfiles.toJson(McuProfiles.QF_UIS7862).replace("\"txHeader\": \"FF FD FE\"", "\"txHeader\": \"FF FD\"")
+        val json = McuProfiles.toJson(McuProfiles.builtIn("qf-uis7862")).replace("\"txHeader\": \"FF FD FE\"", "\"txHeader\": \"FF FD\"")
         McuProfiles.fromJson(json)
     }
 
     @Test
     fun fixedBytesSurviveJsonButCannotOverwriteTheCommand() {
-        val q = McuProfiles.QF_UIS7862
+        val q = McuProfiles.builtIn("qf-uis7862")
         val withFixed = q.copy(frame = q.frame.copy(cmdOffset = 5, fixed = mapOf(4 to 0x01)))
         assertEquals(withFixed.frame, McuProfiles.fromJson(McuProfiles.toJson(withFixed)).frame)
         val json = McuProfiles.toJson(withFixed).replace("\"4\": \"01\"", "\"5\": \"01\"")

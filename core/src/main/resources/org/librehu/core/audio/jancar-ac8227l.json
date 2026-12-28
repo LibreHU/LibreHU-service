@@ -1,0 +1,30 @@
+{
+  "format": "librehu-audio-boards",
+  "version": 1,
+  "id": "jancar-ac8227l",
+  "name": "Jancar boards with an Autochips AC8227L (JCAC10003)",
+  "legacyChip": "ac8227l",
+  "bus": 3,
+  "unreadable": ["NULL", "00_NULL"],
+  "tuners": { "T": "....T.*", "W": "....W.*" },
+  "templates": {
+    "bd37534": { "chip": "bd37534", "resetGpio": -1, "androidInput": 11, "radioInput": 3, "auxInput": 0, "avInput": 0, "androidGainDb": 0, "radioGainDb": 0, "auxGainDb": 0, "avGainDb": 0, "subBaseDb": null, "configSection": null },
+    "bu32107": { "chip": "bu32107", "resetGpio": -1, "androidInput": 16, "radioInput": 3, "auxInput": 4, "avInput": 4, "androidGainDb": 0, "radioGainDb": 11, "auxGainDb": 5, "avGainDb": 5, "subBaseDb": -18, "configSection": "Audio_E0", "driven": false },
+    "ak7604": { "chip": "ak7604", "resetGpio": -1, "androidInput": 16, "radioInput": 6, "auxInput": 1, "avInput": 1, "androidGainDb": 3, "radioGainDb": 4, "auxGainDb": -2, "avGainDb": -2, "subBaseDb": null, "configSection": "Audio_E0", "driven": false, "bus": 1 },
+    "tm2313": { "chip": "tm2313", "resetGpio": -1, "androidInput": 0, "radioInput": 0, "auxInput": 2, "avInput": 2, "androidGainDb": 0, "radioGainDb": 0, "auxGainDb": 0, "avGainDb": 0, "subBaseDb": null, "configSection": "Audio_D1_2313" }
+  },
+  "boards": [
+    { "id": "E0.E.*", "use": "bu32107", "platform": "Platform_AutoChips_8227l_8229E0_BU32107" },
+    { "id": "E0.F.*", "use": "ak7604", "platform": "Platform_AutoChips_8227l_8229E0_AK7604" },
+    { "id": "E0.*", "use": "bd37534", "platform": "Platform_AutoChips_8227l_8229E", "auxInput": 0, "avInput": 0, "androidGainDb": 3, "radioGainDb": 8, "auxGainDb": 3, "avGainDb": 3, "subBaseDb": -5, "configSection": "Audio_E0" },
+    { "id": "E1.*", "use": "bd37534", "platform": "Platform_AutoChips_8227l_8229E1", "auxInput": 1, "avInput": 0, "androidGainDb": 0, "radioGainDb": 0, "auxGainDb": 0, "avGainDb": 0, "subBaseDb": null, "configSection": null },
+    { "id": "D1.*", "use": "bd37534", "platform": "Platform_AutoChips_8227l_8229D1", "auxInput": 0, "avInput": 1, "androidGainDb": 5, "radioGainDb": 4, "auxGainDb": 8, "avGainDb": 8, "subBaseDb": -5, "configSection": "Audio_D1_NXP" },
+    { "id": "AA.*", "use": "bd37534", "platform": "Platform_AutoChips_8227l_BaiHangXin4745", "auxInput": 0, "avInput": 1, "androidGainDb": 6, "radioGainDb": 12, "auxGainDb": 6, "avGainDb": 6, "subBaseDb": null, "configSection": null },
+    { "id": "D0.*", "use": "tm2313", "platform": "Platform_AutoChips_8227l_8229D", "radioInput": 1 },
+    { "id": "30.*", "use": "tm2313", "platform": "Platform_AutoChips_8227l_8230", "radioInput": 1, "configSection": "Audio8230" },
+    { "id": "M[1-4].*", "use": "tm2313", "platform": "Platform_AutoChips_8227l_M17" },
+    { "ifAnswers": true, "use": "tm2313", "platform": "Platform_AutoChips_8227l_8229B" },
+    { "use": "tm2313", "platform": "Platform_AutoChips_8227l_8229", "chip": null, "configSection": null }
+  ],
+  "notes": "What Jancar's ivi-services sets for each board (Platform.identifyBoardType and the Platform_AutoChips_8227l_* classes, ivi-services 3.0.0 of firmware JCAC10003 V1.1.21R7): by the first two characters of the board id. Any other id, an unreadable one included: a TM2313 when it answers on the bus, else no sound processor (the SoC's own output). The BU32107 and the AK7604 are recognised but not driven: their power and reset pins on these boards are not sure. D1 gains are those of the boards with an NXP tuner, the lower ones. Jancar's [Audio_D1_2313] pre-volumes are not used."
+}

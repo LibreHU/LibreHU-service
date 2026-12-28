@@ -64,11 +64,11 @@ class TakeoverGuardTest {
 
     @Test
     fun vendorPackagesSurviveJsonAndAreChecked() {
-        val qf = McuProfiles.fromJson(McuProfiles.toJson(McuProfiles.QF_UIS7862))
+        val qf = McuProfiles.fromJson(McuProfiles.toJson(McuProfiles.builtIn("qf-uis7862")))
         assertEquals(listOf("com.qf.framework"), qf.vendorPackages)
-        assertEquals(listOf("com.syu.ms"), McuProfiles.FYT_UIS7862.vendorPackages)
-        assertTrue(McuProfiles.JANCAR_JAC_V1.vendorPackages.isEmpty())
-        val bad = McuProfiles.toJson(McuProfiles.QF_UIS7862).replace("\"com.qf.framework\"", "\"com.qf.framework; reboot\"")
+        assertEquals(listOf("com.syu.ms"), McuProfiles.builtIn("fyt-uis7862").vendorPackages)
+        assertTrue(McuProfiles.builtIn("jancar-jac-v1").vendorPackages.isEmpty())
+        val bad = McuProfiles.toJson(McuProfiles.builtIn("qf-uis7862")).replace("\"com.qf.framework\"", "\"com.qf.framework; reboot\"")
         try {
             McuProfiles.fromJson(bad)
             throw AssertionError("bad package accepted")

@@ -35,7 +35,7 @@ Permissions : **Caméra** (bouton « Autoriser la caméra ») et **affichage par
   comme Jancar), l'écran CVBS IN pouvant l'avoir laissé sur une autre entrée ; réglable dans Véhicule → Vidéo, voir
   [video.md](video.md).
 - Une caméra n'a qu'un utilisateur : si le DVR enregistre, l'ouverture échoue (« caméra utilisée »). Réglage **Arrêter le
-  DVR** (root : `am force-stop com.jancar.hd2cam` avant l'ouverture).
+  DVR** (root : `am force-stop` des applis caméra du fabricant, `hardware.makerApps.cameras` avant l'ouverture).
 - Image : miroir, retournement, rotation 0 / 90 / 180 / 270, remplir l'écran (recadrage) ou image entière, zoom
   50-300 %, décalages. Taille de flux la plus proche de 1280×720.
 - Format de la caméra (CVBS, AHD 720p / 1080p, 25 / 30 i/s) : réglé sous Android, dans la metazone, lu au démarrage

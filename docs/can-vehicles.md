@@ -476,8 +476,8 @@ du lien pouvait bloquer les deux fils pour toujours (service figé en roulant, v
 [power.md](power.md#service-fig%C3%A9--watchdog-du-lien-mcu-1011-powerlinkwatchdogkt)).
 
 **TWRP** (recovery LibreHU, dépôt `android_device_alps_ac8257_demo`, `tools/touchfix`) fait de même pour lire les
-touches du volant hors d'Android, sans réglage à lui : le service écrit **`/sdcard/TWRP/ujc201_can.conf`** d'après le
-profil choisi, à chaque changement (`core/.../can/TwrpCanConf.kt`, en root si la permission de stockage manque ; carte
+touches du volant hors d'Android, sans réglage à lui : le service écrit le fichier que donne `hardware.twrpCan` du profil
+de l'autoradio (UJC201 : **`/sdcard/TWRP/ujc201_can.conf`**) d'après la voiture choisie, à chaque changement (`core/.../can/TwrpCanConf.kt`, en root si la permission de stockage manque ; carte
 **TWRP** de l'onglet CAN : ce qui est envoyé, bouton « Réécrire pour TWRP »). Lignes : la trame de la famille (`frame
 <en-tête>`, `order lc|cl`, `lenoff <n>`, `sum <sum|xor> <1|2> <add> <xor> <champs hlcd>`, `ackcmd <cmd>` ou `ackraw
 <octets>`, `noack <cmds>`, `baud <bit/s>` ; les familles intégrées Hiworld `5A A5` / `AA 55`, Raise `2E`, Raise `FD`

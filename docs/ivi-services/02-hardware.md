@@ -19,7 +19,7 @@ C'est ce que le nouveau service devra piloter directement. Sources : `platform/A
   | D0 | autre | `Platform_Ac8257D_32107` | BU32107 | comme 32107 | comme 32107 | −18 |
 
   Section de `ivi-config.ini` : `Audio_A0_AN` (37534, D0 37534), `Audio_A1` (A1 37534, 32107, AK7604). Commun : reset
-  de la puce GPIO 168, MCU `/dev/ttyS1`. Dans LibreHU : `core/.../unit/BoardProfile.kt` (`BoardProfiles.forBoardId`),
+  de la puce GPIO 168, MCU `/dev/ttyS1`. Dans LibreHU : `core/.../unit/BoardProfile.kt` (`AudioTables`) et les tables `audio/*.json`,
   carte lue dans `jancar_board_id` du noyau (LibreHU, depuis le 23/11/2026 : table du noyau stock, canaux AUXADC 2 et 3) ;
   seule la BD37534 est pilotée, une autre puce n'est pas touchée.
 - `boardId[4]` → tuner : `T` → id 6, `W` → id 14, **autre (ici `N`) → -1 = détection automatique** (voir §2.6).

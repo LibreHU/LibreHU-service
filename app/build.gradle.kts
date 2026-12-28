@@ -92,7 +92,7 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
     // Material 3 Expressive (MaterialExpressiveTheme, MaterialShapes, connected button groups, wavy progress): 1.5.0
-    // above the BOM's version, as the vault's mock-up (prototypes/service-designs, flavor aosp).
+    // above the BOM's version, as the design mock-up.
     implementation("androidx.compose.material3:material3:1.5.0")
     implementation(libs.compose.material.icons)
     implementation(libs.core.ktx)

@@ -1,0 +1,51 @@
+{
+  "format": "librehu-mcu-profile",
+  "version": 1,
+  "id": "ksw-px6",
+  "name": "KSW PX6",
+  "description": "KSW MCU (Android screens of BMW, Mercedes-Benz…), F2 00 frames. /dev/ttyS3 on PX6 (KSW API v2.12); Snapdragon units: /dev/ttyMSM1 (/dev/ttyHSL1 on MSM8937, /dev/ttyHS1 on M600 with Android 11+): export, change port and id, import. Not tried on a head unit yet.",
+  "serial": { "port": "/dev/ttyS3", "baud": 115200 },
+  "frame": {
+    "header": "F2 00",
+    "lengthOffset": 3,
+    "lengthCounts": "data",
+    "lengthAdd": 0,
+    "cmdOffset": 2,
+    "checksum": "twos8",
+    "checksumFrom": 1,
+    "checksumAdjust": -1,
+    "maxData": 255
+  },
+  "inputs": [
+    { "signal": "acc", "cmd": "10", "mask": "01" },
+    { "signal": "acc", "cmd": "11", "match": { "0": "05" }, "byte": 1, "mask": "01" },
+    { "signal": "reverse", "cmd": "11", "match": { "0": "01" }, "byte": 1, "mask": "01" },
+    { "signal": "version", "cmd": "12" },
+    { "signal": "handbrake", "cmd": "A1", "match": { "0": "10" }, "byte": 1, "mask": "08" },
+    { "signal": "can", "cmd": "A1", "byte": -1 }
+  ],
+  "outputs": {
+    "pcReady": "61 00",
+    "time": "64 {yearLo} {month} {day} {hour} {minute} {second} 00",
+    "beat": "68 08 00"
+  },
+  "beatMs": 1000,
+  "commands": {
+    "Screen: Android": "69 12 01",
+    "Screen: car (OEM)": "69 12 02",
+    "Sound: car (OEM)": "67 00",
+    "Sound: Android music": "67 01",
+    "Screen on": "6C 02 01",
+    "Screen off": "6C 02 00",
+    "Voice control on": "69 13 01 00",
+    "Voice control off": "69 13 00 00",
+    "Playing": "69 14 01",
+    "Not playing": "69 14 00",
+    "A/C temperature +": "60 01",
+    "A/C temperature -": "61 01 81",
+    "Front camera on": "66 01 01",
+    "Front camera off": "66 00 01"
+  },
+  "vendorPackages": ["com.wits.pms"],
+  "notes": "Frames F2 00 CMD LEN DATA SUM, SUM = (bytes 1 to the last data byte) xor FF, the same both ways. From VincentZ4's « KSW API - Commands » v2.12 (PX6, Android 9, BMW F1x CIC: port, framing, commands 60 to 79), McuCommunicator (KswCarProject, GPL-3.0: heartbeat, events) and KSW's own centre service as KswCarProject published it (115200 baud, version request 61 00, ignition 10 / 11 05, reverse 11 01, screen and voice frames). The car data (frames A1, sub-command in D0) go whole to the CAN engine, read by a car profile; the handbrake is read here too. Left out: the commands that change what the MCU stores (car type, CAN protocol, cameras), its upgrade mode and the power off."
+}

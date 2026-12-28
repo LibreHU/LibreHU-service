@@ -13,6 +13,7 @@ import java.security.KeyFactory
 import java.security.Signature
 import java.security.spec.RSAPublicKeySpec
 import java.util.Base64
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
@@ -222,14 +223,15 @@ class AdbConnectionTest {
         val adbd = FakeAdbd(pubStruct(key))
         adbd.run { dest, m -> if (dest == "tcp:1") adbd.send(AdbMessage(AdbMessage.A_OKAY, 9, m.arg0)) }
         val c = AdbConnection(StreamTransport(adbd.hostIn, adbd.hostOut), key, "hu@test")
-        var ended = false
-        c.onClosed = { ended = true }
+        // Told after the streams end, by the connection's own thread: waited for, not only read.
+        val ended = CountDownLatch(1)
+        c.onClosed = { ended.countDown() }
         c.connect()
         val s = c.open("tcp:1")!!
         val reader = thread { assertNull(s.readChunk()) }
         adbd.hangUp()
         reader.join(TimeUnit.SECONDS.toMillis(5))
-        assertTrue(ended)
+        assertTrue(ended.await(5, TimeUnit.SECONDS))
         assertTrue(s.closed)
     }
 }

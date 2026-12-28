@@ -58,7 +58,7 @@
     <string name="permission_label">mengendalikan head unit</string>
     <string name="permission_description">Membaca status kendaraan (kontak, mundur, lampu) dan mengendalikan MCU serta prosesor audio head unit.</string>
     <string name="restart">Mulai ulang</string>
-    <string name="force_start">Mulai meski ada ivi-services</string>
+    <string name="force_start">Mulai meski ada layanan pabrikan</string>
     <string name="section_audio">Prosesor audio</string>
     <string name="section_traffic">Lalu lintas MCU</string>
     <string name="volume">Volume</string>
@@ -102,7 +102,7 @@
     <string name="bt_phonebook">Buku telepon</string>
     <string name="bt_sync">Unduh lagi</string>
     <string name="bt_mode_active">aktif</string>
-    <string name="bt_mode_passive">pasif: btservice Jancar aktif</string>
+    <string name="bt_mode_passive">pasif: layanan Bluetooth pabrikan aktif</string>
     <string name="bt_discovering">Mencari…</string>
     <string name="bt_no_call">Tidak ada panggilan</string>
     <string name="bt_music_off">Tidak ada musik Bluetooth</string>
@@ -133,7 +133,6 @@
     <string name="home_protocol">Protokol: %1$s</string>
     <string name="home_mcu_version">Versi MCU</string>
     <string name="link_stopped">Berhenti</string>
-    <string name="link_blocked">Menunggu: ivi-services Jancar memegang MCU</string>
     <string name="link_no_mcu">MCU tidak terjangkau</string>
     <string name="link_running">Terhubung ke MCU</string>
     <string name="audio_offline">Tautan MCU tidak berjalan: setelan disimpan dan diterapkan saat tautan dimulai.</string>
@@ -142,7 +141,7 @@
     <string name="audio_outputs">Keluaran</string>
     <string name="external_amp_hint">Keluaran REM mengikuti kontak</string>
     <string name="android_input_gain">Gain masukan Android</string>
-    <string name="android_input_gain_hint">Gain analog prosesor suara pada audio Android, sebelum volume. Default 0 dB: ruang paling lega. Firmware Jancar menyetel +%1$d dB di papan ini (%2$s). Terlalu tinggi, lagu keras terdistorsi di volume berapa pun (chip menerima paling tinggi 2,1 Vrms): di atas +3 dB, naikkan hanya jika tidak terdengar distorsi.</string>
+    <string name="android_input_gain_hint">Gain analog prosesor suara pada audio Android, sebelum volume. Default 0 dB: ruang paling lega. Firmware pabrikan menyetel +%1$d dB di papan ini (%2$s). Terlalu tinggi, lagu keras terdistorsi di volume berapa pun (chip menerima paling tinggi 2,1 Vrms): di atas +3 dB, naikkan hanya jika tidak terdengar distorsi.</string>
     <string name="chip_not_supported">Prosesor suara %1$s (papan %2$s): belum dikendalikan oleh LibreHU. Volume, nada, dan gain ini tetap pada setelan default chip.</string>
     <string name="bt_no_phone">Tidak ada ponsel terhubung</string>
     <string name="bt_battery">Baterai ponsel</string>
@@ -266,7 +265,7 @@
     <string name="obd_v_fuel_rate">Konsumsi bahan bakar</string>
     <string name="display_lights_on">Lampu depan menyala</string>
     <string name="display_lights_off">Lampu depan mati</string>
-    <string name="display_lights_unknown">Lampu depan: tidak diketahui (tanpa tautan MCU maupun ivi-services)</string>
+    <string name="display_lights_unknown">Lampu depan: tidak diketahui (tanpa tautan MCU maupun layanan pabrikan)</string>
     <string name="display_dark">Mode gelap Android</string>
     <string name="display_dark_unchanged">Biarkan</string>
     <string name="display_dark_light">Terang</string>
@@ -352,7 +351,7 @@
     <string name="time_minutes">%1$d mnt</string>
     <string name="time_hours">%1$d jam</string>
     <string name="touch_calibration">Kalibrasi</string>
-    <string name="touch_calibration_hint">Matriks driver Goodix (gt9xx_props), disetel ulang oleh LibreHU setiap boot</string>
+    <string name="touch_calibration_hint">Matriks driver Goodix, disetel ulang oleh LibreHU setiap boot</string>
     <string name="touch_matrix">Matriks saat ini: %1$s</string>
     <string name="touch_no_root">Root (su) diperlukan untuk membaca panel dan menulis kalibrasinya</string>
     <string name="touch_calibrate">Kalibrasi</string>
@@ -362,7 +361,7 @@
     <string name="touch_keys">Tombol panel depan</string>
     <string name="touch_keys_hint">Tombol tercetak di sekitar layar adalah bagian dari panel sentuh: sentuh salah satunya, lalu tambahkan sebagai zona dan pilih tindakannya</string>
     <string name="touch_keys_enable">Tangani tombol panel depan</string>
-    <string name="touch_keys_ivi">Matikan saat ivi-services berjalan: ivi-services juga menanganinya (touch_key.xml)</string>
+    <string name="touch_keys_ivi">Matikan saat layanan pabrikan berjalan: layanan itu juga menangani tombol ini</string>
     <string name="touch_reader_error">Sentuhan mentah: %1$s</string>
     <string name="touch_live">Mentah: x=%1$d y=%2$d (%3$s)</string>
     <string name="touch_down">ditekan</string>
@@ -395,10 +394,10 @@
     <string name="ta_keycode">Kode tombol</string>
     <string name="cal_title">Kalibrasi sentuh</string>
     <string name="cal_intro">Sentuh bagian tengah setiap 5 target dengan stylus atau ujung jari. Kalibrasi baru dicoba selama 20 detik dan dikembalikan kecuali Anda menyimpannya.</string>
-    <string name="cal_identity_first">Mulai dari kalibrasi pabrik Jancar</string>
-    <string name="cal_identity_hint">pointercal.xml: saat kalibrasi saat ini terlalu meleset untuk mencapai sudut</string>
-    <string name="cal_jancar">Simpan juga untuk ivi-services</string>
-    <string name="cal_jancar_hint">Menulis /jancar/config/pointercal.xml (dipakai ivi-services saat boot)</string>
+    <string name="cal_identity_first">Mulai dari kalibrasi pabrik</string>
+    <string name="cal_identity_hint">Saat kalibrasi saat ini terlalu meleset untuk mencapai sudut</string>
+    <string name="cal_maker">Simpan juga untuk layanan pabrikan</string>
+    <string name="cal_maker_hint">Menulis %1$s (dipakai layanan pabrikan saat boot)</string>
     <string name="cal_start">Mulai</string>
     <string name="cal_no_matrix">Tidak dapat membaca matriks driver (root?)</string>
     <string name="cal_no_raw">Tidak ada sentuhan mentah dari panel: %1$s</string>
@@ -411,10 +410,10 @@
     <string name="cal_keep">Simpan</string>
     <string name="cal_revert">Kembalikan</string>
     <string name="cal_saved">Kalibrasi disimpan</string>
-    <string name="cal_lost_touch">Android tidak menerima sentuhan ini: kalibrasi saat ini mengirimnya ke luar layar. Aktifkan \"Mulai dari kalibrasi pabrik Jancar\" dan coba lagi.</string>
-    <string name="touch_factory">Kalibrasi pabrik Jancar</string>
+    <string name="cal_lost_touch">Android tidak menerima sentuhan ini: kalibrasi saat ini mengirimnya ke luar layar. Aktifkan \"Mulai dari kalibrasi pabrik\" dan coba lagi.</string>
+    <string name="touch_factory">Kalibrasi pabrik</string>
     <string name="touch_factory_done">Kalibrasi pabrik diterapkan</string>
-    <string name="touch_factory_none">Kalibrasi pabrik untuk panel ini tidak ditemukan (/jancar/config/pointercal*.xml)</string>
+    <string name="touch_factory_none">Kalibrasi pabrik untuk panel ini tidak ditemukan</string>
     <string name="toast_started">LibreHU-service dimulai</string>
     <string name="toast_started_watchdog">LibreHU-service dimulai · watchdog MCU dinonaktifkan</string>
     <string name="watchdog_title">Watchdog MCU</string>
@@ -429,7 +428,7 @@
     <string name="mcu_reset_soc">Mulai ulang lewat MCU</string>
     <string name="mcu_reset_soc_confirm">MCU memutus daya SoC lalu menyalakannya lagi (perintah MCU 0E), seperti reset keras: data yang belum disimpan hilang.</string>
     <string name="usb_hub_reset">Reset hub USB</string>
-    <string name="usb_hub_reset_hint">Memutus hub USB selama 20 ms (GPIO174, seperti ivi-services saat kontak mati, yang juga dilakukan LibreHU saat daya mati): perangkat USB (ponsel, flashdisk, adaptor) terputus lalu ditemukan lagi.</string>
+    <string name="usb_hub_reset_hint">Memutus hub USB selama 20 ms (GPIO%1$s, seperti ivi-services saat kontak mati, yang juga dilakukan LibreHU saat daya mati): perangkat USB (ponsel, flashdisk, adaptor) terputus lalu ditemukan lagi.</string>
     <string name="tab_can">CAN</string>
     <string name="can_hint">Pesan kotak CAN yang diteruskan MCU (frame 10), disusun ulang dengan framing Hiworld (5A A5 LEN CMD … CS). Byte yang berubah berwarna oranye; teks untuk pesan yang dikenal profil mobil terpilih.</string>
     <string name="can_counts">%1$d byte diterima · %2$d pesan · %3$d byte di luar pesan</string>
@@ -440,10 +439,10 @@
     <string name="can_none">Belum ada yang diterima (kotak terhubung? tautan MCU berjalan?)</string>
     <string name="can_stream">Pesan terakhir</string>
     <string name="vehicle_inputs">Masukan kendaraan</string>
-    <string name="turn_gpio">Lampu sein (GPIO 7 kiri, 6 kanan)</string>
+    <string name="turn_gpio">Lampu sein</string>
     <string name="turn_gpio_hint">Hanya jika kabel lampu sein pada harness terhubung (kamera 360°). Disaring seperti ivi-services (berkedip = menyala, mati setelah 3 detik); masukan rendah selama 15 detik tanpa berkedip dianggap tidak terpasang.</string>
     <string name="vol_overlay">Panel volume</string>
-    <string name="vol_overlay_hint">Tampil di atas aplikasi saat volume chip audio berubah (launcher, tombol sentuh, aplikasi), dengan warna LibreHU Launcher. Menggantikan bilah volume ivi-services.</string>
+    <string name="vol_overlay_hint">Tampil di atas aplikasi saat volume chip audio berubah (launcher, tombol sentuh, aplikasi), dengan warna LibreHU Launcher.</string>
     <string name="vol_overlay_enable">Tampilkan panel volume</string>
     <string name="vol_overlay_permission">Memerlukan \"Tampil di atas aplikasi lain\" (atau: adb shell appops set org.librehu.service SYSTEM_ALERT_WINDOW allow)</string>
     <string name="vol_overlay_allow">Izinkan</string>
@@ -556,7 +555,7 @@
     <string name="ta_standby">Jam siaga (launcher)</string>
     <string name="touch_zone_long_ms">Tekan lama setelah</string>
     <string name="touch_factory_keys">Pemetaan pabrik</string>
-    <string name="touch_factory_confirm">Ganti zona dengan tombol panel depan unit (/jancar/config/touch_key.xml, jika tidak milik UJC201): senyap (lama: menu daya), volume - (lama: sebelumnya), volume + (lama: berikutnya), kembali (lama: putar / jeda), beranda (lama: laci aplikasi), kecerahan + dan -.</string>
+    <string name="touch_factory_confirm">Ganti zona dengan tombol panel depan unit.</string>
     <string name="invert_hint">Dibalik: masukan dilaporkan terbalik (menyala saat kabel menyatakan mati). Untuk mobil atau kabel yang aktif secara terbalik.</string>
     <string name="invert_reverse">Balik gigi mundur</string>
     <string name="invert_handbrake">Balik rem tangan</string>
@@ -584,7 +583,7 @@
     <string name="can_talk">Dialog dengan kotak</string>
     <string name="can_talk_hint">Seperti aplikasi kotak itu sendiri: setiap pesan kotak dikonfirmasi, dan profil mobil mengirim pesannya ke kotak (Clio 3: jenis mobil 0x24, sumber audio, permintaan versi). Kotak yang menjawab permintaan mendengar head unit; beberapa kotak tidak pernah mengonfirmasi.</string>
     <string name="can_talk_enable">Jawab kotak</string>
-    <string name="can_talk_idle">Tidak berjalan: layanan tidak memegang MCU (ivi-services berjalan, atau MCU lain).</string>
+    <string name="can_talk_idle">Tidak berjalan: layanan tidak memegang MCU (layanan pabrikan berjalan, atau MCU lain).</string>
     <string name="can_talk_acks">Konfirmasi terkirim: %1$d</string>
     <string name="can_talk_sent">%1$s: %2$s, dikirim pukul %3$s</string>
     <string name="can_talk_no_ack">Belum ada konfirmasi dari kotak.</string>
@@ -635,8 +634,8 @@
     <string name="standby_mode_off">Hanya layar mati</string>
     <string name="standby_mode_sleep">Siaga</string>
     <string name="standby_mode_shutdown">Matikan</string>
-    <string name="standby_mode_off_hint">Seperti sebelumnya: layar, suara, dan amplifier mati; MCU memutus SoC sendiri (boot dingin saat mulai berikutnya, kecuali masih ada waktu siaga yang disetel Jancar).</string>
-    <string name="standby_mode_sleep_hint">Media dijeda, layar beranda, penyimpanan ditulis, timer siaga MCU, Android tidur: menyala seketika saat kontak kembali. Belum diuji di UJC201: coba dulu dengan waktu singkat.</string>
+    <string name="standby_mode_off_hint">Seperti sebelumnya: layar, suara, dan amplifier mati; MCU memutus SoC sendiri (boot dingin saat mulai berikutnya, kecuali masih ada waktu siaga yang disetel).</string>
+    <string name="standby_mode_sleep_hint">Media dijeda, layar beranda, penyimpanan ditulis, timer siaga MCU, Android tidur: menyala seketika saat kontak kembali. Belum diuji di head unit: coba dulu dengan waktu singkat.</string>
     <string name="standby_journal">Jurnal siaga</string>
     <string name="standby_journal_hint">Setiap langkah siaga dan bangun, dihitung dari kontak (MCU memutus SoC pada t+15 detik), beserta pesan kernel (root). Ditulis ke penyimpanan di setiap baris: tetap ada setelah MCU memutus SoC. Ekspor setelah uji dan lampirkan ke laporan masalah.</string>
     <string name="standby_journal_empty">Belum ada: matikan lalu nyalakan kontak, atau jalankan uji.</string>
@@ -727,7 +726,7 @@
     <string name="reverse_mode">Tampilan belakang</string>
     <string name="reverse_mode_builtin">Tampilan LibreHU</string>
     <string name="reverse_mode_app">Aplikasi</string>
-    <string name="reverse_builtin_hint">LibreHU menampilkan kamera belakang sendiri, di atas semua aplikasi, tanpa ivi-services maupun aplikasi DVR Jancar: garis panduan, sensor parkir dari kotak CAN, suara, dan deteksi gerakan, diatur di bawah. Pratinjau terbuka di seperempat kanan atas layar agar garis bisa diatur sambil melihatnya.</string>
+    <string name="reverse_builtin_hint">LibreHU menampilkan kamera belakang sendiri, di atas semua aplikasi: garis panduan, sensor parkir dari kotak CAN, suara, dan deteksi gerakan, diatur di bawah. Pratinjau terbuka di seperempat kanan atas layar agar garis bisa diatur sambil melihatnya.</string>
     <string name="rv_preview_button">Pratinjau</string>
     <string name="rv_close_preview">Tutup tampilan</string>
     <string name="rv_allow_camera">Izinkan kamera</string>
@@ -736,7 +735,7 @@
     <string name="rv_no_overlay">\"Tampil di atas aplikasi lain\" tidak diizinkan untuk LibreHU</string>
     <string name="rv_opening">Membuka kamera…</string>
     <string name="rv_no_camera">Tidak ada kamera yang menjawab (%1$s).\nPilih di setelan tampilan belakang.</string>
-    <string name="rv_camera_busy">Kamera %1$s dipakai aplikasi lain (DVR Jancar merekam?).\nSetelan: \"Hentikan DVR\".</string>
+    <string name="rv_camera_busy">Kamera %1$s dipakai aplikasi lain (DVR merekam?).\nSetelan: \"Hentikan DVR\".</string>
     <string name="rv_camera_lost">Kamera diambil aplikasi lain</string>
     <string name="rv_camera_error">Galat kamera %1$d</string>
     <string name="rv_camera_error_text">Kamera: %1$s</string>
@@ -746,7 +745,7 @@
     <string name="rv_info_camera">Kamera %1$s · %2$d×%3$d</string>
     <string name="rv_image_title">Kamera dan gambar</string>
     <string name="rv_camera">Kamera</string>
-    <string name="rv_camera_auto">Otomatis (seperti Jancar: kamera 3 untuk CVBS, 2 / 10 / 8 untuk AHD, sesuai format di atas)</string>
+    <string name="rv_camera_auto">Otomatis</string>
     <string name="rv_camera_id">Kamera %1$s</string>
     <string name="rv_facing_front">depan</string>
     <string name="rv_facing_back">belakang</string>
@@ -761,10 +760,10 @@
     <string name="rv_offset_x">Geser kiri / kanan</string>
     <string name="rv_offset_y">Geser atas / bawah</string>
     <string name="rv_stop_dvr">Hentikan DVR (root)</string>
-    <string name="rv_stop_dvr_hint">DVR Jancar (hd2cam) merekam dengan kamera belakang, yang hanya bisa dipakai satu aplikasi: DVR dihentikan saat tampilan dibuka.</string>
+    <string name="rv_stop_dvr_hint">DVR pabrikan (%1$s) merekam dengan kamera belakang, yang hanya bisa dipakai satu aplikasi: DVR dihentikan saat tampilan dibuka.</string>
     <string name="rv_close_delay">Tetap tampil setelah gigi mundur</string>
     <string name="rv_show_info">Sudut setir dan kamera pada gambar</string>
-    <string name="rv_image_hint">Setelan gambar langsung berlaku pada pratinjau. Kamera AHD belakang Jancar ber-ID 10 (ivi-config.ini); kamera mundur cepat ARM2 saat menyala punya setelan sendiri (Lanjutan → Autochips).</string>
+    <string name="rv_image_hint">Setelan gambar langsung berlaku pada pratinjau. Kamera mundur cepat ARM2 saat menyala punya setelan sendiri (Lanjutan → Autochips).</string>
     <string name="rv_widget_title">Widget layar beranda</string>
     <string name="rv_widget_live">Gambar langsung di widget</string>
     <string name="rv_widget_off">Mati (tombol)</string>
@@ -819,7 +818,7 @@
     <string name="rv_motion_beep">Bip saat ada gerakan</string>
     <string name="rv_approach">Sesuatu mendekat (eksperimental)</string>
     <string name="rv_approach_hint">Ditebak dari zona gerak yang turun di gambar, bip makin cepat: tanpa pengukuran jarak, sensor parkir lebih andal.</string>
-    <string name="led_offline">Tautan MCU Jancar tidak berjalan: tidak ada yang bisa dikirim ke LED.</string>
+    <string name="led_offline">Tautan MCU tidak berjalan: tidak ada yang bisa dikirim ke LED.</string>
     <string name="led_title">LED tombol</string>
     <string name="led_managed">Setel warna dari LibreHU</string>
     <string name="led_managed_hint">Mati: MCU memakai setelannya sendiri.</string>
@@ -879,7 +878,7 @@
     <string name="atc_usb_host_short">Host</string>
     <string name="atc_usb_device_short">Device</string>
     <string name="atc_usb_done">Port dialihkan (disimpan juga untuk menyala berikutnya)</string>
-    <string name="atc_usb_hint">Seperti setelan Jancar: peran port (dual_role_usb data_role) seketika, dan nilai metazone untuk menyala berikutnya. Mode device menyalakan adb.</string>
+    <string name="atc_usb_hint">Peran port (dual_role_usb data_role) seketika, dan nilai metazone untuk menyala berikutnya. Mode device menyalakan adb.</string>
     <string name="atc_mtp_title">Transfer file dengan komputer (MTP)</string>
     <string name="atc_mtp_hint">Mati secara default: port dalam mode device hanya menyediakan adb dan pengisian daya. Nyala: komputer melihat penyimpanan head unit lewat MTP; ROM Jancar tidak pernah memulai server MTP Android, jadi layanan memulainya di setiap koneksi. adb terputus sesaat saat ini diubah.</string>
     <string name="atc_fr_title">Kamera mundur cepat (ARM2)</string>
@@ -920,7 +919,7 @@
     <string name="atc_screen_driven">Kernel: %1$s · Android: %2$s · rotasi MetaZone %3$d°, properti %4$s · boot loader lcm=%5$s</string>
     <string name="atc_screen_logo_header">Partisi logo: %1$s, logo %2$s %3$d bit, blok panel %4$s, tabel bridge %5$s</string>
     <string name="atc_screen_logo_unknown">Partisi logo: header tidak terbaca (root, atau bukan partisi MRF)</string>
-    <string name="atc_fr_format">Format kamera (seperti disetel Jancar)</string>
+    <string name="atc_fr_format">Format kamera</string>
     <string name="atc_fr_format_other">Nilai saat ini tidak cocok dengan format mana pun (disetel manual atau oleh ATC Settings).</string>
     <string name="atc_fr_format_hint">Dibaca saat menyala oleh boot loader, ARM2, dan driver kamera: berlaku untuk kamera mundur cepat dan tampilan LibreHU, setelah mulai ulang. AHD 720p / 1080p pada 25 atau 30 frame per detik, sesuai keluaran kamera: format yang salah membuat tanpa gambar atau gambar bergulir. Tidak ada mode 60 fps di setelan Jancar maupun Autochips.</string>
     <string name="atc_fr_raw">Nilai mentah (lanjutan)</string>
@@ -934,7 +933,7 @@
     <string name="mic_gain">Gain perangkat keras (panggilan, asisten suara, CarPlay / Android Auto)</string>
     <string name="mic_rom">ROM</string>
     <string name="mic_ecnr">Peredam gema / pengurang bising (ECNR 1)</string>
-    <string name="mic_hint">Setelan sama dengan setelan pabrik Jancar (Mic gain 1 / 2 / 3, ECNR), tanpa ivi-settings: gain dikirim ke HAL audio (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) dan dikirim lagi setiap menyala; ECNR berlaku mulai panggilan berikutnya. Root menyimpannya di properti ROM. Saat ini: gain %1$s, ECNR %2$s.</string>
+    <string name="mic_hint">Gain dikirim ke HAL audio (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) dan dikirim lagi setiap menyala; ECNR berlaku mulai panggilan berikutnya. Root menyimpannya di properti ROM. Saat ini: gain %1$s, ECNR %2$s.</string>
     <string name="mic_webrtc">Peredam gema / pengurang bising WebRTC (panggilan)</string>
     <string name="mic_webrtc_installed">Pustaka WebRTC LibreHU terpasang: HAL audio memakainya saat panggilan jika ECNR aktif. Perubahan berlaku bahkan saat panggilan.</string>
     <string name="mic_webrtc_other">HAL audio memuat pustaka ECNR lain (uVoice Jancar). Untuk memakai WebRTC: zip ecnr-webrtc (LibreHU Apps, Zips, Drivers), atau ROM LibreHU LineageOS.</string>
@@ -1122,7 +1121,7 @@
     <string name="rv_format_unknown">Format tidak terbaca (perlu root) atau disetel manual</string>
     <string name="rv_format_hint">Yang dikirim kamera, tertulis di label atau kotaknya: CVBS (atau AV, analog, PAL / NTSC terdeteksi sendiri), AHD 720p (1280×720) atau AHD 1080p (1920×1080), pada 25 atau 30 frame per detik. Format yang salah membuat tanpa gambar, atau gambar bergulir atau berkedip: coba laju frame yang lain dulu. Dipakai oleh kamera mundur cepat, aplikasi Jancar, dan tampilan LibreHU; diterapkan setelah mulai ulang.</string>
     <string name="rv_role_ahd">Kamera belakang AHD</string>
-    <string name="rv_role_ahd_dvr">Kamera belakang AHD (mode DVR rekam ganda Jancar)</string>
+    <string name="rv_role_ahd_dvr">Kamera belakang AHD (mode DVR rekam ganda)</string>
     <string name="rv_role_ahd_9963">Kamera belakang AHD (chip 9963)</string>
     <string name="rv_role_cvbs">Kamera belakang CVBS / AV (analog)</string>
     <string name="rv_role_front_9963">Kamera depan (chip 9963)</string>
@@ -1174,22 +1173,22 @@
     <string name="proj_widget_show">Tampilkan</string>
     <string name="cvbs_app_name">CVBS IN</string>
     <string name="tab_video">Video</string>
-    <string name="cvbs_pos_av">AV (0/0)</string>
-    <string name="cvbs_pos_unused">Bebas (0/1)</string>
-    <string name="cvbs_pos_front">Kamera depan (1/0)</string>
-    <string name="cvbs_pos_rear">Kamera belakang (1/1)</string>
+    <string name="cvbs_pos_av">AV</string>
+    <string name="cvbs_pos_unused">Bebas</string>
+    <string name="cvbs_pos_front">Kamera depan</string>
+    <string name="cvbs_pos_rear">Kamera belakang</string>
     <string name="cvbs_in_n">CVBS IN %1$d</string>
     <string name="cvbs_inputs_title">Masukan CVBS (hanya video)</string>
-    <string name="cvbs_inputs_hint">RCA CVBS IN 1 dan 2 hanya membawa video (tanpa suara). Head unit punya satu dekoder CVBS (kamera 3) di belakang sakelar analog (GPIO 167 / 165): Jancar menaruh masukan AV di posisi 0/0, kamera depan di 1/0, dan kamera belakang di 1/1. \"Uji posisi\" menampilkan empat posisi secara langsung: catat posisi yang dipakai setiap RCA.</string>
+    <string name="cvbs_inputs_hint">RCA CVBS IN 1 dan 2 hanya membawa video (tanpa suara). Head unit punya satu dekoder CVBS (kamera %1$s) di belakang sakelar analog (GPIO %2$s): pabrikan menaruh masukan AV di posisi %3$s, kamera depan di %4$s, dan kamera belakang di %5$s. \"Uji posisi\" menampilkan empat posisi secara langsung: catat posisi yang dipakai setiap RCA.</string>
     <string name="cvbs_test">Uji posisi</string>
     <string name="cvbs_in_position">Posisi sakelar CVBS IN %1$d</string>
     <string name="cvbs_position_hint">Default (periksa dengan uji): IN 1 = AV, IN 2 = kamera depan. Tanpa sumber tercolok, gambar hitam atau biru.</string>
     <string name="cvbs_handbrake">Hanya dengan rem tangan aktif</string>
-    <string name="cvbs_handbrake_hint">Seperti aplikasi AV Jancar: tidak ada video untuk pengemudi saat berkendara (peraturan lalu lintas). Diabaikan saat tautan MCU putus.</string>
+    <string name="cvbs_handbrake_hint">Tidak ada video untuk pengemudi saat berkendara (peraturan lalu lintas). Diabaikan saat tautan MCU putus.</string>
     <string name="cvbs_camera">Kamera dekoder CVBS</string>
-    <string name="cvbs_camera_hint">3 di konfigurasi Jancar ([CameraIndex] AV=3, REAR=3).</string>
+    <string name="cvbs_camera_hint">Di head unit ini: %1$s.</string>
     <string name="camapps_title">Aplikasi kamera</string>
-    <string name="camapps_hint">Bagaimana aplikasi kamera Android (Kamera, panggilan video) melihat setiap kamera. Layanan kamera Jancar mendeklarasikan kamera yang tidak ada di baliknya dan menyebut hampir semua kamera \"belakang\": aplikasi Kamera membuka kamera \"belakang\" pertama dan \"depan\" pertama. Sembunyikan yang mati, pilih kamera belakang dan depan. Memerlukan ROM LibreHU yang dibuat setelah 21/11/2026 (tanpanya tidak ada yang berubah).</string>
+    <string name="camapps_hint">Bagaimana aplikasi kamera Android (Kamera, panggilan video) melihat setiap kamera. Layanan kamera sebagian head unit mendeklarasikan kamera yang tidak ada di baliknya dan menyebut hampir semua kamera \"belakang\": aplikasi Kamera membuka kamera \"belakang\" pertama dan \"depan\" pertama. Sembunyikan yang mati, pilih kamera belakang dan depan. Memerlukan ROM LibreHU yang dibuat setelah 21/11/2026 (tanpanya tidak ada yang berubah).</string>
     <string name="camapps_role_auto">Sesuai deteksi</string>
     <string name="camapps_role_hidden">Tersembunyi</string>
     <string name="camapps_role_back">Belakang</string>
@@ -1213,7 +1212,7 @@
     <string name="camapps_apply_hint">Terapkan memulai ulang layanan kamera Android (sekitar 3 detik): aplikasi yang menampilkan kamera kehilangannya sampai membukanya lagi. Dengan kamera belakang AHD (8 pada chip 9963, selain itu 2 atau 10), gunakan \"Belakang = kamera tampilan belakang\" setelah mengubah halaman Tampilan belakang.</string>
     <string name="cvbs_reverse_title">Kamera belakang CVBS</string>
     <string name="cvbs_reverse_switch">Alihkan ke masukan kamera belakang sebelum tampilan belakang</string>
-    <string name="cvbs_reverse_hint">Saat tampilan belakang membuka kamera CVBS (3), sakelar disetel dulu ke posisi ini, seperti aplikasi AV Jancar saat mundur. Layar CVBS IN mengembalikan kamera selama mundur.</string>
+    <string name="cvbs_reverse_hint">Saat tampilan belakang membuka kamera CVBS (%1$s), sakelar disetel dulu ke posisi ini. Layar CVBS IN mengembalikan kamera selama mundur.</string>
     <string name="cvbs_out_title">Keluaran video (VIDEO OUT)</string>
     <string name="cvbs_out_hint">Salinan layar di RCA VIDEO OUT (layar jok belakang, sandaran kepala). Di head unit ini, keluaran ini adalah chip layar USB (MacroSilicon, keluaran CVBS) yang dikendalikan aplikasi Jancar com.jancar.usbdisplay: aplikasi itu menangkap layar dan mengirimnya lewat USB. Dinyalakan oleh setelan key_rear_display; \"rear display\" Autochips (metazone) tidak dipakai.</string>
     <string name="cvbs_out_app_ok">Aplikasi keluaran Jancar (com.jancar.usbdisplay) terpasang</string>
@@ -1244,7 +1243,7 @@
     <string name="app_data_ok">Semua direktori data aplikasi punya pemilik yang benar.</string>
     <string name="app_data_fixed">Diperbaiki: %1$s</string>
     <string name="boot_early">Mulai lebih awal: %1$s</string>
-    <string name="boot_early_hint">Dimulai begitu Android membuka kunci penyimpanan, alih-alih menunggu giliran di siaran boot (satu aplikasi demi satu; penerima Jancar yang lambat bisa menahannya satu menit): efek audio datang bersama suara (root).</string>
+    <string name="boot_early_hint">Dimulai begitu Android membuka kunci penyimpanan, alih-alih menunggu giliran di siaran boot (satu aplikasi demi satu; penerima yang lambat bisa menahannya satu menit): efek audio datang bersama suara (root).</string>
     <string name="tab_phone">Ponsel</string>
     <string name="phone_bt_title">Ponsel Bluetooth</string>
     <string name="phone_none">Tidak ada ponsel terhubung</string>
@@ -1461,7 +1460,7 @@
     <string name="aot_search">Cari</string>
     <string name="aot_loading">Memuat…</string>
     <string name="aot_list_hint">Aplikasi LibreHU (sakelar: dikompilasi otomatis atau tidak) dan aplikasi lain yang ditambahkan. \"verify\", \"quicken\", atau \"speed-profile\" tanpa profil = diinterpretasi / JIT, jadi lebih lambat; \"speed\" = semua kode native.</string>
-    <string name="zyg_title">Pramuat Zygote (ROM Jancar)</string>
+    <string name="zyg_title">Pramuat Zygote</string>
     <string name="zyg_hint">ro.zygote.preload.enable bernilai 0 di ROM Jancar. Properti ini tidak ada di Android standar: ditambahkan oleh MediaTek / Jancar, kemungkinan besar mematikan pramuat kelas Android oleh Zygote. Pada 0: boot lebih cepat, tetapi setiap aplikasi memuat kelas ini saat dibuka. Pada 1: aplikasi terbuka lebih cepat, RAM sedikit lebih banyak, dan boot sedikit lebih lama. Efek nyatanya perlu diukur di head unit (am start -W).</string>
     <string name="zyg_now">Nilai sekarang: %1$s</string>
     <string name="zyg_next">Pada menyala berikutnya: %1$s (modul LibreHU)</string>
@@ -1531,7 +1530,7 @@
     <string name="info_others_hint">Ketuk salah satu untuk membaca lisensinya.</string>
     <string name="info_close">Tutup</string>
     <string name="can_twrp">TWRP</string>
-    <string name="can_twrp_hint">TWRP LibreHU membaca kotak CAN seperti Android: profil yang dipilih di atas (kotak, dialog, tombol setir, dan fungsi setiap tombol di sana) ditulis untuknya ke /sdcard/TWRP/ujc201_can.conf setiap kali berubah. Tidak ada yang perlu diatur di TWRP. TWRP build 13 hanya membaca kotak Hiworld.</string>
+    <string name="can_twrp_hint">TWRP LibreHU membaca kotak CAN seperti Android: profil yang dipilih di atas (kotak, dialog, tombol setir, dan fungsi setiap tombol di sana) ditulis untuknya ke /sdcard/TWRP/%1$s setiap kali berubah. Tidak ada yang perlu diatur di TWRP. TWRP build 13 hanya membaca kotak Hiworld.</string>
     <string name="can_twrp_state">Profil %1$s · %2$s · %3$d tombol dapat dipakai di TWRP</string>
     <string name="can_twrp_pending">Belum ditulis.</string>
     <string name="can_twrp_unreadable">TWRP tidak bisa membaca kotak ini (framing tidak dikenal): tidak ada tombol di sana.</string>
@@ -1692,10 +1691,9 @@
     <string name="atc_bc_value">Nilai saat ini</string>
     <string name="atc_bc_found">Saat mulai kali ini: %1$d</string>
     <string name="atc_bc_auto">Setel ke 0 setiap selesai mulai</string>
-    <string name="atc_bc_why_ujc">Jika tidak, setiap mulai keenam mencari pembaruan (jac.upd) di kartu memori, lalu di USB.</string>
-    <string name="atc_bc_why_jcac">Jika tidak, mulai keenam membuka recovery, bukan Android.</string>
+    <string name="atc_bc_why_update">Jika tidak, satu dari %1$d kali mulai mencari pembaruan di kartu memori, lalu di USB.</string>
+    <string name="atc_bc_why_recovery">Jika tidak, mulai ke-%1$d membuka recovery, bukan Android.</string>
     <string name="atc_bc_reset">Setel ke 0</string>
-    <string name="atc_bc_unsupported">Tidak didukung di head unit ini: hanya di Jancar UJC201 (AC8257) dan JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">Nilai tak terduga: %1$d. Tidak ada yang diubah.</string>
     <string name="atc_bc_failed">Penghitung tidak dapat diakses (%1$s)</string>
     <string name="mcu_port">Port MCU</string>

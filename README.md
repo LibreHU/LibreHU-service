@@ -113,7 +113,8 @@ de compatibilité `com.jancar.services.*`.
 ## Autoradios reconnus
 
 Ce que LibreHU a pu décoder, d'après le firmware des fabricants analysé hors ligne et des projets publics (détail du
-format et de l'ordre de choix : [docs/platforms.md](docs/platforms.md)). Seul le Jancar UJC201 est testé ; les
+format et de l'ordre de choix : [docs/platforms.md](docs/platforms.md)). Tout ce qui est propre à un autoradio est dans des
+fichiers de données : en ajouter un ne demande pas de code. Seul le Jancar UJC201 est testé ; les
 autres profils sont **expérimentaux** : la liaison MCU ne démarre qu'après accord de l'utilisateur (page
 Plateforme), et en mode « écoute » le port n'est que lu, sur demande.
 
@@ -305,7 +306,7 @@ une version plus ancienne : désinstaller d'abord, ou garder les données avec l
    adb shell pm disable-user --user 0 com.jancar.services
    ```
    Retour arrière : `adb shell pm enable com.jancar.services`. Attention : les apps Jancar (réglages, radio, BT,
-   écran de recul…) dépendent d'ivi-services et perdront ces fonctions. Le bouton « Démarrer malgré ivi-services »
+   écran de recul…) dépendent d'ivi-services et perdront ces fonctions. Le bouton « Démarrer malgré le service du fabricant »
    force le démarrage pour un essai rapide, au risque de conflits sur le port série.
 3. Ouvrir **LibreHU service** : la liaison doit passer à `RUNNING`, la version MCU s'afficher, et le trafic MCU
    défiler (ACC `00 01`, version `0A`, heure `09`).

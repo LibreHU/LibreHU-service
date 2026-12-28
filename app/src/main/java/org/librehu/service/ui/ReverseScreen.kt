@@ -36,6 +36,9 @@ import org.librehu.service.car.ReverseMode
 import org.librehu.service.car.ReverseView
 import org.librehu.service.car.ReverseViewSettings
 import org.librehu.service.car.WidgetLive
+import org.librehu.service.platform.MakerServices
+import org.librehu.service.platform.PlatformStore
+import org.librehu.service.platform.absentReason
 
 /** Rear view: LibreHU's own (camera, guide lines, sensors, sounds) or a camera app, opened with the reverse gear. */
 @Composable
@@ -77,7 +80,7 @@ private fun CameraFormatCard() {
     val has = unitHas(Capability.FAST_REVERSE)
     LaunchedEffect(has) {
         if (!has) return@LaunchedEffect
-        when (val r = withContext(Dispatchers.IO) { org.librehu.service.atc.AtcTools.read(context, org.librehu.service.atc.Mtz.FAST_REVERSE) }) {
+        when (val r = withContext(Dispatchers.IO) { org.librehu.service.atc.AtcTools.read(context, org.librehu.core.unit.Mtz.FAST_REVERSE) }) {
             is org.librehu.service.atc.AtcTools.Result.Values -> {
                 current = org.librehu.service.atc.CameraFormat.current(r.values)
                 current?.let { ReverseView.get(context).cameraFormat = it }
@@ -231,7 +234,10 @@ private fun ReverseImageCard(
     var list by remember { mutableStateOf<List<RearCameraInfo>?>(null) }
     var picking by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { list = withContext(Dispatchers.IO) { view.cameraList() } }
-    val auto = stringResource(R.string.rv_camera_auto)
+    val context = LocalContext.current
+    val auto = ReverseView.autoTitle(context)
+    val match by PlatformStore.get(context).match.collectAsStateWithLifecycle()
+    val dvr = remember(match) { MakerServices.camera(context) }
     Card(stringResource(R.string.rv_image_title)) {
         if (status.isNotEmpty()) StatusLine(status, null)
         ListRow(
@@ -251,8 +257,8 @@ private fun ReverseImageCard(
         SliderRow(stringResource(R.string.rv_zoom), v.zoom, 50..300, { "$it %" }) { z -> view.update { it.copy(zoom = z) } }
         SliderRow(stringResource(R.string.rv_offset_x), v.offsetX, -30..30, { "$it %" }) { x -> view.update { it.copy(offsetX = x) } }
         SliderRow(stringResource(R.string.rv_offset_y), v.offsetY, -30..30, { "$it %" }) { y -> view.update { it.copy(offsetY = y) } }
-        Greyed(lacksApp(org.librehu.service.car.ReverseCamera.HD2CAM)) {
-            SwitchRow(stringResource(R.string.rv_stop_dvr), v.stopDvr, stringResource(R.string.rv_stop_dvr_hint)) { on ->
+        Greyed(if (dvr == null) match.absentReason(context) else lacksApp(dvr)) {
+            SwitchRow(stringResource(R.string.rv_stop_dvr), v.stopDvr, dvr?.let { stringResource(R.string.rv_stop_dvr_hint, it.substringAfterLast('.')) }) { on ->
                 view.update { it.copy(stopDvr = on) }
             }
         }

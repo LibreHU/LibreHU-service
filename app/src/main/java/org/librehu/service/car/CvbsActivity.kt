@@ -49,7 +49,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import kotlin.math.abs
 import kotlinx.coroutines.launch
 import org.librehu.core.platform.Capability
 import org.librehu.service.MainActivity
@@ -59,6 +58,7 @@ import org.librehu.service.platform.PlatformStore
 import org.librehu.service.ui.CarColors
 import org.librehu.service.ui.CarTheme
 import org.librehu.service.ui.Pill
+import kotlin.math.abs
 
 /**
  * CVBS IN 1 / 2 full screen (video only: these RCAs have no sound), like Jancar's AV app: the video switch on the
@@ -354,8 +354,8 @@ class CvbsActivity : ComponentActivity() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (test.value) {
-                    for (p in CvbsPosition.entries) {
-                        Pill(stringResource(p.label), selected = testPosition.value == p) {
+                    for (p in CvbsInput.positions(this@CvbsActivity)) {
+                        Pill(p.title(this@CvbsActivity), selected = testPosition.value == p) {
                             testPosition.value = p
                             restart()
                         }
@@ -363,7 +363,7 @@ class CvbsActivity : ComponentActivity() {
                 } else {
                     for (i in 1..2) {
                         val p = if (i == 1) settings.in1 else settings.in2
-                        Pill(stringResource(R.string.cvbs_in_n, i) + " · " + stringResource(p.label), selected = input.value == i) {
+                        Pill(stringResource(R.string.cvbs_in_n, i) + " · " + p.title(this@CvbsActivity), selected = input.value == i) {
                             input.value = i
                             restart()
                         }

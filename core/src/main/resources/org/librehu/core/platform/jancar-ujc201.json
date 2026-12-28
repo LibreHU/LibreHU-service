@@ -63,9 +63,64 @@
     "mcu.watchdog": "AVAILABLE",
     "vehicle.turn_wires": "AVAILABLE", "twrp.can": "AVAILABLE", "usb.role": "AVAILABLE", "audio.microphone": "AVAILABLE"
   },
+  "hardware": {
+    "makerApps": {
+      "service": "com.jancar.services",
+      "headlights": "jancar-icar",
+      "bluetooth": "com.jancar.btservice",
+      "cameras": ["com.jancar.hd2cam"]
+    },
+    "bootCounter": { "access": "framework", "address": "0x101A2", "max": 5, "overflow": "update" },
+    "touchPanel": {
+      "device": "mtk-tpd",
+      "matrix": "/sys/devices/platform/touch/gt9xx_props",
+      "panelId": "/proc/gt9xx_config",
+      "calibration": [
+        "/jancar/config/pointercal-{w}x{h}.xml",
+        "/jancar/config/pointercal.xml"
+      ],
+      "calibrationSkip": "1024x600",
+      "retryProbe": "/sys/module/mtk_tpd/parameters/retry_probe",
+      "keysFile": "/jancar/config/touch_key.xml",
+      "keys": [
+        { "name": "Mute / power", "x": 586, "y": -46, "radius": 40, "click": "MUTE", "long": "POWER_MENU", "longMs": 500 },
+        { "name": "Volume -", "x": 226, "y": -51, "radius": 40, "click": "VOLUME_DOWN", "long": "PREVIOUS", "longMs": 500 },
+        { "name": "Home", "x": 511, "y": -53, "radius": 40, "click": "HOME", "long": "ALL_APPS", "longMs": 500 },
+        { "name": "Back", "x": 406, "y": -48, "radius": 40, "click": "BACK", "long": "PLAY_PAUSE", "longMs": 500 },
+        { "name": "Volume +", "x": 326, "y": -55, "radius": 40, "click": "VOLUME_UP", "long": "NEXT", "longMs": 500 },
+        { "name": "Brightness +", "x": 132, "y": -52, "radius": 40, "click": "BRIGHTNESS_UP", "long": "NONE", "longMs": 500 },
+        { "name": "Brightness -", "x": 55, "y": -35, "radius": 40, "click": "BRIGHTNESS_DOWN", "long": "NONE", "longMs": 500 }
+      ]
+    },
+    "usbRole": [
+      "/sys/class/dual_role_usb/dual-role-usb20/data_role",
+      "/sys/class/dual_role_usb/*/data_role",
+      "/sys/devices/platform/mt_usb/musb-hdrc.0.auto/dual_role_usb/otg/data_role"
+    ],
+    "microphoneGain": "persist.jancar.mic.hw.gain",
+    "twrpCan": "ujc201_can.conf",
+    "canPort": "/dev/ttyS3",
+    "videoSwitch": {
+      "gpios": [167, 165],
+      "camera": "3",
+      "positions": { "av": [0, 0], "unused": [0, 1], "front": [1, 0], "rear": [1, 1] }
+    },
+    "rearCameras": { "cvbs": ["3"], "ahd": ["2", "10", "8"] },
+    "cameraRoles": {
+      "0": "usb",
+      "2": "rear_ahd",
+      "3": "rear_cvbs",
+      "6": "left",
+      "7": "right",
+      "8": "rear_ahd_9963",
+      "9": "front_9963",
+      "10": "rear_ahd_dvr",
+      "11": "front"
+    }
+  },
   "notes": "Reference platform, tested on the unit at each version: MCU HK32C030 (JAC_V1, EE FA frames), boards A0_AN / A1 (BD37534, BU32107, AK7604). LibreHU's LineageOS declares it (ro.librehu.platform).",
   "sources": [
-    "Unit of the project (vault: PLATEFORMES.md §3)",
+    "The project's own unit: its stock firmware, tried at each version of the service",
     "android_device_alps_ac8257_demo"
   ]
 }

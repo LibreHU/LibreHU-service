@@ -11,11 +11,12 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.librehu.core.Resources
 import java.security.MessageDigest
 
 /**
  * What the service knows of the head unit to choose its platform: an allow list of system properties, known files
- * and packages, the `Hardware` line of /proc/cpuinfo, the Qualcomm soc_id and the Jancar board id. Never a serial
+ * and packages, the `Hardware` line of /proc/cpuinfo, the Qualcomm soc_id and the board id. Never a serial
  * number, an IMEI or a MAC / Bluetooth address: this is what « Export the fingerprint » sends to the project.
  */
 data class UnitFingerprint(
@@ -38,89 +39,26 @@ data class UnitFingerprint(
 }
 
 object Fingerprints {
-    /** Properties read (nothing else is ever collected). */
-    val PROP_KEYS: List<String> =
-        listOf(
-            // Android and the SoC
-            "ro.board.platform",
-            "ro.hardware",
-            "ro.boot.hardware",
-            "ro.product.board",
-            "ro.product.model",
-            "ro.product.brand",
-            "ro.product.manufacturer",
-            "ro.product.device",
-            "ro.product.vendor.model",
-            "ro.product.vendor.device",
-            "ro.product.vendor.brand",
-            "ro.product.odm.device",
-            "ro.build.display.id",
-            "ro.build.version.release",
-            "ro.build.type",
-            "ro.mediatek.platform",
-            // Custom ROMs
-            "ro.lineage.version",
-            "ro.lineage.device",
-            "ro.crdroid.version",
-            // What a ROM declares to LibreHU (RomDeclaration)
-            RomDeclaration.PROP_PLATFORM,
-            RomDeclaration.PROP_MCU,
-            // Makers' own properties, read from their firmwares (vault: FIRMWARES-A-ANALYSER.md, PROTOCOLE-XY.md)
-            "ro.lsec.platform",
-            "ro.fyt.mcu_type",
-            "ro.qf.platform",
-            "ro.xy.mcu.chip",
-            "ro.xy.system.chip",
-            "ro.xy.system.version",
-            "ro.xy.mcu.version",
-        )
+    /** `detect/fingerprint.json`: what is looked at on a head unit, nothing else is ever collected. */
+    private val lists: Map<String, List<String>> by lazy {
+        Json.parseToJsonElement(Resources.text("detect/fingerprint.json")).jsonObject.mapValues { (_, v) -> (v as JsonArray).map { it.jsonPrimitive.content } }
+    }
+
+    /** System properties: Android's and the SoC's, those of custom ROMs, and the makers' own, read from their firmwares. */
+    val PROP_KEYS: List<String> by lazy { lists.getValue("props") }
 
     /** Serial ports an MCU was seen on, among all the analysed head units. */
-    val SERIAL_PORTS: List<String> =
-        listOf(
-            "/dev/ttyS0",
-            "/dev/ttyS1",
-            "/dev/ttyS2",
-            "/dev/ttyS3",
-            "/dev/ttyS4",
-            "/dev/ttyMT0",
-            "/dev/ttyMT1",
-            "/dev/ttyMT2",
-            "/dev/ttyMT3",
-            "/dev/ttyHS1",
-            "/dev/ttyHS2",
-            "/dev/ttyHS3",
-            "/dev/ttyHSL1",
-            "/dev/ttyMSM1",
-            "/dev/ttySPRD0",
-        )
+    val SERIAL_PORTS: List<String> by lazy { lists.getValue("serialPorts") }
 
-    /** Files whose presence is noted (devices, maker's frameworks, MCU serial ports). */
-    val FILES: List<String> =
-        listOf(
-            JANCAR_BOARD_NODE,
-            "/dev/gpios_ioctl",
-            "/dev/mtz",
-            "/dev/mygpio",
-            "/system/framework/autochips.jar",
-            "/jancar/config/ivi-config.ini",
-            RomDeclaration.FILE_SYSTEM,
-            RomDeclaration.FILE_VENDOR,
-        ) + SERIAL_PORTS
+    /** Files whose presence is noted (devices, makers' frameworks, MCU serial ports). */
+    val FILES: List<String> by lazy { lists.getValue("files") + SERIAL_PORTS }
 
     /** Packages looked for (the manifest's <queries> lists the same ones). */
-    val PACKAGES: List<String> =
-        listOf(
-            "com.jancar.services",
-            "com.jancar.settings",
-            "com.autochips.quickbootmanager",
-            "com.syu.ms",
-            "com.qf.framework",
-            "com.wits.pms",
-            "com.ts.MainUI",
-        )
+    val PACKAGES: List<String> by lazy { lists.getValue("packages") }
 
-    const val JANCAR_BOARD_NODE = "/sys/devices/virtual/mtk-adc-cali/mtk-adc-cali/jancar_board_id"
+    /** Files where a maker's kernel shows the id of the board, then the raw values it is read from. */
+    val BOARD_ID_FILES: List<String> by lazy { lists.getValue("boardId") }
+    val BOARD_ADC_FILES: List<String> by lazy { lists.getValue("boardAdc") }
 
     private val json = Json { prettyPrint = true }
 

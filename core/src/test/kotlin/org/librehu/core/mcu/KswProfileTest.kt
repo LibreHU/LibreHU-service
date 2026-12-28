@@ -12,7 +12,7 @@ import org.junit.Test
  * (KswCarProject) and KSW's own centre service (KswCarProject/KswCenterService): frames, events, heartbeat, clock.
  */
 class KswProfileTest {
-    private val ksw = McuProfiles.protocolFor(McuProfiles.KSW_PX6) as ProfileProtocol
+    private val ksw = McuProfiles.protocolFor(McuProfiles.builtIn("ksw-px6")) as ProfileProtocol
 
     private fun hex(s: String) = McuProfiles.parseHex(s).map { it.toByte() }.toByteArray()
 
@@ -66,7 +66,7 @@ class KswProfileTest {
         assertEquals(1000L, ksw.beatMs)
         assertEquals(McuFrame.of(0x61, 0x00), ksw.pcReady())
         assertNull(ksw.queryClock())
-        assertTrue(!ksw.readsClock && JacProtocol.readsClock && ProfileProtocol(McuProfiles.JANCAR_JAC_V1).readsClock)
+        assertTrue(!ksw.readsClock && JAC.readsClock && ProfileProtocol(McuProfiles.builtIn("jancar-jac-v1")).readsClock)
         // No date frame: the date given goes into the time frame, 64 YY MM DD hh mm ss 00 (24 h).
         assertNull(ksw.date(2026, 11, 8))
         assertEquals(McuFrame.of(0x64, 26, 11, 8, 13, 45, 30, 0), ksw.time(13, 45, 30))
@@ -80,15 +80,15 @@ class KswProfileTest {
         assertEquals(McuFrame.of(0x69, 0x12, 0x01), ksw.command("Screen: Android"))
         assertEquals(McuFrame.of(0x69, 0x13, 0x01, 0x00), ksw.command("Voice control on"))
         assertNull(ksw.command("Upgrade mode"))
-        val text = McuProfiles.toJson(McuProfiles.KSW_PX6)
+        val text = McuProfiles.toJson(McuProfiles.builtIn("ksw-px6"))
         assertTrue(text.contains("\"byte\": -1") && text.contains("\"beatMs\": 1000") && text.contains("\"Screen on\": \"6C 02 01\""))
-        assertEquals(McuProfiles.KSW_PX6, McuProfiles.fromJson(text))
+        assertEquals(McuProfiles.builtIn("ksw-px6"), McuProfiles.fromJson(text))
         assertTrue(McuProfiles.BUILT_IN.any { it.id == "ksw-px6" })
     }
 
     @Test
     fun wholeFrameOnlyForCanInputsAndBeatNeedsAnOutput() {
-        val base = McuProfiles.toJson(McuProfiles.KSW_PX6).replace("\"id\": \"ksw-px6\"", "\"id\": \"copy\"")
+        val base = McuProfiles.toJson(McuProfiles.builtIn("ksw-px6")).replace("\"id\": \"ksw-px6\"", "\"id\": \"copy\"")
         fun fails(
             text: String,
             hint: String,

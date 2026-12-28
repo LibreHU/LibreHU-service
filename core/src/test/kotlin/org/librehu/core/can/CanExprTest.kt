@@ -318,7 +318,7 @@ class CanFramingTest {
                     """"wheel_keys":{"cmd":"0xA1","event_byte":0,"event_value":"0x17","code_byte":1,"state_byte":2,"pressed":[1],""" +
                     """"pressed_for":{"21":[0],"25":[0]},"names":{"5":"knob press","21":"volume +"}}}""",
             )
-        val mcu = org.librehu.core.mcu.ProfileProtocol(org.librehu.core.mcu.McuProfiles.KSW_PX6)
+        val mcu = org.librehu.core.mcu.ProfileProtocol(org.librehu.core.mcu.McuProfiles.builtIn("ksw-px6"))
         val copies =
             listOf(
                 org.librehu.core.mcu.McuFrame.of(0xA1, 0x17, 0x05, 0x01),

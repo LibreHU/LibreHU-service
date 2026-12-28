@@ -1,0 +1,11 @@
+[
+  { "id": "autochips-ac8257", "vendor": "Autochips", "name": "AC8257 / AC8259", "platforms": ["ac8257", "ac8259"] },
+  { "id": "autochips-ac8227l", "vendor": "Autochips", "name": "AC8227L", "platforms": ["ac8227l"] },
+  { "id": "unisoc-uis7862", "vendor": "Unisoc", "name": "UIS7862 (UMS512)", "platforms": ["ums512"] },
+  { "id": "unisoc-uis8581a", "vendor": "Unisoc", "name": "UIS8581A (SC9863A)", "platforms": ["sp9863a", "sc9863a"] },
+  { "id": "unisoc-uis7870", "vendor": "Unisoc", "name": "UIS7870 (UMS9620)", "platforms": ["ums9620"] },
+  { "id": "qualcomm-bengal", "vendor": "Qualcomm", "name": "SM6115 / SM4250 (bengal)", "platforms": ["bengal"] },
+  { "id": "rockchip-px5", "vendor": "Rockchip", "name": "PX5 (RK3368)", "platforms": ["rk3368"] },
+  { "id": "rockchip-px6", "vendor": "Rockchip", "name": "PX6 (RK3399)", "platforms": ["rk3399"] },
+  { "id": "rockchip-px30", "vendor": "Rockchip", "name": "PX30 (RK3326)", "platforms": ["rk3326", "px30"] }
+]

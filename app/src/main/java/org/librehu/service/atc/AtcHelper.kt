@@ -2,7 +2,9 @@ package org.librehu.service.atc
 
 import android.os.Looper
 import com.mediatek.galleryfeature.pq.filter.Filter
+import org.librehu.core.platform.BootCounterSpec
 import org.librehu.core.unit.BootCounter
+import org.librehu.core.unit.Mtz
 import org.librehu.service.hw.NativeHw
 import java.io.File
 import java.io.IOException
@@ -22,9 +24,10 @@ import java.io.IOException
  * - `pq [<key>=<index>]…` → MediaTek's picture quality engine ([Filter], the ROM's libPQjni.so, what Jancar's
  *   com.jancar.tftdisplay uses): `set.<key>=true|false` for each pair given, then `<key>=<index>/<range>` for each
  *   setting ([PQ_KEYS])
- * - `bootcount <access> [reset]` → `before=<count>` of the boot loader's counter ([BootCounter]); with `reset`, a count
- *   from 1 to 5 is set back to 0, saved, and read again: `after=<count>`. <access> comes from the head unit's profile
- *   ([BootCounter.JancarUnit]), never from a trial: `framework` (AtcMetazone) or `ioctl` (the AC8227L driver)
+ * - `bootcount <access> <address> <max> [reset]` → `before=<count>` of the boot loader's counter ([BootCounter]); with
+ *   `reset`, a count from 1 to <max> is set back to 0, saved, and read again: `after=<count>`. All three come from the
+ *   head unit's profile ([BootCounterSpec]), never from a trial: <access> is `framework` (AtcMetazone) or `ioctl` (the
+ *   driver of the AC8227L); an address of the MetaZone already known for something else is refused
  */
 object AtcHelper {
     private const val METAZONE = "com.autochips.metazone.AtcMetazone"
@@ -104,7 +107,7 @@ object AtcHelper {
 
                 "pq" -> pq(args.drop(1))
 
-                "bootcount" -> bootCount(args[1], reset = args.getOrNull(2) == "reset")
+                "bootcount" -> bootCount(args[1], args[2].toInt(), args[3].toInt(), reset = args.getOrNull(4) == "reset")
 
                 else -> {
                     println("error=usage: get|set|arm2|arm2ready|logo|pq|bootcount")
@@ -178,19 +181,22 @@ object AtcHelper {
 
     private fun bootCount(
         access: String,
+        address: Int,
+        max: Int,
         reset: Boolean,
     ) {
+        require(address in Mtz.DWORDS && address !in Mtz.KNOWN && max in 1..20) { "address $address, max $max" }
         val metazone =
             when (access) {
-                BootCounter.JancarUnit.UJC201.access -> FrameworkMetazone()
-                BootCounter.JancarUnit.JCAC10003.access -> DriverMetazone()
+                BootCounterSpec.Access.FRAMEWORK.key -> FrameworkMetazone()
+                BootCounterSpec.Access.IOCTL.key -> DriverMetazone()
                 else -> throw IllegalArgumentException("access $access")
             }
-        val before = metazone.read(BootCounter.ADDRESS)
+        val before = metazone.read(address)
         println("before=$before")
-        if (!reset || !BootCounter.needsReset(before)) return
-        metazone.write(BootCounter.ADDRESS, 0)
-        println("after=${metazone.read(BootCounter.ADDRESS)}")
+        if (!reset || !BootCounter.needsReset(before, max)) return
+        metazone.write(address, 0)
+        println("after=${metazone.read(address)}")
     }
 
     /** Keys of the `pq` settings, in the order they are printed. */

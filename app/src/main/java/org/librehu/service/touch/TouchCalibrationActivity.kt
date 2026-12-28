@@ -44,7 +44,7 @@ import org.librehu.service.ui.Pill
 import org.librehu.service.ui.SwitchRow
 
 /**
- * Full screen calibration of the touch panel: five targets (Jancar's layout), the raw driver coordinates of each
+ * Full screen calibration of the touch panel: five targets, the raw driver coordinates of each
  * touch read from the input device, Android's screen coordinates of the same touch, then [TouchCalibration.solve].
  * The new matrix is tried first and reverted after [VERIFY_S] seconds unless confirmed, so a bad result cannot leave
  * the panel unusable.
@@ -59,7 +59,7 @@ class TouchCalibrationActivity : ComponentActivity() {
     private val result = mutableStateOf<CalibrationResult?>(null)
     private val error = mutableStateOf("")
     private val identityFirst = mutableStateOf(false)
-    private val forJancar = mutableStateOf(true)
+    private val forMaker = mutableStateOf(true)
     private val dots = mutableStateListOf<Offset>()
     private val countdown = mutableIntStateOf(VERIFY_S)
     private var targets: List<Pair<Double, Double>> = emptyList()
@@ -150,7 +150,7 @@ class TouchCalibrationActivity : ComponentActivity() {
         step.intValue = 0
         error.value = ""
         Thread {
-            // Measure on a matrix known for sure: written now. Jancar's factory one when asked (or when the driver's
+            // Measure on a matrix known for sure: written now. The factory one when asked (or when the driver's
             // cannot be read), else the one in force.
             val factory = panel.factoryMatrix()
             val current = panel.readMatrix() ?: original ?: panel.savedMatrix()
@@ -219,7 +219,7 @@ class TouchCalibrationActivity : ComponentActivity() {
     private fun keep() {
         val r = result.value ?: return
         Thread {
-            val ok = panel.saveCalibration(r.matrix, forJancar.value, previous = original)
+            val ok = panel.saveCalibration(r.matrix, forMaker.value, previous = original)
             runOnUiThread {
                 saved = ok
                 Toast.makeText(this, if (ok) R.string.cal_saved else R.string.touch_write_failed, Toast.LENGTH_LONG).show()
@@ -258,12 +258,15 @@ class TouchCalibrationActivity : ComponentActivity() {
         Centered {
             Card(stringResource(R.string.cal_title)) {
                 Hint(stringResource(R.string.cal_intro))
-                SwitchRow(stringResource(R.string.cal_identity_first), identityFirst.value, stringResource(R.string.cal_identity_hint)) {
-                    identityFirst.value = it
-                }
-                SwitchRow(stringResource(R.string.cal_jancar), forJancar.value, stringResource(R.string.cal_jancar_hint)) {
-                    forJancar.value =
-                        it
+                if (panel.hasFactoryCalibration) {
+                    SwitchRow(stringResource(R.string.cal_identity_first), identityFirst.value, stringResource(R.string.cal_identity_hint)) {
+                        identityFirst.value = it
+                    }
+                    SwitchRow(
+                        stringResource(R.string.cal_maker),
+                        forMaker.value,
+                        stringResource(R.string.cal_maker_hint, panel.pointercalFiles().last()),
+                    ) { forMaker.value = it }
                 }
                 if (error.value.isNotEmpty()) BodyText(error.value)
                 Actions {

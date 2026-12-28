@@ -58,7 +58,7 @@
     <string name="permission_label">controlează unitatea multimedia</string>
     <string name="permission_description">Citește starea vehiculului (contact, marșarier, lumini) și controlează MCU și procesorul audio al unității multimedia.</string>
     <string name="restart">Repornește</string>
-    <string name="force_start">Pornește în ciuda ivi-services</string>
+    <string name="force_start">Pornește în ciuda serviciului producătorului</string>
     <string name="section_audio">Procesor audio</string>
     <string name="section_traffic">Trafic MCU</string>
     <string name="volume">Volum</string>
@@ -102,7 +102,7 @@
     <string name="bt_phonebook">Agendă</string>
     <string name="bt_sync">Descarcă din nou</string>
     <string name="bt_mode_active">activ</string>
-    <string name="bt_mode_passive">pasiv: btservice Jancar activat</string>
+    <string name="bt_mode_passive">pasiv: serviciul Bluetooth al producătorului activat</string>
     <string name="bt_discovering">Se caută…</string>
     <string name="bt_no_call">Niciun apel</string>
     <string name="bt_music_off">Fără muzică Bluetooth</string>
@@ -133,7 +133,6 @@
     <string name="home_protocol">Protocol: %1$s</string>
     <string name="home_mcu_version">Versiune MCU</string>
     <string name="link_stopped">Oprit</string>
-    <string name="link_blocked">În așteptare: ivi-services de la Jancar controlează MCU</string>
     <string name="link_no_mcu">MCU inaccesibil</string>
     <string name="link_running">Conectat la MCU</string>
     <string name="audio_offline">Legătura MCU nu rulează: setările sunt salvate și aplicate când pornește.</string>
@@ -142,7 +141,7 @@
     <string name="audio_outputs">Ieșiri</string>
     <string name="external_amp_hint">Ieșire REM comutată odată cu contactul</string>
     <string name="android_input_gain">Câștigul intrării Android</string>
-    <string name="android_input_gain_hint">Câștigul analogic al procesorului audio asupra sunetului Android, înainte de volum. 0 dB implicit: cea mai mare rezervă. Firmware-ul Jancar setează +%1$d dB pe această placă (%2$s). Prea mare, melodiile puternice distorsionează la orice volum (cipul acceptă cel mult 2,1 Vrms): peste +3 dB, mărește-l doar dacă nu se aude nicio distorsiune.</string>
+    <string name="android_input_gain_hint">Câștigul analogic al procesorului audio asupra sunetului Android, înainte de volum. 0 dB implicit: cea mai mare rezervă. Firmware-ul producătorului setează +%1$d dB pe această placă (%2$s). Prea mare, melodiile puternice distorsionează la orice volum (cipul acceptă cel mult 2,1 Vrms): peste +3 dB, mărește-l doar dacă nu se aude nicio distorsiune.</string>
     <string name="chip_not_supported">Procesor audio %1$s (placa %2$s): încă necontrolat de LibreHU. Volumul, tonul și acest câștig rămân la setările implicite ale cipului.</string>
     <string name="bt_no_phone">Niciun telefon conectat</string>
     <string name="bt_battery">Bateria telefonului</string>
@@ -266,7 +265,7 @@
     <string name="obd_v_fuel_rate">Consum combustibil</string>
     <string name="display_lights_on">Faruri aprinse</string>
     <string name="display_lights_off">Faruri stinse</string>
-    <string name="display_lights_unknown">Faruri: necunoscut (nici legătură MCU, nici ivi-services)</string>
+    <string name="display_lights_unknown">Faruri: necunoscut (nici legătură MCU, nici serviciul producătorului)</string>
     <string name="display_dark">Mod întunecat Android</string>
     <string name="display_dark_unchanged">Lasă neschimbat</string>
     <string name="display_dark_light">Luminos</string>
@@ -352,7 +351,7 @@
     <string name="time_minutes">%1$d min</string>
     <string name="time_hours">%1$d h</string>
     <string name="touch_calibration">Calibrare</string>
-    <string name="touch_calibration_hint">Matricea driverului Goodix (gt9xx_props), reaplicată de LibreHU la fiecare pornire</string>
+    <string name="touch_calibration_hint">Matricea driverului Goodix, reaplicată de LibreHU la fiecare pornire</string>
     <string name="touch_matrix">Matricea actuală: %1$s</string>
     <string name="touch_no_root">E nevoie de root (su) pentru a citi panoul și a-i scrie calibrarea</string>
     <string name="touch_calibrate">Calibrează</string>
@@ -362,7 +361,7 @@
     <string name="touch_keys">Butoane panou frontal</string>
     <string name="touch_keys_hint">Butoanele imprimate în jurul ecranului fac parte din panoul tactil: atinge unul, apoi adaugă-l ca zonă și alege-i acțiunea</string>
     <string name="touch_keys_enable">Gestionează butoanele panoului frontal</string>
-    <string name="touch_keys_ivi">Oprește-l cât timp rulează ivi-services: le gestionează și el (touch_key.xml)</string>
+    <string name="touch_keys_ivi">Oprește-l cât timp rulează serviciul producătorului: se ocupă și el de aceste taste</string>
     <string name="touch_reader_error">Atingere brută: %1$s</string>
     <string name="touch_live">Brut: x=%1$d y=%2$d (%3$s)</string>
     <string name="touch_down">apăsat</string>
@@ -395,10 +394,10 @@
     <string name="ta_keycode">Cod de tastă</string>
     <string name="cal_title">Calibrare tactilă</string>
     <string name="cal_intro">Atinge centrul fiecăreia dintre cele 5 ținte cu un stylus sau cu vârful degetului. Noua calibrare este încercată 20 s și anulată dacă nu o păstrezi.</string>
-    <string name="cal_identity_first">Pornește de la calibrarea din fabrică Jancar</string>
-    <string name="cal_identity_hint">pointercal.xml: când calibrarea actuală e prea greșită pentru a ajunge în colțuri</string>
-    <string name="cal_jancar">Salvează și pentru ivi-services</string>
-    <string name="cal_jancar_hint">Scrie /jancar/config/pointercal.xml (folosit la pornire de ivi-services)</string>
+    <string name="cal_identity_first">Pornește de la calibrarea din fabrică</string>
+    <string name="cal_identity_hint">Când calibrarea actuală e prea greșită pentru a ajunge în colțuri</string>
+    <string name="cal_maker">Salvează și pentru serviciul producătorului</string>
+    <string name="cal_maker_hint">Scrie %1$s (folosit la pornire de serviciul producătorului)</string>
     <string name="cal_start">Începe</string>
     <string name="cal_no_matrix">Matricea driverului nu poate fi citită (root?)</string>
     <string name="cal_no_raw">Nicio atingere brută primită de la panou: %1$s</string>
@@ -411,10 +410,10 @@
     <string name="cal_keep">Păstrează</string>
     <string name="cal_revert">Anulează</string>
     <string name="cal_saved">Calibrare salvată</string>
-    <string name="cal_lost_touch">Android nu a primit această atingere: calibrarea actuală o trimite în afara ecranului. Activează „Pornește de la calibrarea din fabrică Jancar” și încearcă din nou.</string>
-    <string name="touch_factory">Calibrare din fabrică Jancar</string>
+    <string name="cal_lost_touch">Android nu a primit această atingere: calibrarea actuală o trimite în afara ecranului. Activează „Pornește de la calibrarea din fabrică” și încearcă din nou.</string>
+    <string name="touch_factory">Calibrare din fabrică</string>
     <string name="touch_factory_done">Calibrarea din fabrică a fost aplicată</string>
-    <string name="touch_factory_none">Nicio calibrare din fabrică găsită pentru acest panou (/jancar/config/pointercal*.xml)</string>
+    <string name="touch_factory_none">Nicio calibrare din fabrică găsită pentru acest panou</string>
     <string name="toast_started">LibreHU-service pornit</string>
     <string name="toast_started_watchdog">LibreHU-service pornit · watchdog MCU dezarmat</string>
     <string name="watchdog_title">Watchdog MCU</string>
@@ -429,7 +428,7 @@
     <string name="mcu_reset_soc">Repornește prin MCU</string>
     <string name="mcu_reset_soc_confirm">MCU taie alimentarea SoC și o repune (comanda MCU 0E), ca o resetare hardware: datele nesalvate se pierd.</string>
     <string name="usb_hub_reset">Resetează hubul USB</string>
-    <string name="usb_hub_reset_hint">Taie hubul USB timp de 20 ms (GPIO174, ca ivi-services la tăierea contactului, ceea ce face și LibreHU la oprire): dispozitivele USB (telefon, stick-uri, adaptoare) sunt deconectate și găsite din nou.</string>
+    <string name="usb_hub_reset_hint">Taie hubul USB timp de 20 ms (GPIO%1$s, ca ivi-services la tăierea contactului, ceea ce face și LibreHU la oprire): dispozitivele USB (telefon, stick-uri, adaptoare) sunt deconectate și găsite din nou.</string>
     <string name="tab_can">CAN</string>
     <string name="can_hint">Mesajele cutiei CAN transmise de MCU (cadre 10), refăcute cu încadrarea Hiworld (5A A5 LEN CMD … CS). Octeții modificați în portocaliu; text pentru mesajele cunoscute de profilul de mașină selectat.</string>
     <string name="can_counts">%1$d octeți primiți · %2$d mesaje · %3$d octeți în afara mesajelor</string>
@@ -440,10 +439,10 @@
     <string name="can_none">Nimic primit încă (cutie conectată? legătura MCU rulează?)</string>
     <string name="can_stream">Ultimele mesaje</string>
     <string name="vehicle_inputs">Intrări vehicul</string>
-    <string name="turn_gpio">Semnalizatoare (GPIO 7 stânga, 6 dreapta)</string>
+    <string name="turn_gpio">Semnalizatoare</string>
     <string name="turn_gpio_hint">Doar când firele de semnalizare din cablaj sunt conectate (cameră 360°). Filtrate ca în ivi-services (clipire = pornit, oprit după 3 s); o intrare pe nivel jos 15 s fără clipire e considerată neconectată.</string>
     <string name="vol_overlay">Panou de volum</string>
-    <string name="vol_overlay_hint">Afișat peste aplicații când se schimbă volumul cipului audio (launcher, butoane tactile, aplicații), în culorile LibreHU Launcher. Înlocuiește bara de volum a ivi-services.</string>
+    <string name="vol_overlay_hint">Afișat peste aplicații când se schimbă volumul cipului audio (launcher, butoane tactile, aplicații), în culorile LibreHU Launcher.</string>
     <string name="vol_overlay_enable">Afișează panoul de volum</string>
     <string name="vol_overlay_permission">Necesită „Afișare peste alte aplicații” (sau: adb shell appops set org.librehu.service SYSTEM_ALERT_WINDOW allow)</string>
     <string name="vol_overlay_allow">Permite</string>
@@ -556,7 +555,7 @@
     <string name="ta_standby">Ceas în așteptare (launcher)</string>
     <string name="touch_zone_long_ms">Apăsare lungă după</string>
     <string name="touch_factory_keys">Atribuire din fabrică</string>
-    <string name="touch_factory_confirm">Înlocuiește zonele cu butoanele panoului frontal ale unității (/jancar/config/touch_key.xml, altfel cel al UJC201): mut (lung: meniu pornire / oprire), volum - (lung: anterior), volum + (lung: următor), înapoi (lung: redare / pauză), acasă (lung: sertarul de aplicații), luminozitate + și -.</string>
+    <string name="touch_factory_confirm">Înlocuiește zonele cu butoanele panoului frontal ale unității.</string>
     <string name="invert_hint">Inversat: intrarea e raportată invers (pornit când firul spune oprit). Pentru o mașină sau un cablaj activ invers.</string>
     <string name="invert_reverse">Inversează marșarierul</string>
     <string name="invert_handbrake">Inversează frâna de mână</string>
@@ -584,7 +583,7 @@
     <string name="can_talk">Dialog cu cutia</string>
     <string name="can_talk_hint">Ca aplicația proprie a cutiei: fiecare mesaj al cutiei este confirmat, iar profilul mașinii trimite cutiei mesajele ei (Clio 3: tip mașină 0x24, sursă audio, cerere de versiune). O cutie care răspunde la o cerere aude unitatea multimedia; unele cutii nu confirmă niciodată.</string>
     <string name="can_talk_enable">Răspunde cutiei</string>
-    <string name="can_talk_idle">Nu rulează: serviciul nu controlează MCU (ivi-services rulează sau alt MCU).</string>
+    <string name="can_talk_idle">Nu rulează: serviciul nu controlează MCU (serviciul producătorului rulează sau alt MCU).</string>
     <string name="can_talk_acks">Confirmări trimise: %1$d</string>
     <string name="can_talk_sent">%1$s: %2$s, trimis la %3$s</string>
     <string name="can_talk_no_ack">Nicio confirmare de la cutie încă.</string>
@@ -635,8 +634,8 @@
     <string name="standby_mode_off">Doar ecranul oprit</string>
     <string name="standby_mode_sleep">Așteptare</string>
     <string name="standby_mode_shutdown">Oprire</string>
-    <string name="standby_mode_off_hint">Ca înainte: ecran, sunet și amplificator oprite; MCU taie singur SoC (pornire la rece data viitoare, dacă nu are încă un timp de așteptare setat de Jancar).</string>
-    <string name="standby_mode_sleep_hint">Media pe pauză, ecran de pornire, memorie scrisă, temporizator de așteptare MCU, Android adormit: pornire instantanee când revine contactul. Încă netestat pe UJC201: încearcă întâi cu un timp scurt.</string>
+    <string name="standby_mode_off_hint">Ca înainte: ecran, sunet și amplificator oprite; MCU taie singur SoC (pornire la rece data viitoare, dacă nu are încă un timp de așteptare setat).</string>
+    <string name="standby_mode_sleep_hint">Media pe pauză, ecran de pornire, memorie scrisă, temporizator de așteptare MCU, Android adormit: pornire instantanee când revine contactul. Încă netestat pe o unitate auto: încearcă întâi cu un timp scurt.</string>
     <string name="standby_journal">Jurnal de așteptare</string>
     <string name="standby_journal_hint">Fiecare pas al fiecărei intrări în așteptare și treziri, cronometrat de la contact (MCU taie SoC la t+15 s), cu ce spune kernelul (root). Scris în memorie la fiecare linie: rămâne și după ce MCU a tăiat SoC. Exportă-l după un test și atașează-l la un raport de problemă.</string>
     <string name="standby_journal_empty">Nimic încă: oprește și repornește contactul sau rulează testul.</string>
@@ -727,7 +726,7 @@
     <string name="reverse_mode">Cameră spate</string>
     <string name="reverse_mode_builtin">Vizualizare LibreHU</string>
     <string name="reverse_mode_app">O aplicație</string>
-    <string name="reverse_builtin_hint">LibreHU afișează singur camera din spate, peste orice aplicație, fără ivi-services și fără aplicația DVR Jancar: linii de ghidare, senzori de parcare ai cutiei CAN, sunete și detectarea mișcării, setate mai jos. Previzualizarea se deschide în sfertul din dreapta sus al ecranului, ca liniile să poată fi reglate privindu-le.</string>
+    <string name="reverse_builtin_hint">LibreHU afișează singur camera din spate, peste orice aplicație: linii de ghidare, senzori de parcare ai cutiei CAN, sunete și detectarea mișcării, setate mai jos. Previzualizarea se deschide în sfertul din dreapta sus al ecranului, ca liniile să poată fi reglate privindu-le.</string>
     <string name="rv_preview_button">Previzualizare</string>
     <string name="rv_close_preview">Închide vizualizarea</string>
     <string name="rv_allow_camera">Permite camera</string>
@@ -736,7 +735,7 @@
     <string name="rv_no_overlay">„Afișare peste alte aplicații” nepermis pentru LibreHU</string>
     <string name="rv_opening">Se deschide camera…</string>
     <string name="rv_no_camera">Nicio cameră nu răspunde (%1$s).\nAleg-o în setările camerei spate.</string>
-    <string name="rv_camera_busy">Camera %1$s e folosită de altă aplicație (DVR-ul Jancar înregistrează?).\nSetare: „Oprește DVR-ul”.</string>
+    <string name="rv_camera_busy">Camera %1$s e folosită de altă aplicație (DVR-ul înregistrează?).\nSetare: „Oprește DVR-ul”.</string>
     <string name="rv_camera_lost">Cameră preluată de altă aplicație</string>
     <string name="rv_camera_error">Eroare cameră %1$d</string>
     <string name="rv_camera_error_text">Cameră: %1$s</string>
@@ -746,7 +745,7 @@
     <string name="rv_info_camera">Camera %1$s · %2$d×%3$d</string>
     <string name="rv_image_title">Cameră și imagine</string>
     <string name="rv_camera">Cameră</string>
-    <string name="rv_camera_auto">Automat (ca Jancar: camera 3 pentru CVBS, 2 / 10 / 8 pentru AHD, după formatul de mai sus)</string>
+    <string name="rv_camera_auto">Automat</string>
     <string name="rv_camera_id">Camera %1$s</string>
     <string name="rv_facing_front">față</string>
     <string name="rv_facing_back">spate</string>
@@ -761,10 +760,10 @@
     <string name="rv_offset_x">Deplasare stânga / dreapta</string>
     <string name="rv_offset_y">Deplasare sus / jos</string>
     <string name="rv_stop_dvr">Oprește DVR-ul (root)</string>
-    <string name="rv_stop_dvr_hint">DVR-ul Jancar (hd2cam) înregistrează cu camera din spate, pe care o poate folosi o singură aplicație: este oprit când se deschide vizualizarea.</string>
+    <string name="rv_stop_dvr_hint">DVR-ul producătorului (%1$s) înregistrează cu camera din spate, pe care o poate folosi o singură aplicație: este oprit când se deschide vizualizarea.</string>
     <string name="rv_close_delay">Rămâne după marșarier</string>
     <string name="rv_show_info">Unghiul volanului și camera pe imagine</string>
-    <string name="rv_image_hint">Setările imaginii se aplică live pe previzualizare. Camera AHD spate Jancar are id 10 (ivi-config.ini); marșarierul rapid ARM2 de la pornire are setările lui (Avansat → Autochips).</string>
+    <string name="rv_image_hint">Setările imaginii se aplică live pe previzualizare. Marșarierul rapid ARM2 de la pornire are setările lui (Avansat → Autochips).</string>
     <string name="rv_widget_title">Widget pe ecranul de pornire</string>
     <string name="rv_widget_live">Imagine live în widget</string>
     <string name="rv_widget_off">Oprit (buton)</string>
@@ -819,7 +818,7 @@
     <string name="rv_motion_beep">Bip la mișcare</string>
     <string name="rv_approach">Ceva se apropie (experimental)</string>
     <string name="rv_approach_hint">Dedus din zona în mișcare care coboară în imagine, bipuri tot mai dese: nu se măsoară distanța, senzorii de parcare sunt mai fiabili.</string>
-    <string name="led_offline">Legătura MCU Jancar nu rulează: nu se poate trimite nimic la LED-uri.</string>
+    <string name="led_offline">Legătura MCU nu rulează: nu se poate trimite nimic la LED-uri.</string>
     <string name="led_title">LED-urile butoanelor</string>
     <string name="led_managed">Setează culoarea din LibreHU</string>
     <string name="led_managed_hint">Oprit: MCU își păstrează propria setare.</string>
@@ -879,7 +878,7 @@
     <string name="atc_usb_host_short">Gazdă</string>
     <string name="atc_usb_device_short">Dispozitiv</string>
     <string name="atc_usb_done">Port comutat (salvat și pentru următoarea pornire)</string>
-    <string name="atc_usb_hint">Ca în setările Jancar: rolul portului (dual_role_usb data_role) imediat și valoarea din metazone pentru următoarea pornire. Modul dispozitiv activează adb.</string>
+    <string name="atc_usb_hint">Rolul portului (dual_role_usb data_role) imediat și valoarea din metazone pentru următoarea pornire. Modul dispozitiv activează adb.</string>
     <string name="atc_mtp_title">Transfer de fișiere cu un computer (MTP)</string>
     <string name="atc_mtp_hint">Dezactivat implicit: portul în mod dispozitiv oferă doar adb și încărcare. Activat: computerul vede memoria unității multimedia prin MTP; ROM-ul Jancar nu pornește niciodată serverul MTP al Android, așa că serviciul îl pornește la fiecare conectare. adb cade pentru o clipă la această schimbare.</string>
     <string name="atc_fr_title">Marșarier rapid (ARM2)</string>
@@ -920,7 +919,7 @@
     <string name="atc_screen_driven">Kernel: %1$s · Android: %2$s · rotire MetaZone %3$d°, proprietate %4$s · bootloader lcm=%5$s</string>
     <string name="atc_screen_logo_header">Partiție logo: %1$s, logo %2$s %3$d biți, bloc panou %4$s, tabel punte %5$s</string>
     <string name="atc_screen_logo_unknown">Partiție logo: antet ilizibil (root sau nu e o partiție MRF)</string>
-    <string name="atc_fr_format">Formatul camerei (cum îl setează Jancar)</string>
+    <string name="atc_fr_format">Formatul camerei</string>
     <string name="atc_fr_format_other">Valorile actuale nu corespund niciunui format (setate manual sau de ATC Settings).</string>
     <string name="atc_fr_format_hint">Citit la pornire de bootloader, ARM2 și driverul camerei: se aplică marșarierului rapid și vizualizării LibreHU, după o repornire. AHD 720p / 1080p la 25 sau 30 de cadre pe secundă, cum trimite camera: un format greșit nu dă imagine sau dă una care derulează. Niciun mod 60 fps în setările Jancar sau Autochips.</string>
     <string name="atc_fr_raw">Valori brute (avansat)</string>
@@ -934,7 +933,7 @@
     <string name="mic_gain">Câștig hardware (apeluri, asistent vocal, CarPlay / Android Auto)</string>
     <string name="mic_rom">ROM</string>
     <string name="mic_ecnr">Anulare ecou / reducere zgomot (ECNR 1)</string>
-    <string name="mic_hint">Aceleași setări ca setările din fabrică Jancar (Mic gain 1 / 2 / 3, ECNR), fără ivi-settings: câștigul e trimis la HAL-ul audio (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) și din nou la fiecare pornire; ECNR se aplică de la următorul apel. Cu root sunt păstrate în proprietățile ROM-ului. Acum: câștig %1$s, ECNR %2$s.</string>
+    <string name="mic_hint">Câștigul e trimis la HAL-ul audio (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) și din nou la fiecare pornire; ECNR se aplică de la următorul apel. Cu root sunt păstrate în proprietățile ROM-ului. Acum: câștig %1$s, ECNR %2$s.</string>
     <string name="mic_webrtc">Anulare ecou / reducere zgomot WebRTC (apeluri)</string>
     <string name="mic_webrtc_installed">Biblioteca WebRTC a LibreHU e instalată: HAL-ul audio o folosește în apeluri când ECNR e activat. Schimbările se aplică chiar în timpul unui apel.</string>
     <string name="mic_webrtc_other">HAL-ul audio încarcă altă bibliotecă ECNR (uVoice de la Jancar). Pentru WebRTC: zip-ul ecnr-webrtc (LibreHU Apps, Zips, Drivers) sau ROM-ul LibreHU LineageOS.</string>
@@ -1122,7 +1121,7 @@
     <string name="rv_format_unknown">Format necitit (e nevoie de root) sau setat manual</string>
     <string name="rv_format_hint">Ce trimite camera, scris pe eticheta sau cutia ei: CVBS (sau AV, analogic, PAL / NTSC detectat singur), AHD 720p (1280×720) sau AHD 1080p (1920×1080), la 25 sau 30 de cadre pe secundă. Un format greșit nu dă imagine sau dă una care derulează sau pâlpâie: încearcă întâi cealaltă frecvență de cadre. Folosit de marșarierul rapid, aplicațiile Jancar și vizualizarea LibreHU; aplicat după o repornire.</string>
     <string name="rv_role_ahd">Cameră spate AHD</string>
-    <string name="rv_role_ahd_dvr">Cameră spate AHD (mod DVR Jancar cu înregistrare dublă)</string>
+    <string name="rv_role_ahd_dvr">Cameră spate AHD (mod DVR cu înregistrare dublă)</string>
     <string name="rv_role_ahd_9963">Cameră spate AHD (cip 9963)</string>
     <string name="rv_role_cvbs">Cameră spate CVBS / AV (analogică)</string>
     <string name="rv_role_front_9963">Cameră față (cip 9963)</string>
@@ -1174,22 +1173,22 @@
     <string name="proj_widget_show">Afișează</string>
     <string name="cvbs_app_name">CVBS IN</string>
     <string name="tab_video">Video</string>
-    <string name="cvbs_pos_av">AV (0/0)</string>
-    <string name="cvbs_pos_unused">Liberă (0/1)</string>
-    <string name="cvbs_pos_front">Cameră față (1/0)</string>
-    <string name="cvbs_pos_rear">Cameră spate (1/1)</string>
+    <string name="cvbs_pos_av">AV</string>
+    <string name="cvbs_pos_unused">Liberă</string>
+    <string name="cvbs_pos_front">Cameră față</string>
+    <string name="cvbs_pos_rear">Cameră spate</string>
     <string name="cvbs_in_n">CVBS IN %1$d</string>
     <string name="cvbs_inputs_title">Intrări CVBS (doar video)</string>
-    <string name="cvbs_inputs_hint">Mufele RCA CVBS IN 1 și 2 transportă doar video (fără sunet). Unitatea multimedia are un singur decodor CVBS (camera 3) în spatele unui comutator analogic (GPIO 167 / 165): Jancar pune intrarea AV pe poziția 0/0, camera față pe 1/0 și camera spate pe 1/1. „Testează pozițiile” arată live cele patru poziții: notează-o pe cea folosită de fiecare RCA.</string>
+    <string name="cvbs_inputs_hint">Mufele RCA CVBS IN 1 și 2 transportă doar video (fără sunet). Unitatea multimedia are un singur decodor CVBS (camera %1$s) în spatele unui comutator analogic (GPIO %2$s): producătorul pune intrarea AV pe poziția %3$s, camera față pe %4$s și camera spate pe %5$s. „Testează pozițiile” arată live cele patru poziții: notează-o pe cea folosită de fiecare RCA.</string>
     <string name="cvbs_test">Testează pozițiile</string>
     <string name="cvbs_in_position">Poziția comutatorului pentru CVBS IN %1$d</string>
     <string name="cvbs_position_hint">Implicit (de verificat cu testul): IN 1 = AV, IN 2 = cameră față. Fără sursă conectată, imaginea e neagră sau albastră.</string>
     <string name="cvbs_handbrake">Doar cu frâna de mână trasă</string>
-    <string name="cvbs_handbrake_hint">Ca aplicația AV Jancar: fără video pentru șofer în timpul mersului (Codul rutier). Ignorat când legătura MCU e căzută.</string>
+    <string name="cvbs_handbrake_hint">Fără video pentru șofer în timpul mersului (Codul rutier). Ignorat când legătura MCU e căzută.</string>
     <string name="cvbs_camera">Camera decodorului CVBS</string>
-    <string name="cvbs_camera_hint">3 în configurația Jancar ([CameraIndex] AV=3, REAR=3).</string>
+    <string name="cvbs_camera_hint">Pe această unitate: %1$s.</string>
     <string name="camapps_title">Aplicații de cameră</string>
-    <string name="camapps_hint">Cum văd aplicațiile de cameră Android (Cameră, apeluri video) fiecare cameră. Serviciul de cameră Jancar declară camere în spatele cărora nu e nimic și numește aproape orice cameră „spate”: aplicația Cameră o deschide pe prima „spate” și pe prima „față”. Ascunde-le pe cele moarte, alege camerele spate și față. Necesită un ROM LibreHU compilat după 21/11/2026 (fără el nu se schimbă nimic).</string>
+    <string name="camapps_hint">Cum văd aplicațiile de cameră Android (Cameră, apeluri video) fiecare cameră. Serviciul de cameră al unor unități auto declară camere în spatele cărora nu e nimic și numește aproape orice cameră „spate”: aplicația Cameră o deschide pe prima „spate” și pe prima „față”. Ascunde-le pe cele moarte, alege camerele spate și față. Necesită un ROM LibreHU compilat după 21/11/2026 (fără el nu se schimbă nimic).</string>
     <string name="camapps_role_auto">Cum a fost detectată</string>
     <string name="camapps_role_hidden">Ascunsă</string>
     <string name="camapps_role_back">Spate</string>
@@ -1213,7 +1212,7 @@
     <string name="camapps_apply_hint">Aplică repornește serviciul de cameră Android (circa 3 s): o aplicație care afișează o cameră o pierde până o redeschide. Cu o cameră spate AHD (8 pe cipul 9963, altfel 2 sau 10), folosește „Spate = camera de marșarier” după ce schimbi pagina Cameră spate.</string>
     <string name="cvbs_reverse_title">Cameră spate CVBS</string>
     <string name="cvbs_reverse_switch">Comută pe intrarea camerei spate înainte de vizualizare</string>
-    <string name="cvbs_reverse_hint">Când vizualizarea camerei spate deschide camera CVBS (3), comutatorul e setat întâi pe această poziție, cum face aplicația AV Jancar la marșarier. Ecranul CVBS IN cedează camera în timpul marșarierului.</string>
+    <string name="cvbs_reverse_hint">Când vizualizarea camerei spate deschide camera CVBS (%1$s), comutatorul e setat întâi pe această poziție. Ecranul CVBS IN cedează camera în timpul marșarierului.</string>
     <string name="cvbs_out_title">Ieșire video (VIDEO OUT)</string>
     <string name="cvbs_out_hint">Copie a ecranului pe mufa RCA VIDEO OUT (ecran pentru locurile din spate, tetiere). Pe această unitate multimedia e un cip de afișaj USB (MacroSilicon, ieșire CVBS) controlat de aplicația Jancar com.jancar.usbdisplay: capturează ecranul și îl trimite prin USB. E activată de setarea key_rear_display; „rear display” Autochips (metazone) nu este folosit.</string>
     <string name="cvbs_out_app_ok">Aplicația de ieșire Jancar (com.jancar.usbdisplay) instalată</string>
@@ -1244,7 +1243,7 @@
     <string name="app_data_ok">Toate directoarele de date ale aplicațiilor au proprietarul corect.</string>
     <string name="app_data_fixed">Reparat: %1$s</string>
     <string name="boot_early">Pornire timpurie: %1$s</string>
-    <string name="boot_early_hint">Pornit imediat ce Android deblochează memoria, în loc să-și aștepte rândul în broadcastul de pornire (o aplicație după alta; un receptor Jancar lent îl poate ține un minut): efectele audio vin odată cu sunetul (root).</string>
+    <string name="boot_early_hint">Pornit imediat ce Android deblochează memoria, în loc să-și aștepte rândul în broadcastul de pornire (o aplicație după alta; un receptor lent îl poate ține un minut): efectele audio vin odată cu sunetul (root).</string>
     <string name="tab_phone">Telefon</string>
     <string name="phone_bt_title">Telefon Bluetooth</string>
     <string name="phone_none">Niciun telefon conectat</string>
@@ -1461,7 +1460,7 @@
     <string name="aot_search">Caută</string>
     <string name="aot_loading">Se încarcă…</string>
     <string name="aot_list_hint">Aplicațiile LibreHU (comutator: compilate automat sau nu) și alte aplicații adăugate. „verify”, „quicken” sau „speed-profile” fără profil = interpretat / JIT, deci mai lent; „speed” = tot codul nativ.</string>
-    <string name="zyg_title">Preîncărcare Zygote (ROM Jancar)</string>
+    <string name="zyg_title">Preîncărcare Zygote</string>
     <string name="zyg_hint">ro.zygote.preload.enable este 0 în ROM-ul Jancar. Această proprietate nu există în Android original: adăugată de MediaTek / Jancar, cel mai probabil dezactivează preîncărcarea claselor Android de către Zygote. La 0: pornire mai rapidă, dar fiecare aplicație încarcă aceste clase la deschidere. La 1: deschideri de aplicații mai rapide, puțin mai mult RAM și o pornire puțin mai lungă. Efectul real trebuie măsurat pe unitatea multimedia (am start -W).</string>
     <string name="zyg_now">Valoarea acum: %1$s</string>
     <string name="zyg_next">La următoarea pornire: %1$s (modul LibreHU)</string>
@@ -1531,7 +1530,7 @@
     <string name="info_others_hint">Atinge unul pentru a-i citi licența.</string>
     <string name="info_close">Închide</string>
     <string name="can_twrp">TWRP</string>
-    <string name="can_twrp_hint">TWRP-ul LibreHU citește cutia CAN ca Android: profilul ales mai sus (cutie, dialog, comenzi pe volan și ce face fiecare tastă acolo) e scris pentru el în /sdcard/TWRP/ujc201_can.conf la fiecare schimbare. Nimic de setat în TWRP. TWRP build 13 citește doar cutii Hiworld.</string>
+    <string name="can_twrp_hint">TWRP-ul LibreHU citește cutia CAN ca Android: profilul ales mai sus (cutie, dialog, comenzi pe volan și ce face fiecare tastă acolo) e scris pentru el în /sdcard/TWRP/%1$s la fiecare schimbare. Nimic de setat în TWRP. TWRP build 13 citește doar cutii Hiworld.</string>
     <string name="can_twrp_state">Profil %1$s · %2$s · %3$d taste utilizabile în TWRP</string>
     <string name="can_twrp_pending">Încă nescris.</string>
     <string name="can_twrp_unreadable">TWRP nu poate citi această cutie (încadrare necunoscută): fără taste acolo.</string>
@@ -1692,10 +1691,9 @@
     <string name="atc_bc_value">Valoare curentă</string>
     <string name="atc_bc_found">La această pornire: %1$d</string>
     <string name="atc_bc_auto">Resetează la 0 după fiecare pornire</string>
-    <string name="atc_bc_why_ujc">Altfel, una din șase porniri caută o actualizare (jac.upd) pe cardul de memorie, apoi pe USB.</string>
-    <string name="atc_bc_why_jcac">Altfel, a șasea pornire deschide recovery în loc de Android.</string>
+    <string name="atc_bc_why_update">Altfel, una din %1$d porniri caută o actualizare pe cardul de memorie, apoi pe USB.</string>
+    <string name="atc_bc_why_recovery">Altfel, pornirea nr. %1$d deschide recovery în loc de Android.</string>
     <string name="atc_bc_reset">Resetează la 0</string>
-    <string name="atc_bc_unsupported">Nu este acceptat pe acest autoradio: doar pe Jancar UJC201 (AC8257) și JCAC10003 (AC8227L).</string>
     <string name="atc_bc_unexpected">Valoare neașteptată: %1$d. Nu s-a schimbat nimic.</string>
     <string name="atc_bc_failed">Contor inaccesibil (%1$s)</string>
     <string name="mcu_port">Portul MCU</string>

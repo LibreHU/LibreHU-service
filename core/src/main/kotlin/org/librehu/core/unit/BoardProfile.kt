@@ -1,279 +1,240 @@
 package org.librehu.core.unit
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.librehu.core.Resources
+import org.librehu.core.audio.Ak7604
+import org.librehu.core.audio.Bd37534
+import org.librehu.core.audio.Bu32107
+import org.librehu.core.audio.Tm2313
+import org.librehu.core.mcu.BoardSpec
+import org.librehu.core.platform.Fingerprints
 import java.io.File
 
-/** Sound processor of a Jancar board (UJC201 / AC8257, JCAC10003 / AC8227L). */
+/** Sound processors LibreHU has a driver for. */
 enum class AudioChip(
     val label: String,
+    /** I2C address of the chip itself (7 bits). */
+    val address: Int,
 ) {
-    BD37534("ROHM BD37534"),
-    BU32107("ROHM BU32107"),
-    AK7604("AKM AK7604"),
+    BD37534("ROHM BD37534", Bd37534.I2C_ADDRESS),
+    BU32107("ROHM BU32107", Bu32107.I2C_ADDRESS),
+    AK7604("AKM AK7604", Ak7604.I2C_ADDRESS),
+    TM2313("Titan Micro TM2313", Tm2313.I2C_ADDRESS),
+    ;
 
-    /** AC8227L boards only (961 range « ASP » option), see [BoardProfiles.forAc8227l]. */
-    TM2313("Titan Micro TM2313"),
+    /** Its name in the data files. */
+    val key: String get() = name.lowercase()
+
+    companion object {
+        fun of(key: String?): AudioChip? = entries.firstOrNull { it.key == key }
+    }
 }
 
 /**
- * Audio wiring of one UJC201 (Autochips AC8257) board, as Jancar's ivi-services sets it for that board
- * (`Platform.identifyBoardTypeAC8257` and the `Platform_*` classes of `com.jancar.services.platform.AC8257`, ivi-services
- * 3.0.0 of firmware UJC201-V1.1.68R1-260729, disassembled 23/11/2026).
+ * Audio wiring of one board, as the maker's service sets it for that board (see the notes of the board tables,
+ * [AudioTables]).
  *
- * Inputs are the sound processor's physical inputs; gains in dB are ivi-services' `initAudioInputChannelGain` values for
- * them; [subBaseDb] its `setSubWooferBaseValue`; [iviConfigSection] the section of `/jancar/config/ivi-config.ini` it
+ * Inputs are the sound processor's physical inputs; gains in dB are the maker's `initAudioInputChannelGain` values for
+ * them; [subBaseDb] its `setSubWooferBaseValue`; [iviConfigSection] the section of the maker's configuration file it
  * reads the per-source pre-volumes from.
  */
 data class BoardProfile(
     /** Board id as the kernel shows it (`A0_AN`...), null when unknown. */
     val boardId: String?,
-    /** ivi-services class for this board (for diagnostics). */
+    /** The maker's class for this board (for diagnostics). */
     val platform: String,
-    /** Null when ivi-services has no platform for this id (A1 boards with a 4th character B). */
+    /** Null when the board has no sound processor. */
     val chip: AudioChip?,
     val i2cBus: Int,
-    val resetGpio: Int,
-    val androidInput: Int,
-    val radioInput: Int,
-    val auxInput: Int,
-    val avInput: Int,
-    val androidGainDb: Int,
-    val radioGainDb: Int,
-    val auxGainDb: Int,
-    val avGainDb: Int,
-    val subBaseDb: Int?,
-    val iviConfigSection: String?,
-    /** Tuner from the 5th character: "T", "W" or null (no tuner chip, MediaTek FM). */
-    val tuner: String?,
-    /** False when the service knows the chip but does not drive it on this board (AC8227L BU32107 and AK7604). */
+    val address: Int = chip?.address ?: 0,
+    /** -1: none. */
+    val resetGpio: Int = -1,
+    val androidInput: Int = 0,
+    val radioInput: Int = 0,
+    val auxInput: Int = 0,
+    val avInput: Int = 0,
+    val androidGainDb: Int = 0,
+    val radioGainDb: Int = 0,
+    val auxGainDb: Int = 0,
+    val avGainDb: Int = 0,
+    val subBaseDb: Int? = null,
+    val iviConfigSection: String? = null,
+    /** Tuner told by the board id: "T", "W" or null (no tuner chip, the SoC's FM). */
+    val tuner: String? = null,
+    /** False when the service knows the chip but does not drive it on this board. */
     val driven: Boolean = chip != null,
 ) {
     /** The board id was read and is in the kernel's table (else defaults of the most common board). */
     val known: Boolean get() = boardId != null
+
+    companion object {
+        /**
+         * A head unit whose MCU profile names no sound processor: nothing to drive. Without it, the defaults of another
+         * board made the volume keys turn a chip that is not there instead of Android's volume.
+         */
+        val NONE = BoardProfile(boardId = null, platform = "none", chip = null, i2cBus = -1)
+    }
 }
 
-object BoardProfiles {
-    /** Node of the kernel (stock kernel, LibreHU kernel since 23/11/2026) with the board id, "NULL" when unknown. */
-    const val BOARD_ID_NODE = "/sys/devices/virtual/mtk-adc-cali/mtk-adc-cali/jancar_board_id"
-
-    /** Raw AUXADC values of the two board id channels ("ch2 ch3"), for a board missing from the kernel's table. */
-    const val BOARD_ADC_NODE = "/sys/devices/virtual/mtk-adc-cali/mtk-adc-cali/jancar_board_adc"
-
-    private const val BASE_BUS = 6
-    private const val BASE_RESET_GPIO = 168
-
-    private fun bd37534(
-        id: String?,
-        platform: String,
-        androidGain: Int,
-        radioGain: Int,
-        subBase: Int,
-        section: String,
-    ) = BoardProfile(
-        boardId = id,
-        platform = platform,
-        chip = AudioChip.BD37534,
-        i2cBus = BASE_BUS,
-        resetGpio = BASE_RESET_GPIO,
-        androidInput = 11,
-        radioInput = 3,
-        auxInput = 0,
-        avInput = 0,
-        androidGainDb = androidGain,
-        radioGainDb = radioGain,
-        auxGainDb = 5,
-        avGainDb = 5,
-        subBaseDb = subBase,
-        iviConfigSection = section,
-        tuner = tuner(id),
+/**
+ * Sound boards of one family of head units, told apart by the board id: `resources/org/librehu/core/audio/<id>.json`
+ * (docs/mcu-profiles.md), named by `board.audioTable` of the MCU profile.
+ */
+class AudioTable internal constructor(
+    val id: String,
+    val name: String,
+    /** `audioChip` that MCU profiles written before the tables used for this one. */
+    val legacyChip: String?,
+    /** I2C bus of the sound processor, unless the MCU profile or the board gives another one. */
+    val bus: Int,
+    private val unreadable: Set<String>,
+    private val tuners: Map<String, Regex>,
+    internal val boards: List<Board>,
+) {
+    /** One line: applies to the ids that match [id] (null: any, an unknown one included), if its chip answers when [ifAnswers]. */
+    internal class Board(
+        val id: Regex?,
+        val ifAnswers: Boolean,
+        val bus: Int?,
+        val wiring: BoardProfile,
     )
 
-    private fun bu32107(
-        id: String?,
-        platform: String,
-    ) = BoardProfile(
-        boardId = id,
-        platform = platform,
-        chip = AudioChip.BU32107,
-        i2cBus = BASE_BUS,
-        resetGpio = BASE_RESET_GPIO,
-        androidInput = 16,
-        radioInput = 3,
-        auxInput = 4,
-        avInput = 4,
-        androidGainDb = 0,
-        radioGainDb = 11,
-        auxGainDb = 5,
-        avGainDb = 5,
-        subBaseDb = -18,
-        iviConfigSection = "Audio_A1",
-        tuner = tuner(id),
-    )
-
-    private fun ak7604(id: String?) =
-        BoardProfile(
-            boardId = id,
-            platform = "Platform_AutoChips_8257A1_Ak7604",
-            chip = AudioChip.AK7604,
-            i2cBus = 5,
-            resetGpio = 14,
-            androidInput = 16,
-            radioInput = 6,
-            auxInput = 1,
-            avInput = 1,
-            androidGainDb = 3,
-            radioGainDb = 4,
-            auxGainDb = -2,
-            avGainDb = -2,
-            subBaseDb = null,
-            iviConfigSection = "Audio_A1",
-            tuner = tuner(id),
-        )
-
-    /** Sound processor bus of the AC8227L boards: `/dev/i2c-3` (the AK7604 alone sits on bus 1). */
-    const val AC8227L_BUS = 3
-
-    /**
-     * AC8227L board with a TM2313. Inputs default to those of Jancar's `Platform_AutoChips_8227l_8229B`: Android 0,
-     * AUX and AV 2. Jancar's `[Audio_D1_2313]` pre-volumes are not used.
-     */
-    fun tm2313(
-        bus: Int = AC8227L_BUS,
-        androidInput: Int? = null,
-        auxInput: Int? = null,
-        radioInput: Int? = null,
-        id: String? = null,
-        platform: String = "AC8227L TM2313 (MCU profile)",
-    ) = BoardProfile(
-        boardId = id,
-        platform = platform,
-        chip = AudioChip.TM2313,
-        i2cBus = bus,
-        resetGpio = -1,
-        androidInput = androidInput ?: 0,
-        radioInput = radioInput ?: androidInput ?: 0,
-        auxInput = auxInput ?: 2,
-        avInput = auxInput ?: 2,
-        androidGainDb = 0,
-        radioGainDb = 0,
-        auxGainDb = 0,
-        avGainDb = 0,
-        subBaseDb = null,
-        iviConfigSection = "Audio_D1_2313",
-        tuner = tuner(id),
-    )
-
-    private fun ac8227lBd37534(
-        id: String,
-        platform: String,
-        auxInput: Int,
-        avInput: Int,
-        gains: IntArray,
-        subBase: Int?,
-        section: String?,
-    ) = bd37534(id, platform, gains[0], gains[1], 0, "").copy(
-        i2cBus = AC8227L_BUS,
-        resetGpio = -1,
-        auxInput = auxInput,
-        avInput = avInput,
-        auxGainDb = gains[2],
-        avGainDb = gains[3],
-        subBaseDb = subBase,
-        iviConfigSection = section,
-    )
-
-    /**
-     * Profile of a JCAC10003 (AC8227L) board, with the rule of the stock ivi-services (`Platform.identifyBoardType` and
-     * the `Platform_AutoChips_8227l_*` classes, ivi-services 3.0.0 of firmware JCAC10003 V1.1.21R7, disassembled
-     * 24/12/2026). These boards exist with four sound processors or none, and share the MCU port (`/dev/ttyMT1`) and
-     * the amplifier mute pin (GPIO 26). By the first two characters of the board id:
-     * - E0 (4th character E: BU32107, F: AK7604), E1, D1, AA: BD37534;
-     * - D0, 30, M1 to M4: TM2313;
-     * - anything else, an unreadable id included: the TM2313 when it answers on the bus ([tm2313Answers], asked only
-     *   then), else no sound processor (the SoC's own output).
-     *
-     * The BU32107 and the AK7604 are recognised but not driven here: their power and reset pins on these boards are
-     * not sure. D1 gains are those of the boards with an NXP tuner, the lower ones.
-     */
-    fun forAc8227l(
+    /** The board of the raw id [raw]: the first line that applies. [answers] is asked only by a line with `ifAnswers`. */
+    fun resolve(
         raw: String?,
-        tm2313Answers: () -> Boolean,
+        spec: BoardSpec = BoardSpec(),
+        answers: (AudioChip, Int) -> Boolean,
     ): BoardProfile {
-        val id = raw?.trim()?.takeIf { it.length >= 4 && it != "NULL" && it != "00_NULL" }
-        val cls = "Platform_AutoChips_8227l_"
-        return when (id?.substring(0, 2)) {
-            "E0" ->
-                when (id[3]) {
-                    'E' -> bu32107(id, cls + "8229E0_BU32107").copy(i2cBus = AC8227L_BUS, resetGpio = -1, iviConfigSection = "Audio_E0", driven = false)
-                    'F' -> ak7604(id).copy(platform = cls + "8229E0_AK7604", i2cBus = 1, resetGpio = -1, iviConfigSection = "Audio_E0", driven = false)
-                    else -> ac8227lBd37534(id, cls + "8229E", 0, 0, intArrayOf(3, 8, 3, 3), -5, "Audio_E0")
-                }
-            "E1" -> ac8227lBd37534(id, cls + "8229E1", 1, 0, IntArray(4), null, null)
-            "D1" -> ac8227lBd37534(id, cls + "8229D1", 0, 1, intArrayOf(5, 4, 8, 8), -5, "Audio_D1_NXP")
-            "AA" -> ac8227lBd37534(id, cls + "BaiHangXin4745", 0, 1, intArrayOf(6, 12, 6, 6), null, null)
-            "D0" -> tm2313(radioInput = 1, id = id, platform = cls + "8229D")
-            "30" -> tm2313(radioInput = 1, id = id, platform = cls + "8230").copy(iviConfigSection = "Audio8230")
-            "M1", "M2", "M3", "M4" -> tm2313(id = id, platform = cls + "M17")
-            else ->
-                if (tm2313Answers()) {
-                    tm2313(id = id, platform = cls + "8229B")
-                } else {
-                    tm2313(id = id, platform = cls + "8229").copy(chip = null, iviConfigSection = null, driven = false)
-                }
-        }
+        val known = raw?.trim()?.takeIf { it.length >= MIN_ID && it !in unreadable }
+
+        fun bus(b: Board) = b.bus ?: spec.audioBus ?: bus
+        val b =
+            boards.first { b ->
+                (b.id == null || (known != null && b.id.matches(known))) && (!b.ifAnswers || answers(b.wiring.chip!!, bus(b)))
+            }
+        return b.wiring.copy(
+            boardId = known,
+            i2cBus = bus(b),
+            address = spec.audioAddress?.takeIf { b.wiring.chip == AudioChip.BD37534 } ?: b.wiring.address,
+            tuner = known?.let { k -> tuners.entries.firstOrNull { it.value.matches(k) }?.key },
+        )
     }
 
-    private fun tuner(id: String?): String? =
-        when (id?.getOrNull(4)) {
-            'T' -> "T"
-            'W' -> "W"
-            else -> null
-        }
+    private companion object {
+        const val MIN_ID = 4
+    }
+}
+
+object AudioTables {
+    private const val FORMAT = "librehu-audio-boards"
+
+    /** One file per table, in the order of `audio/index.json`. */
+    val ALL: List<AudioTable> by lazy { Resources.index("audio").map { id -> parse(Resources.text("audio/$id.json")).also { check(it.id == id) { "Sound boards $id.json holds ${it.id}" } } } }
+
+    fun byId(id: String?): AudioTable? = ALL.firstOrNull { it.id == id }
+
+    /** The table an older MCU profile meant by naming [chip]. */
+    fun legacy(chip: String?): AudioTable? = chip?.let { c -> ALL.firstOrNull { it.legacyChip == c } }
 
     /**
-     * Profile of a board id, with ivi-services' rule: by the first two characters (A0, A1, B0, C0, C1, D0) and the
-     * 4th (sound processor): A1 + A -> BD37534 (A1 gains), A1 + B -> none, A1 + other -> AK7604; D0 + A -> BD37534,
-     * D0 + other -> BU32107; any other + A -> BD37534, + other -> BU32107. Unknown or unreadable id: the A0_AN
-     * profile (BD37534), what LibreHU assumed before the kernel gave the id.
+     * The sound board of this head unit: from the table of the MCU profile, the chip it names, or [BoardProfile.NONE].
+     * [answers]: whether a chip acknowledges on a bus.
      */
-    fun forBoardId(raw: String?): BoardProfile {
-        val id = raw?.trim()?.takeIf { it.length >= 4 && it != "NULL" }
-        if (id == null) return bd37534(null, "Platform_AutoChips_8257_37534", 4, 2, -10, "Audio_A0_AN")
-        val prefix = id.substring(0, 2)
-        val chip = id[3]
-        return when (prefix) {
-            "A1" ->
-                when (chip) {
-                    'A' -> bd37534(id, "Platform_AutoChips_8257A1_37534", 5, 13, -5, "Audio_A1")
-                    'B' -> bd37534(id, "none", 4, 2, -10, "Audio_A0_AN").copy(chip = null, driven = false)
-                    else -> ak7604(id)
-                }
-            "D0" ->
-                if (chip == 'A') {
-                    bd37534(id, "Platform_Ac8257D_37534", 4, 2, -10, "Audio_A0_AN")
-                } else {
-                    bu32107(id, "Platform_Ac8257D_32107")
-                }
-            else ->
-                if (chip == 'A') {
-                    bd37534(id, "Platform_AutoChips_8257_37534", 4, 2, -10, "Audio_A0_AN")
-                } else {
-                    bu32107(id, "Platform_AutoChips_8257_32107")
-                }
-        }
+    fun resolve(
+        spec: BoardSpec,
+        boardId: String?,
+        answers: (AudioChip, Int) -> Boolean,
+    ): BoardProfile {
+        byId(spec.audioTable)?.let { return it.resolve(boardId, spec, answers) }
+        val chip = AudioChip.of(spec.audioChip) ?: return BoardProfile.NONE
+        // Without a table: the wiring the most boards have with this chip, and what the profile gives.
+        val usual = ALL.firstNotNullOfOrNull { t -> t.boards.lastOrNull { it.wiring.chip == chip }?.let { t to it.wiring } }
+        val wiring = usual?.second ?: BoardProfile(null, "", chip, 0)
+        return wiring.copy(
+            platform = "${chip.label} (MCU profile)",
+            i2cBus = spec.audioBus ?: usual?.first?.bus ?: 0,
+            address = spec.audioAddress ?: chip.address,
+            androidInput = spec.audioAndroidInput ?: wiring.androidInput,
+            radioInput = spec.audioAndroidInput ?: wiring.radioInput,
+            auxInput = spec.audioAuxInput ?: wiring.auxInput,
+            avInput = spec.audioAuxInput ?: wiring.avInput,
+        )
     }
 
-    /** Board id from the kernel, null when the node is missing (older kernel) or says NULL. */
-    fun readBoardId(node: File = File(BOARD_ID_NODE)): String? =
-        runCatching { node.readText().trim() }.getOrNull()?.takeIf { it.isNotEmpty() && it != "NULL" }
+    private fun parse(text: String): AudioTable {
+        val o = Json.parseToJsonElement(text).jsonObject
+        check(o.text("format") == FORMAT && o.number("version") == 1) { "Not a $FORMAT" }
+        val templates = o["templates"]!!.jsonObject
+        val boards =
+            o["boards"]!!.jsonArray.map { e ->
+                val b = e.jsonObject
+                val f = JsonObject(templates[b.text("use")]!!.jsonObject + b)
+                f.keys.firstOrNull { it !in KEYS }?.let { error("Sound boards: unknown key $it") }
+                val chip = f.text("chip")?.let { AudioChip.of(it) ?: error("Sound boards: unknown chip $it") }
+                AudioTable.Board(
+                    id = f.text("id")?.let { Regex(it, RegexOption.DOT_MATCHES_ALL) },
+                    ifAnswers = f["ifAnswers"]?.jsonPrimitive?.boolean ?: false,
+                    bus = f.number("bus"),
+                    wiring =
+                        BoardProfile(
+                            boardId = null,
+                            platform = f.text("platform")!!,
+                            chip = chip,
+                            i2cBus = -1,
+                            resetGpio = f.number("resetGpio")!!,
+                            androidInput = f.number("androidInput")!!,
+                            radioInput = f.number("radioInput")!!,
+                            auxInput = f.number("auxInput")!!,
+                            avInput = f.number("avInput")!!,
+                            androidGainDb = f.number("androidGainDb")!!,
+                            radioGainDb = f.number("radioGainDb")!!,
+                            auxGainDb = f.number("auxGainDb")!!,
+                            avGainDb = f.number("avGainDb")!!,
+                            subBaseDb = f.number("subBaseDb"),
+                            iviConfigSection = f.text("configSection"),
+                            driven = chip != null && f["driven"]?.jsonPrimitive?.boolean ?: true,
+                        ),
+                )
+            }
+        check(boards.last().let { it.id == null && !it.ifAnswers }) { "Sound boards: the last line must fit any board" }
+        check(boards.none { it.ifAnswers && it.wiring.chip == null }) { "Sound boards: ifAnswers without a chip" }
+        return AudioTable(
+            id = o.text("id")!!,
+            name = o.text("name")!!,
+            legacyChip = o.text("legacyChip"),
+            bus = o.number("bus")!!,
+            unreadable = o["unreadable"]!!.jsonArray.map { it.jsonPrimitive.content }.toSet(),
+            tuners = o["tuners"]!!.jsonObject.mapValues { Regex(it.value.jsonPrimitive.content, RegexOption.DOT_MATCHES_ALL) },
+            boards = boards,
+        )
+    }
 
-    /** Raw values of the two board id channels, null when unreadable. */
-    fun readBoardAdc(node: File = File(BOARD_ADC_NODE)): String? = runCatching { node.readText().trim() }.getOrNull()
+    private val KEYS =
+        setOf("id", "ifAnswers", "use", "platform", "chip", "driven", "bus", "resetGpio", "androidInput", "radioInput") +
+            setOf("auxInput", "avInput", "androidGainDb", "radioGainDb", "auxGainDb", "avGainDb", "subBaseDb", "configSection")
 
-    /**
-     * A head unit whose MCU profile names no sound processor (other makers): nothing to drive. Without it, the defaults
-     * of the Jancar boards made the volume keys turn a chip that is not there instead of Android's volume.
-     */
-    val NONE: BoardProfile = forBoardId(null).copy(platform = "none", chip = null, iviConfigSection = null, driven = false)
+    private fun JsonObject.text(k: String): String? = (this[k] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull
 
-    fun current(): BoardProfile = forBoardId(readBoardId())
+    private fun JsonObject.number(k: String): Int? = (this[k] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.int
+}
+
+/** The board id some makers' kernels show, and its raw value: files of [Fingerprints]. */
+object BoardIds {
+    /** Null when no file shows it (older kernel) or it says NULL. */
+    fun read(files: List<String> = Fingerprints.BOARD_ID_FILES): String? = first(files)?.takeIf { it != "NULL" }
+
+    /** Raw values of the channels the id is read from, for a board missing from the kernel's table; null when unreadable. */
+    fun readRaw(files: List<String> = Fingerprints.BOARD_ADC_FILES): String? = first(files)
+
+    private fun first(files: List<String>): String? =
+        files.firstNotNullOfOrNull { f -> runCatching { File(f).readText().trim() }.getOrNull()?.takeIf { it.isNotEmpty() } }
 }

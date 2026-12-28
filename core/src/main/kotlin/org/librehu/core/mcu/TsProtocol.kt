@@ -4,7 +4,7 @@ package org.librehu.core.mcu
  * Junsun « TS » MCU (Junsun V1, AC8227L), as the maker's native library `libts70xhw.so` drives it, after iscle/MainUI's
  * reimplementation (`app/src/main/jni/mcu.c`, from a disassembly of that library): `23 CMD LEN data XOR` both ways,
  * the XOR over CMD, LEN and the data. The framing, the keys (4B) and the CAN box (43) are the
- * [McuProfiles.TS_JUNSUN] profile's; this adds the start-up and the head unit's state:
+ * `ts-junsun` profile's; this adds the start-up and the head unit's state:
  * - one try of the handshake: the head unit's state (53, 9 bytes), the steering-wheel table (50, 60 zero bytes), the
  *   second init frame (4B, 46 zero bytes); done once the MCU sent its state with bit 0 of the first byte set (53), its
  *   version (56) and its id (47);
@@ -15,7 +15,7 @@ package org.librehu.core.mcu
  * vendorPackages in the profile).
  */
 class TsProtocol(
-    profile: McuProfile = McuProfiles.TS_JUNSUN,
+    profile: McuProfile,
     private val base: ProfileProtocol = ProfileProtocol(profile),
 ) : McuProtocol by base {
     @Volatile

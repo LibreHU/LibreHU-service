@@ -1,0 +1,73 @@
+{
+  "format": "librehu-mcu-profile",
+  "version": 1,
+  "id": "jancar-jac-v1",
+  "name": "Jancar JAC_V1 (UJC201, AC8257)",
+  "description": "Jancar UJC201 / AC8257 (board A0_AN), MCU HK32C030.",
+  "engine": "jac",
+  "serial": { "port": "/dev/ttyS1", "baud": 115200 },
+  "frame": {
+    "header": "EE FA",
+    "lengthOffset": 2,
+    "lengthCounts": "cmd_data",
+    "lengthAdd": 0,
+    "cmdOffset": 3,
+    "checksum": "sum8",
+    "checksumFrom": 0,
+    "checksumAdjust": 0,
+    "maxData": 130
+  },
+  "ack": { "cmd": "C0", "ackedByte": 0, "needs": ["01", "08", "1F", "80", "F1"], "timeoutMs": 500, "tries": 5 },
+  "inputs": [
+    { "signal": "acc", "cmd": "00" },
+    { "signal": "handbrake", "cmd": "04" },
+    { "signal": "headlight", "cmd": "0B" },
+    { "signal": "backlight", "cmd": "0D" },
+    { "signal": "version", "cmd": "0A" },
+    {
+      "signal": "date",
+      "cmd": "09",
+      "match": { "0": "00" },
+      "fields": { "yearHi": 1, "yearLo": 2, "month": 3, "day": 4 }
+    },
+    {
+      "signal": "time",
+      "cmd": "09",
+      "match": { "0": "01" },
+      "fields": { "hour": 1, "minute": 2, "second": 3 }
+    },
+    { "signal": "key", "cmd": "20" },
+    { "signal": "can", "cmd": "10" }
+  ],
+  "outputs": {
+    "pcReady": "1F 01",
+    "muteOn": "08 01",
+    "muteOff": "08 00",
+    "ampOn": "44 01",
+    "ampOff": "44 00",
+    "antennaOn": "43 01",
+    "antennaOff": "43 00",
+    "date": "09 00 {yearHi} {yearLo} {month} {day}",
+    "time": "09 01 {hour} {minute} {second}",
+    "can": "10 {data}",
+    "queryClock": "F0 09 00",
+    "watchdogOff": "1F 05",
+    "resetSoc": "0E 00 00 00",
+    "sleepTimer": "F1 {units}",
+    "frontLed": "0F 04 01 {red} {green} {blue} {mode}",
+    "frontPwm1": "0F 02 {percent}",
+    "frontPwm2": "0F 03 {percent}"
+  },
+  "canRelay": { "bauds": [9600, 19200, 38400, 57600, 115200, 230400, 460800], "speed": "0F 00 {index}" },
+  "board": {
+    "reverseGpio": 2,
+    "turnLeftGpio": 7,
+    "turnRightGpio": 6,
+    "backlightGpio": 5,
+    "ampMuteGpio": 166,
+    "antennaGpio": 110,
+    "usbHubResetGpio": 174,
+    "audioTable": "jancar-ac8257"
+  },
+  "notes": "The engine adds the learnt keys (30), the questions about the headlights and the handbrake, and headlights that go off with the ignition. LEDs of the front panel: 0F 04 (colour), 0F 02 and 0F 03 (two PWM outputs). CAN box: the MCU copies the data of 10 to the box, 0F 00 sets the box's speed."
+}

@@ -3,11 +3,12 @@ package org.librehu.service.platform
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import org.librehu.core.platform.Fingerprints
-import org.librehu.core.platform.RomDeclaration
-import org.librehu.core.platform.PlatformProfiles
-import org.librehu.core.platform.UnitFingerprint
 import org.librehu.core.mcu.ProfileException
+import org.librehu.core.platform.Fingerprints
+import org.librehu.core.platform.PlatformProfiles
+import org.librehu.core.platform.RomDeclaration
+import org.librehu.core.platform.UnitFingerprint
+import org.librehu.core.unit.BoardIds
 import org.librehu.service.R
 import java.io.File
 
@@ -21,7 +22,7 @@ object AndroidFingerprint {
             installed = { pkg -> installed(pm, pkg) },
             cpuinfo = runCatching { File("/proc/cpuinfo").readText() }.getOrNull(),
             socId = runCatching { File("/sys/devices/soc0/soc_id").readText() }.getOrNull(),
-            boardId = runCatching { File(Fingerprints.JANCAR_BOARD_NODE).readText() }.getOrNull(),
+            boardId = BoardIds.read(),
             sdk = Build.VERSION.SDK_INT,
         )
     }
@@ -67,7 +68,7 @@ object AndroidFingerprint {
             if (!f.isFile) continue
             try {
                 if (f.length() > PlatformProfiles.MAX_BYTES) throw ProfileException("larger than ${PlatformProfiles.MAX_BYTES} bytes")
-                val p = PlatformProfiles.fromJson(f.readText(), PlatformStore.mcuIds(context))
+                val p = PlatformProfiles.fromJson(f.readText(), PlatformStore.mcuIds(context), stored = true)
                 return RomDeclaration(p.id, fp.prop(RomDeclaration.PROP_MCU), path, p)
             } catch (e: Exception) {
                 log("Platform: ROM profile $path refused: ${e.message}")

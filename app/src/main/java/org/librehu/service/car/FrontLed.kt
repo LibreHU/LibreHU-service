@@ -9,8 +9,8 @@ import android.provider.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONObject
-import org.librehu.core.mcu.Mcu
 import org.librehu.core.mcu.McuFrame
+import org.librehu.core.mcu.McuProtocol
 import org.librehu.service.LibreHuService
 import org.librehu.service.root.RootShell
 
@@ -168,9 +168,31 @@ class FrontLed private constructor(
     private val _settings = MutableStateFlow(load())
     val settings: StateFlow<FrontLedSettings> = _settings
 
-    /** Sends a frame to the MCU; set by the service while the Jancar link runs. */
+    /** The LEDs of the MCU in use, in its own frames; null while no link runs or when this MCU has none. */
+    class Output(
+        private val protocol: McuProtocol,
+        private val send: (McuFrame) -> Unit,
+    ) {
+        fun colour(
+            red: Int,
+            green: Int,
+            blue: Int,
+            mode: LedMode,
+        ) {
+            protocol.frontLed(red, green, blue, mode.code)?.let(send)
+        }
+
+        fun pwm(
+            channel: Int,
+            percent: Int,
+        ) {
+            protocol.frontPwm(channel, percent)?.let(send)
+        }
+    }
+
+    /** Set by the service while the link runs. */
     @Volatile
-    var sender: ((McuFrame) -> Unit)? = null
+    var output: Output? = null
 
     @Volatile
     private var blinking = false
@@ -191,7 +213,7 @@ class FrontLed private constructor(
         if (blinking || testing) return
         backlight(force = false)
         val mode = s.ledWhen.mode
-        if (s.drivesColour && mode != null) sender?.invoke(Mcu.frontLed(s.scaled(s.red), s.scaled(s.green), s.scaled(s.blue), mode.code))
+        if (s.drivesColour && mode != null) output?.colour(s.scaled(s.red), s.scaled(s.green), s.scaled(s.blue), mode)
     }
 
     @Volatile
@@ -216,15 +238,15 @@ class FrontLed private constructor(
      */
     private fun backlight(force: Boolean) {
         val s = _settings.value
-        val send = sender ?: return
+        val out = output ?: return
         if (!s.drivesWhite) return
         val night = headlights == true
         val p1 = if (night) s.nightPwm1 else s.dayPwm1
         val p2 = if (night) s.night2 else s.day2
         val now = "$p1,$p2"
         if (!force && prefs.getString(PREF_PWM_SENT, null) == now) return
-        send(Mcu.pwmBrightness(1, p1))
-        main.postDelayed({ send(Mcu.pwmBrightness(2, p2)) }, PWM_GAP_MS)
+        out.pwm(1, p1)
+        main.postDelayed({ out.pwm(2, p2) }, PWM_GAP_MS)
         prefs.edit().putString(PREF_PWM_SENT, now).apply()
     }
 
@@ -236,38 +258,38 @@ class FrontLed private constructor(
         channel: Int?,
         percent: Int,
     ) {
-        val send = sender ?: return
+        val out = output ?: return
         testing = true
         main.removeCallbacksAndMessages(TEST)
-        if (channel == null || channel == 1) send(Mcu.pwmBrightness(1, percent))
-        if (channel == null || channel == 2) main.postDelayed({ send(Mcu.pwmBrightness(2, percent)) }, PWM_GAP_MS)
+        if (channel == null || channel == 1) out.pwm(1, percent)
+        if (channel == null || channel == 2) main.postDelayed({ out.pwm(2, percent) }, PWM_GAP_MS)
         main.postAtTime({ endTest() }, TEST, android.os.SystemClock.uptimeMillis() + PREVIEW_MS)
     }
 
     /** Test of colour LEDs: the colour cycle, always lit, for a few seconds (visible in the daytime too). */
     fun testColour() {
-        val send = sender ?: return
+        val out = output ?: return
         testing = true
         main.removeCallbacksAndMessages(TEST)
-        send(Mcu.frontLed(99, 99, 99, LedMode.AUTO.code))
+        out.colour(99, 99, 99, LedMode.AUTO)
         main.postAtTime({
             // Back to what LibreHU sets, or to the MCU's default mode (manual, lit with the headlights)
             val s = _settings.value
-            if (!s.drivesColour) send(Mcu.frontLed(s.red, s.green, s.blue, LedMode.MANUAL.code))
+            if (!s.drivesColour) out.colour(s.red, s.green, s.blue, LedMode.MANUAL)
             endTest()
         }, TEST, android.os.SystemClock.uptimeMillis() + TEST_COLOUR_MS)
     }
 
     /** Test of white LEDs: both PWM outputs between full and low brightness a few times. */
     fun testWhite() {
-        val send = sender ?: return
+        val out = output ?: return
         testing = true
         main.removeCallbacksAndMessages(TEST)
         val t0 = android.os.SystemClock.uptimeMillis()
         for (i in 0 until TEST_WHITE_STEPS) {
             val level = if (i % 2 == 0) 100 else 5
-            main.postAtTime({ send(Mcu.pwmBrightness(1, level)) }, TEST, t0 + i * TEST_WHITE_STEP_MS)
-            main.postAtTime({ send(Mcu.pwmBrightness(2, level)) }, TEST, t0 + i * TEST_WHITE_STEP_MS + PWM_GAP_MS)
+            main.postAtTime({ out.pwm(1, level) }, TEST, t0 + i * TEST_WHITE_STEP_MS)
+            main.postAtTime({ out.pwm(2, level) }, TEST, t0 + i * TEST_WHITE_STEP_MS + PWM_GAP_MS)
         }
         main.postAtTime({ endTest() }, TEST, t0 + TEST_WHITE_STEPS * TEST_WHITE_STEP_MS + PWM_GAP_MS)
     }
@@ -299,7 +321,7 @@ class FrontLed private constructor(
      */
     fun blink(count: Int = _settings.value.blinkCount) {
         val s = _settings.value
-        val send = sender ?: return
+        val out = output ?: return
         if (blinking) return
         blinking = true
         val n = count.coerceIn(1, 10)
@@ -312,8 +334,8 @@ class FrontLed private constructor(
         // is what blinks, at night the chosen colour.
         val night = headlights == true
         val onMode = if (night) LedMode.MANUAL else LedMode.AUTO
-        val on = Mcu.frontLed(s.blinkRed, s.blinkGreen, s.blinkBlue, onMode.code)
-        val off = Mcu.frontLed(0, 0, 0, LedMode.MANUAL.code)
+        val on = { out.colour(s.blinkRed, s.blinkGreen, s.blinkBlue, onMode) }
+        val off = { out.colour(0, 0, 0, LedMode.MANUAL) }
         // At night the panel LEDs are already lit by the headlights: the loop runs the other way round, "off" first,
         // then lit again. Caveat (firmware JCST_AC8257_8T7 2024.08.09, disassembled 26/11/2026): the MCU powers the
         // white panel LEDs (PF7) from the headlights input in every mode but auto, where they are always on, so
@@ -326,20 +348,20 @@ class FrontLed private constructor(
         val low2 = if (lit2 > 50) 5 else 100
         for (i in 0 until n) {
             main.postDelayed({
-                if (colour) send(first)
-                if (pwm1) send(Mcu.pwmBrightness(1, low1))
-                if (pwm2) main.postDelayed({ send(Mcu.pwmBrightness(2, low2)) }, if (pwm1) PWM_GAP_MS else 0L)
+                if (colour) first()
+                if (pwm1) out.pwm(1, low1)
+                if (pwm2) main.postDelayed({ out.pwm(2, low2) }, if (pwm1) PWM_GAP_MS else 0L)
             }, i * 2L * STEP_MS)
             main.postDelayed({
-                if (colour) send(second)
-                if (pwm1) send(Mcu.pwmBrightness(1, lit1))
-                if (pwm2) main.postDelayed({ send(Mcu.pwmBrightness(2, lit2)) }, if (pwm1) PWM_GAP_MS else 0L)
+                if (colour) second()
+                if (pwm1) out.pwm(1, lit1)
+                if (pwm2) main.postDelayed({ out.pwm(2, lit2) }, if (pwm1) PWM_GAP_MS else 0L)
             }, (i * 2L + 1) * STEP_MS)
         }
         main.postDelayed({
             blinking = false
             prefs.edit().remove(PREF_PWM_SENT).apply()
-            if (colour && !s.drivesColour) send(Mcu.frontLed(s.red, s.green, s.blue, LedMode.MANUAL.code))
+            if (colour && !s.drivesColour) out.colour(s.red, s.green, s.blue, LedMode.MANUAL)
             backlight(force = true)
             apply()
         }, n * 2L * STEP_MS)

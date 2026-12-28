@@ -13,6 +13,8 @@ import com.hoho.android.usbserial.driver.UsbSerialProber
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.librehu.service.car.PortBroker
+import org.librehu.service.platform.PlatformStore
 import java.io.Closeable
 import java.io.File
 import java.io.FileInputStream
@@ -21,7 +23,6 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.UUID
-import org.librehu.service.car.PortBroker
 
 /**
  * Where the CAN box's bytes come from: through the Jancar MCU (frames `10`, the default on this head unit), or
@@ -41,7 +42,8 @@ object CanBoxPorts {
         /** `UsbDevice.getDeviceName()` of the adapter (chosen: never the OBD adapter by mistake). */
         val usbDevice: String = "",
         val btAddress: String = "",
-        val serialPath: String = "/dev/ttyS3",
+        /** Serial port chosen; empty = none yet, and the profile of the head unit gives none. */
+        val serialPath: String = "",
     )
 
     /** State for the CAN tab: what is open and the last problem. */
@@ -78,7 +80,13 @@ object CanBoxPorts {
                 kind = runCatching { Kind.valueOf(p.getString("kind", Kind.MCU.name)!!) }.getOrDefault(Kind.MCU),
                 usbDevice = p.getString("usb", "").orEmpty(),
                 btAddress = p.getString("bt", "").orEmpty(),
-                serialPath = p.getString("serial", "/dev/ttyS3").orEmpty(),
+                serialPath =
+                    p.getString("serial", null).orEmpty().ifEmpty {
+                        PlatformStore
+                            .get(context)
+                            .hardware.canPort
+                            .orEmpty()
+                    },
             )
         restart()
     }
@@ -132,9 +140,12 @@ object CanBoxPorts {
                 // messages from the box link's, the commands from the screens (CanBoxLink calls out of its lock).
                 val writing = Any()
                 CanBoxTalk.start(
-                    { /* no MCU on this way */ },
-                    { bytes -> synchronized(writing) { p.write(bytes) } },
-                    baud = { b -> synchronized(writing) { p.setBaud(b) } },
+                    send = { bytes -> synchronized(writing) { p.write(bytes) } },
+                    bauds = null,
+                    setSpeed = { b ->
+                        synchronized(writing) { p.setBaud(b) }
+                        null
+                    },
                 )
                 while (!Thread.currentThread().isInterrupted) {
                     val n = p.read(buf)
@@ -165,6 +176,7 @@ object CanBoxPorts {
         baud: Int,
     ): Port {
         val c = app ?: throw IOException("not started")
+        if (s.kind == Kind.SERIAL && s.serialPath.isEmpty()) throw IOException("no serial port chosen for the CAN box")
         // One owner per port: the OBD adapter keeps its own, the box never takes it (and the other way round).
         val (key, label) =
             when (s.kind) {

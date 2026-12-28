@@ -110,12 +110,9 @@ class TtySerialChannel private constructor(
     }
 
     companion object {
-        const val MCU_PORT = "/dev/ttyS1"
-        const val MCU_BAUD = 115200
-
         fun open(
-            path: String = MCU_PORT,
-            baud: Int = MCU_BAUD,
+            path: String,
+            baud: Int,
         ): TtySerialChannel {
             val fd = NativeHw.serialOpen(path, baud)
             if (fd < 0) throw PortException(-fd, "open $path: errno ${-fd}")

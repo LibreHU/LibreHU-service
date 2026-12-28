@@ -58,7 +58,7 @@
     <string name="permission_label">हेड यूनिट नियंत्रित करें</string>
     <string name="permission_description">वाहन की स्थिति (इग्निशन, रिवर्स, लाइट) पढ़ें और हेड यूनिट का MCU और ऑडियो प्रोसेसर नियंत्रित करें।</string>
     <string name="restart">फिर से शुरू करें</string>
-    <string name="force_start">ivi-services के बावजूद शुरू करें</string>
+    <string name="force_start">निर्माता की सेवा के बावजूद शुरू करें</string>
     <string name="section_audio">ऑडियो प्रोसेसर</string>
     <string name="section_traffic">MCU ट्रैफ़िक</string>
     <string name="volume">वॉल्यूम</string>
@@ -102,7 +102,7 @@
     <string name="bt_phonebook">फ़ोनबुक</string>
     <string name="bt_sync">फिर से डाउनलोड करें</string>
     <string name="bt_mode_active">सक्रिय</string>
-    <string name="bt_mode_passive">निष्क्रिय: Jancar btservice चालू</string>
+    <string name="bt_mode_passive">निष्क्रिय: निर्माता की Bluetooth सेवा चालू</string>
     <string name="bt_discovering">खोज रहा है…</string>
     <string name="bt_no_call">कोई कॉल नहीं</string>
     <string name="bt_music_off">कोई ब्लूटूथ संगीत नहीं</string>
@@ -133,7 +133,6 @@
     <string name="home_protocol">प्रोटोकॉल: %1$s</string>
     <string name="home_mcu_version">MCU संस्करण</string>
     <string name="link_stopped">रुका हुआ</string>
-    <string name="link_blocked">प्रतीक्षा: MCU Jancar ivi-services के नियंत्रण में है</string>
     <string name="link_no_mcu">MCU तक पहुँच नहीं</string>
     <string name="link_running">MCU से जुड़ा है</string>
     <string name="audio_offline">MCU लिंक नहीं चल रहा: सेटिंग सहेजी जाती हैं और उसके शुरू होने पर लागू होती हैं।</string>
@@ -142,7 +141,7 @@
     <string name="audio_outputs">आउटपुट</string>
     <string name="external_amp_hint">REM आउटपुट इग्निशन के साथ चालू / बंद होता है</string>
     <string name="android_input_gain">Android इनपुट गेन</string>
-    <string name="android_input_gain_hint">वॉल्यूम से पहले, Android ऑडियो पर साउंड प्रोसेसर का एनालॉग गेन। डिफ़ॉल्ट 0 dB: सबसे ज़्यादा हेडरूम। इस बोर्ड (%2$s) पर Jancar का फ़र्मवेयर +%1$d dB सेट करता है। बहुत ज़्यादा होने पर तेज़ गाने किसी भी वॉल्यूम पर फटते हैं (चिप अधिकतम 2.1 Vrms लेता है): +3 dB से ऊपर तभी बढ़ाएँ जब कोई विकृति सुनाई न दे।</string>
+    <string name="android_input_gain_hint">वॉल्यूम से पहले, Android ऑडियो पर साउंड प्रोसेसर का एनालॉग गेन। डिफ़ॉल्ट 0 dB: सबसे ज़्यादा हेडरूम। इस बोर्ड (%2$s) पर निर्माता का फ़र्मवेयर +%1$d dB सेट करता है। बहुत ज़्यादा होने पर तेज़ गाने किसी भी वॉल्यूम पर फटते हैं (चिप अधिकतम 2.1 Vrms लेता है): +3 dB से ऊपर तभी बढ़ाएँ जब कोई विकृति सुनाई न दे।</string>
     <string name="chip_not_supported">साउंड प्रोसेसर %1$s (बोर्ड %2$s): LibreHU अभी इसे नियंत्रित नहीं करता। वॉल्यूम, टोन और यह गेन चिप की डिफ़ॉल्ट सेटिंग पर रहते हैं।</string>
     <string name="bt_no_phone">कोई फ़ोन नहीं जुड़ा</string>
     <string name="bt_battery">फ़ोन की बैटरी</string>
@@ -266,7 +265,7 @@
     <string name="obd_v_fuel_rate">ईंधन खपत</string>
     <string name="display_lights_on">हेडलाइट चालू</string>
     <string name="display_lights_off">हेडलाइट बंद</string>
-    <string name="display_lights_unknown">हेडलाइट: अज्ञात (न MCU लिंक, न ivi-services)</string>
+    <string name="display_lights_unknown">हेडलाइट: अज्ञात (न MCU लिंक, न निर्माता की सेवा)</string>
     <string name="display_dark">Android डार्क मोड</string>
     <string name="display_dark_unchanged">जैसा है वैसा रहने दें</string>
     <string name="display_dark_light">लाइट</string>
@@ -352,7 +351,7 @@
     <string name="time_minutes">%1$d मिनट</string>
     <string name="time_hours">%1$d घंटे</string>
     <string name="touch_calibration">कैलिब्रेशन</string>
-    <string name="touch_calibration_hint">Goodix ड्राइवर का मैट्रिक्स (gt9xx_props), जिसे LibreHU हर बूट पर फिर से लागू करता है</string>
+    <string name="touch_calibration_hint">Goodix ड्राइवर का मैट्रिक्स, जिसे LibreHU हर बूट पर फिर से लागू करता है</string>
     <string name="touch_matrix">मौजूदा मैट्रिक्स: %1$s</string>
     <string name="touch_no_root">पैनल पढ़ने और उसका कैलिब्रेशन लिखने के लिए रूट (su) चाहिए</string>
     <string name="touch_calibrate">कैलिब्रेट करें</string>
@@ -362,7 +361,7 @@
     <string name="touch_keys">फ़्रंट पैनल बटन</string>
     <string name="touch_keys_hint">स्क्रीन के आसपास छपे बटन टच पैनल का हिस्सा हैं: किसी एक को छुएँ, फिर उसे ज़ोन के रूप में जोड़ें और उसका एक्शन चुनें</string>
     <string name="touch_keys_enable">फ़्रंट पैनल बटन संभालें</string>
-    <string name="touch_keys_ivi">ivi-services चलते समय इसे बंद करें: वह भी इन्हें संभालती है (touch_key.xml)</string>
+    <string name="touch_keys_ivi">निर्माता की सेवा चलते समय इसे बंद करें: वह भी इन बटनों को संभालती है</string>
     <string name="touch_reader_error">रॉ टच: %1$s</string>
     <string name="touch_live">रॉ: x=%1$d y=%2$d (%3$s)</string>
     <string name="touch_down">दबाया</string>
@@ -395,10 +394,10 @@
     <string name="ta_keycode">की कोड</string>
     <string name="cal_title">टच कैलिब्रेशन</string>
     <string name="cal_intro">5 निशानों में से हर एक के बीच को स्टाइलस या उंगली की नोक से छुएँ। नया कैलिब्रेशन 20 से. तक आज़माया जाता है और अगर आप उसे न रखें तो वापस हो जाता है।</string>
-    <string name="cal_identity_first">Jancar के फ़ैक्टरी कैलिब्रेशन से शुरू करें</string>
-    <string name="cal_identity_hint">pointercal.xml: जब मौजूदा कैलिब्रेशन इतना गलत हो कि कोनों तक न पहुँचा जा सके</string>
-    <string name="cal_jancar">ivi-services के लिए भी सहेजें</string>
-    <string name="cal_jancar_hint">/jancar/config/pointercal.xml लिखता है (बूट पर ivi-services इसे इस्तेमाल करती है)</string>
+    <string name="cal_identity_first">फ़ैक्टरी कैलिब्रेशन से शुरू करें</string>
+    <string name="cal_identity_hint">जब मौजूदा कैलिब्रेशन इतना गलत हो कि कोनों तक न पहुँचा जा सके</string>
+    <string name="cal_maker">निर्माता की सेवा के लिए भी सहेजें</string>
+    <string name="cal_maker_hint">%1$s लिखता है (बूट पर निर्माता की सेवा इसे इस्तेमाल करती है)</string>
     <string name="cal_start">शुरू करें</string>
     <string name="cal_no_matrix">ड्राइवर मैट्रिक्स पढ़ा नहीं जा सकता (रूट?)</string>
     <string name="cal_no_raw">पैनल से कोई रॉ टच नहीं मिला: %1$s</string>
@@ -411,10 +410,10 @@
     <string name="cal_keep">रखें</string>
     <string name="cal_revert">वापस करें</string>
     <string name="cal_saved">कैलिब्रेशन सहेजा गया</string>
-    <string name="cal_lost_touch">Android को यह टच नहीं मिला: मौजूदा कैलिब्रेशन इसे स्क्रीन से बाहर भेज देता है। \"Jancar के फ़ैक्टरी कैलिब्रेशन से शुरू करें\" चालू करें और फिर से कोशिश करें।</string>
-    <string name="touch_factory">Jancar फ़ैक्टरी कैलिब्रेशन</string>
+    <string name="cal_lost_touch">Android को यह टच नहीं मिला: मौजूदा कैलिब्रेशन इसे स्क्रीन से बाहर भेज देता है। \"फ़ैक्टरी कैलिब्रेशन से शुरू करें\" चालू करें और फिर से कोशिश करें।</string>
+    <string name="touch_factory">फ़ैक्टरी कैलिब्रेशन</string>
     <string name="touch_factory_done">फ़ैक्टरी कैलिब्रेशन लागू हुआ</string>
-    <string name="touch_factory_none">इस पैनल के लिए कोई फ़ैक्टरी कैलिब्रेशन नहीं मिला (/jancar/config/pointercal*.xml)</string>
+    <string name="touch_factory_none">इस पैनल के लिए कोई फ़ैक्टरी कैलिब्रेशन नहीं मिला</string>
     <string name="toast_started">LibreHU-service शुरू हुई</string>
     <string name="toast_started_watchdog">LibreHU-service शुरू हुई · MCU वॉचडॉग निष्क्रिय</string>
     <string name="watchdog_title">MCU वॉचडॉग</string>
@@ -429,7 +428,7 @@
     <string name="mcu_reset_soc">MCU के ज़रिए रीस्टार्ट करें</string>
     <string name="mcu_reset_soc_confirm">MCU, SoC की बिजली काटकर फिर चालू करता है (MCU कमांड 0E), हार्डवेयर रीसेट की तरह: बिना सहेजा डेटा खो जाता है।</string>
     <string name="usb_hub_reset">USB हब रीसेट करें</string>
-    <string name="usb_hub_reset_hint">USB हब को 20 ms के लिए बंद करता है (GPIO174, जैसे ivi-services इग्निशन कटने पर करती है, और LibreHU भी बंद होते समय करता है): USB डिवाइस (फ़ोन, पेन ड्राइव, एडॉप्टर) डिस्कनेक्ट होकर फिर मिलते हैं।</string>
+    <string name="usb_hub_reset_hint">USB हब को 20 ms के लिए बंद करता है (GPIO%1$s, जैसे ivi-services इग्निशन कटने पर करती है, और LibreHU भी बंद होते समय करता है): USB डिवाइस (फ़ोन, पेन ड्राइव, एडॉप्टर) डिस्कनेक्ट होकर फिर मिलते हैं।</string>
     <string name="tab_can">CAN</string>
     <string name="can_hint">MCU द्वारा भेजे गए CAN बॉक्स के संदेश (फ़्रेम 10), Hiworld फ़्रेमिंग (5A A5 LEN CMD … CS) के साथ फिर से बनाए गए। बदले बाइट नारंगी में; चुनी गई कार प्रोफ़ाइल जिन संदेशों को जानती है उनका टेक्स्ट।</string>
     <string name="can_counts">%1$d बाइट मिले · %2$d संदेश · संदेशों के बाहर %3$d बाइट</string>
@@ -440,10 +439,10 @@
     <string name="can_none">अभी तक कुछ नहीं मिला (बॉक्स जुड़ा है? MCU लिंक चल रहा है?)</string>
     <string name="can_stream">हाल के संदेश</string>
     <string name="vehicle_inputs">वाहन इनपुट</string>
-    <string name="turn_gpio">टर्न सिग्नल (GPIO 7 बायाँ, 6 दायाँ)</string>
+    <string name="turn_gpio">टर्न सिग्नल</string>
     <string name="turn_gpio_hint">सिर्फ़ तब जब हार्नेस के टर्न सिग्नल तार जुड़े हों (360° कैमरा)। ivi-services की तरह फ़िल्टर किया जाता है (झपकना = चालू, 3 से. बाद बंद); बिना झपके 15 से. तक लो रहने वाला इनपुट न जुड़ा माना जाता है।</string>
     <string name="vol_overlay">वॉल्यूम पैनल</string>
-    <string name="vol_overlay_hint">ऑडियो चिप का वॉल्यूम बदलने पर (लॉन्चर, टच बटन, ऐप) ऐप्स के ऊपर दिखता है, LibreHU Launcher के रंगों में। ivi-services की वॉल्यूम बार की जगह लेता है।</string>
+    <string name="vol_overlay_hint">ऑडियो चिप का वॉल्यूम बदलने पर (लॉन्चर, टच बटन, ऐप) ऐप्स के ऊपर दिखता है, LibreHU Launcher के रंगों में।</string>
     <string name="vol_overlay_enable">वॉल्यूम पैनल दिखाएँ</string>
     <string name="vol_overlay_permission">\"दूसरे ऐप्स के ऊपर दिखाएँ\" चाहिए (या: adb shell appops set org.librehu.service SYSTEM_ALERT_WINDOW allow)</string>
     <string name="vol_overlay_allow">अनुमति दें</string>
@@ -556,7 +555,7 @@
     <string name="ta_standby">स्टैंडबाय घड़ी (लॉन्चर)</string>
     <string name="touch_zone_long_ms">इतनी देर बाद देर तक दबाना</string>
     <string name="touch_factory_keys">फ़ैक्टरी मैपिंग</string>
-    <string name="touch_factory_confirm">ज़ोन को यूनिट के फ़्रंट पैनल बटनों से बदलें (/jancar/config/touch_key.xml, वरना UJC201 वाला): म्यूट (देर तक: पावर मेनू), वॉल्यूम - (देर तक: पिछला), वॉल्यूम + (देर तक: अगला), वापस (देर तक: चलाएँ / रोकें), होम (देर तक: ऐप ड्रॉअर), चमक + और -।</string>
+    <string name="touch_factory_confirm">ज़ोन को यूनिट के फ़्रंट पैनल बटनों से बदलें।</string>
     <string name="invert_hint">उलटा: इनपुट उलटा बताया जाता है (तार बंद कहे तो चालू)। ऐसी कार या वायरिंग के लिए जो उलटे तरीके से सक्रिय हो।</string>
     <string name="invert_reverse">रिवर्स गियर उलटें</string>
     <string name="invert_handbrake">हैंडब्रेक उलटें</string>
@@ -584,7 +583,7 @@
     <string name="can_talk">बॉक्स से संवाद</string>
     <string name="can_talk_hint">जैसे बॉक्स का अपना ऐप करता है: बॉक्स के हर संदेश की पावती दी जाती है, और कार प्रोफ़ाइल बॉक्स को उसके संदेश भेजती है (Clio 3: कार प्रकार 0x24, ऑडियो स्रोत, संस्करण अनुरोध)। जो बॉक्स अनुरोध का जवाब देता है, वह हेड यूनिट को सुनता है; कुछ बॉक्स कभी पावती नहीं देते।</string>
     <string name="can_talk_enable">बॉक्स को जवाब दें</string>
-    <string name="can_talk_idle">नहीं चल रहा: सेवा के पास MCU नहीं है (ivi-services चल रही है, या दूसरा MCU)।</string>
+    <string name="can_talk_idle">नहीं चल रहा: सेवा के पास MCU नहीं है (निर्माता की सेवा चल रही है, या दूसरा MCU)।</string>
     <string name="can_talk_acks">भेजी गई पावतियाँ: %1$d</string>
     <string name="can_talk_sent">%1$s: %2$s, %3$s पर भेजा</string>
     <string name="can_talk_no_ack">अभी तक बॉक्स से कोई पावती नहीं।</string>
@@ -635,8 +634,8 @@
     <string name="standby_mode_off">सिर्फ़ स्क्रीन बंद</string>
     <string name="standby_mode_sleep">स्टैंडबाय</string>
     <string name="standby_mode_shutdown">बंद करें</string>
-    <string name="standby_mode_off_hint">पहले जैसा: स्क्रीन, आवाज़ और एम्पलीफ़ायर बंद; MCU खुद SoC की बिजली काटता है (अगली बार कोल्ड बूट, जब तक उसमें Jancar का सेट किया स्टैंडबाय समय बाकी न हो)।</string>
-    <string name="standby_mode_sleep_hint">मीडिया रुका, होम स्क्रीन, स्टोरेज लिखा गया, MCU स्टैंडबाय टाइमर, Android सोया: इग्निशन लौटने पर तुरंत शुरू। UJC201 पर अभी परखा नहीं गया: पहले छोटे समय के साथ आज़माएँ।</string>
+    <string name="standby_mode_off_hint">पहले जैसा: स्क्रीन, आवाज़ और एम्पलीफ़ायर बंद; MCU खुद SoC की बिजली काटता है (अगली बार कोल्ड बूट, जब तक उसमें पहले से सेट किया स्टैंडबाय समय बाकी न हो)।</string>
+    <string name="standby_mode_sleep_hint">मीडिया रुका, होम स्क्रीन, स्टोरेज लिखा गया, MCU स्टैंडबाय टाइमर, Android सोया: इग्निशन लौटने पर तुरंत शुरू। हेड यूनिट पर अभी परखा नहीं गया: पहले छोटे समय के साथ आज़माएँ।</string>
     <string name="standby_journal">स्टैंडबाय जर्नल</string>
     <string name="standby_journal_hint">हर स्टैंडबाय और जागने का हर कदम, इग्निशन से समय गिनकर (MCU t+15 से. पर SoC की बिजली काटता है), कर्नेल के संदेशों के साथ (रूट)। हर पंक्ति पर स्टोरेज में लिखा जाता है: MCU के SoC की बिजली काटने के बाद भी रहता है। टेस्ट के बाद इसे निर्यात करें और issue के साथ जोड़ें।</string>
     <string name="standby_journal_empty">अभी कुछ नहीं: इग्निशन बंद करके फिर चालू करें, या टेस्ट चलाएँ।</string>
@@ -727,7 +726,7 @@
     <string name="reverse_mode">रियर व्यू</string>
     <string name="reverse_mode_builtin">LibreHU व्यू</string>
     <string name="reverse_mode_app">कोई ऐप</string>
-    <string name="reverse_builtin_hint">LibreHU खुद रियर कैमरा हर ऐप के ऊपर दिखाता है, ivi-services और Jancar के DVR ऐप के बिना: गाइड लाइनें, CAN बॉक्स के पार्किंग सेंसर, आवाज़ें और हलचल पहचान, नीचे सेट करें। पूर्वावलोकन स्क्रीन के ऊपरी दाएँ चौथाई हिस्से में खुलता है ताकि लाइनें देखते हुए सेट की जा सकें।</string>
+    <string name="reverse_builtin_hint">LibreHU खुद रियर कैमरा हर ऐप के ऊपर दिखाता है: गाइड लाइनें, CAN बॉक्स के पार्किंग सेंसर, आवाज़ें और हलचल पहचान, नीचे सेट करें। पूर्वावलोकन स्क्रीन के ऊपरी दाएँ चौथाई हिस्से में खुलता है ताकि लाइनें देखते हुए सेट की जा सकें।</string>
     <string name="rv_preview_button">पूर्वावलोकन</string>
     <string name="rv_close_preview">व्यू बंद करें</string>
     <string name="rv_allow_camera">कैमरा की अनुमति दें</string>
@@ -736,7 +735,7 @@
     <string name="rv_no_overlay">LibreHU के लिए \"दूसरे ऐप्स के ऊपर दिखाएँ\" की अनुमति नहीं</string>
     <string name="rv_opening">कैमरा खुल रहा है…</string>
     <string name="rv_no_camera">कोई कैमरा जवाब नहीं दे रहा (%1$s)।\nरियर व्यू सेटिंग में उसे चुनें।</string>
-    <string name="rv_camera_busy">कैमरा %1$s दूसरे ऐप के इस्तेमाल में (Jancar का DVR रिकॉर्ड कर रहा है?)।\nसेटिंग: \"DVR रोकें\"।</string>
+    <string name="rv_camera_busy">कैमरा %1$s दूसरे ऐप के इस्तेमाल में (DVR रिकॉर्ड कर रहा है?)।\nसेटिंग: \"DVR रोकें\"।</string>
     <string name="rv_camera_lost">कैमरा दूसरे ऐप ने ले लिया</string>
     <string name="rv_camera_error">कैमरा त्रुटि %1$d</string>
     <string name="rv_camera_error_text">कैमरा: %1$s</string>
@@ -746,7 +745,7 @@
     <string name="rv_info_camera">कैमरा %1$s · %2$d×%3$d</string>
     <string name="rv_image_title">कैमरा और चित्र</string>
     <string name="rv_camera">कैमरा</string>
-    <string name="rv_camera_auto">अपने-आप (Jancar की तरह: CVBS के लिए कैमरा 3, AHD के लिए 2 / 10 / 8, ऊपर के फ़ॉर्मेट के अनुसार)</string>
+    <string name="rv_camera_auto">अपने-आप</string>
     <string name="rv_camera_id">कैमरा %1$s</string>
     <string name="rv_facing_front">आगे</string>
     <string name="rv_facing_back">पीछे</string>
@@ -761,10 +760,10 @@
     <string name="rv_offset_x">बाएँ / दाएँ खिसकाएँ</string>
     <string name="rv_offset_y">ऊपर / नीचे खिसकाएँ</string>
     <string name="rv_stop_dvr">DVR रोकें (रूट)</string>
-    <string name="rv_stop_dvr_hint">Jancar का DVR (hd2cam) रियर कैमरा से रिकॉर्ड करता है, जिसे एक समय में एक ही ऐप इस्तेमाल कर सकता है: व्यू खुलने पर उसे रोका जाता है।</string>
+    <string name="rv_stop_dvr_hint">निर्माता का DVR (%1$s) रियर कैमरा से रिकॉर्ड करता है, जिसे एक समय में एक ही ऐप इस्तेमाल कर सकता है: व्यू खुलने पर उसे रोका जाता है।</string>
     <string name="rv_close_delay">रिवर्स गियर के बाद रुकता है</string>
     <string name="rv_show_info">चित्र पर स्टीयरिंग कोण और कैमरा</string>
-    <string name="rv_image_hint">चित्र सेटिंग पूर्वावलोकन पर तुरंत लागू होती हैं। Jancar का रियर AHD कैमरा id 10 है (ivi-config.ini); स्टार्ट-अप पर ARM2 के तेज़ रिवर्स की अपनी सेटिंग हैं (उन्नत → Autochips)।</string>
+    <string name="rv_image_hint">चित्र सेटिंग पूर्वावलोकन पर तुरंत लागू होती हैं। स्टार्ट-अप पर ARM2 के तेज़ रिवर्स की अपनी सेटिंग हैं (उन्नत → Autochips)।</string>
     <string name="rv_widget_title">होम स्क्रीन विजेट</string>
     <string name="rv_widget_live">विजेट में लाइव चित्र</string>
     <string name="rv_widget_off">बंद (बटन)</string>
@@ -819,7 +818,7 @@
     <string name="rv_motion_beep">हलचल पर बीप</string>
     <string name="rv_approach">कुछ पास आ रहा है (प्रायोगिक)</string>
     <string name="rv_approach_hint">हिलते ज़ोन के चित्र में नीचे जाने से अनुमान, तेज़ होती बीप: दूरी नहीं मापी जाती, पार्किंग सेंसर ज़्यादा भरोसेमंद हैं।</string>
-    <string name="led_offline">Jancar MCU लिंक नहीं चल रहा: LED को कुछ नहीं भेजा जा सकता।</string>
+    <string name="led_offline">MCU लिंक नहीं चल रहा: LED को कुछ नहीं भेजा जा सकता।</string>
     <string name="led_title">बटन LED</string>
     <string name="led_managed">रंग LibreHU से सेट करें</string>
     <string name="led_managed_hint">बंद: MCU अपनी सेटिंग रखता है।</string>
@@ -879,7 +878,7 @@
     <string name="atc_usb_host_short">होस्ट</string>
     <string name="atc_usb_device_short">डिवाइस</string>
     <string name="atc_usb_done">पोर्ट बदला गया (अगली शुरुआत के लिए भी सहेजा गया)</string>
-    <string name="atc_usb_hint">Jancar की सेटिंग की तरह: पोर्ट की भूमिका (dual_role_usb data_role) तुरंत, और अगली शुरुआत के लिए metazone मान। डिवाइस मोड adb चालू करता है।</string>
+    <string name="atc_usb_hint">पोर्ट की भूमिका (dual_role_usb data_role) तुरंत, और अगली शुरुआत के लिए metazone मान। डिवाइस मोड adb चालू करता है।</string>
     <string name="atc_mtp_title">कंप्यूटर से फ़ाइल ट्रांसफ़र (MTP)</string>
     <string name="atc_mtp_hint">डिफ़ॉल्ट रूप से बंद: डिवाइस मोड में पोर्ट सिर्फ़ adb और चार्जिंग देता है। चालू: कंप्यूटर MTP पर हेड यूनिट का स्टोरेज देखता है; Jancar ROM कभी Android का MTP सर्वर शुरू नहीं करता, इसलिए सेवा उसे हर कनेक्शन पर शुरू करती है। इसे बदलने पर adb थोड़ी देर के लिए कट जाता है।</string>
     <string name="atc_fr_title">तेज़ रिवर्स (ARM2)</string>
@@ -920,7 +919,7 @@
     <string name="atc_screen_driven">कर्नेल: %1$s · Android: %2$s · घुमाव MetaZone %3$d°, प्रॉपर्टी %4$s · बूट लोडर lcm=%5$s</string>
     <string name="atc_screen_logo_header">लोगो पार्टीशन: %1$s, लोगो %2$s %3$d बिट, पैनल ब्लॉक %4$s, ब्रिज तालिका %5$s</string>
     <string name="atc_screen_logo_unknown">लोगो पार्टीशन: हेडर पढ़ा नहीं जा सकता (रूट, या MRF पार्टीशन नहीं)</string>
-    <string name="atc_fr_format">कैमरा फ़ॉर्मेट (जैसे Jancar सेट करता है)</string>
+    <string name="atc_fr_format">कैमरा फ़ॉर्मेट</string>
     <string name="atc_fr_format_other">मौजूदा मान किसी फ़ॉर्मेट से मेल नहीं खाते (हाथ से या ATC Settings द्वारा सेट)।</string>
     <string name="atc_fr_format_hint">बूट लोडर, ARM2 और कैमरा ड्राइवर स्टार्ट-अप पर पढ़ते हैं: रीस्टार्ट के बाद यह तेज़ रिवर्स और LibreHU व्यू पर लागू होता है। AHD 720p / 1080p, 25 या 30 फ़्रेम प्रति सेकंड पर, जैसे कैमरा भेजता है: गलत फ़ॉर्मेट से चित्र नहीं आता या घूमता रहता है। Jancar या Autochips की सेटिंग में कोई 60 fps मोड नहीं।</string>
     <string name="atc_fr_raw">रॉ मान (उन्नत)</string>
@@ -934,7 +933,7 @@
     <string name="mic_gain">हार्डवेयर गेन (कॉल, वॉइस असिस्टेंट, CarPlay / Android Auto)</string>
     <string name="mic_rom">ROM</string>
     <string name="mic_ecnr">इको कैंसलेशन / शोर कम करना (ECNR 1)</string>
-    <string name="mic_hint">Jancar की फ़ैक्टरी सेटिंग जैसी ही सेटिंग (Mic gain 1 / 2 / 3, ECNR), ivi-settings के बिना: गेन ऑडियो HAL को भेजा जाता है (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) और हर शुरुआत पर फिर से; ECNR अगली कॉल से लागू होता है। रूट उन्हें ROM की प्रॉपर्टी में रखता है। अभी: गेन %1$s, ECNR %2$s।</string>
+    <string name="mic_hint">गेन ऑडियो HAL को भेजा जाता है (MIC1_HW_GAIN / MIC2_HW_GAIN = 3 / 4 / 5) और हर शुरुआत पर फिर से; ECNR अगली कॉल से लागू होता है। रूट उन्हें ROM की प्रॉपर्टी में रखता है। अभी: गेन %1$s, ECNR %2$s।</string>
     <string name="mic_webrtc">WebRTC इको कैंसलेशन / शोर कम करना (कॉल)</string>
     <string name="mic_webrtc_installed">LibreHU की WebRTC लाइब्रेरी इंस्टॉल है: ECNR चालू होने पर ऑडियो HAL कॉल के दौरान इसे इस्तेमाल करता है। बदलाव कॉल के दौरान भी लागू होते हैं।</string>
     <string name="mic_webrtc_other">ऑडियो HAL दूसरी ECNR लाइब्रेरी लोड करता है (Jancar का uVoice)। WebRTC इस्तेमाल करने के लिए: zip ecnr-webrtc (LibreHU Apps, Zips, Drivers), या LibreHU LineageOS ROM।</string>
@@ -1122,7 +1121,7 @@
     <string name="rv_format_unknown">फ़ॉर्मेट पढ़ा नहीं गया (रूट चाहिए) या हाथ से सेट</string>
     <string name="rv_format_hint">कैमरा क्या भेजता है, उसके लेबल या डिब्बे पर लिखा है: CVBS (या AV, एनालॉग, PAL / NTSC खुद पहचाना जाता है), AHD 720p (1280×720) या AHD 1080p (1920×1080), 25 या 30 फ़्रेम प्रति सेकंड पर। गलत फ़ॉर्मेट से चित्र नहीं आता, या घूमता या टिमटिमाता है: पहले दूसरी फ़्रेम दर आज़माएँ। तेज़ रिवर्स, Jancar के ऐप और LibreHU व्यू इसे इस्तेमाल करते हैं; रीस्टार्ट के बाद लागू।</string>
     <string name="rv_role_ahd">AHD रियर कैमरा</string>
-    <string name="rv_role_ahd_dvr">AHD रियर कैमरा (Jancar डुअल-रिकॉर्डिंग DVR मोड)</string>
+    <string name="rv_role_ahd_dvr">AHD रियर कैमरा (डुअल-रिकॉर्डिंग DVR मोड)</string>
     <string name="rv_role_ahd_9963">AHD रियर कैमरा (9963 चिप)</string>
     <string name="rv_role_cvbs">CVBS / AV रियर कैमरा (एनालॉग)</string>
     <string name="rv_role_front_9963">फ़्रंट कैमरा (9963 चिप)</string>
@@ -1174,22 +1173,22 @@
     <string name="proj_widget_show">दिखाएँ</string>
     <string name="cvbs_app_name">CVBS IN</string>
     <string name="tab_video">वीडियो</string>
-    <string name="cvbs_pos_av">AV (0/0)</string>
-    <string name="cvbs_pos_unused">खाली (0/1)</string>
-    <string name="cvbs_pos_front">फ़्रंट कैमरा (1/0)</string>
-    <string name="cvbs_pos_rear">रियर कैमरा (1/1)</string>
+    <string name="cvbs_pos_av">AV</string>
+    <string name="cvbs_pos_unused">खाली</string>
+    <string name="cvbs_pos_front">फ़्रंट कैमरा</string>
+    <string name="cvbs_pos_rear">रियर कैमरा</string>
     <string name="cvbs_in_n">CVBS IN %1$d</string>
     <string name="cvbs_inputs_title">CVBS इनपुट (सिर्फ़ वीडियो)</string>
-    <string name="cvbs_inputs_hint">CVBS IN 1 और 2 RCA सिर्फ़ वीडियो ले जाते हैं (आवाज़ नहीं)। हेड यूनिट में एक CVBS डिकोडर (कैमरा 3) है जो एक एनालॉग स्विच (GPIO 167 / 165) के पीछे है: Jancar अपना AV इनपुट 0/0 पर, फ़्रंट कैमरा 1/0 पर और रियर कैमरा 1/1 पर रखता है। \"स्थितियाँ जाँचें\" चारों स्थितियाँ लाइव दिखाता है: हर RCA कौन-सी इस्तेमाल करता है, नोट करें।</string>
+    <string name="cvbs_inputs_hint">CVBS IN 1 और 2 RCA सिर्फ़ वीडियो ले जाते हैं (आवाज़ नहीं)। हेड यूनिट में एक CVBS डिकोडर (कैमरा %1$s) है जो एक एनालॉग स्विच (GPIO %2$s) के पीछे है: निर्माता अपना AV इनपुट %3$s पर, फ़्रंट कैमरा %4$s पर और रियर कैमरा %5$s पर रखता है। \"स्थितियाँ जाँचें\" चारों स्थितियाँ लाइव दिखाता है: हर RCA कौन-सी इस्तेमाल करता है, नोट करें।</string>
     <string name="cvbs_test">स्थितियाँ जाँचें</string>
     <string name="cvbs_in_position">CVBS IN %1$d की स्विच स्थिति</string>
     <string name="cvbs_position_hint">डिफ़ॉल्ट (टेस्ट से जाँचें): IN 1 = AV, IN 2 = फ़्रंट कैमरा। कोई स्रोत न लगा हो तो चित्र काला या नीला होता है।</string>
     <string name="cvbs_handbrake">सिर्फ़ हैंडब्रेक लगा होने पर</string>
-    <string name="cvbs_handbrake_hint">Jancar के AV ऐप की तरह: गाड़ी चलाते समय ड्राइवर के लिए कोई वीडियो नहीं (यातायात नियम)। MCU लिंक बंद होने पर अनदेखा।</string>
+    <string name="cvbs_handbrake_hint">गाड़ी चलाते समय ड्राइवर के लिए कोई वीडियो नहीं (यातायात नियम)। MCU लिंक बंद होने पर अनदेखा।</string>
     <string name="cvbs_camera">CVBS डिकोडर का कैमरा</string>
-    <string name="cvbs_camera_hint">Jancar के कॉन्फ़िगरेशन में 3 ([CameraIndex] AV=3, REAR=3)।</string>
+    <string name="cvbs_camera_hint">इस हेड यूनिट पर: %1$s।</string>
     <string name="camapps_title">कैमरा ऐप</string>
-    <string name="camapps_hint">Android के कैमरा ऐप (कैमरा, वीडियो कॉल) हर कैमरे को कैसे देखते हैं। Jancar की कैमरा सेवा ऐसे कैमरे घोषित करती है जिनके पीछे कुछ नहीं है और लगभग हर कैमरे को \"पीछे\" कहती है: कैमरा ऐप पहला \"पीछे\" वाला और पहला \"आगे\" वाला खोलता है। बेकार वाले छिपाएँ, पीछे और आगे के कैमरे चुनें। 21/11/2026 के बाद बना LibreHU ROM चाहिए (उसके बिना कुछ नहीं बदलता)।</string>
+    <string name="camapps_hint">Android के कैमरा ऐप (कैमरा, वीडियो कॉल) हर कैमरे को कैसे देखते हैं। कुछ हेड यूनिट की कैमरा सेवा ऐसे कैमरे घोषित करती है जिनके पीछे कुछ नहीं है और लगभग हर कैमरे को \"पीछे\" कहती है: कैमरा ऐप पहला \"पीछे\" वाला और पहला \"आगे\" वाला खोलता है। बेकार वाले छिपाएँ, पीछे और आगे के कैमरे चुनें। 21/11/2026 के बाद बना LibreHU ROM चाहिए (उसके बिना कुछ नहीं बदलता)।</string>
     <string name="camapps_role_auto">जैसा पहचाना</string>
     <string name="camapps_role_hidden">छिपा</string>
     <string name="camapps_role_back">पीछे</string>
@@ -1213,7 +1212,7 @@
     <string name="camapps_apply_hint">\"लागू करें\" Android की कैमरा सेवा फिर से शुरू करता है (लगभग 3 सेकंड): कैमरा दिखा रहा ऐप उसे दोबारा खोलने तक खो देता है। AHD रियर कैमरा के साथ (9963 चिप पर 8, वरना 2 या 10), रियर व्यू पेज बदलने के बाद \"पीछे = रियर व्यू कैमरा\" इस्तेमाल करें।</string>
     <string name="cvbs_reverse_title">CVBS रियर कैमरा</string>
     <string name="cvbs_reverse_switch">रियर व्यू से पहले रियर कैमरा इनपुट पर स्विच करें</string>
-    <string name="cvbs_reverse_hint">जब रियर व्यू CVBS कैमरा (3) खोलता है, तो स्विच पहले इस स्थिति पर रखा जाता है, जैसे Jancar का AV ऐप रिवर्स पर करता है। CVBS IN स्क्रीन रिवर्स के दौरान कैमरा छोड़ देती है।</string>
+    <string name="cvbs_reverse_hint">जब रियर व्यू CVBS कैमरा (%1$s) खोलता है, तो स्विच पहले इस स्थिति पर रखा जाता है। CVBS IN स्क्रीन रिवर्स के दौरान कैमरा छोड़ देती है।</string>
     <string name="cvbs_out_title">वीडियो आउटपुट (VIDEO OUT)</string>
     <string name="cvbs_out_hint">VIDEO OUT RCA पर स्क्रीन की कॉपी (पीछे की सीट की स्क्रीन, हेडरेस्ट)। इस हेड यूनिट पर यह एक USB डिस्प्ले चिप है (MacroSilicon, CVBS आउटपुट) जिसे Jancar का ऐप com.jancar.usbdisplay चलाता है: वह स्क्रीन कैप्चर करके USB पर भेजता है। इसे key_rear_display सेटिंग चालू करती है; Autochips का \"rear display\" (metazone) इस्तेमाल नहीं होता।</string>
     <string name="cvbs_out_app_ok">Jancar का आउटपुट ऐप (com.jancar.usbdisplay) इंस्टॉल है</string>
@@ -1244,7 +1243,7 @@
     <string name="app_data_ok">सभी ऐप डेटा डायरेक्टरी का मालिक सही है।</string>
     <string name="app_data_fixed">ठीक किया: %1$s</string>
     <string name="boot_early">जल्दी शुरू: %1$s</string>
-    <string name="boot_early_hint">Android के स्टोरेज अनलॉक करते ही शुरू होता है, बूट ब्रॉडकास्ट में अपनी बारी का इंतज़ार करने के बजाय (एक के बाद एक ऐप; धीमा Jancar रिसीवर इसे एक मिनट रोक सकता है): ऑडियो इफ़ेक्ट आवाज़ के साथ ही आते हैं (रूट)।</string>
+    <string name="boot_early_hint">Android के स्टोरेज अनलॉक करते ही शुरू होता है, बूट ब्रॉडकास्ट में अपनी बारी का इंतज़ार करने के बजाय (एक के बाद एक ऐप; धीमा रिसीवर इसे एक मिनट रोक सकता है): ऑडियो इफ़ेक्ट आवाज़ के साथ ही आते हैं (रूट)।</string>
     <string name="tab_phone">फ़ोन</string>
     <string name="phone_bt_title">ब्लूटूथ फ़ोन</string>
     <string name="phone_none">कोई फ़ोन नहीं जुड़ा</string>
@@ -1461,7 +1460,7 @@
     <string name="aot_search">खोजें</string>
     <string name="aot_loading">लोड हो रहा है…</string>
     <string name="aot_list_hint">LibreHU ऐप (स्विच: अपने-आप कंपाइल हों या नहीं) और जोड़े गए दूसरे ऐप। प्रोफ़ाइल के बिना \"verify\", \"quicken\" या \"speed-profile\" = इंटरप्रेटेड / JIT, इसलिए धीमा; \"speed\" = पूरा कोड नेटिव।</string>
-    <string name="zyg_title">Zygote प्रीलोड (Jancar ROM)</string>
+    <string name="zyg_title">Zygote प्रीलोड</string>
     <string name="zyg_hint">Jancar ROM में ro.zygote.preload.enable 0 है। यह प्रॉपर्टी सामान्य Android में नहीं है: MediaTek / Jancar ने जोड़ी है, और शायद यह Zygote द्वारा Android की क्लासों का प्रीलोड बंद करती है। 0 पर: तेज़ बूट, पर हर ऐप खुलते समय ये क्लासें लोड करता है। 1 पर: ऐप तेज़ खुलते हैं, थोड़ी ज़्यादा RAM और थोड़ा लंबा बूट। असली असर हेड यूनिट पर मापना होगा (am start -W)।</string>
     <string name="zyg_now">अभी मान: %1$s</string>
     <string name="zyg_next">अगली शुरुआत पर: %1$s (LibreHU मॉड्यूल)</string>
@@ -1531,7 +1530,7 @@
     <string name="info_others_hint">लाइसेंस पढ़ने के लिए किसी एक को छुएँ।</string>
     <string name="info_close">बंद करें</string>
     <string name="can_twrp">TWRP</string>
-    <string name="can_twrp_hint">LibreHU का TWRP CAN बॉक्स को Android की तरह पढ़ता है: ऊपर चुनी गई प्रोफ़ाइल (बॉक्स, संवाद, स्टीयरिंग बटन और वहाँ हर बटन क्या करता है) हर बदलाव पर उसके लिए /sdcard/TWRP/ujc201_can.conf में लिखी जाती है। TWRP में कुछ सेट नहीं करना। TWRP बिल्ड 13 सिर्फ़ Hiworld बॉक्स पढ़ता है।</string>
+    <string name="can_twrp_hint">LibreHU का TWRP CAN बॉक्स को Android की तरह पढ़ता है: ऊपर चुनी गई प्रोफ़ाइल (बॉक्स, संवाद, स्टीयरिंग बटन और वहाँ हर बटन क्या करता है) हर बदलाव पर उसके लिए /sdcard/TWRP/%1$s में लिखी जाती है। TWRP में कुछ सेट नहीं करना। TWRP बिल्ड 13 सिर्फ़ Hiworld बॉक्स पढ़ता है।</string>
     <string name="can_twrp_state">प्रोफ़ाइल %1$s · %2$s · TWRP में %3$d बटन इस्तेमाल हो सकते हैं</string>
     <string name="can_twrp_pending">अभी लिखा नहीं गया।</string>
     <string name="can_twrp_unreadable">TWRP यह बॉक्स नहीं पढ़ सकता (अज्ञात फ़्रेमिंग): वहाँ कोई बटन नहीं।</string>
@@ -1692,10 +1691,9 @@
     <string name="atc_bc_value">वर्तमान मान</string>
     <string name="atc_bc_found">इस बार चालू होने पर: %1$d</string>
     <string name="atc_bc_auto">हर बार चालू होने के बाद 0 करें</string>
-    <string name="atc_bc_why_ujc">नहीं तो हर छठी बार यूनिट मेमोरी कार्ड, फिर USB पर अपडेट (jac.upd) खोजती है।</string>
-    <string name="atc_bc_why_jcac">नहीं तो छठी बार Android की जगह recovery खुलती है।</string>
+    <string name="atc_bc_why_update">नहीं तो %1$d में से एक बार यूनिट मेमोरी कार्ड, फिर USB पर अपडेट खोजती है।</string>
+    <string name="atc_bc_why_recovery">नहीं तो %1$dवीं बार Android की जगह recovery खुलती है।</string>
     <string name="atc_bc_reset">0 करें</string>
-    <string name="atc_bc_unsupported">इस हेड यूनिट पर उपलब्ध नहीं: केवल Jancar UJC201 (AC8257) और JCAC10003 (AC8227L) पर।</string>
     <string name="atc_bc_unexpected">अनपेक्षित मान: %1$d। कुछ नहीं बदला गया।</string>
     <string name="atc_bc_failed">काउंटर तक पहुँच नहीं (%1$s)</string>
     <string name="mcu_port">MCU पोर्ट</string>

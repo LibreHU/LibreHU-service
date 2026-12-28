@@ -9,6 +9,29 @@ Code : `core/src/main/kotlin/org/librehu/core/platform/` (logique pure, testée 
 `core/src/main/resources/org/librehu/core/platform/*.json`, côté Android `app/.../platform/PlatformStore.kt` et
 `AndroidFingerprint.kt`. Page **Plateforme** de l'appli (rubrique Autoradio).
 
+## Ajouter un autoradio
+
+**Rien de propre à un autoradio n'est écrit dans le code : un autoradio de plus = des fichiers de données en plus.** Le
+code sait seulement *comment* parler à une puce ou à un programme ; *où* et *avec quoi* vient des fichiers. C'est le
+principe du [devicetree de Linux](https://docs.kernel.org/devicetree/usage-model.html) : les données décrivent le
+matériel, et une clé choisit le pilote.
+
+| Fichiers (`core/src/main/resources/org/librehu/core/`) | Contenu |
+|---|---|
+| `platform/<id>.json` | l'autoradio : comment le reconnaître, ce qu'il sait faire, son matériel ([`hardware`](#matériel-hardware)) |
+| `mcu/<id>.json` | la MCU : port, trames, broches ([mcu-profiles.md](mcu-profiles.md)) |
+| `audio/<id>.json` | les cartes son d'une famille, selon l'identifiant de carte ([mcu-profiles.md](mcu-profiles.md#cartes-son-audio)) |
+| `detect/fingerprint.json` | ce que l'empreinte relève : propriétés, fichiers, ports série, paquets, identifiant de carte |
+| `detect/socs.json` | nom de chaque SoC, d'après les valeurs qu'Android donne |
+
+Chaque dossier a un `index.json` : la liste des fichiers, dans l'ordre. Un profil d'autoradio et un profil MCU
+s'importent aussi depuis l'appli, sans nouvelle version. Il faut du code dans deux cas seulement : une puce ou un
+protocole que LibreHU ne pilote pas encore, ou une fonction nouvelle.
+
+`NothingHardCodedTest` relit le code à chaque compilation : il refuse le nom, le fichier, le port ou la broche d'un
+autoradio écrit dans un fichier Kotlin. Les rares lignes permises (pilote d'un programme utilisé seulement s'il est
+installé) y sont listées avec leur raison.
+
 ## Ordre de choix
 
 1. **Choix manuel** dans l'appli (page Plateforme, « Choisir l'autoradio »), s'il existe encore.
@@ -107,6 +130,7 @@ ignoré et noté dans le journal.
     "any": [{"pkg": "com.syu.ms"}, {"prop": "ro.fyt.mcu_type", "matches": ".+"}]
   },
   "capabilities": {"mcu.link": "EXPERIMENTAL", "sound.volume": "AVAILABLE"},
+  "hardware": {"usbRole": ["/sys/class/dual_role_usb/*/data_role"]},
   "drivers": {},
   "notes": "D'où viennent les informations.",
   "sources": ["firmware analysé hors ligne", "dépôt public"]
@@ -123,8 +147,37 @@ ignoré et noté dans le journal.
 | `match` | `all` : toutes vraies ; `any` : au moins une. Condition = une cible (`prop`, `file`, `pkg`, `board`) et, pour `prop` / `board`, `equals` ou `matches` (expression régulière sur toute la valeur) |
 | `level` | `OFFICIAL` (testé), `COMMUNITY` (validé par un testeur), `EXPERIMENTAL`, `GENERIC` |
 | `capabilities` | clé → `AVAILABLE`, `EXPERIMENTAL`, `NEEDS_ROOT`, `NEEDS_SYSTEM`, `BLOCKED_BY_VENDOR`, `ABSENT` (absente = `ABSENT`) |
+| `hardware` | matériel propre à l'autoradio, voir ci-dessous |
 
 Taille maximale : 64 Kio. Import et export : page Plateforme (« Importer un profil », « Exporter l'empreinte »).
+
+## Matériel (`hardware`)
+
+Tout est facultatif. Une partie absente = LibreHU n'y touche pas.
+
+| Clé | Contenu | Sert à |
+|---|---|---|
+| `makerApps` | programmes du fabricant : `service` (celui qui tient la MCU), `headlights` (pilote pour y lire les feux : `jancar-icar`), `bluetooth`, `cameras` | laisser la MCU, le Bluetooth ou la caméra au fabricant tant que son programme est actif |
+| `bootCounter` | compteur du chargeur : `access` (`framework` ou `ioctl`), `address` (`0x…`), `max`, `overflow` (`update` ou `recovery` : ce que fait le démarrage d'après) | `boot.counter` |
+| `touchPanel` | dalle tactile : `device` (nom de l'entrée, obligatoire), `matrix`, `panelId`, `calibration` (fichiers du fabricant, `{w}` et `{h}` = taille de l'écran), `calibrationSkip`, `retryProbe`, `keysFile`, `keys` (boutons de façade : `name`, `x`, `y`, `radius`, `click`, `long`, `repeat`, `longMs`) | `keys.touch` |
+| `usbRole` | fichiers `data_role` du port USB, le premier qui existe est pris | `usb.role` |
+| `microphoneGain` | propriété où le fabricant garde le gain des micros | `audio.microphone` |
+| `twrpCan` | fichier du boîtier CAN que lit la TWRP de cet autoradio, dans `TWRP/` | `twrp.can` |
+| `canPort` | port série d'un boîtier CAN relié à la SoC | port proposé d'office |
+| `videoSwitch` | commutateur vidéo : `gpios`, `camera` (id Android), `positions` (`av`, `unused`, `front`, `rear` : niveau de chaque broche) | `video.input` |
+| `rearCameras` | caméras de recul câblées, par type (`cvbs`, `ahd`), dans l'ordre d'essai | recul automatique |
+| `cameraRoles` | id Android → rôle (`rear_cvbs`, `rear_ahd`, `rear_ahd_dvr`, `rear_ahd_9963`, `front`, `front_9963`, `left`, `right`, `usb`) | noms affichés |
+
+Règles :
+
+- **Tout est vérifié à la lecture** : ces valeurs finissent dans des programmes lancés en root. Un chemin hors de sa
+  place, une adresse de la MetaZone déjà connue pour autre chose ou une clé inconnue fait refuser le profil, avec la
+  raison.
+- **Une fonction sans ses données** (`usb.role` sans `usbRole`…) fait refuser l'import ; dans un profil déjà importé ou
+  fourni par une ROM, elle est seulement grisée.
+- **Profil écrit avant `hardware`** : il prend le matériel du profil intégré de même `soc` et de même `vendor`.
+- **Compteur de démarrages importé** : la remise à 0 à chaque démarrage reste éteinte tant que l'utilisateur ne
+  l'active pas ; elle n'est d'office que pour les valeurs d'un profil intégré.
 
 ## Capacités
 
@@ -152,11 +205,11 @@ Taille maximale : 64 Kio. Import et export : page Plateforme (« Importer un pro
 | `mcu.watchdog` | chien de garde de la MCU (redémarre l'autoradio figé) |
 | `audio.microphone` | gain matériel et annulation d'écho du micro |
 | `vehicle.turn_wires` | fils des clignotants sur le faisceau (GPIO), pour les OSD |
-| `twrp.can` | TWRP de LibreHU qui lit le boîtier CAN (`/sdcard/TWRP/ujc201_can.conf`) |
+| `twrp.can` | TWRP de LibreHU qui lit le boîtier CAN (fichier `hardware.twrpCan`) |
 | `car.front_led` | LED de façade |
 | `can.box` | boîtier CAN |
 | `clock.sync` | heure de la MCU |
-| `boot.counter` | compteur de démarrages du chargeur, remis à 0 après chaque démarrage (Jancar UJC201 et JCAC10003 seulement, voir [atc.md](atc.md#compteur-de-démarrages)) |
+| `boot.counter` | compteur de démarrages du chargeur, remis à 0 après chaque démarrage (intégré pour les Jancar UJC201 et JCAC10003, voir [atc.md](atc.md#compteur-de-démarrages)) |
 
 Le rapport combine le profil et les droits du moment : `boot.logo`, `boot.counter`, `power.quickboot`, `display.picture`,
 `camera.fast_reverse` et `mcu.link` demandent root (ou, pour `mcu.link`, une appli système) ; sinon
@@ -176,7 +229,7 @@ téléphone, qui ne peut pas le changer non plus :
 - le moteur refuse aussi (GPIO des entrées CVBS, partitions et rôle USB Autochips, gain du micro, touches tactiles) : un
   réglage importé d'un autre autoradio ne pilote rien ici.
 
-Selon la ROM et non le profil : appli de la ROM d'origine absente (enregistreur Jancar `com.jancar.hd2cam`), pas de
+Selon la ROM et non le profil : appli de la ROM d'origine absente (enregistreur du fabricant, `makerApps.cameras`), pas de
 décodeur MediaTek (basse latence d'Android Auto et de CarPlay) (`platform/Present.kt`).
 
 **Son** : sans puce audio dans le profil de la MCU, le service n'en pilote aucune et les touches de volume règlent le

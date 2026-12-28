@@ -9,14 +9,14 @@ import org.junit.Test
 
 /** Junsun TS start-up and state, after iscle/MainUI's reimplementation of libts70xhw.so (jni/mcu.c). */
 class TsProtocolTest {
-    private val ts = McuProfiles.protocolFor(McuProfiles.TS_JUNSUN) as TsProtocol
+    private val ts = McuProfiles.protocolFor(McuProfiles.builtIn("ts-junsun")) as TsProtocol
 
     private fun hex(s: String) = McuProfiles.parseHex(s).map { it.toByte() }.toByteArray()
 
     @Test
     fun portAsTheJunsunV1() {
         assertEquals(SerialConfig("/dev/ttyMT2", 38400), ts.serialFor { null })
-        assertTrue(McuProfiles.TS_JUNSUN.vendorPackages.isEmpty()) // ignition bits unknown: MainUI not replaced
+        assertTrue(McuProfiles.builtIn("ts-junsun").vendorPackages.isEmpty()) // ignition bits unknown: MainUI not replaced
     }
 
     @Test

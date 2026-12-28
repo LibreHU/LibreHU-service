@@ -148,7 +148,7 @@ class TouchTest {
     @Test
     fun frontButtonsOfA32BitUnit() {
         val done = mutableListOf<TouchAction>()
-        val engine = TouchZoneEngine(JancarTouchKeys.parse(JancarTouchKeys.UJC201)) { _, a -> done += a.action }
+        val engine = TouchZoneEngine(JancarTouchKeys.parse(UJC201_TOUCH_KEYS)) { _, a -> done += a.action }
         val parser = InputEventParser(InputEventParser.recordSize(reader64Bit = false)) { engine.onSample(it) }
         for ((x, y) in listOf(580 to -55, 505 to -50, 395 to -50, 305 to -50, 220 to -50)) {
             tap32(x, y).toList().chunked(7).forEach { parser.feed(it.toByteArray()) }
