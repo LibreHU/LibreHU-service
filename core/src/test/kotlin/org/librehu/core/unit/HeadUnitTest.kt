@@ -269,6 +269,103 @@ class HeadUnitTest {
         executor.shutdownNow()
     }
 
+    /** A chip that keeps the volume steps it was given, and whether the sound was cut at that time. */
+    private class VolumeChip : org.librehu.core.audio.SoundProcessor by Bd37534({ _, _ -> true }, sleep = {}) {
+        val steps = CopyOnWriteArrayList<Int>()
+
+        override fun setVolume(
+            step: Int,
+            offsetDb: Int,
+        ): Boolean {
+            steps += step
+            return true
+        }
+    }
+
+    private fun softUnit(
+        chip: VolumeChip,
+        ms: Long,
+    ): HeadUnit {
+        saved = HeadUnitSettings(volume = 12)
+        val u = HeadUnit(gpio, chip, store, executor, object : HeadUnit.Listener {}, JAC, JAC_BOARD, softStartMs = { ms })
+        u.start { sent += it }
+        settle()
+        return u
+    }
+
+    private fun HeadUnit.acc(on: Int) = onFrame(McuFrame.of(Mcu.CMD_ACC, on))
+
+    @Test
+    fun volumeClimbsBackAfterAStandby() {
+        val chip = VolumeChip()
+        val u = softUnit(chip, 180)
+        u.acc(1)
+        settle(100)
+        // The first start is no standby: the volume at once.
+        assertEquals(setOf(12), chip.steps.toSet())
+
+        u.acc(0)
+        settle()
+        chip.steps.clear()
+        u.acc(1)
+        settle(500)
+        assertEquals((3..12).toList(), chip.steps.distinct())
+        assertEquals(chip.steps.sorted(), chip.steps.toList())
+        assertEquals(12, saved.volume)
+        executor.shutdownNow()
+    }
+
+    @Test
+    fun volumeClimbsAgainWhenTheMusicStarts() {
+        val chip = VolumeChip()
+        val u = softUnit(chip, 90)
+        u.acc(1)
+        settle()
+        chip.steps.clear()
+        u.softStart()
+        settle(300)
+        assertEquals((3..12).toList(), chip.steps.distinct())
+        executor.shutdownNow()
+    }
+
+    @Test
+    fun volumeChangedWhileItClimbsMovesTheEndWithoutAJump() {
+        val chip = VolumeChip()
+        val u = softUnit(chip, 450)
+        u.acc(1)
+        settle()
+        chip.steps.clear()
+        u.softStart()
+        settle(120)
+        u.changeSettings { it.copy(volume = 8) }
+        settle(600)
+        assertEquals((3..8).toList(), chip.steps.distinct())
+        assertEquals(8, saved.volume)
+        // Lower than the step it had reached: down at once, and it stays there.
+        chip.steps.clear()
+        u.softStart()
+        settle(300)
+        u.changeSettings { it.copy(volume = 1) }
+        settle(300)
+        assertEquals(1, chip.steps.last())
+        executor.shutdownNow()
+    }
+
+    @Test
+    fun volumeAtOnceWithoutTheOption() {
+        val chip = VolumeChip()
+        val u = softUnit(chip, 0)
+        u.acc(1)
+        settle()
+        u.acc(0)
+        settle()
+        u.acc(1)
+        u.softStart()
+        settle(200)
+        assertEquals(setOf(12), chip.steps.toSet())
+        executor.shutdownNow()
+    }
+
     @Test
     fun usbHubResetAtPowerOffAndOnRequest() {
         unit.start { sent += it }

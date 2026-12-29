@@ -129,12 +129,12 @@ réglages que les écrans de l'autoradio : chaque élément lit et modifie ce qu
 | Page | Contenu |
 |---|---|
 | Autoradio | volume média ; luminosité, extinction, écran toujours allumé, taille du texte, animations ; heure, fuseau, 24 h ; Wi-Fi, Bluetooth, localisation, mode avion ; adb ; redémarrages |
-| Audio | volume, muet, source (Android / AUX), mixage AUX, micro (gain, ECNR), graves / médiums / aigus, loudness, balance / fader, caisson et niveau, ampli externe, panneau de volume (style, bord, décalage, marge, taille, opacité, durée, chiffre, toucher), menu son (canaux, retour, durée, test) |
+| Audio | volume, muet, source (Android / AUX), mixage AUX, micro (gain, ECNR), graves / médiums / aigus, loudness, balance / fader, caisson et niveau, ampli externe, volume progressif après la veille, question avant un son fort et son seuil, panneau de volume (style, bord, décalage, marge, taille, opacité, durée, chiffre, toucher), menu son (canaux, retour, durée, test) |
 | Véhicule | nom de la voiture, fiche (marque, modèle, année, couleur, plaque, énergie, côté conducteur), entrées inversées, clignotants GPIO, touches volant du boîtier CAN (activation, ignorer après contact, appui long), touches tactiles |
 | Recul | activation, mode, sortie, délai, test ; caméra, miroir, retournement, rotation, remplissage, zoom, décalages, DVR, délai de fermeture, infos ; caméras en plus (miroir, disposition) ; widget ; lignes de guidage (toutes) ; son d'enclenchement, volume, médias ; radar, détection de mouvement, approche |
 | Vidéo | positions CVBS IN 1 / 2, frein à main, caméra, commutation au recul, sortie vidéo |
 | OBD | activation, état, adaptateur (Bluetooth / USB, appareil, débit), reconnexion, valeurs lues, widget (emplacements), codes défaut (lire, effacer), voiture ; batterie (alarmes, seuils, son, correction) ; son moteur |
-| Bluetooth | activation, reconnexion, réponse auto, nom, visible ; appairage iPhone ; partage de connexion iPhone |
+| Bluetooth | activation, reconnexion, réponse auto, nom, visible ; appairage iPhone ; partage de connexion iPhone ; Internet du téléphone par Bluetooth (automatique, état, connecter) |
 | Android Auto / CarPlay | intégration (nuit aux phares, données voiture, touches, retour après recul) et **tous les réglages d'Open Headunit** (lus et écrits par ses commandes d'automatisation, chacun selon son type) ; CarPlay (nuit, ouverture sur l'iPhone, basse latence) |
 | Écran | mode sombre, luminosité jour / nuit et aux phares, voyants à l'écran, panneau de luminosité |
 | Lumières | rétroéclairage des boutons (PWM jour / nuit, sorties séparées) |

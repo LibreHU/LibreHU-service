@@ -84,15 +84,14 @@ fun DisplayScreen(actions: AppActions) {
             if (!darkAllowed) Hint(stringResource(R.string.display_dark_denied))
         }
         Card(stringResource(R.string.display_brightness)) {
-            SwitchRow(stringResource(R.string.display_dim), s.dimWithHeadlights, stringResource(R.string.display_dim_hint)) { on ->
-                display.update { it.copy(dimWithHeadlights = on) }
+            SwitchRow(stringResource(R.string.display_dim), s.brightnessPerLights, stringResource(R.string.display_dim_hint)) { on ->
+                display.update { it.copy(brightnessPerLights = on) }
             }
-            SliderRow(stringResource(R.string.display_day), s.dayBrightness, 10..255, {
-                "${it * 100 / 255} %"
-            }) { v -> display.update { it.copy(dayBrightness = v) } }
-            SliderRow(stringResource(R.string.display_night), s.nightBrightness, 10..255, {
-                "${it * 100 / 255} %"
-            }) { v -> display.update { it.copy(nightBrightness = v) } }
+            if (s.brightnessPerLights) {
+                for ((on, label) in listOf(false to R.string.display_lights_off, true to R.string.display_lights_on)) {
+                    SliderRow(stringResource(label), display.level(on), 10..255, { "${it * 100 / 255} %" }) { v -> display.setLevel(on, v) }
+                }
+            }
             if (!brightnessAllowed || !display.canWriteSettings()) {
                 Hint(stringResource(R.string.display_write_denied))
                 Actions { Pill(stringResource(R.string.display_grant), onClick = actions.openWriteSettings) }

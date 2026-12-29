@@ -12,7 +12,7 @@ import org.librehu.core.bt.CallState
 /**
  * Proxies of Android's car-side Bluetooth profiles and the hidden calls the head unit needs on them. Profile ids and
  * method signatures: `android.bluetooth.BluetoothProfile`, `BluetoothHeadsetClient`, `BluetoothA2dpSink`,
- * `BluetoothPbapClient` of Android 9 (the same as Jancar's btservice uses through settingslib).
+ * `BluetoothPbapClient`, `BluetoothPan` of Android 9 (the same as Jancar's btservice uses through settingslib).
  */
 internal class CarProfiles(
     context: Context,
@@ -31,6 +31,11 @@ internal class CarProfiles(
     var pbap: BluetoothProfile? = null
         private set
 
+    /** Network profile: the phone's Internet ([PhoneInternet]). */
+    @Volatile
+    var pan: BluetoothProfile? = null
+        private set
+
     private val listener =
         object : BluetoothProfile.ServiceListener {
             override fun onServiceConnected(
@@ -41,6 +46,7 @@ internal class CarProfiles(
                     HEADSET_CLIENT -> hfp = proxy
                     A2DP_SINK -> a2dpSink = proxy
                     PBAP_CLIENT -> pbap = proxy
+                    PAN -> pan = proxy
                 }
                 Log.i(TAG, "Profile $profile ready")
                 onChanged()
@@ -51,13 +57,14 @@ internal class CarProfiles(
                     HEADSET_CLIENT -> hfp = null
                     A2DP_SINK -> a2dpSink = null
                     PBAP_CLIENT -> pbap = null
+                    PAN -> pan = null
                 }
                 onChanged()
             }
         }
 
     init {
-        for (p in listOf(HEADSET_CLIENT, A2DP_SINK, PBAP_CLIENT)) {
+        for (p in listOf(HEADSET_CLIENT, A2DP_SINK, PBAP_CLIENT, PAN)) {
             if (!adapter.getProfileProxy(context, listener, p)) Log.w(TAG, "Profile $p not supported by this ROM")
         }
     }
@@ -66,9 +73,11 @@ internal class CarProfiles(
         hfp?.let { adapter.closeProfileProxy(HEADSET_CLIENT, it) }
         a2dpSink?.let { adapter.closeProfileProxy(A2DP_SINK, it) }
         pbap?.let { adapter.closeProfileProxy(PBAP_CLIENT, it) }
+        pan?.let { adapter.closeProfileProxy(PAN, it) }
         hfp = null
         a2dpSink = null
         pbap = null
+        pan = null
     }
 
     // --- Any profile ---------------------------------------------------------------------------------------------
@@ -198,6 +207,7 @@ internal class CarProfiles(
         private val DEVICE = arrayOf<Class<*>>(BluetoothDevice::class.java)
         private val NONE = arrayOf<Class<*>>()
 
+        const val PAN = 5
         const val A2DP_SINK = 11
         const val HEADSET_CLIENT = 16
         const val PBAP_CLIENT = 17

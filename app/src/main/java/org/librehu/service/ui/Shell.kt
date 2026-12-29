@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -232,7 +233,7 @@ fun AppScreen(
     // A page hidden by the simple mode (opened from a link or the search) still shows, in its category.
     val section = Section.of(tab)
     var query by rememberSaveable { mutableStateOf("") }
-    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer).safeDrawingPadding()) {
         val paneWidth = if (maxWidth < 1100.dp) 360.dp else 440.dp
         Row(Modifier.fillMaxSize()) {
             Column(Modifier.width(paneWidth).fillMaxHeight().padding(start = 16.dp, top = 20.dp, bottom = 16.dp)) {

@@ -103,6 +103,8 @@ class LibreHuService : Service() {
     /** The head unit's platform (detected, declared by the ROM or chosen): what may start here. */
     private val platform by lazy { org.librehu.service.platform.PlatformStore.get(this) }
 
+    private val volumeSafety by lazy { VolumeSafety.get(this) }
+
     /** Android dark mode and screen brightness following the headlights. */
     private lateinit var display: DisplayController
 
@@ -201,8 +203,18 @@ class LibreHuService : Service() {
                     }
                 it.start()
             }
+        // Volume climbing back after a standby, and the question before a loud one.
+        volumeSafety.apply {
+            change = { transform -> unit?.changeSettings(transform) }
+            onHeld = { held ->
+                // Nothing changed for the audio chip: what a finger moved on a slider comes back to the real volume.
+                LevelOverlay.volume(this@LibreHuService).show(held, Bd37534.MAX_VOLUME)
+                org.librehu.service.overlay.SoundOsd.get(this@LibreHuService).sync()
+                step("apps") { each { it.onAudioChanged() } }
+            }
+        }
         LevelOverlay.volume(this).apply {
-            onSetLevel = { v -> unit?.changeSettings { it.copy(volume = v, muted = false) } }
+            onSetLevel = { v -> unit?.changeSettings { volumeSafety.raise(it, v, key = false) } }
             onIcon = { unit?.changeSettings { it.copy(muted = !it.muted) } }
         }
         LevelOverlay.brightness(this).onSetLevel = { v -> display.setUserBrightness(v) }
@@ -225,7 +237,7 @@ class LibreHuService : Service() {
                 val s = unit?.settings ?: PrefsSettingsStore(this@LibreHuService).load()
                 Triple(s.volume, Bd37534.MAX_VOLUME, s.muted)
             }
-            unitSet = { v -> unit?.changeSettings { it.copy(volume = v, muted = false) } }
+            unitSet = { v -> unit?.changeSettings { volumeSafety.raise(it, v, key = false) } }
         }
         // Composed once the start of the head unit is over: the first volume key then shows the panel at once.
         Handler(Looper.getMainLooper()).postDelayed({
@@ -278,6 +290,7 @@ class LibreHuService : Service() {
         org.librehu.service.power.Standby.get(this).apply {
             sleepTimer = { units -> unit?.setSleepTimer(units) }
             handshake = { unit?.wake() }
+            musicStarts = { unit?.softStart() }
         }
     }
 
@@ -413,7 +426,7 @@ class LibreHuService : Service() {
     private fun changeVolume(step: Int): Boolean {
         val u = unit ?: return false
         if (soundProcessor == null && !boardProfile.driven && protocol?.audioOnMcu != true) return false
-        u.changeSettings { s -> if (step == 0) s.copy(muted = !s.muted) else s.copy(volume = s.volume + step, muted = false) }
+        u.changeSettings { s -> if (step == 0) s.copy(muted = !s.muted) else volumeSafety.raise(s, s.volume + step, key = true) }
         return true
     }
 
@@ -611,6 +624,7 @@ class LibreHuService : Service() {
                         .get(this)
                         .accOffDelayMs()
                 },
+                softStartMs = { volumeSafety.settings.value.softStartMs },
             )
         startToastShown = false
         shownVolume = headUnit.settings.volume to headUnit.settings.muted
@@ -716,6 +730,7 @@ class LibreHuService : Service() {
                             }
                         }
                 }
+                if (!state.powered) step("volume") { volumeSafety.reset() }
                 // Not before the MCU told them: the default "off" turned the night mode off at each start of the link.
                 step("headlights") { if (state.headlightKnown) display.onHeadlights(state.headlight) }
                 step("status panel") {
@@ -1002,7 +1017,7 @@ class LibreHuService : Service() {
 
             override fun getMaxVolume() = Bd37534.MAX_VOLUME
 
-            override fun setVolume(step: Int) = change { it.copy(volume = step) }
+            override fun setVolume(step: Int) = change { if (unit == null) it.copy(volume = step) else volumeSafety.raise(it, step, key = false, muted = it.muted) }
 
             override fun isMuted() = settings().muted
 

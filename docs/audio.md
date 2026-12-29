@@ -54,6 +54,22 @@ the sound is not equalised twice.
 `bu32107Driver` (experimental driver on; setting it restarts the hardware), `bu32107` (`Bu32107Settings.encode()`),
 `testNoise` (0 off, 1 pink, 2 white, not stored); AK7604 boards: `ak7604Driver`, `ak7604` (`Ak7604Settings.encode()`). `getTone` / `setTone` keep the 2 dB steps of API 1-9.
 
+## No sudden loud sound (29/12)
+
+Audio page, "No sudden loud sound". In the sound processor (or in the MCU that holds the volume), so that the radio and
+the AUX input follow too.
+
+- **Volume climbing back after a standby** (`HeadUnit.climbVolume`): from a quarter of the volume to the whole of it, in
+  2, 4 (default) or 8 s, or at once. Again when the music starts within a minute after the wake up. A volume key pressed
+  meanwhile only moves the end of the climb. Not at a cold start.
+- **Question before a loud volume** (`core/audio/LoudGuard`, `VolumeSafety`, `overlay/LoudWarning`): once per drive, the
+  volume stops at the level chosen (30 of 40 by default) and a panel asks, 6 s at most. "Turn it up", or the volume key
+  again after one second, raises it; no answer keeps the level. "Don't ask again" switches the question off; the Audio
+  page switches it on again.
+
+Same idea as Android's own warning (`SafetyWarningDialog`: a second press on the volume key confirms), which only looks
+at headphones.
+
 ## After a start with the ignition off (01/12)
 
 The MCU cuts the sound processor's supply with the ignition. Its start-up sequence (`SoundProcessor.init()`, any chip:

@@ -126,6 +126,8 @@ class HeadUnit(
      * stay on, and nothing is reported, when it comes back within that time.
      */
     private val accOffDelayMs: () -> Long = { 0L },
+    /** Time the volume takes to climb back after a standby (ms); 0 = at once. */
+    private val softStartMs: () -> Long = { 0L },
 ) : McuTransport.Listener {
     interface Listener {
         fun onStateChanged(state: VehicleState) {}
@@ -270,6 +272,7 @@ class HeadUnit(
                 return@execute
             }
             initDsp("after a standby")
+            climbVolume()
             applyAudio()
         }
 
@@ -311,7 +314,7 @@ class HeadUnit(
         // QF: the MCU holds the volume; it gets the user's once it answers.
         if (protocol.audioOnMcu) {
             mcuMuted = null
-            sendIf(protocol.volume(settings.volume, settings.maxVolume))
+            sendIf(protocol.volume(volumeNow(), settings.maxVolume))
             applyMute(settings.muted || !state.powered || forcedMute)
         }
         listener.onHandshake(watchdogSent)
@@ -638,8 +641,60 @@ class HeadUnit(
     }
 
     private fun applyMixing() {
-        dsp?.setMixing(if (source == SOURCE_AUX && auxMix) settings.volume else null, auxMixOffsetDb)
+        dsp?.setMixing(if (source == SOURCE_AUX && auxMix) volumeNow() else null, auxMixOffsetDb)
     }
+
+    // --- Volume climbing back after a standby --------------------------------------------------------------------
+
+    /** Step the sound processor is at while the volume climbs; null = the user's volume. */
+    private var climbing: Int? = null
+    private var climbTask: ScheduledFuture<*>? = null
+
+    /** The step in force: the user's volume, or less while it climbs back to it. */
+    private fun volumeNow(): Int = climbing?.coerceAtMost(settings.volume) ?: settings.volume
+
+    /**
+     * The sound comes back little by little after a standby: from a quarter of the user's volume (warning sounds stay
+     * audible) to the whole of it in [softStartMs]. Called at the wake up, and again when the music starts
+     * ([softStart]). A volume changed meanwhile only moves the end of the climb: no jump. The settings keep the user's
+     * volume all along. In the chip or the MCU, so that the radio and the AUX input climb too: Android does not hear
+     * them pass.
+     */
+    private fun climbVolume() {
+        val was = climbing
+        stopClimb()
+        val ms = softStartMs().coerceIn(0, MAX_SOFT_START_MS)
+        val target = settings.volume
+        val low = target / SOFT_START_SHARE
+        if (ms > 0 && !settings.muted && target - low > 1) {
+            climbing = low
+            val every = (ms / (target - low)).coerceAtLeast(1)
+            log("Volume from $low to $target in $ms ms")
+            climbTask = executor.scheduleWithFixedDelay(guarded("volume climbing", ::climbStep), every, every, TimeUnit.MILLISECONDS)
+        }
+        if (climbing != null || was != null) writeVolume()
+    }
+
+    private fun climbStep() {
+        val next = (climbing ?: return) + 1
+        if (next >= settings.volume) stopClimb() else climbing = next
+        writeVolume()
+    }
+
+    private fun stopClimb() {
+        climbTask?.cancel(false)
+        climbTask = null
+        climbing = null
+    }
+
+    private fun writeVolume() {
+        dsp?.setVolume(volumeNow())
+        applyMixing()
+        if (protocol.audioOnMcu && handshakeDone) sendIf(protocol.volume(volumeNow(), settings.maxVolume))
+    }
+
+    /** The music starts after a standby: the volume climbs again from the bottom ([climbVolume]). */
+    fun softStart() = executor.execute { if (state.powered) climbVolume() }
 
     fun setRadioAntenna(on: Boolean) {
         executor.execute {
@@ -700,12 +755,15 @@ class HeadUnit(
             // After a power off (the MCU cut the chip's supply), or when the last start-up sequence failed. Not at the
             // first power on after a start that worked: start() just did it.
             if (dsp != null && (!dspReady || poweredOffOnce)) initDspAtPowerOn(DSP_TRIES)
+            // Before the sound is let through, below.
+            if (poweredOffOnce) climbVolume()
             sendIf(protocol.mute(false))
             applyAudio()
             sendIf(protocol.externalAmp(settings.externalAmp))
             if (radioAntennaRequested) applyAntenna()
             backlightTask = executor.schedule({ setGpio(board.backlightGpio, true) }, BACKLIGHT_DELAY_MS, TimeUnit.MILLISECONDS)
         } else {
+            stopClimb()
             applyMute(true)
             sendIf(protocol.mute(true))
             sendIf(protocol.externalAmp(false))
@@ -795,7 +853,7 @@ class HeadUnit(
             if (dsp is Bu32107 && (old == null || old.bu != s.bu)) dsp.applySettings(s.bu)
             if (dsp is org.librehu.core.audio.Ak7604 && (old == null || old.ak != s.ak)) dsp.applySettings(s.ak)
             if (old == null || old.volume != s.volume) {
-                dsp.setVolume(s.volume)
+                dsp.setVolume(volumeNow())
                 applyMixing()
             }
             if (old == null || old.toneGains() != s.toneGains()) {
@@ -819,7 +877,7 @@ class HeadUnit(
             }
         }
         if (protocol.audioOnMcu && handshakeDone && old != null && (old.volume != s.volume || old.maxVolume != s.maxVolume)) {
-            sendIf(protocol.volume(s.volume, s.maxVolume))
+            sendIf(protocol.volume(volumeNow(), s.maxVolume))
         }
         applyMute(s.muted || !state.powered || forcedMute)
     }
@@ -895,6 +953,10 @@ class HeadUnit(
 
         /** The MCU cuts the SoC 15 s after the ignition: the off delay and the standby preparation fit before. */
         const val MAX_ACC_OFF_DELAY_MS = 10_000L
+
+        /** The volume climbs back from this share of the user's (a quarter), in this time at most. */
+        const val SOFT_START_SHARE = 4
+        const val MAX_SOFT_START_MS = 20_000L
         const val HANDSHAKE_RETRY_MS = 4000L
         const val HANDSHAKE_TRIES = 5
         const val DSP_TRIES = 3

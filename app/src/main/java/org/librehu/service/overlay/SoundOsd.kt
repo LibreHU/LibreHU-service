@@ -187,6 +187,11 @@ class SoundOsd private constructor(
         if (c == SoundChannel.UNIT) unitSet?.invoke(value) else runCatching { audio.setStreamVolume(c.stream, value, 0) }
     }
 
+    /** The audio chip kept another level than the one under the finger. */
+    fun sync() {
+        main.post { if (visible) refresh() }
+    }
+
     private fun refresh() {
         rows = channels().map { c -> SoundRow(c, level(c)) }
     }

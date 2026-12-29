@@ -2,6 +2,9 @@ package org.librehu.service.ui
 
 import android.content.Context
 import android.os.Build
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -14,6 +17,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -245,6 +249,20 @@ fun CarTheme(content: @Composable () -> Unit) {
     val palette = remember(scheme, dark) { CarPalette.from(scheme, dark) }
     SideEffect { if (CarColors.palette != palette) CarColors.palette = palette }
     CarMaterial(scheme, content)
+}
+
+/**
+ * The app draws behind Android's bars (edge to edge: Android 15 imposes it, the older ones then look the same) and the
+ * bars' icons follow the theme. The screens keep their content clear of them (`safeDrawingPadding`).
+ */
+@Composable
+internal fun SystemBars(activity: ComponentActivity) {
+    val dark = CarThemeState.dark
+    LaunchedEffect(activity, dark) {
+        val clear = android.graphics.Color.TRANSPARENT
+        val style = if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
+        activity.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+    }
 }
 
 @Composable

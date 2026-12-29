@@ -68,6 +68,20 @@ Retour : `adb shell pm enable com.jancar.btservice` (et `com.jancar.bluetooth`).
 
 Test : app **LibreHU service** → **Bluetooth**.
 
+## Internet du téléphone (29/12, `bt/PhoneInternet.kt`)
+
+Android 10 ne reconnecte jamais seul le partage de connexion Bluetooth d'un téléphone (`PanProfile.isAutoConnectable()`
+répond non) : il fallait ouvrir les réglages d'Android à chaque trajet. Le service le demande maintenant lui-même, une
+fois le téléphone connecté pour les appels ou la musique, si aucun autre réseau ne donne Internet
+(`core/bt/PhoneInternetPlan`) : après 8 s, puis 15 s, 60 s et toutes les 5 min si le téléphone refuse.
+
+- Le **partage de connexion Bluetooth doit être activé sur le téléphone** : éteint, le téléphone coupe la liaison. La page
+  Bluetooth le dit (« Refusé par le téléphone »), et propose « Connecter maintenant ».
+- Liaison coupée quand le Wi-Fi ou le câble donne Internet : Android préfère le Bluetooth au Wi-Fi, plus rapide.
+- Réglable : page Bluetooth, « Internet du téléphone ». Rien d'automatique quand le service Bluetooth du fabricant pilote
+  les connexions.
+- Pas encore essayé sur un autoradio.
+
 ## API (`ILibreHuBluetooth`, API 3)
 ```kotlin
 val bt = ILibreHuService.Stub.asInterface(binder).bluetooth

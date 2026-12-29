@@ -84,6 +84,8 @@ fun BluetoothScreen(
             }
         }
 
+        PhoneInternetCard()
+
         Card(stringResource(R.string.bt_found)) {
             Actions {
                 Pill(stringResource(R.string.bt_scan), icon = Icons.Default.Search) {

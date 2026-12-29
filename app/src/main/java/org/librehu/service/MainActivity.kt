@@ -22,6 +22,7 @@ import org.librehu.service.ui.AppActions
 import org.librehu.service.ui.AppScreen
 import org.librehu.service.ui.CarTheme
 import org.librehu.service.ui.ServiceClient
+import org.librehu.service.ui.SystemBars
 import org.librehu.service.ui.Tab
 import org.librehu.service.ui.ThemeFollower
 import org.librehu.service.ui.UiPrefs
@@ -287,6 +288,7 @@ class MainActivity : ComponentActivity() {
             )
         setContent {
             CarTheme {
+                SystemBars(this)
                 AppScreen(tab.value, { tab.value = it }, client, actions)
             }
         }

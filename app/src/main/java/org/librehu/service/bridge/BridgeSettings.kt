@@ -19,6 +19,9 @@ import org.librehu.service.AuxMix
 import org.librehu.service.LibreHuService
 import org.librehu.service.Microphone
 import org.librehu.service.R
+import org.librehu.service.VolumeSafety
+import org.librehu.service.VolumeSafetySettings
+import org.librehu.service.bt.PhoneInternet
 import org.librehu.service.can.CanBoxTalk
 import org.librehu.service.can.CanVehicleStore
 import org.librehu.service.can.CanWheelKeys
@@ -81,6 +84,7 @@ import org.librehu.service.ril.MtkIncomingCalls
 import org.librehu.service.time.TimeController
 import org.librehu.service.touch.TouchKeys
 import org.librehu.service.tweaks.Tweaks
+import org.librehu.service.ui.phoneInternetText
 import java.util.Locale
 
 /**
@@ -364,6 +368,24 @@ object BridgeSettings {
             pick("source", r(R.string.audio_source), listOf(0 to r(R.string.audio_source_android), 1 to r(R.string.audio_source_aux)), r(R.string.audio_source_hint), get = {
                 api.audioSource
             }) { api.audioSource = it }
+        }
+        if (api != null && (driven || mcuVolume)) {
+            section(r(R.string.volume_safety))
+            val safety = VolumeSafety.get(app)
+            val v = safety.settings.value
+            pick(
+                "soft_start",
+                r(R.string.soft_start),
+                VolumeSafetySettings.SOFT_STARTS.map { ms -> ms to if (ms == 0L) r(R.string.off) else String.format(Locale.ROOT, r(R.string.bp_seconds), ms / 1000) },
+                r(R.string.soft_start_hint),
+                get = { v.softStartMs },
+            ) { ms -> safety.update { it.copy(softStartMs = ms) } }
+            switch("loud_warn", r(R.string.loud_warn), r(R.string.loud_warn_hint), get = { v.warn }) { on -> safety.update { it.copy(warn = on) } }
+            if (v.warn) {
+                slider("loud_from", r(R.string.loud_from), VolumeSafetySettings.WARN_MIN..VolumeSafetySettings.WARN_MAX, get = { v.warnFrom }) { n ->
+                    safety.update { it.copy(warnFrom = n) }
+                }
+            }
         }
         val mix = AuxMix.get(app).value
         // A TM2313 has no mixing input.
@@ -893,6 +915,13 @@ object BridgeSettings {
             text("bt_name", r(R.string.bt_rename), max = 64, get = { s.name }) { if (it.isNotBlank()) bt.setName(it.trim()) }
             button("bt_discoverable", r(R.string.bt_discoverable)) { bt.setDiscoverable(120) }
         }
+        val internet = PhoneInternet.status.value
+        if (internet.available) {
+            section(r(R.string.bt_internet))
+            switch("bt_internet", r(R.string.bt_internet_auto), r(R.string.bt_internet_hint), get = { PhoneInternet.enabled(app) }) { PhoneInternet.setEnabled(app, it) }
+            info("bt_internet_state", r(R.string.bt_internet_state)) { phoneInternetText(app, PhoneInternet.status.value) }
+            button("bt_internet_connect", r(R.string.bt_internet_connect)) { PhoneInternet.current?.connect() }
+        }
         section(r(R.string.tab_phone))
         switch("iphone_pair", r(R.string.phone_iphone_pair), r(R.string.phone_iphone_pair_hint), get = { PhoneInfo.autoPair(app) }) { PhoneInfo.setAutoPair(app, it) }
         switch("modem_calls", r(R.string.phone_modem_calls), r(R.string.phone_modem_calls_hint), get = { MtkIncomingCalls.enabled(app) }) {
@@ -980,9 +1009,13 @@ object BridgeSettings {
             get = { s.darkMode },
         ) { m -> display.update { it.copy(darkMode = m) } }
         section(r(R.string.display_brightness))
-        switch("dim", r(R.string.display_dim), r(R.string.display_dim_hint), get = { s.dimWithHeadlights }) { on -> display.update { it.copy(dimWithHeadlights = on) } }
-        slider("day", r(R.string.display_day), 10..255, display = { "${it * 100 / 255} %" }, get = { s.dayBrightness }) { v -> display.update { it.copy(dayBrightness = v) } }
-        slider("night", r(R.string.display_night), 10..255, display = { "${it * 100 / 255} %" }, get = { s.nightBrightness }) { v -> display.update { it.copy(nightBrightness = v) } }
+        switch("dim", r(R.string.display_dim), r(R.string.display_dim_hint), get = { s.brightnessPerLights }) { on ->
+            display.update { it.copy(brightnessPerLights = on) }
+        }
+        if (s.brightnessPerLights) {
+            slider("day", r(R.string.display_lights_off), 10..255, display = { "${it * 100 / 255} %" }, get = { display.level(false) }) { v -> display.setLevel(false, v) }
+            slider("night", r(R.string.display_lights_on), 10..255, display = { "${it * 100 / 255} %" }, get = { display.level(true) }) { v -> display.setLevel(true, v) }
+        }
         // Only on the ROMs that read it; applied at the next start of the head unit.
         DisplayRotation.romDefault()?.let { rom ->
             section(r(R.string.display_rotation))

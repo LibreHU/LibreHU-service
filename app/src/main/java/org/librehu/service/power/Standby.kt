@@ -87,6 +87,9 @@ class Standby private constructor(
     var sleepTimer: (Int) -> Unit = {}
     var handshake: () -> Unit = {}
 
+    /** Music starts after a standby: its volume climbs from low (given by the service). */
+    var musicStarts: () -> Unit = {}
+
     private var acc: Boolean? = null
     private var wasPlaying = false
 
@@ -446,10 +449,35 @@ class Standby private constructor(
             if (play) {
                 // The Bluetooth phone reconnects first (airplane mode off).
                 Thread.sleep(RESUME_MEDIA_DELAY_MS)
-                if (acc == true) mediaKey(KeyEvent.KEYCODE_MEDIA_PLAY)
+                if (acc == true) {
+                    // Before the first sound, not once it is heard.
+                    if (!musicActive()) musicStarts()
+                    mediaKey(KeyEvent.KEYCODE_MEDIA_PLAY)
+                }
             }
         }, "wake-up").start()
+        watchMusic()
     }
+
+    /**
+     * Music that comes by itself after the wake up (the phone reconnects and plays, Android Auto starts), when the
+     * volume has climbed back already. Once per wake up: music playing since the wake up climbed with it. A Bluetooth
+     * phone's music is a native track, that Android's own playback callback does not see: asked a few times a second.
+     */
+    private fun watchMusic() =
+        Thread({
+            val end = SystemClock.elapsedRealtime() + MUSIC_WATCH_MS
+            if (musicActive()) return@Thread
+            while (!_asleep.value && SystemClock.elapsedRealtime() < end) {
+                Thread.sleep(MUSIC_WATCH_STEP_MS)
+                if (musicActive()) {
+                    musicStarts()
+                    return@Thread
+                }
+            }
+        }, "music-watch").start()
+
+    private fun musicActive() = app.getSystemService(AudioManager::class.java)?.isMusicActive == true
 
     // The MCU wakes the SoC (power pulse) when the ignition comes back and cuts it 10 s later without PC_READY. The
     // screen may stay off and the ACC frame only comes after PC_READY: a jump of the wall clock against the uptime
@@ -792,6 +820,8 @@ class Standby private constructor(
         private const val RESUME_WATCH_MS = 1000L
         private const val RESUME_JUMP_MS = 3000L
         private const val RESUME_MEDIA_DELAY_MS = 4000L
+        private const val MUSIC_WATCH_MS = 60_000L
+        private const val MUSIC_WATCH_STEP_MS = 150L
 
         @Volatile
         private var instance: Standby? = null

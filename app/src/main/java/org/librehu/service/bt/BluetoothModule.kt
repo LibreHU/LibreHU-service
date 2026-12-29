@@ -48,6 +48,7 @@ class BluetoothModule(
     private val phonebook = BtPhonebook(context, main) { each { it.onPhonebookChanged() } }
     private val ringer = BtRinger(context)
     private val atcCall = AtcCallAudio(context)
+    private val internet = PhoneInternet(context, main, ::activeMode)
 
     private val plan = AutoConnectPlan()
     private var attempt = 0
@@ -124,6 +125,7 @@ class BluetoothModule(
             .get(context)
             .playPauseHook = ::playPauseIfBluetooth
         phonebook.start()
+        internet.start()
         carPlayHeld = PhoneInfo.carPlayHold
         PhoneInfo.carPlayHoldListener = { address -> main.post { onCarPlayHold(address) } }
         refreshStatus()
@@ -186,6 +188,7 @@ class BluetoothModule(
             .playPauseHook = null
         PhoneInfo.carPlayHoldListener = null
         phonebook.stop()
+        internet.stop()
         ringer.release()
         atcCall.off()
         profiles?.close()
@@ -235,6 +238,7 @@ class BluetoothModule(
                 addAction(CarProfiles.ACTION_CALL_CHANGED)
                 addAction(CarProfiles.ACTION_A2DP_SINK_CONNECTION)
                 addAction(CarProfiles.ACTION_PBAP_CONNECTION)
+                addAction(PhoneInternet.ACTION_CONNECTION)
                 // Answer pairing requests before the Settings dialog does.
                 priority = IntentFilter.SYSTEM_HIGH_PRIORITY - 1
             }
@@ -310,6 +314,10 @@ class BluetoothModule(
                     CarProfiles.ACTION_HFP_AUDIO -> {
                         logCallAudio(intent)
                         atcCall.onScoChanged(intent)
+                    }
+
+                    PhoneInternet.ACTION_CONNECTION -> {
+                        internet.onLink(device, intent.getIntExtra(BluetoothProfile.EXTRA_STATE, 0))
                     }
 
                     CarProfiles.ACTION_PBAP_CONNECTION -> {
@@ -676,6 +684,7 @@ class BluetoothModule(
         val a = adapter
         val p = profiles
         val device = hfpDevice() ?: p?.let { it.connected(it.a2dpSink).firstOrNull() }
+        internet.update(p, device)
         val next =
             BtStatus(
                 enabled = a?.isEnabled == true,

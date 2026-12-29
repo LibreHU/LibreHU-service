@@ -79,8 +79,8 @@ object SystemSettings {
         val dark = s.darkMode == DarkMode.HEADLIGHTS
         return context.getString(
             when {
-                s.dimWithHeadlights && dark -> R.string.sys_settings_display_dim_dark
-                s.dimWithHeadlights -> R.string.sys_settings_display_dim
+                s.brightnessPerLights && dark -> R.string.sys_settings_display_dim_dark
+                s.brightnessPerLights -> R.string.sys_settings_display_dim
                 dark -> R.string.sys_settings_display_dark
                 else -> R.string.sys_settings_display_other
             },

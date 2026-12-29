@@ -5,32 +5,39 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.res.Resources
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
 import android.os.Parcel
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.librehu.core.display.HeadlightBrightness
+import org.librehu.core.display.HeadlightLevels
 import org.librehu.service.LibreHuService
 import org.librehu.service.ServiceState
 import org.librehu.service.overlay.LevelOverlay
 import org.librehu.service.platform.MakerServices
 import org.librehu.service.root.RootShell
+import java.util.concurrent.Executors
 
 /** Android dark mode choice. */
 enum class DarkMode { UNCHANGED, LIGHT, DARK, HEADLIGHTS }
 
 data class DisplaySettings(
     val darkMode: DarkMode = DarkMode.HEADLIGHTS,
-    /** Lower the screen brightness while the headlights are on. */
-    val dimWithHeadlights: Boolean = false,
-    /** Android brightness 0..255. */
-    val dayBrightness: Int = 255,
-    val nightBrightness: Int = 90,
+    /**
+     * One brightness with the headlights on, another with them off, each learnt from what the user sets. On by default:
+     * until 29/12/2026 it was an option, off, and the level set at night stayed for the day.
+     */
+    val brightnessPerLights: Boolean = true,
+    /** Android brightness 0..255 of each state. */
+    val levels: HeadlightLevels = HeadlightLevels(),
 )
 
 /**
@@ -49,7 +56,8 @@ class DisplayController private constructor(
     private val prefs = app.createDeviceProtectedStorageContext().getSharedPreferences("display", Context.MODE_PRIVATE)
     private val main = Handler(Looper.getMainLooper())
 
-    private val _settings = MutableStateFlow(load())
+    private val memory = HeadlightBrightness { SystemClock.elapsedRealtime() }
+    private val _settings = MutableStateFlow(load().also { memory.levels = it.levels })
     val settings: StateFlow<DisplaySettings> = _settings.asStateFlow()
 
     private val _headlights = MutableStateFlow<Boolean?>(null)
@@ -73,7 +81,7 @@ class DisplayController private constructor(
         val pkg = maker?.service
         // The only way to read them so far: Jancar's (MakerApps.HEADLIGHT_DRIVERS).
         if (pkg != null && maker.headlights != null) ivi = IviHeadlights(app, pkg) { on -> main.post { setHeadlights(on, fromIvi = true) } }
-        apply()
+        applyDark()
     }
 
     fun stop() {
@@ -91,24 +99,60 @@ class DisplayController private constructor(
     ) {
         // The MCU link wins over ivi-services when both report.
         if (fromIvi && ServiceState.link.value.state == LibreHuService.Link.RUNNING) return
-        if (_headlights.value == on) return
+        val was = _headlights.value
+        if (was == on) return
         _headlights.value = on
-        apply()
+        applyDark()
+        if (on != null) followLights(was, on)
         // Button backlight brightness (MCU) day / night
         org.librehu.service.car.FrontLed.get(app).onHeadlights(on)
     }
 
+    @Synchronized
     fun update(transform: (DisplaySettings) -> DisplaySettings) {
-        val s = transform(_settings.value)
-        prefs
-            .edit()
-            .putString("dark_mode", s.darkMode.name)
-            .putBoolean("dim", s.dimWithHeadlights)
-            .putInt("day", s.dayBrightness)
-            .putInt("night", s.nightBrightness)
-            .apply()
+        val old = _settings.value
+        var s = transform(old)
+        val lights = _headlights.value
+        // Switched on: the level on screen is the one of the current state, nothing jumps.
+        if (s.brightnessPerLights && !old.brightnessPerLights && lights != null) s = s.copy(levels = s.levels.with(lights, brightness()))
+        save(s)
+        applyDark()
+        if (s.brightnessPerLights && lights != null) s.levels[lights]?.takeIf { it != brightness() }?.let(::setBrightness)
+    }
+
+    private fun save(s: DisplaySettings) {
+        val e =
+            prefs
+                .edit()
+                .putString("dark_mode", s.darkMode.name)
+                .putBoolean("per_lights", s.brightnessPerLights)
+        for ((key, level) in listOf("day" to s.levels.day, "night" to s.levels.night)) if (level == null) e.remove(key) else e.putInt(key, level)
+        e.apply()
+        memory.levels = s.levels
         _settings.value = s
-        apply()
+    }
+
+    /** The brightness of the state [lightsOn]: the one kept, else the one on screen. */
+    fun level(lightsOn: Boolean): Int = _settings.value.levels[lightsOn] ?: brightness()
+
+    fun setLevel(
+        lightsOn: Boolean,
+        value: Int,
+    ) = update { it.copy(levels = it.levels.with(lightsOn, value.coerceIn(MIN_BRIGHTNESS, 255))) }
+
+    /** Android's brightness now, 0..255. */
+    private fun brightness(): Int = Settings.System.getInt(app.contentResolver, Settings.System.SCREEN_BRIGHTNESS, 128)
+
+    /**
+     * Android sets the brightness itself, from a light sensor (the ROM has the function and the user switched it on):
+     * its values are nobody's choice, and writing one would switch it off.
+     */
+    private fun automaticBrightness(): Boolean {
+        if (Settings.System.getInt(app.contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, 0) != Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC) return false
+        // The resource Android's own settings read before they offer it.
+        val res = Resources.getSystem()
+        val id = res.getIdentifier("config_automatic_brightness_available", "bool", "android")
+        return id != 0 && res.getBoolean(id)
     }
 
     /** Shortcut "day / night" (LibreHU-service#2): the other mode than the one shown now, kept (light or dark). */
@@ -124,18 +168,28 @@ class DisplayController private constructor(
         Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, android.net.Uri.parse("package:" + app.packageName))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
-    private fun apply() {
-        val s = _settings.value
-        val night = _headlights.value == true
+    private fun applyDark() {
         val dark =
-            when (s.darkMode) {
+            when (_settings.value.darkMode) {
                 DarkMode.UNCHANGED -> null
                 DarkMode.LIGHT -> false
                 DarkMode.DARK -> true
                 DarkMode.HEADLIGHTS -> _headlights.value
             }
         if (dark != null) setNightMode(dark)
-        if (s.dimWithHeadlights && _headlights.value != null) setBrightness(if (night) s.nightBrightness else s.dayBrightness)
+    }
+
+    /** The headlights changed: the brightness of the new state, the old one kept for the next time. */
+    @Synchronized
+    private fun followLights(
+        was: Boolean?,
+        on: Boolean,
+    ) {
+        val s = _settings.value
+        if (!s.brightnessPerLights || automaticBrightness()) return
+        val level = memory.onLights(was, on, brightness())
+        if (memory.levels != s.levels) save(s.copy(levels = memory.levels))
+        if (level != null) setBrightness(level)
     }
 
     private fun setNightMode(dark: Boolean) {
@@ -163,57 +217,59 @@ class DisplayController private constructor(
     }
 
     private fun setBrightness(value: Int) {
-        // Automatic change (headlights): no brightness panel for it.
-        LevelOverlay.brightness(app).quiet(1_500)
-        if (!canWriteSettings()) {
-            _brightnessAllowed.value = false
+        val v = value.coerceIn(MIN_BRIGHTNESS, 255)
+        val direct = canWriteSettings()
+        // Automatic change (headlights): no brightness panel for it. As root it takes about a second.
+        LevelOverlay.brightness(app).quiet(if (direct) 1_500 else 4_000)
+        android.util.Log.i(TAG, "brightness $v for the headlights ${if (_headlights.value == true) "on" else "off"}${if (direct) "" else ", as root"}")
+        memory.written(v)
+        if (direct) {
+            _brightnessAllowed.value = true
+            val r = app.contentResolver
+            Settings.System.putInt(r, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+            Settings.System.putInt(r, Settings.System.SCREEN_BRIGHTNESS, v)
             return
         }
-        _brightnessAllowed.value = true
-        val v = value.coerceIn(MIN_BRIGHTNESS, 255)
-        val r = app.contentResolver
-        if (Settings.System.getInt(r, Settings.System.SCREEN_BRIGHTNESS, -1) == v) return
-        android.util.Log.i(TAG, "brightness $v for the headlights ${if (_headlights.value == true) "on" else "off"}")
-        ownWrite = v
-        Settings.System.putInt(r, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
-        Settings.System.putInt(r, Settings.System.SCREEN_BRIGHTNESS, v)
+        // One thread, always the latest level: two quick changes of the headlights cannot end in the wrong order.
+        rootLevel = v
+        rootWriter.execute {
+            val ok = RootShell.isAvailable()
+            _brightnessAllowed.value = ok
+            if (ok) RootShell.run("settings put system screen_brightness_mode 0; settings put system screen_brightness $rootLevel")
+        }
     }
 
-    /** Last brightness written for the headlights, to tell it from a change made by the user. */
     @Volatile
-    private var ownWrite = -1
+    private var rootLevel = 0
+    private val rootWriter by lazy { Executors.newSingleThreadExecutor { Thread(it, "brightness-root") } }
 
     /**
-     * Android's brightness changed (brightness panel, Android settings, touch keys, launcher, phone app). With the
-     * brightness following the headlights, the user's value becomes the day or night one, whichever is in use: before,
-     * 100 % set by hand came back as the saved day / night value after a restart (the service applies it when the MCU
-     * reports the headlights), as seen in a LibreHU Helper report (02/11: Android read 255, the service wrote over it).
+     * Android's brightness changed (brightness panel, Android settings, touch keys, launcher, phone app): the user's
+     * value becomes the one of the current state of the headlights. Before, 100 % set by hand came back as the saved
+     * day / night value after a restart (the service applies it when the MCU reports the headlights), as seen in a
+     * LibreHU Helper report (02/11: Android read 255, the service wrote over it).
      */
+    @Synchronized
     fun onBrightnessChanged(value: Int) {
-        if (value == ownWrite) {
-            ownWrite = -1
-            return
-        }
         val s = _settings.value
-        val night = _headlights.value ?: return
-        if (!s.dimWithHeadlights || value < 0) return
-        val updated = if (night) s.copy(nightBrightness = value) else s.copy(dayBrightness = value)
-        if (updated == s) return
-        prefs
-            .edit()
-            .putInt("day", updated.dayBrightness)
-            .putInt("night", updated.nightBrightness)
-            .apply()
-        _settings.value = updated
+        if (!s.brightnessPerLights || automaticBrightness()) return
+        if (memory.onChanged(_headlights.value, value)) save(s.copy(levels = memory.levels))
     }
 
     private fun load(): DisplaySettings {
         val d = DisplaySettings()
+        // Before "per_lights" the levels were written with every setting, whether the user had chosen them or not:
+        // they count only when the option of that time ("dim") was on.
+        val known = prefs.contains("per_lights") || prefs.getBoolean("dim", false)
+
+        fun level(
+            key: String,
+            old: Int,
+        ) = if (!known) null else if (prefs.contains(key)) prefs.getInt(key, old) else old.takeIf { !prefs.contains("per_lights") }
         return DisplaySettings(
             darkMode = runCatching { DarkMode.valueOf(prefs.getString("dark_mode", null)!!) }.getOrDefault(d.darkMode),
-            dimWithHeadlights = prefs.getBoolean("dim", d.dimWithHeadlights),
-            dayBrightness = prefs.getInt("day", d.dayBrightness),
-            nightBrightness = prefs.getInt("night", d.nightBrightness),
+            brightnessPerLights = prefs.getBoolean("per_lights", d.brightnessPerLights),
+            levels = HeadlightLevels(day = level("day", 255), night = level("night", 90)),
         )
     }
 

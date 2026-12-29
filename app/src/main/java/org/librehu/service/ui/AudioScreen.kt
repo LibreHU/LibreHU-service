@@ -177,6 +177,7 @@ fun AudioScreen(client: ServiceClient) {
                 }
             }
         }
+        if (driven || mcuVolume) VolumeSafetyCard()
         if (driven || lacks != null) Card(stringResource(R.string.audio_source), needs = Capability.SOUND_PROCESSOR) {
             Hint(stringResource(R.string.audio_source_hint))
             Choices(
