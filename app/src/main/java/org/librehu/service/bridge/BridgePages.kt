@@ -323,9 +323,12 @@ object BridgePages {
         if (!ok) RootShell.run("settings put system $key $value")
     }
 
-    /** Pages of the other LibreHU apps (their `.bridge` providers), with the package that answers. */
-    fun external(context: Context): List<Pair<String, JSONObject>> =
-        PROVIDERS.flatMap { pkg ->
+    /** Pages of the other LibreHU apps (their `.bridge` providers), or of [only] one, with the package that answers. */
+    fun external(
+        context: Context,
+        only: String? = null,
+    ): List<Pair<String, JSONObject>> =
+        PROVIDERS.filter { only == null || it == only }.flatMap { pkg ->
             val json = call(context, pkg, "pages", null, null)?.getString("json") ?: return@flatMap emptyList()
             runCatching {
                 val a = JSONArray(json)

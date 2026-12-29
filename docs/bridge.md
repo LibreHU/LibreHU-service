@@ -42,7 +42,7 @@ QR code : `librehu://pair?v=1&fp=<empreinte>&t=<jeton>&n=<nom>&ip=<IPv4,…>&p=4
 
 Requêtes `{"id":n,"m":"<méthode>","p":{…}}`, réponses `{"id":n,"r":…}` ou `{"id":n,"e":"<erreur>"}`, événements
 `{"ev":"values","d":…}` (1 par seconde après `subscribe`). Trames binaires (texte clair qui commence par l'octet 0,
-où un JSON commence par `{`) : la vidéo de l'écran partagé (plus bas).
+où un JSON commence par `{`) : la vidéo de l'écran partagé et l'Internet du téléphone (plus bas).
 
 | Méthode | Paramètres | Réponse |
 |---|---|---|
@@ -76,8 +76,41 @@ où un JSON commence par `{`) : la vidéo de l'écran partagé (plus bas).
 | `settings.list` | `ns` : `system`, `secure`, `global` | toutes les clés et leurs valeurs (root) |
 | `settings.put` | `ns`, `key`, `value` | directement si permis, sinon en root |
 | `settings.delete` | `ns`, `key` | root |
+| `relay.offer` | `on` (vrai par défaut) | le téléphone offre son Internet pour les mises à jour des applis, ou ne l'offre plus |
+
+Une page peut porter `refresh` (millisecondes) quand elle change toute seule (téléchargement en cours) : le téléphone la
+relit à ce rythme tant qu'elle est à l'écran. Un élément `info` peut porter `progress` (0 à 1, négatif si la part n'est pas
+connue) : une barre sous la ligne.
 
 L'événement `values` contient aussi `system` et `gps`.
+
+## Internet du téléphone pour les mises à jour (`core/.../bridge/BridgeRelay.kt`, `RelayProxy.kt`, `bridge/PhoneInternet.kt`)
+
+L'autoradio n'a pas Internet : LibreHU Apps vérifie et télécharge par le téléphone connecté, en Wi-Fi ou en Bluetooth, sans
+partage de connexion. L'autoradio qui a son propre Internet (vérifié par Android) ne passe jamais par le téléphone.
+
+1. Le téléphone offre son Internet (`relay.offer`), si son réglage le permet.
+2. LibreHU Apps demande l'accès au fournisseur `org.librehu.service.bridgepair` (méthode `relay`, permission de signature
+   `org.librehu.permission.BRIDGE`) : le port d'un proxy HTTP de l'autoradio (`127.0.0.1`), sa clé et le nom du téléphone.
+   `content://org.librehu.service.bridgepair/relay` prévient quand un téléphone arrive ou part.
+3. Le proxy n'accepte que `CONNECT`, avec la clé (sinon 407 : n'importe quelle appli atteint un port local), vers les seuls
+   serveurs des mises à jour, port 443 : `github.com`, `api.github.com`, `*.githubusercontent.com`, `librehu.github.io`
+   (sinon 403). Le téléphone refait le même contrôle (`RelayHosts`, même fichier).
+4. Le téléphone ouvre la connexion et recopie les octets. Le HTTPS va de LibreHU Apps à GitHub : le téléphone ne peut ni lire
+   ni changer ce qui passe. SHA-256 et signature sont contrôlés comme d'habitude.
+
+Trames binaires : `R`, le type, le numéro de connexion (4 octets, gros-boutiste), puis les données.
+
+| Type | Sens | Données |
+|---|---|---|
+| `O` | autoradio → téléphone | ouvrir : `hôte:port` |
+| `A` | téléphone → autoradio | connecté |
+| `D` | les deux | 16 Kio au plus : les valeurs et les touches passent entre deux trames |
+| `W` | les deux | octets lus (4 octets) : autant peuvent suivre, 256 Kio en route au plus par connexion |
+| `C` | les deux | fermé, avec la raison (vide : fin normale) |
+
+24 connexions au plus. Liaison coupée (service remplacé par sa mise à jour, téléphone éloigné) : LibreHU Apps attend le
+téléphone 90 s et reprend le fichier où il en était.
 
 ## Écran de l'autoradio sur le téléphone (`screen/`)
 

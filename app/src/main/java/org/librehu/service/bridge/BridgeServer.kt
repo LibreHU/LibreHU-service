@@ -74,7 +74,8 @@ data class BridgeRequest(
  * offset, length), `fs.write` (path, offset, data), `fs.delete` / `fs.mkdir` (path), `fs.rename` (from, to), `logs`
  * (kind), `settings.list` (ns), `settings.put` (ns, key, value), `settings.delete` (ns, key); the shared screen
  * ([ScreenShare], Wi-Fi only): `screen.start` (max, bitrate), `screen.stop`, and without answer `screen.touch` (a, f),
- * `screen.key` (code), `screen.sync`; video in binary frames, event `screen` when it stops.
+ * `screen.key` (code), `screen.sync`; video in binary frames, event `screen` when it stops; `relay.offer` (on): the
+ * phone's Internet for the updates of the LibreHU apps ([PhoneInternet]), in binary frames too.
  */
 class BridgeServer private constructor(
     context: Context,
@@ -304,7 +305,12 @@ class BridgeServer private constructor(
             _connected.value = _connected.value + device.name
             touch(device.id)
             while (running) {
-                val req = ch.receive()
+                val frame = ch.receiveAny()
+                if (frame is ByteArray) {
+                    PhoneInternet.get(app).receive(ch, frame)
+                    continue
+                }
+                val req = frame as JsonObject
                 val id = req["id"]
                 val method = (req["m"] as? JsonPrimitive)?.contentOrNull ?: continue
                 val p = req["p"] as? JsonObject ?: JsonObject(emptyMap())
@@ -331,6 +337,7 @@ class BridgeServer private constructor(
                                     "gps.watch" -> watchGps(gpsWatch, p)
                                     "screen.start" -> startScreen(ch, link, device.name, p)
                                     "screen.stop" -> JsonPrimitive(true).also { ScreenShare.get(app).stop(ch) }
+                                    "relay.offer" -> offerInternet(ch, link, device.name, p)
                                     else -> handle(method, p)
                                 },
                             )
@@ -347,7 +354,10 @@ class BridgeServer private constructor(
             Log.i(TAG, "$link: ${e.message ?: e.javaClass.simpleName}")
         } finally {
             events?.interrupt()
-            channel?.let { ScreenShare.get(app).stop(it) }
+            channel?.let {
+                ScreenShare.get(app).stop(it)
+                PhoneInternet.get(app).gone(it)
+            }
             if (gpsWatch[0]) TimeController.get(app).watch(false)
             device?.let { d -> _connected.value = _connected.value - d.name }
             runCatching { close() }
@@ -461,7 +471,7 @@ class BridgeServer private constructor(
                         val pg = BridgePages.builtIn(app).firstOrNull { it.id == pageId } ?: throw BridgeException("no page")
                         JSONObject().put("id", pg.id).put("title", pg.title).put("icon", pg.icon).put("items", JSONArray(pg.phoneItems().map { it.toJson() }))
                     } else {
-                        BridgePages.external(app).firstOrNull { (k, o) -> k == pkg && o.getString("id") == pageId }?.second ?: throw BridgeException("no page")
+                        BridgePages.external(app, pkg).firstOrNull { (_, o) -> o.getString("id") == pageId }?.second ?: throw BridgeException("no page")
                     }
                 json(o.put("id", key(pkg, pageId)))
             }
@@ -549,6 +559,18 @@ class BridgeServer private constructor(
         val max = (p["max"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull()?.coerceIn(320, 1920) ?: 1280
         val bitrate = (p["bitrate"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull()?.coerceIn(500_000, 12_000_000) ?: 4_000_000
         return json(ScreenShare.get(app).start(ch, phone, max, bitrate))
+    }
+
+    /** `relay.offer` (`on`, true by default): the phone's Internet for the updates, or no longer. */
+    private fun offerInternet(
+        ch: BridgeChannel,
+        link: String,
+        phone: String,
+        p: JsonObject,
+    ): JsonElement {
+        val on = (p["on"] as? JsonPrimitive)?.booleanOrNull ?: true
+        PhoneInternet.get(app).offer(ch, phone, bluetooth = link != "wifi", on = on)
+        return JsonPrimitive(true)
     }
 
     /**
@@ -681,7 +703,7 @@ class BridgeServer private constructor(
 
         /** Level of the bridge requests (1: pages and values; 2: [BridgeTools]). */
         const val BRIDGE_LEVEL = 2
-        private val FEATURES = listOf("pages", "values", "key", "apps", "reboot", "system", "gps", "files", "logs", "settings", "screen")
+        private val FEATURES = listOf("pages", "values", "key", "apps", "reboot", "system", "gps", "files", "logs", "settings", "screen", "relay")
 
         /** Requests of the shared screen that get no answer. */
         private val SCREEN_INPUT = setOf("screen.touch", "screen.key", "screen.sync")

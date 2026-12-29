@@ -15,6 +15,8 @@ import android.os.Bundle
  * - `state` → `enabled`, `connected` (names), `devices` (names of the paired phones), `requests` (ids) and
  *   `request_names` (Bluetooth pairings waiting for an answer), `until` (end of the QR code's validity, 0 without);
  * - `pair` → `uri` (QR code text, one-time token valid 5 min), `fingerprint`, `until`; turns the server on;
+ * - `relay` → the Internet of a connected phone, for LibreHU Apps ([PhoneInternet]): `relay_port` and `relay_key` (proxy
+ *   of this head unit), `relay_phone` (its name); empty without a phone that offers it;
  * - `cancel` (QR code closed), `answer` (arg = request id, extra `allow`), `enable` (extra `on`).
  */
 class BridgePairProvider : ContentProvider() {
@@ -27,6 +29,7 @@ class BridgePairProvider : ContentProvider() {
     ): Bundle? {
         val ctx = context ?: return null
         if (ctx.checkCallingPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED) throw SecurityException("needs $PERMISSION")
+        if (method == "relay") return PhoneInternet.get(ctx).access()
         val server = BridgeServer.get(ctx)
         when (method) {
             "pair" -> {
