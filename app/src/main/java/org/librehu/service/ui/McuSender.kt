@@ -1,7 +1,6 @@
 package org.librehu.service.ui
 
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,8 +62,8 @@ fun McuSenderDialogs(sender: McuSender) {
             onDismissRequest = { sender.pending = null },
             title = { Text(stringResource(R.string.risk_confirm_title, JacDebug.nameToMcu(f.cmd))) },
             text = { Text(stringResource(R.string.risk_confirm, sender.wire(f))) },
-            confirmButton = { TextButton(onClick = sender::confirm) { Text(stringResource(R.string.diag_send_button)) } },
-            dismissButton = { TextButton(onClick = { sender.pending = null }) { Text(stringResource(android.R.string.cancel)) } },
+            confirmButton = { DialogButton(stringResource(R.string.diag_send_button), onClick = sender::confirm) },
+            dismissButton = { DialogButton(stringResource(android.R.string.cancel)) { sender.pending = null } },
         )
     }
     sender.blocked?.let {
@@ -72,7 +71,7 @@ fun McuSenderDialogs(sender: McuSender) {
             onDismissRequest = { sender.blocked = null },
             title = { Text(stringResource(R.string.risk_blocked_title)) },
             text = { Text(stringResource(R.string.risk_blocked)) },
-            confirmButton = { TextButton(onClick = { sender.blocked = null }) { Text(stringResource(android.R.string.ok)) } },
+            confirmButton = { DialogButton(stringResource(android.R.string.ok)) { sender.blocked = null } },
         )
     }
 }

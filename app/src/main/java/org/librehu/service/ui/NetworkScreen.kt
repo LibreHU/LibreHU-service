@@ -171,7 +171,7 @@ fun NetworkScreen() {
                 if (s.takenByAndroid(i.name) == false) {
                     StatusLine(stringResource(R.string.net_iface_ignored, i.name, s.ifaceFilter.orEmpty()), false)
                     Hint(stringResource(R.string.net_iface_ignored_hint))
-                    Actions { Pill(stringResource(R.string.net_open_ota)) { openOta() } }
+                    Actions { Pill(stringResource(R.string.net_open_ota), primary = true) { openOta() } }
                 } else {
                     live[i.name]?.takeIf { it.isNotEmpty() }?.let { Hint(stringResource(R.string.net_ip_current, it)) }
                     Actions { Pill(stringResource(R.string.net_ip_settings), enabled = s.root) { editing = i } }
@@ -187,7 +187,7 @@ fun NetworkScreen() {
                 StatusLine(stringResource(R.string.net_modules_absent), false)
                 Hint(stringResource(R.string.net_modules_install))
                 Actions {
-                    Pill(stringResource(R.string.net_open_ota)) { openOta() }
+                    Pill(stringResource(R.string.net_open_ota), primary = true) { openOta() }
                 }
             } else {
                 StatusLine(
@@ -200,7 +200,7 @@ fun NetworkScreen() {
                     !s.off,
                 )
                 Actions {
-                    Pill(stringResource(R.string.net_modules_load), enabled = s.root) {
+                    Pill(stringResource(R.string.net_modules_load), primary = true, enabled = s.root) {
                         scope.launch {
                             message =
                                 context.getString(
@@ -291,7 +291,7 @@ private fun IpSettingsDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = !busy, onClick = {
+            DialogButton(stringResource(R.string.net_ip_save), enabled = !busy) {
                 val settings =
                     if (!static) {
                         IpSettings()
@@ -319,7 +319,7 @@ private fun IpSettingsDialog(
                                 }
                             },
                         )
-                    return@TextButton
+                    return@DialogButton
                 }
                 busy = true
                 scope.launch {
@@ -331,9 +331,9 @@ private fun IpSettingsDialog(
                         error = context.getString(R.string.net_ip_failed, iface.name, failure)
                     }
                 }
-            }) { Text(stringResource(R.string.net_ip_save)) }
+            }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { DialogButton(stringResource(android.R.string.cancel), enabled = !busy, onClick = onDismiss) },
     )
 }
 

@@ -36,7 +36,7 @@ internal fun LockPanelsCard() {
         }
         if (on && !connected) {
             Hint(stringResource(R.string.lock_panels_permission, stringResource(R.string.lock_panels_service)))
-            Actions { Pill(stringResource(R.string.vol_overlay_allow)) { enable(openSettings = true) } }
+            Actions { Pill(stringResource(R.string.vol_overlay_allow), primary = true) { enable(openSettings = true) } }
         }
     }
 }

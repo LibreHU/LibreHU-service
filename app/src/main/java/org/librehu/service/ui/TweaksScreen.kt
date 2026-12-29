@@ -159,7 +159,7 @@ private fun CompileCard() {
         }
         Hint(stringResource(R.string.aot_list_hint))
         Actions {
-            Pill(stringResource(R.string.aot_now)) { compiler.compileAll() }
+            Pill(stringResource(R.string.aot_now), primary = true) { compiler.compileAll() }
             Pill(stringResource(R.string.aot_add)) { adding = true }
             Pill(stringResource(R.string.aot_refresh)) { compiler.refresh() }
         }
@@ -205,7 +205,7 @@ private fun AddAppDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { androidx.compose.material3.Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { DialogButton(stringResource(android.R.string.cancel), onClick = onDismiss) },
     )
 }
 

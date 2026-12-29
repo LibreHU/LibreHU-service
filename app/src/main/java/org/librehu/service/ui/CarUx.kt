@@ -2,11 +2,8 @@ package org.librehu.service.ui
 
 import android.content.Context
 import android.content.Intent
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -131,8 +128,8 @@ fun Modifier.initialFocus(key: Any? = Unit): Modifier {
 }
 
 /**
- * Buttons that read as one connected group (Material 3 Expressive) when they fit on one line, and as separate
- * buttons over several lines when they do not (or [fallback], a drop-down list): a connected group broken over two
+ * Buttons that read as one connected group (Material 3 Expressive) when they fit on one line, and as a standard group
+ * ([Actions]) over several lines when they do not (or [fallback], a drop-down list): a connected group broken over two
  * lines loses its shape.
  * [item] draws button [i]; `connected` says which shapes to give it.
  */
@@ -150,18 +147,31 @@ fun FitGroup(
     val n by rememberUpdatedState(count)
     SubcomposeLayout(modifier) { constraints ->
         val gap = ButtonGroupDefaults.ConnectedSpaceBetween.roundToPx()
-        val widths = subcompose("probe") { for (i in 0 until n) item(i, true) }.map { it.maxIntrinsicWidth(Constraints.Infinity) }
-        val connected = widths.sum() + gap * (n - 1).coerceAtLeast(0) <= constraints.maxWidth
+        val buttons = subcompose("connected") { for (i in 0 until n) item(i, true) }
+        val widths = buttons.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val gaps = gap * (n - 1).coerceAtLeast(0)
+        if (n > 0 && widths.sum() + gaps <= constraints.maxWidth) {
+            // Spec: the connected group spans the surface it is on, up to a maximum width, its buttons sharing the place.
+            val span = minOf(constraints.maxWidth, maxOf(widths.sum() + gaps, GROUP_SPAN.roundToPx() * n + gaps))
+            val each = spread(widths.toIntArray(), span - gaps)
+            val row = buttons.mapIndexed { i, b -> b.measure(constraints.copy(minWidth = each[i], maxWidth = each[i])) }
+            return@SubcomposeLayout layout(maxOf(span, constraints.minWidth), row.maxOf { it.height }) {
+                var x = 0
+                for (b in row) {
+                    b.placeRelative(x, 0)
+                    x += b.width + gap
+                }
+            }
+        }
+        // Not shown, but measured: Material moves the corners of a chosen button with a spring, and on a button without a
+        // size the bounce goes below zero ("Corner size in Px can't be negative": the app stops).
+        buttons.forEach { it.measure(Constraints()) }
         val content =
             subcompose("content") {
-                if (connected) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) { for (i in 0 until n) item(i, true) }
-                } else if (fallback != null) {
+                if (fallback != null) {
                     fallback()
                 } else {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (i in 0 until n) item(i, false)
-                    }
+                    Actions { for (i in 0 until n) item(i, false) }
                 }
             }.map { it.measure(constraints.copy(minWidth = 0)) }
         // At least the minimum width: a smaller layout would be centred by its parent (fillMaxWidth).
@@ -169,6 +179,20 @@ fun FitGroup(
         val h = content.maxOfOrNull { it.height } ?: 0
         layout(w, h) { content.forEach { it.placeRelative(0, 0) } }
     }
+}
+
+/** Width of a button of a connected group on a wide page (a group of 3 stops at about 720 dp). */
+private val GROUP_SPAN = 240.dp
+
+/** Buttons that share [span]: the same width each when the longest label fits in it, else what each needs plus its share of the rest. */
+internal fun spread(
+    needs: IntArray,
+    span: Int,
+): IntArray {
+    val each = span / needs.size
+    val out = if (needs.all { it <= each }) IntArray(needs.size) { each } else IntArray(needs.size) { needs[it] + (span - needs.sum()) / needs.size }
+    out[out.lastIndex] += span - out.sum()
+    return out
 }
 
 /** LibreHU Apps' package; it opens an app's page from the extra [OTA_EXTRA_PACKAGE] (LibreHU Apps 20/12/2026+). */
@@ -192,7 +216,7 @@ fun InstallFromApps(pkg: String) {
     val context = LocalContext.current
     val has = remember { context.packageManager.getLaunchIntentForPackage(OTA_PACKAGE) != null }
     if (!has) return
-    Actions { Pill(stringResource(R.string.ui_install), selected = true, icon = Icons.Filled.GetApp) { openInLibreHuApps(context, pkg) } }
+    Actions { Pill(stringResource(R.string.ui_install), primary = true, icon = Icons.Filled.GetApp) { openInLibreHuApps(context, pkg) } }
 }
 
 /**

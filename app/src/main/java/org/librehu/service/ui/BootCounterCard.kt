@@ -5,12 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -155,9 +152,9 @@ internal fun BootCounterRows(
             // One action at a time: set back what can be, else read again; none at 0 nor on another head unit.
             if (spec != null && reading != null) {
                 if (value == null) {
-                    ActionButton(stringResource(R.string.atc_reload), !busy, onReload)
+                    Actions { Pill(stringResource(R.string.atc_reload), enabled = !busy, onClick = onReload) }
                 } else if (BootCounter.needsReset(value.now, spec.max)) {
-                    ActionButton(stringResource(R.string.atc_bc_reset), !busy, onReset)
+                    Actions { Pill(stringResource(R.string.atc_bc_reset), primary = true, enabled = !busy, onClick = onReset) }
                 }
             }
         }
@@ -167,28 +164,6 @@ internal fun BootCounterRows(
 /** As the rows of the kit ([RowBox]). */
 private val RowHeight = 88.dp
 private val RowPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp)
-
-/** Tonal button, Material 3 Expressive size M (56 dp): its corners morph on press. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun ActionButton(
-    label: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    val height = ButtonDefaults.MediumContainerHeight
-    FilledTonalButton(
-        onClick = onClick,
-        shapes = ButtonDefaults.shapesFor(height),
-        modifier =
-            Modifier
-                .padding(top = 8.dp)
-                .heightIn(height)
-                .focusRing(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.extraLarge),
-        enabled = enabled,
-        contentPadding = ButtonDefaults.contentPaddingFor(height),
-    ) { Text(label, style = MaterialTheme.typography.labelLarge) }
-}
 
 /** The page's surface for every state: the switch tells on and off, not the colour of its line. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

@@ -105,7 +105,7 @@ fun InfoContent(modifier: Modifier = Modifier) {
         item { InfoParagraph(stringResource(R.string.info_source, INFO_SOURCE)) }
         item { InfoParagraph(stringResource(R.string.info_contact)) }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Actions {
                 Pill(agpl) { shown = agpl to R.raw.licence_agpl }
                 Pill(terms) { shown = terms to R.raw.licence_terms }
             }
@@ -139,7 +139,7 @@ fun InfoColumn(modifier: Modifier = Modifier) {
         InfoParagraph(stringResource(R.string.info_licence))
         InfoParagraph(stringResource(R.string.info_source, INFO_SOURCE))
         InfoParagraph(stringResource(R.string.info_contact))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Actions {
             Pill(agpl) { shown = agpl to R.raw.licence_agpl }
             Pill(terms) { shown = terms to R.raw.licence_terms }
         }

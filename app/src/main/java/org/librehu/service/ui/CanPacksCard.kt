@@ -1,7 +1,5 @@
 package org.librehu.service.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
@@ -16,7 +14,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -77,11 +74,11 @@ internal fun CanPacksCard() {
                     else -> stringResource(R.string.can_packs_update_ready, p.revision)
                 }
             ListRow(p.name, listOfNotNull(what, makes, status).joinToString("  ·  ")) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Actions {
                     if (p.readable && !upToDate) {
                         Pill(
                             stringResource(if (have == null) R.string.can_packs_install else R.string.can_packs_update),
-                            selected = true,
+                            primary = true,
                             enabled = running == null,
                             icon = Icons.Default.Download,
                         ) {

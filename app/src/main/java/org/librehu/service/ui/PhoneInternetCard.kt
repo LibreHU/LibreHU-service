@@ -27,7 +27,7 @@ fun PhoneInternetCard() {
         }
         StatusLine(phoneInternetText(context, s), phoneInternetOk(s.phase))
         if (s.phase == Phase.OFF || s.phase == Phase.REFUSED || s.phase == Phase.OTHER_NETWORK) {
-            Actions { Pill(stringResource(R.string.bt_internet_connect)) { PhoneInternet.current?.connect() } }
+            Actions { Pill(stringResource(R.string.bt_internet_connect), primary = true) { PhoneInternet.current?.connect() } }
         }
     }
 }

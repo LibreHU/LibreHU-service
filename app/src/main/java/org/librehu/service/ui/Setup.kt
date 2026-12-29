@@ -23,12 +23,10 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -40,14 +38,11 @@ import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.WarningAmber
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
@@ -64,7 +59,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -360,7 +354,7 @@ fun SetupWizard(
                 ),
                 // First focus of each step for the wheel and front keys: the main button.
                 Modifier.initialFocus(step).widthIn(min = 200.dp),
-                selected = true,
+                primary = true,
             ) { if (step == Step.DONE) onDone() else step = all[all.indexOf(step) + 1] }
         }
     }
@@ -375,7 +369,7 @@ private fun QuietButton(
 ) = TextButton(
     onClick = onClick,
     shapes = ButtonDefaults.shapesFor(SIZE_M),
-    contentPadding = ButtonDefaults.contentPaddingFor(SIZE_M),
+    contentPadding = PADDING_M,
     modifier = Modifier.heightIn(min = SIZE_M).focusRing(MaterialTheme.colorScheme.primary, CircleShape),
 ) { Text(label, style = MaterialTheme.typography.labelLarge) }
 

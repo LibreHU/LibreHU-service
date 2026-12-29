@@ -18,7 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -74,7 +73,7 @@ fun McuToolsScreen(client: ServiceClient) {
             }
             Hint(stringResource(R.string.tools_state_hint))
             Actions {
-                Pill(stringResource(R.string.tools_query_all), enabled = running && jancar) { sender.sendAll(JacDebug.queryAll()) }
+                Pill(stringResource(R.string.tools_query_all), primary = true, enabled = running && jancar) { sender.sendAll(JacDebug.queryAll()) }
                 Pill(stringResource(R.string.diag_clear)) { ServiceState.resetMcu() }
             }
         }
@@ -138,7 +137,7 @@ private fun Commands(
             ),
             mode,
         ) { mode = it }
-        Actions { Pill(stringResource(R.string.diag_send_button), enabled = running) { sender.send(JacDebug.led(red, green, blue, mode)) } }
+        Actions { Pill(stringResource(R.string.diag_send_button), primary = true, enabled = running) { sender.send(JacDebug.led(red, green, blue, mode)) } }
         Hint(stringResource(R.string.tools_flash_hint))
     }
     Card(stringResource(R.string.tools_battery)) {
@@ -285,6 +284,6 @@ private fun CommandRow(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
-        Actions(content)
+        Actions(content = content)
     }
 }

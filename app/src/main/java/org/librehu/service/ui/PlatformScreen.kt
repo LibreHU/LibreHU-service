@@ -1,10 +1,6 @@
 package org.librehu.service.ui
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
@@ -15,7 +11,6 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,7 +22,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -69,7 +63,7 @@ fun PlatformScreen(actions: AppActions) {
         Card {
             Hint(stringResource(R.string.platform_export_hint))
             Actions {
-                Pill(stringResource(R.string.platform_export), icon = Icons.Filled.FileUpload) { actions.exportFingerprint() }
+                Pill(stringResource(R.string.platform_export), primary = true, icon = Icons.Filled.FileUpload) { actions.exportFingerprint() }
                 Pill(stringResource(R.string.platform_import), icon = Icons.Filled.FileDownload) { actions.importPlatform() }
             }
         }

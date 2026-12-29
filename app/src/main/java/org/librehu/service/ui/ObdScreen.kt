@@ -3,13 +3,14 @@ package org.librehu.service.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -37,7 +38,6 @@ fun ObdScreen(
     val s by obd.settings.collectAsStateWithLifecycle()
     val st by obd.state.collectAsStateWithLifecycle()
     var usbList by remember { mutableStateOf(obd.usbAdapters()) }
-    var widgetSlot by remember { mutableStateOf<Int?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
 
     Page(stringResource(R.string.tab_obd)) {
@@ -109,10 +109,10 @@ fun ObdScreen(
 
         Card(stringResource(R.string.obd_values)) {
             Hint(stringResource(R.string.obd_values_hint))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Actions {
                 for (pid in ObdPid.entries) {
                     val unsupported = st.supported.isNotEmpty() && pid.pid !in st.supported
-                    Pill(ObdLabels.label(context, pid.name), selected = pid in s.pids, enabled = !unsupported) {
+                    TogglePill(ObdLabels.label(context, pid.name), pid in s.pids, enabled = !unsupported) {
                         obd.update { it.copy(pids = if (pid in it.pids) it.pids - pid else it.pids + pid) }
                     }
                 }
@@ -123,8 +123,11 @@ fun ObdScreen(
 
         Card(stringResource(R.string.obd_widget)) {
             Hint(stringResource(R.string.obd_widget_hint))
-            Actions {
-                s.widget.forEachIndexed { i, k -> Pill("${i + 1}. " + ObdLabels.label(context, k)) { widgetSlot = i } }
+            val values = (listOf(ObdManager.BATTERY) + ObdPid.entries.map { it.name }).map { it to ObdLabels.label(context, it) }
+            s.widget.forEachIndexed { i, k ->
+                CarDropdown(stringResource(R.string.obd_widget_slot, i + 1), values, k, Modifier.fillMaxWidth()) { v ->
+                    obd.update { it.copy(widget = it.widget.toMutableList().also { w -> w[i] = v }) }
+                }
             }
         }
 
@@ -136,28 +139,10 @@ fun ObdScreen(
                 else -> codes.forEach { BodyText(it, mono = true) }
             }
             Actions {
-                Pill(stringResource(R.string.obd_dtc_read), enabled = st.connection == ObdConnection.CONNECTED) { obd.readDtcs() }
+                Pill(stringResource(R.string.obd_dtc_read), primary = true, enabled = st.connection == ObdConnection.CONNECTED) { obd.readDtcs() }
                 Pill(stringResource(R.string.obd_dtc_clear), enabled = st.connection == ObdConnection.CONNECTED) { confirmClear = true }
             }
         }
-    }
-
-    widgetSlot?.let { slot ->
-        CarAlertDialog(
-            onDismissRequest = { widgetSlot = null },
-            title = { Text(stringResource(R.string.obd_widget_slot, slot + 1)) },
-            text = {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (k in listOf(ObdManager.BATTERY) + ObdPid.entries.map { it.name }) {
-                        Pill(ObdLabels.label(context, k), selected = s.widget.getOrNull(slot) == k) {
-                            obd.update { it.copy(widget = it.widget.toMutableList().also { w -> w[slot] = k }) }
-                            widgetSlot = null
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { widgetSlot = null }) { Text(stringResource(android.R.string.cancel)) } },
-        )
     }
 
     if (confirmClear) {
@@ -166,12 +151,12 @@ fun ObdScreen(
             title = { Text(stringResource(R.string.obd_dtc_clear)) },
             text = { DialogText(stringResource(R.string.obd_dtc_clear_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
+                DialogButton(stringResource(R.string.obd_dtc_clear)) {
                     obd.clearDtcs()
                     confirmClear = false
-                }) { Text(stringResource(R.string.obd_dtc_clear)) }
+                }
             },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { DialogButton(stringResource(android.R.string.cancel)) { confirmClear = false } },
         )
     }
 }

@@ -1,18 +1,13 @@
 package org.librehu.service.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Tune
@@ -32,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
@@ -91,7 +85,7 @@ private fun CarNameCard() {
         if (name.isNotBlank()) Hint(stringResource(R.string.car_name_host, CarName.hostnameOf(name)))
         SwitchRow(stringResource(R.string.car_name_hotspot), hotspot, stringResource(R.string.car_name_hotspot_hint)) { hotspot = it }
         Actions {
-            Pill(stringResource(R.string.car_name_apply), enabled = name.isNotBlank() && !busy) {
+            Pill(stringResource(R.string.car_name_apply), primary = true, enabled = name.isNotBlank() && !busy) {
                 busy = true
                 scope.launch {
                     result = withContext(Dispatchers.IO) { CarName.set(context, name, hotspot) }
@@ -380,7 +374,7 @@ fun LightsScreen(actions: AppActions) {
                     StatusLine(stringResource(if (access) R.string.led_access_ok else R.string.led_access_missing), access)
                     Actions {
                         if (!access) {
-                            Pill(stringResource(R.string.led_access_open)) { actions.openNotificationAccess() }
+                            Pill(stringResource(R.string.led_access_open), primary = true) { actions.openNotificationAccess() }
                             Pill(stringResource(R.string.led_access_root)) {
                                 scope.launch {
                                     withContext(Dispatchers.IO) { led.grantNotificationAccessAsRoot() }

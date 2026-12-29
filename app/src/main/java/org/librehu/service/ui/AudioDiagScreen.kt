@@ -11,7 +11,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
@@ -33,7 +32,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import org.librehu.core.audio.Bd37534
@@ -99,7 +97,7 @@ fun AudioDiagScreen(
         Card(stringResource(R.string.adiag_levels)) {
             if (meterError.isNotEmpty()) {
                 Hint(stringResource(R.string.adiag_meter_error, meterError))
-                Actions { Pill(stringResource(R.string.adiag_permission), onClick = actions.requestAudioPermission) }
+                Actions { Pill(stringResource(R.string.adiag_permission), primary = true, onClick = actions.requestAudioPermission) }
             }
             Meter(stringResource(R.string.adiag_android_peak), peakDb)
             Meter(stringResource(R.string.adiag_android_rms), rmsDb)

@@ -52,7 +52,7 @@ fun CarPlayScreen() {
                 )
             }
             if (app != null) {
-                Actions { Pill(stringResource(R.string.aa_open)) { CarPlay.open(context) } }
+                Actions { Pill(stringResource(R.string.aa_open), primary = true) { CarPlay.open(context) } }
             }
             Hint(stringResource(R.string.cp_hint))
         }

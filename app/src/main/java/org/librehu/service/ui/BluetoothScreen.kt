@@ -1,19 +1,18 @@
 package org.librehu.service.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.CallEnd
+import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,12 +21,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
+import java.text.DateFormat
+import java.util.Date
 import org.librehu.core.bt.CallState
 import org.librehu.service.R
 import org.librehu.service.bt.BtContact
-import java.text.DateFormat
-import java.util.Date
 
 @Composable
 fun BluetoothScreen(
@@ -58,7 +56,7 @@ fun BluetoothScreen(
             SwitchRow(stringResource(R.string.bt_auto_connect), s.autoConnect) { on -> client.btCall { it.setAutoConnect(on) } }
             SwitchRow(stringResource(R.string.bt_auto_answer), s.autoAnswer) { on -> client.btCall { it.setAutoAnswer(on) } }
             Actions {
-                Pill(stringResource(R.string.bt_discoverable)) { client.btCall { it.setDiscoverable(120) } }
+                Pill(stringResource(R.string.bt_discoverable), primary = true) { client.btCall { it.setDiscoverable(120) } }
                 Pill(stringResource(R.string.bt_rename)) { ask = R.string.bt_rename to { v: String -> client.btCall { it.setName(v) } } }
                 Pill(stringResource(R.string.bt_pin)) { ask = R.string.bt_pin to { v: String -> client.btCall { it.setPin(v) } } }
                 Pill(stringResource(R.string.bt_permissions), onClick = actions.requestBtPermissions)
@@ -72,7 +70,7 @@ fun BluetoothScreen(
                     d.name.ifEmpty { d.address },
                     stringResource(R.string.bt_device_line_short, stateLabel(d.hfpState), stateLabel(d.a2dpState)),
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Actions {
                         if (d.connected) {
                             Pill(stringResource(R.string.bt_disconnect)) { client.btCall { it.disconnect(d.address) } }
                         } else {
@@ -88,7 +86,7 @@ fun BluetoothScreen(
 
         Card(stringResource(R.string.bt_found)) {
             Actions {
-                Pill(stringResource(R.string.bt_scan), icon = Icons.Default.Search) {
+                Pill(stringResource(R.string.bt_scan), primary = true, icon = Icons.Default.Search) {
                     client.clearFound()
                     client.btCall { it.startDiscovery() }
                 }
@@ -115,7 +113,7 @@ fun BluetoothScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
             )
             Actions {
-                Pill(stringResource(R.string.bt_dial), icon = Icons.Default.Call) { client.btCall { it.dial(number) } }
+                Pill(stringResource(R.string.bt_dial), primary = true, icon = Icons.Default.Call) { client.btCall { it.dial(number) } }
                 Pill(stringResource(R.string.bt_redial)) { client.btCall { it.redial() } }
                 Pill(stringResource(R.string.bt_answer)) { client.btCall { it.answer() } }
                 Pill(stringResource(R.string.bt_reject)) { client.btCall { it.reject() } }
@@ -124,7 +122,7 @@ fun BluetoothScreen(
                 Pill(stringResource(if (s.audioInCar) R.string.bt_audio_phone else R.string.bt_audio_car)) {
                     client.btCall { it.setAudioInCar(!s.audioInCar) }
                 }
-                Pill(stringResource(R.string.bt_mic_mute), selected = s.micMuted) { client.btCall { it.setMicMuted(!s.micMuted) } }
+                TogglePill(stringResource(R.string.bt_mic_mute), s.micMuted, icon = if (s.micMuted) Icons.Default.MicOff else Icons.Outlined.Mic) { client.btCall { it.setMicMuted(!s.micMuted) } }
                 Pill(stringResource(R.string.bt_voice)) { client.btCall { it.startVoiceAssistant() } }
             }
         }
@@ -140,7 +138,7 @@ fun BluetoothScreen(
             )
             Actions {
                 IconKey(Icons.Default.SkipPrevious, stringResource(R.string.ta_previous)) { client.btCall { it.mediaPrevious() } }
-                IconKey(if (m.playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(R.string.ta_play_pause)) { client.btCall { it.mediaPlayPause() } }
+                IconKey(if (m.playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(R.string.ta_play_pause), primary = true) { client.btCall { it.mediaPlayPause() } }
                 IconKey(Icons.Default.SkipNext, stringResource(R.string.ta_next)) { client.btCall { it.mediaNext() } }
             }
         }
@@ -189,12 +187,12 @@ fun BluetoothScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                DialogButton(stringResource(android.R.string.ok)) {
                     done(text)
                     ask = null
-                }) { Text(stringResource(android.R.string.ok)) }
+                }
             },
-            dismissButton = { TextButton(onClick = { ask = null }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { DialogButton(stringResource(android.R.string.cancel)) { ask = null } },
         )
     }
 
@@ -213,16 +211,16 @@ fun BluetoothScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                DialogButton(stringResource(R.string.bt_accept)) {
                     client.btCall { it.confirmPairing(p.address, true, code) }
                     client.pairing = null
-                }) { Text(stringResource(R.string.bt_accept)) }
+                }
             },
             dismissButton = {
-                TextButton(onClick = {
+                DialogButton(stringResource(R.string.bt_refuse)) {
                     client.btCall { it.confirmPairing(p.address, false, "") }
                     client.pairing = null
-                }) { Text(stringResource(R.string.bt_refuse)) }
+                }
             },
         )
     }

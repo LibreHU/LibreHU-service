@@ -58,7 +58,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.TouchApp
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.ButtonDefaults
@@ -432,7 +431,7 @@ private fun ModeGroup(
                 ToggleButton(
                     checked = on,
                     onCheckedChange = { onChange(m) },
-                    modifier = Modifier.weight(1f).heightIn(min = SIZE_M),
+                    modifier = Modifier.weight(1f).neverFlat().heightIn(min = SIZE_M),
                     colors = choiceColors(),
                     shapes = connectedShapes(i, 2),
                     contentPadding = PaddingValues(horizontal = MODE_SIDE),
@@ -474,14 +473,12 @@ private fun PageTabs(
             ToggleButton(
                 checked = on,
                 onCheckedChange = { onTab(t) },
-                modifier = Modifier.heightIn(min = SIZE_M),
+                modifier = Modifier.neverFlat().heightIn(min = SIZE_M),
                 shapes = if (connected) connectedShapes(i, pages.size) else connectedShapes(0, 1),
                 colors = choiceColors(),
-                contentPadding = ButtonDefaults.contentPaddingFor(SIZE_M),
+                contentPadding = PADDING_M,
             ) {
-                Icon(t.icon, null, Modifier.size(ButtonDefaults.iconSizeFor(SIZE_M)))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(t.label), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                ButtonLabel(stringResource(t.label), t.icon)
             }
         }
     }

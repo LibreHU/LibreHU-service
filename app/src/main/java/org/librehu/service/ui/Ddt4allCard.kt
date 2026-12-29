@@ -159,7 +159,7 @@ internal fun Ddt4allCard(st: ObdState) {
                             busy = false
                         }
                     }
-                    Pill(stringResource(R.string.ddt_create, files.size), enabled = !busy && files.isNotEmpty()) {
+                    Pill(stringResource(R.string.ddt_create, files.size), primary = true, enabled = !busy && files.isNotEmpty()) {
                         busy = true
                         scope.launch {
                             message =

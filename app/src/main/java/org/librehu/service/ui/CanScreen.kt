@@ -10,10 +10,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -31,8 +32,10 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.librehu.core.can.WheelKeySpec
@@ -46,9 +49,6 @@ import org.librehu.service.can.CanVehicleStore
 import org.librehu.service.can.CanWheelKeys
 import org.librehu.service.platform.McuPortAccess
 import org.librehu.service.platform.PlatformStore
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
  * CAN box messages: car profile (decoding), decoded values, one line per command (changed bytes highlighted, decoded
@@ -76,7 +76,7 @@ fun CanScreen(actions: AppActions) {
             Hint(stringResource(R.string.can_hint))
             BodyText(stringResource(R.string.can_counts, raw, byCmd.values.sumOf { it.count }, CanMonitor.skipped))
             Actions {
-                Pill(stringResource(if (paused) R.string.diag_resume else R.string.diag_pause), selected = paused) {
+                Pill(stringResource(if (paused) R.string.diag_resume else R.string.diag_pause), icon = if (paused) Icons.Default.PlayArrow else Icons.Default.Pause) {
                     paused = !paused
                     CanMonitor.paused = paused
                 }
@@ -99,7 +99,7 @@ fun CanScreen(actions: AppActions) {
                     null -> {}
                 }
                 Actions {
-                    Pill(stringResource(R.string.can_missing_retry), selected = true, enabled = fetch !is CanVehicleStore.Fetch.Running) { store.fetchMissing() }
+                    Pill(stringResource(R.string.can_missing_retry), primary = true, enabled = fetch !is CanVehicleStore.Fetch.Running) { store.fetchMissing() }
                 }
             }
             for (v in vehicles) {
@@ -120,11 +120,8 @@ fun CanScreen(actions: AppActions) {
                     ).joinToString("  ·  "),
                     onClick = { store.select(v.id) },
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Pill(
-                            stringResource(if (v.id == selected) R.string.mcu_selected else R.string.mcu_select),
-                            selected = v.id == selected,
-                        ) { store.select(v.id) }
+                    Actions {
+                        TogglePill(stringResource(if (v.id == selected) R.string.mcu_selected else R.string.mcu_select), v.id == selected) { store.select(v.id) }
                         IconKey(Icons.Default.FileUpload, stringResource(R.string.can_export)) { actions.exportCanVehicle(v.id) }
                         if (!builtIn) Pill(stringResource(R.string.mcu_delete)) { confirmDelete = v.id }
                     }
@@ -189,12 +186,12 @@ fun CanScreen(actions: AppActions) {
             title = { Text(stringResource(R.string.mcu_delete)) },
             text = { Text(id) },
             confirmButton = {
-                TextButton(onClick = {
+                DialogButton(stringResource(R.string.mcu_delete)) {
                     store.delete(id)
                     confirmDelete = null
-                }) { Text(stringResource(R.string.mcu_delete)) }
+                }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { DialogButton(stringResource(android.R.string.cancel)) { confirmDelete = null } },
         )
     }
 }
@@ -276,7 +273,7 @@ internal fun CanVariantDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { DialogButton(stringResource(android.R.string.cancel), onClick = onDismiss) },
     )
 }
 
@@ -367,7 +364,7 @@ fun CanWheelKeysCard() {
     Card(stringResource(R.string.can_keys)) {
         Hint(stringResource(R.string.can_keys_hint))
         SwitchRow(stringResource(R.string.can_keys_enable), enabled) { keys.setEnabled(it) }
-        Actions { Pill(stringResource(R.string.can_keys_learn), selected = learn) { learn = true } }
+        Actions { TogglePill(stringResource(R.string.can_keys_learn), learn) { learn = true } }
         val claimed = claims.values.flatten().count { it.startsWith("can:") }
         if (claimed > 0) Hint(stringResource(R.string.can_keys_claimed, claimed))
         Hint(last?.let { stringResource(R.string.can_keys_last, it, keyName(it)) } ?: stringResource(R.string.can_keys_none))
@@ -400,7 +397,7 @@ fun CanWheelKeysCard() {
                     actionLabel(a) + (long?.let { " · " + stringResource(R.string.can_keys_long_short, actionLabel(it)) } ?: "")
                 },
                 onClick = { editing = code },
-            ) { Pill(stringResource(R.string.can_keys_change), selected = code == last) { editing = code } }
+            ) { Pill(stringResource(R.string.can_keys_change), primary = code == last) { editing = code } }
         }
         Actions { Pill(stringResource(R.string.can_keys_defaults)) { keys.resetDefaults() } }
     }
@@ -441,7 +438,7 @@ private fun LearnKeyDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.can_keys_learn)) },
         text = { Text(stringResource(R.string.can_keys_learn_press)) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        confirmButton = { DialogButton(stringResource(android.R.string.cancel), onClick = onDismiss) },
     )
 }
 
@@ -474,8 +471,8 @@ private fun WheelKeyDialog(
                 ActionChoice(l) { l = it }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(a, l) }) { Text(stringResource(android.R.string.ok)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        confirmButton = { DialogButton(stringResource(android.R.string.ok)) { onSave(a, l) } },
+        dismissButton = { DialogButton(stringResource(android.R.string.cancel), onClick = onDismiss) },
     )
 }
 
@@ -486,12 +483,7 @@ private fun ActionChoice(
     a: ZoneAction,
     onChange: (ZoneAction) -> Unit,
 ) {
-    androidx.compose.foundation.layout.FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        for (t in TouchAction.entries) Pill(actionName(t), selected = a.action == t) { onChange(a.copy(action = t)) }
-    }
+    Choices(TouchAction.entries.map { it to actionName(it) }, a.action) { onChange(a.copy(action = it)) }
     if (a.action == TouchAction.LAUNCH_APP || a.action == TouchAction.KEYCODE) {
         OutlinedTextField(
             value = a.arg,

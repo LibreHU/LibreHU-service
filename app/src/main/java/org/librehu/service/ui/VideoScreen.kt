@@ -157,7 +157,7 @@ private fun CameraAppsCard() {
         }
         if (ids.isEmpty()) Hint(stringResource(R.string.camapps_none))
         Actions {
-            Pill(stringResource(R.string.camapps_apply), enabled = !busy) {
+            Pill(stringResource(R.string.camapps_apply), primary = true, enabled = !busy) {
                 busy = true
                 scope.launch {
                     val err = withContext(Dispatchers.IO) { CameraApps.apply(roles) }

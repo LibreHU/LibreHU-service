@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,15 +23,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -45,8 +39,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -61,7 +55,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -286,7 +279,7 @@ internal fun CarSlider(
 }
 
 /**
- * One choice among several: a M3E connected button group, size M, the chosen one ticked; more than 4 choices, or more
+ * One choice among several: a M3E connected button group, size M, the chosen one ticked and round; more than 4 choices, or more
  * than fit on one line: a drop-down list ([label]: its name, when nothing above it says it). [absent]: the choices this head
  * unit does not have, greyed out (say why under them).
  */
@@ -309,83 +302,28 @@ fun <T> Choices(
             checked = chosen,
             onCheckedChange = { onSelect(value) },
             enabled = on && value !in absent,
-            modifier = Modifier.heightIn(min = SIZE_M).semantics { role = Role.RadioButton },
+            modifier = Modifier.neverFlat().heightIn(min = SIZE_M).semantics { role = Role.RadioButton },
             shapes = connectedShapes(i, options.size),
             colors = choiceColors(),
-            contentPadding = ButtonDefaults.contentPaddingFor(SIZE_M),
+            contentPadding = PADDING_M,
         ) {
-            if (chosen) {
-                Icon(Icons.Filled.Check, null, Modifier.size(ButtonDefaults.iconSizeFor(SIZE_M)))
-                Spacer(Modifier.width(6.dp))
-            }
-            Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            ButtonLabel(text, if (chosen) Icons.Filled.Check else null)
         }
     }
 }
 
-/**
- * Shapes of button [i] of a connected group of [count]: Material's own, but a checked button keeps its corners
- * (Material turns a checked button into a pill, which in the middle of the group reads as a break in the row).
- */
+/** Shapes of button [i] of a connected group of [count], Material's own: the chosen button turns fully round. One alone: a toggle. */
 @Composable
 internal fun connectedShapes(
     i: Int,
     count: Int,
-): ToggleButtonShapes {
-    if (count <= 1) return ToggleButtonShapes(CircleShape, CircleShape, CircleShape)
-    val s =
-        when (i) {
-            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-            count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-        }
-    return ToggleButtonShapes(s.shape, s.pressedShape, s.shape)
-}
-
-/** An action, or a choice when [selected]: a M3E button of size M, filled when selected, tonal otherwise. */
-@Composable
-fun Pill(
-    label: String,
-    modifier: Modifier = Modifier,
-    selected: Boolean = false,
-    enabled: Boolean = true,
-    icon: ImageVector? = null,
-    onClick: () -> Unit,
-) {
-    val on = enabled && LocalControlsEnabled.current
-    val body: @Composable () -> Unit = {
-        if (icon != null) {
-            Icon(icon, null, Modifier.size(ButtonDefaults.iconSizeFor(SIZE_M)))
-            Spacer(Modifier.width(10.dp))
-        }
-        Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+): ToggleButtonShapes =
+    when {
+        count <= 1 -> ToggleButtonDefaults.shapesFor(SIZE_M)
+        i == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+        i == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
     }
-    val shapes = ButtonDefaults.shapesFor(SIZE_M)
-    val padding = ButtonDefaults.contentPaddingFor(SIZE_M)
-    val m = modifier.heightIn(min = SIZE_M).focusRing(MaterialTheme.colorScheme.primary, CircleShape)
-    if (selected) {
-        Button(onClick = onClick, shapes = shapes, enabled = on, contentPadding = padding, modifier = m) { body() }
-    } else {
-        FilledTonalButton(onClick = onClick, shapes = shapes, enabled = on, contentPadding = padding, modifier = m) { body() }
-    }
-}
-
-/** An icon alone: a M3E tonal icon button of size M (56 dp, icon 24 dp), its shape morphing on press; [description] says it. */
-@Composable
-fun IconKey(
-    icon: ImageVector,
-    description: String,
-    onClick: () -> Unit,
-) = FilledTonalIconButton(
-    onClick = onClick,
-    shapes = IconButtonDefaults.shapes(),
-    enabled = LocalControlsEnabled.current,
-    modifier =
-        Modifier
-            .minimumInteractiveComponentSize()
-            .size(IconButtonDefaults.mediumContainerSize())
-            .focusRing(MaterialTheme.colorScheme.primary, CircleShape),
-) { Icon(icon, description, Modifier.size(IconButtonDefaults.mediumIconSize)) }
 
 /** A piece of information in a line of several (a satellite and its level): no button, nothing to press. */
 @Composable
@@ -397,13 +335,6 @@ fun Tag(
     Surface(shape = MaterialTheme.shapes.small, color = if (strong) c.primaryContainer else c.surfaceContainerHighest, contentColor = if (strong) c.onPrimaryContainer else c.onSurface) {
         Text(text, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium)
     }
-}
-
-/** Row of action buttons (their touch areas leave 20 dp between two lines). */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun Actions(content: @Composable () -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) { content() }
 }
 
 /** Big value with its label (dashboard tiles). */

@@ -270,7 +270,7 @@ class TouchCalibrationActivity : ComponentActivity() {
                 }
                 if (error.value.isNotEmpty()) BodyText(error.value)
                 Actions {
-                    Pill(stringResource(R.string.cal_start), selected = true) { start() }
+                    Pill(stringResource(R.string.cal_start), primary = true) { start() }
                     Pill(stringResource(android.R.string.cancel)) { finish() }
                 }
             }
@@ -311,7 +311,7 @@ class TouchCalibrationActivity : ComponentActivity() {
                 }
                 if (error.value.isNotEmpty()) BodyText(error.value)
                 Actions {
-                    if (r != null) Pill(stringResource(R.string.cal_try), selected = true) { tryResult() }
+                    if (r != null) Pill(stringResource(R.string.cal_try), primary = true) { tryResult() }
                     Pill(stringResource(R.string.cal_retry)) { start() }
                     Pill(stringResource(android.R.string.cancel)) { finish() }
                 }
@@ -336,7 +336,7 @@ class TouchCalibrationActivity : ComponentActivity() {
             Card(stringResource(R.string.cal_title)) {
                 BodyText(stringResource(R.string.cal_verify, countdown.intValue))
                 Actions {
-                    Pill(stringResource(R.string.cal_keep), selected = true) { keep() }
+                    Pill(stringResource(R.string.cal_keep), primary = true) { keep() }
                     Pill(stringResource(R.string.cal_revert)) { revert() }
                 }
             }

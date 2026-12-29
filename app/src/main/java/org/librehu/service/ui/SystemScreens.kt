@@ -2,12 +2,12 @@ package org.librehu.service.ui
 
 import android.content.Context
 import android.provider.Settings
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,8 +22,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -94,7 +92,7 @@ fun DisplayScreen(actions: AppActions) {
             }
             if (!brightnessAllowed || !display.canWriteSettings()) {
                 Hint(stringResource(R.string.display_write_denied))
-                Actions { Pill(stringResource(R.string.display_grant), onClick = actions.openWriteSettings) }
+                Actions { Pill(stringResource(R.string.display_grant), primary = true, onClick = actions.openWriteSettings) }
             }
         }
         DisplayRotationCard()
@@ -141,7 +139,7 @@ private fun DisplayRotationCard() {
         if (changed) {
             Hint(stringResource(R.string.display_rotation_restart_hint))
             Actions {
-                Pill(stringResource(R.string.display_rotation_restart)) {
+                Pill(stringResource(R.string.display_rotation_restart), primary = true) {
                     scope.launch(Dispatchers.IO) { org.librehu.service.bridge.BridgeTools.reboot("normal") }
                 }
             }
@@ -265,7 +263,7 @@ fun McuScreen(actions: AppActions) {
                     }
                 } else {
                     Hint(stringResource(R.string.vendor_takeover_hint, vendor.joinToString()))
-                    Actions { Pill(stringResource(R.string.vendor_takeover)) { confirmTakeover = true } }
+                    Actions { Pill(stringResource(R.string.vendor_takeover), primary = true) { confirmTakeover = true } }
                 }
                 takeoverNote?.let { Hint(it) }
             }
@@ -284,19 +282,8 @@ fun McuScreen(actions: AppActions) {
                     ).joinToString("  ·  "),
                     onClick = { store.select(p.id) },
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Pill(
-                            stringResource(
-                                if (p.id ==
-                                    selected
-                                ) {
-                                    R.string.mcu_selected
-                                } else {
-                                    R.string.mcu_select
-                                },
-                            ),
-                            selected = p.id == selected,
-                        ) { store.select(p.id) }
+                    Actions {
+                        TogglePill(stringResource(if (p.id == selected) R.string.mcu_selected else R.string.mcu_select), p.id == selected) { store.select(p.id) }
                         IconKey(Icons.Default.FileUpload, stringResource(R.string.can_export)) { actions.exportProfile(p.id) }
                         if (!builtIn) Pill(stringResource(R.string.mcu_delete)) { confirmDelete = p.id }
                     }
@@ -304,7 +291,7 @@ fun McuScreen(actions: AppActions) {
             }
             Actions {
                 Pill(stringResource(R.string.mcu_import), icon = Icons.Default.FileDownload, onClick = actions.importProfile)
-                if (selected != link.protocolId(profiles)) Pill(stringResource(R.string.mcu_apply), onClick = actions.restartLink)
+                if (selected != link.protocolId(profiles)) Pill(stringResource(R.string.mcu_apply), primary = true, onClick = actions.restartLink)
             }
         }
     }
@@ -314,9 +301,9 @@ fun McuScreen(actions: AppActions) {
             title = { Text(stringResource(R.string.vendor_takeover)) },
             text = { DialogText(stringResource(R.string.vendor_takeover_confirm, vendor.joinToString())) },
             confirmButton = {
-                TextButton(onClick = {
+                DialogButton(stringResource(R.string.vendor_takeover)) {
                     confirmTakeover = false
-                    if (takeoverBusy) return@TextButton
+                    if (takeoverBusy) return@DialogButton
                     takeoverBusy = true
                     scope.launch {
                         val held =
@@ -331,9 +318,9 @@ fun McuScreen(actions: AppActions) {
                             takeoverNote = context.getString(R.string.vendor_proof_failed, error)
                         }
                     }
-                }) { Text(stringResource(R.string.vendor_takeover)) }
+                }
             },
-            dismissButton = { TextButton(onClick = { confirmTakeover = false }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { DialogButton(stringResource(android.R.string.cancel)) { confirmTakeover = false } },
         )
     }
     confirmDelete?.let { id ->
@@ -342,12 +329,12 @@ fun McuScreen(actions: AppActions) {
             title = { Text(stringResource(R.string.mcu_delete)) },
             text = { Text(id) },
             confirmButton = {
-                TextButton(onClick = {
+                DialogButton(stringResource(R.string.mcu_delete)) {
                     store.delete(id)
                     confirmDelete = null
-                }) { Text(stringResource(R.string.mcu_delete)) }
+                }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { DialogButton(stringResource(android.R.string.cancel)) { confirmDelete = null } },
         )
     }
 }
@@ -446,7 +433,7 @@ fun DiagScreen(
                 BodyText(stringResource(R.string.diag_preview, sender.wire(parsed) + meaning + tag), mono = true)
             }
             Actions {
-                Pill(stringResource(R.string.diag_send_button), enabled = running) {
+                Pill(stringResource(R.string.diag_send_button), primary = true, enabled = running) {
                     if (parsed == null) rawError = true else sender.send(parsed)
                 }
             }
@@ -462,12 +449,12 @@ fun DiagScreen(
         }
         Card(stringResource(R.string.section_traffic)) {
             Actions {
-                Pill(stringResource(if (paused) R.string.diag_resume else R.string.diag_pause), selected = paused) {
+                Pill(stringResource(if (paused) R.string.diag_resume else R.string.diag_pause), icon = if (paused) Icons.Default.PlayArrow else Icons.Default.Pause) {
                     paused = !paused
                     ServiceState.trafficPaused = paused
                 }
                 Pill(stringResource(R.string.diag_clear)) { ServiceState.clearTraffic() }
-                Pill(stringResource(R.string.diag_export), icon = Icons.Default.FileUpload, onClick = actions.exportLog)
+                Pill(stringResource(R.string.diag_export), primary = true, icon = Icons.Default.FileUpload, onClick = actions.exportLog)
             }
             if (link.jancar) {
                 SwitchRow(stringResource(R.string.diag_hide_ack), hideAcks) { on ->
@@ -546,12 +533,12 @@ internal fun WatchdogCard() {
             title = { Text(stringResource(R.string.mcu_reset_soc)) },
             text = { DialogText(stringResource(R.string.mcu_reset_soc_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
+                DialogButton(stringResource(R.string.mcu_reset_soc)) {
                     confirmReset = false
                     LibreHuService.resetSoc(context)
-                }) { Text(stringResource(R.string.mcu_reset_soc)) }
+                }
             },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { DialogButton(stringResource(android.R.string.cancel)) { confirmReset = false } },
         )
     }
 }
@@ -616,14 +603,14 @@ internal fun AccessCard() {
                     ),
             ) {
                 if (!auto) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Pill(
+                    Actions {
+                        TogglePill(
                             stringResource(R.string.access_allow),
-                            selected = e.decision == org.librehu.service.ServiceAccess.Decision.ALLOWED,
+                            checked = e.decision == org.librehu.service.ServiceAccess.Decision.ALLOWED,
                         ) { access.set(e.pkg, org.librehu.service.ServiceAccess.Decision.ALLOWED) }
-                        Pill(
+                        TogglePill(
                             stringResource(R.string.access_deny),
-                            selected = e.decision == org.librehu.service.ServiceAccess.Decision.DENIED,
+                            checked = e.decision == org.librehu.service.ServiceAccess.Decision.DENIED,
                         ) { access.set(e.pkg, org.librehu.service.ServiceAccess.Decision.DENIED) }
                     }
                 }
@@ -726,7 +713,7 @@ internal fun StandbyJournalCard() {
     Card(stringResource(R.string.standby_journal)) {
         Hint(stringResource(R.string.standby_journal_hint))
         Actions {
-            Pill(stringResource(R.string.diag_export), icon = Icons.Default.FileUpload) {
+            Pill(stringResource(R.string.diag_export), primary = true, icon = Icons.Default.FileUpload) {
                 val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.ROOT).format(java.util.Date())
                 export.launch("librehu-standby-$stamp.log")
             }

@@ -10,7 +10,6 @@ import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +50,7 @@ fun ObdCarCards(
         Hint(stringResource(R.string.obd_car_hint))
         Choices(listOf("" to stringResource(R.string.obd_car_none)) + cars.map { it.id to it.name }, selected) { store.select(it) }
         Actions {
-            Pill(stringResource(R.string.obd_car_import), icon = Icons.Default.FileDownload) { actions.importObdCar(false) }
+            Pill(stringResource(R.string.obd_car_import), primary = true, icon = Icons.Default.FileDownload) { actions.importObdCar(false) }
             if (car != null) {
                 Pill(stringResource(R.string.obd_car_add_ecu), icon = Icons.Default.FileDownload) { actions.importObdCar(true) }
                 Pill(stringResource(R.string.obd_car_export), icon = Icons.Default.FileUpload) { actions.exportObdCar(car.id) }
@@ -91,11 +90,11 @@ fun ObdCarCards(
                         ObdCars.key(e, i) in chosen ||
                             (q.length >= 2 && (i.name.contains(q, ignoreCase = true) || e.name.contains(q, ignoreCase = true)))
                     }.take(MAX_SHOWN)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Actions {
                 for ((e, _, i) in shown) {
                     val key = ObdCars.key(e, i)
                     val label = if (car.ecus.size > 1) "${e.name} · ${i.name}" else i.name
-                    Pill(label + if (i.unit.isNotEmpty()) " (${i.unit})" else "", selected = key in chosen) { store.toggle(key) }
+                    TogglePill(label + if (i.unit.isNotEmpty()) " (${i.unit})" else "", key in chosen) { store.toggle(key) }
                 }
             }
             Hint(stringResource(R.string.obd_car_count, chosen.size, all.size))
@@ -108,12 +107,12 @@ fun ObdCarCards(
             title = { Text(stringResource(R.string.mcu_delete)) },
             text = { Text(cars.firstOrNull { it.id == id }?.name ?: id) },
             confirmButton = {
-                TextButton(onClick = {
+                DialogButton(stringResource(R.string.mcu_delete)) {
                     store.delete(id)
                     confirmDelete = null
-                }) { Text(stringResource(R.string.mcu_delete)) }
+                }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { DialogButton(stringResource(android.R.string.cancel)) { confirmDelete = null } },
         )
     }
 }

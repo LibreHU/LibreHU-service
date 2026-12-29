@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -202,7 +201,7 @@ private fun ReverseCameraCard(actions: AppActions) {
         }
         Actions {
             if (s.mode == ReverseMode.BUILT_IN) {
-                if (!cameraOk) Pill(stringResource(R.string.rv_allow_camera), onClick = actions.requestCameraPermission)
+                if (!cameraOk) Pill(stringResource(R.string.rv_allow_camera), primary = true, onClick = actions.requestCameraPermission)
                 if (showing) {
                     Pill(stringResource(R.string.rv_close_preview)) { view.hide() }
                 } else {
@@ -289,7 +288,7 @@ private fun ReverseImageCard(
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { DialogButton(stringResource(android.R.string.cancel)) { picking = false } },
         )
     }
 }
@@ -345,7 +344,7 @@ private fun ReverseExtrasCard(
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { adding = false }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { DialogButton(stringResource(android.R.string.cancel)) { adding = false } },
         )
     }
 }
@@ -536,6 +535,6 @@ private fun AppPicker(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { DialogButton(stringResource(android.R.string.cancel), onClick = onDismiss) },
     )
 }

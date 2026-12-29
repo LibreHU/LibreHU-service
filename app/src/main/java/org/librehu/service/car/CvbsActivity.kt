@@ -20,9 +20,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -43,22 +41,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import kotlin.math.abs
 import kotlinx.coroutines.launch
 import org.librehu.core.platform.Capability
 import org.librehu.service.MainActivity
 import org.librehu.service.R
 import org.librehu.service.ServiceState
 import org.librehu.service.platform.PlatformStore
+import org.librehu.service.ui.Actions
 import org.librehu.service.ui.CarColors
 import org.librehu.service.ui.CarTheme
 import org.librehu.service.ui.Pill
-import kotlin.math.abs
+import org.librehu.service.ui.TogglePill
 
 /**
  * CVBS IN 1 / 2 full screen (video only: these RCAs have no sound), like Jancar's AV app: the video switch on the
@@ -343,19 +342,17 @@ class CvbsActivity : ComponentActivity() {
                     modifier = Modifier.align(Alignment.Center).padding(32.dp),
                 )
             }
-            Row(
+            Actions(
                 Modifier
                     .align(Alignment.TopCenter)
                     .padding(12.dp)
                     .clip(RoundedCornerShape(28.dp))
                     .background(CarColors.Surface.copy(alpha = 0.85f))
                     .padding(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (test.value) {
                     for (p in CvbsInput.positions(this@CvbsActivity)) {
-                        Pill(p.title(this@CvbsActivity), selected = testPosition.value == p) {
+                        TogglePill(p.title(this@CvbsActivity), testPosition.value == p) {
                             testPosition.value = p
                             restart()
                         }
@@ -363,7 +360,7 @@ class CvbsActivity : ComponentActivity() {
                 } else {
                     for (i in 1..2) {
                         val p = if (i == 1) settings.in1 else settings.in2
-                        Pill(stringResource(R.string.cvbs_in_n, i) + " · " + p.title(this@CvbsActivity), selected = input.value == i) {
+                        TogglePill(stringResource(R.string.cvbs_in_n, i) + " · " + p.title(this@CvbsActivity), input.value == i) {
                             input.value = i
                             restart()
                         }

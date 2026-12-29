@@ -64,7 +64,7 @@ fun AndroidAutoScreen() {
                     if (session.state.isEmpty()) null else session.state != "failed",
                 )
                 Actions {
-                    Pill(stringResource(R.string.aa_open)) { AndroidAuto.open(context) }
+                    Pill(stringResource(R.string.aa_open), primary = true) { AndroidAuto.open(context) }
                     Pill(stringResource(R.string.aa_check_usb)) { AndroidAuto.send(context, AndroidAuto.CHECK_USB) }
                     Pill(stringResource(R.string.aa_disconnect), enabled = session.active) {
                         AndroidAuto.send(context, AndroidAuto.DISCONNECT)
@@ -162,7 +162,7 @@ private fun HeadunitSettingsCard(
         message?.let { Hint(it) }
         Actions {
             Pill(stringResource(R.string.aa_settings_reload)) { load() }
-            Pill(stringResource(R.string.aa_open)) { AndroidAuto.open(context) }
+            Pill(stringResource(R.string.aa_open), primary = true) { AndroidAuto.open(context) }
         }
         val v = values ?: return@Card
         OutlinedTextField(

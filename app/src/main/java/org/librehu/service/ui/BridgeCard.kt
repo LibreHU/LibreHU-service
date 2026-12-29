@@ -5,7 +5,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -68,7 +67,7 @@ internal fun BridgeCard() {
             if (connected.isNotEmpty()) StatusLine(stringResource(R.string.bridge_connected, connected.joinToString(", ")), true)
             val code = qr
             if (code == null) {
-                Actions { Pill(stringResource(R.string.bridge_pair)) { qr = qrBitmap(server.pairingUri()) } }
+                Actions { Pill(stringResource(R.string.bridge_pair), primary = true) { qr = qrBitmap(server.pairingUri()) } }
             } else {
                 Image(
                     code.asImageBitmap(),
@@ -86,7 +85,7 @@ internal fun BridgeCard() {
             for (r in requests) {
                 BodyText(stringResource(R.string.bridge_request_title, r.name))
                 Actions {
-                    Pill(stringResource(R.string.access_allow), selected = true) { server.answer(r.id, true) }
+                    Pill(stringResource(R.string.access_allow), primary = true) { server.answer(r.id, true) }
                     Pill(stringResource(R.string.access_deny)) { server.answer(r.id, false) }
                 }
             }

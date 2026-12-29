@@ -6,7 +6,6 @@ import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
@@ -16,7 +15,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -83,7 +81,7 @@ fun TouchScreen(actions: AppActions) {
             BodyText(stringResource(R.string.touch_matrix, matrixText), mono = true)
             if (root == false) Hint(stringResource(R.string.touch_no_root))
             Actions {
-                Pill(stringResource(R.string.touch_calibrate), enabled = root == true, onClick = actions.calibrateTouch)
+                Pill(stringResource(R.string.touch_calibrate), primary = true, enabled = root == true, onClick = actions.calibrateTouch)
                 Pill(stringResource(R.string.touch_factory), enabled = root == true && panel.hasFactoryCalibration) {
                     Thread {
                         message =
@@ -135,13 +133,11 @@ fun TouchScreen(actions: AppActions) {
                         },
                     onClick = { editing = z },
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) { Pill(stringResource(R.string.touch_test)) { keys.run(z, z.click) } }
+                    Pill(stringResource(R.string.touch_test)) { keys.run(z, z.click) }
                 }
             }
             Actions {
-                Pill(stringResource(R.string.touch_add_zone), icon = Icons.Default.Add) { learning = true }
+                Pill(stringResource(R.string.touch_add_zone), primary = true, icon = Icons.Default.Add) { learning = true }
                 Pill(stringResource(R.string.touch_factory_keys), enabled = factoryKeys) { confirmFactory = true }
             }
             if (keysMessage.isNotEmpty()) Hint(keysMessage)
@@ -155,12 +151,12 @@ fun TouchScreen(actions: AppActions) {
             title = { Text(stringResource(R.string.touch_factory_keys)) },
             text = { DialogText(stringResource(R.string.touch_factory_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
+                DialogButton(stringResource(android.R.string.ok)) {
                     confirmFactory = false
                     Thread { if (!keys.loadFactory()) keysMessage = context.getString(R.string.atc_tools_absent, keysFile) }.start()
-                }) { Text(stringResource(android.R.string.ok)) }
+                }
             },
-            dismissButton = { TextButton(onClick = { confirmFactory = false }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { DialogButton(stringResource(android.R.string.cancel)) { confirmFactory = false } },
         )
     }
 
@@ -225,13 +221,9 @@ private fun ZoneDialog(
                         it
                 }
                 val current = if (pickingLong) z.longPress else z.click
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (a in TouchAction.entries) {
-                        Pill(actionName(a), selected = current.action == a) {
-                            val v = current.copy(action = a)
-                            z = if (pickingLong) z.copy(longPress = v) else z.copy(click = v)
-                        }
-                    }
+                Choices(TouchAction.entries.map { it to actionName(it) }, current.action) { a ->
+                    val v = current.copy(action = a)
+                    z = if (pickingLong) z.copy(longPress = v) else z.copy(click = v)
                 }
                 if (current.action == TouchAction.LAUNCH_APP || current.action == TouchAction.KEYCODE) {
                     OutlinedTextField(
@@ -258,11 +250,11 @@ private fun ZoneDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(z) }) { Text(stringResource(android.R.string.ok)) } },
+        confirmButton = { DialogButton(stringResource(android.R.string.ok)) { onSave(z) } },
         dismissButton = {
             Row {
-                TextButton(onClick = onDelete) { Text(stringResource(R.string.mcu_delete)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
+                DialogButton(stringResource(R.string.mcu_delete), onClick = onDelete)
+                DialogButton(stringResource(android.R.string.cancel), onClick = onDismiss)
             }
         },
     )
@@ -324,7 +316,7 @@ private fun LearnDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { DialogButton(stringResource(android.R.string.cancel), onClick = onDismiss) },
     )
 }
 

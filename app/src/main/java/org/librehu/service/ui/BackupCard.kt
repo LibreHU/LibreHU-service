@@ -73,7 +73,7 @@ internal fun BackupCard() {
                 SwitchRow(a.label, a.pkg in picked, "${a.pkg} ${a.version}") { on -> picked = if (on) picked + a.pkg else picked - a.pkg }
             }
             Actions {
-                Pill(stringResource(R.string.backup_export), enabled = !busy && picked.isNotEmpty()) {
+                Pill(stringResource(R.string.backup_export), primary = true, enabled = !busy && picked.isNotEmpty()) {
                     busy = true
                     scope.launch {
                         val r = withContext(Dispatchers.IO) { ConfigBackup.export(context, apps.map { it.pkg }.filter { it in picked }) }
@@ -98,7 +98,7 @@ internal fun BackupCard() {
                 ) { on -> restorePicked = if (on) restorePicked + a.pkg else restorePicked - a.pkg }
             }
             Actions {
-                Pill(stringResource(R.string.backup_restore), enabled = !busy && restorePicked.isNotEmpty()) {
+                Pill(stringResource(R.string.backup_restore), primary = true, enabled = !busy && restorePicked.isNotEmpty()) {
                     val f = archive ?: return@Pill
                     busy = true
                     scope.launch {

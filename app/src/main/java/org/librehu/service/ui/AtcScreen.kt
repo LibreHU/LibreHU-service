@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -254,7 +253,7 @@ private fun FastReverseCard() {
         }
         Actions {
             Pill(stringResource(R.string.atc_reload)) { load() }
-            Pill(stringResource(R.string.atc_save), enabled = edited.isNotEmpty()) {
+            Pill(stringResource(R.string.atc_save), primary = true, enabled = edited.isNotEmpty()) {
                 val changes = edited.filter { (a, x) -> values?.get(a) != x }
                 scope.launch {
                     val err = withContext(Dispatchers.IO) { AtcTools.write(context, changes) }
@@ -287,12 +286,12 @@ private fun FastReverseCard() {
             title = { Text(stringResource(R.string.atc_fr_rear_display)) },
             text = { DialogText(stringResource(R.string.atc_fr_rear_display_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
+                DialogButton(stringResource(android.R.string.ok)) {
                     confirmRear = false
                     set(Mtz.REAR_DISPLAY, 1)
-                }) { Text(stringResource(android.R.string.ok)) }
+                }
             },
-            dismissButton = { TextButton(onClick = { confirmRear = false }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { DialogButton(stringResource(android.R.string.cancel)) { confirmRear = false } },
         )
     }
     if (confirmArm2) {
@@ -301,7 +300,7 @@ private fun FastReverseCard() {
             title = { Text(stringResource(R.string.atc_arm2)) },
             text = { Text(stringResource(R.string.atc_arm2_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
+                DialogButton(stringResource(android.R.string.ok)) {
                     confirmArm2 = false
                     scope.launch {
                         val err = withContext(Dispatchers.IO) { AtcTools.applyArm2(context) }
@@ -314,9 +313,9 @@ private fun FastReverseCard() {
                                 err
                             }
                     }
-                }) { Text(stringResource(android.R.string.ok)) }
+                }
             },
-            dismissButton = { TextButton(onClick = { confirmArm2 = false }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { DialogButton(stringResource(android.R.string.cancel)) { confirmArm2 = false } },
         )
     }
 }
@@ -396,7 +395,7 @@ private fun LogoCard(actions: AppActions) {
         }
         status?.let { StatusLine(it.first, it.second) }
         Actions {
-            Pill(stringResource(R.string.atc_logo_backup)) {
+            Pill(stringResource(R.string.atc_logo_backup), primary = true) {
                 AtcLogoState.status.value = context.getString(R.string.atc_working) to null
                 scope.launch {
                     val path = withContext(Dispatchers.IO) { AtcTools.backupLogo() }
@@ -428,12 +427,12 @@ private fun LogoCard(actions: AppActions) {
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                DialogButton(stringResource(R.string.atc_logo_pick)) {
                     confirm = false
                     actions.pickLogo()
-                }) { Text(stringResource(R.string.atc_logo_pick)) }
+                }
             },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(android.R.string.cancel)) } },
+            dismissButton = { DialogButton(stringResource(android.R.string.cancel)) { confirm = false } },
         )
     }
 }

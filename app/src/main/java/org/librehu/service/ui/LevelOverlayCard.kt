@@ -47,7 +47,7 @@ fun LevelOverlayCard(
         if (resumed >= 0 && !overlay.canShow()) {
             Hint(stringResource(R.string.vol_overlay_permission))
             Actions {
-                Pill(stringResource(R.string.vol_overlay_allow)) {
+                Pill(stringResource(R.string.vol_overlay_allow), primary = true) {
                     runCatching {
                         context.startActivity(
                             Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
@@ -148,7 +148,7 @@ internal fun SoundOsdCard() {
         if (resumed >= 0 && s.enabled && !PanelLayer.canShow(context)) {
             Hint(stringResource(R.string.vol_overlay_permission))
             Actions {
-                Pill(stringResource(R.string.vol_overlay_allow)) {
+                Pill(stringResource(R.string.vol_overlay_allow), primary = true) {
                     runCatching {
                         context.startActivity(
                             Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
