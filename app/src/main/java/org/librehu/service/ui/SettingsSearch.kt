@@ -2,6 +2,8 @@ package org.librehu.service.ui
 
 import android.content.Context
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
@@ -22,8 +26,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -155,32 +162,36 @@ internal object SettingsIndex {
 
 /**
  * The search field at the top of the pages: the M3E search bar's input field (56 dp, m3.material.io Search > Specs) on
- * the highest container; [onQuery] gets what is typed.
+ * the highest container; [state] holds what is typed.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SearchField(
-    query: String,
-    onQuery: (String) -> Unit,
+    state: TextFieldState,
     modifier: Modifier = Modifier,
     hint: String? = null,
 ) {
     val c = MaterialTheme.colorScheme
     val shape = SearchBarDefaults.inputFieldShape
+    val interactions = remember { MutableInteractionSource() }
+    val focused by interactions.collectIsFocusedAsState()
+    val focus = LocalFocusManager.current
+    val typed = state.text.isNotBlank()
+    // Emptied (its button, a category chosen): the field is left and the keyboard closes.
+    LaunchedEffect(typed) { if (!typed && focused) focus.clearFocus() }
     Surface(modifier.fillMaxWidth().fieldFocusRing(c.primary, shape), shape = shape, color = c.surfaceContainerHighest) {
         CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.bodyLarge) {
             SearchBarDefaults.InputField(
-                query = query,
-                onQueryChange = onQuery,
+                textFieldState = state,
+                // The results are in the page, not in a search view: never collapsed, so that "down" leaves the field at once.
+                searchBarState = rememberSearchBarState(SearchBarValue.Expanded),
                 onSearch = {},
-                expanded = query.isNotBlank(),
-                onExpandedChange = {},
                 placeholder = { Text(hint ?: stringResource(R.string.search_hint), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(Icons.Default.Search, null, tint = c.onSurfaceVariant) },
                 trailingIcon =
-                    if (query.isNotEmpty()) {
+                    if (state.text.isNotEmpty()) {
                         {
-                            IconButton(onClick = { onQuery("") }, shapes = IconButtonDefaults.shapes()) {
+                            IconButton(onClick = { state.clearText() }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(Icons.Default.Close, stringResource(R.string.search_clear), tint = c.onSurface)
                             }
                         }
@@ -188,6 +199,7 @@ internal fun SearchField(
                         null
                     },
                 colors = SearchBarDefaults.inputFieldColors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent),
+                interactionSource = interactions,
             )
         }
     }

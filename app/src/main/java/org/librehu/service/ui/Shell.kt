@@ -30,6 +30,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bluetooth
@@ -231,7 +233,8 @@ fun AppScreen(
     val advanced = UiPrefs.advanced
     // A page hidden by the simple mode (opened from a link or the search) still shows, in its category.
     val section = Section.of(tab)
-    var query by rememberSaveable { mutableStateOf("") }
+    val search = rememberTextFieldState()
+    val query = search.text.toString()
     BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer).safeDrawingPadding()) {
         val paneWidth = if (maxWidth < 1100.dp) 360.dp else 440.dp
         Row(Modifier.fillMaxSize()) {
@@ -250,7 +253,7 @@ fun AppScreen(
                 Spacer(Modifier.height(12.dp))
                 ModeGroup(advanced, Modifier.padding(end = 8.dp)) { UiPrefs.setAdvanced(context, it) }
                 Spacer(Modifier.height(12.dp))
-                SearchField(query, { query = it }, Modifier.padding(end = 8.dp), stringResource(R.string.ui_search_settings))
+                SearchField(search, Modifier.padding(end = 8.dp), stringResource(R.string.ui_search_settings))
                 Spacer(Modifier.height(12.dp))
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberScrollState()).selectableGroup(),
@@ -261,7 +264,7 @@ fun AppScreen(
                         val pages = s.tabs(advanced)
                         if (pages.isEmpty() && s != section) continue
                         CategoryRow(s, s == section && query.isBlank(), if (s == Section.HOME) home.first else summary(s, advanced)) {
-                            query = ""
+                            search.clearText()
                             if (s != section) onTab((pages.ifEmpty { s.tabs }).first())
                         }
                     }
@@ -277,7 +280,7 @@ fun AppScreen(
             ) {
                 if (query.isNotBlank()) {
                     Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp)) {
-                        SearchResults(query, onTab, { query = "" }, Modifier.weight(1f))
+                        SearchResults(query, onTab, { search.clearText() }, Modifier.weight(1f))
                     }
                 } else {
                     Column(Modifier.fillMaxSize().padding(start = 32.dp, end = 32.dp, top = 24.dp)) {

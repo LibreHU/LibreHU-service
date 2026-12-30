@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -253,14 +254,15 @@ internal fun CanVariantDialog(
     onDismiss: () -> Unit,
     onChoose: (String?) -> Unit,
 ) {
-    var query by remember { mutableStateOf("") }
+    val search = rememberTextFieldState()
+    val query = search.text.toString()
     val shown = remember(query) { names.filter { query.isBlank() || SettingsIndex.normalise(it).contains(SettingsIndex.normalise(query.trim())) } }
     CarAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.can_variant_title)) },
         text = {
             androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SearchField(query, { query = it }, hint = stringResource(R.string.can_variant_search))
+                SearchField(search, hint = stringResource(R.string.can_variant_search))
                 val check: @Composable (Boolean) -> Unit = { on ->
                     if (on) androidx.compose.material3.Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary)
                 }
@@ -297,7 +299,7 @@ internal fun CanBoxPortCard() {
                 Choices(list.entries.map { it.key to it.value }, s.usbDevice) { org.librehu.service.can.CanBoxPorts.set(s.copy(usbDevice = it)) }
             }
             org.librehu.service.can.CanBoxPorts.Kind.BLUETOOTH -> {
-                val list = remember { org.librehu.service.can.CanBoxPorts.pairedDevices() }
+                val list = remember { org.librehu.service.can.CanBoxPorts.pairedDevices(context) }
                 if (list.isEmpty()) Hint(stringResource(R.string.can_port_none_bt))
                 Choices(list.entries.map { it.key to it.value }, s.btAddress) { org.librehu.service.can.CanBoxPorts.set(s.copy(btAddress = it)) }
             }

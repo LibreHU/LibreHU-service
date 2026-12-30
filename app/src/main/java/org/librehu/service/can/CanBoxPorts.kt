@@ -13,6 +13,7 @@ import com.hoho.android.usbserial.driver.UsbSerialProber
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.librehu.service.bt.bluetoothAdapter
 import org.librehu.service.car.PortBroker
 import org.librehu.service.platform.PlatformStore
 import java.io.Closeable
@@ -105,8 +106,8 @@ object CanBoxPorts {
 
     /** Paired Bluetooth devices: address → name. */
     @SuppressLint("MissingPermission")
-    fun pairedDevices(): Map<String, String> =
-        runCatching { BluetoothAdapter.getDefaultAdapter()?.bondedDevices.orEmpty().associate { it.address to (it.name ?: it.address) } }.getOrDefault(emptyMap())
+    fun pairedDevices(context: Context): Map<String, String> =
+        runCatching { context.bluetoothAdapter?.bondedDevices.orEmpty().associate { it.address to (it.name ?: it.address) } }.getOrDefault(emptyMap())
 
     @Synchronized
     private fun restart() {
@@ -190,7 +191,7 @@ object CanBoxPorts {
         }
         return when (s.kind) {
             Kind.USB -> UsbPort.open(c, s.usbDevice, baud)
-            Kind.BLUETOOTH -> BtPort.open(s.btAddress)
+            Kind.BLUETOOTH -> BtPort.open(c, s.btAddress)
             Kind.SERIAL -> SerialPort.open(s.serialPath, baud)
             Kind.MCU -> throw IOException("MCU")
         }
@@ -286,8 +287,11 @@ object CanBoxPorts {
         companion object {
             private val SPP: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
 
-            fun open(address: String): BtPort {
-                val adapter = BluetoothAdapter.getDefaultAdapter() ?: throw IOException("no Bluetooth")
+            fun open(
+                context: Context,
+                address: String,
+            ): BtPort {
+                val adapter = context.bluetoothAdapter ?: throw IOException("no Bluetooth")
                 if (!BluetoothAdapter.checkBluetoothAddress(address)) throw IOException("choose the Bluetooth adapter of the CAN box")
                 val device = adapter.getRemoteDevice(address)
                 adapter.cancelDiscovery()
