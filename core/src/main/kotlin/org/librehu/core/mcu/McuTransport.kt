@@ -4,6 +4,8 @@ import java.io.Closeable
 import java.io.IOException
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /** Byte channel to the MCU (its serial port on the device, a fake in tests). */
 interface SerialChannel : Closeable {
@@ -45,7 +47,8 @@ class McuTransport(
     }
 
     private val queue = LinkedBlockingQueue<McuFrame>()
-    private val ackLock = Object()
+    private val ackLock = ReentrantLock()
+    private val ackChanged = ackLock.newCondition()
     private var waitingAckFor = -1
     private var acked = false
 
@@ -78,10 +81,10 @@ class McuTransport(
         protocol.newParser { frame ->
             val ackedCmd = protocol.ackedCommand(frame)
             if (ackedCmd != null) {
-                synchronized(ackLock) {
+                ackLock.withLock {
                     if (ackedCmd == waitingAckFor) {
                         acked = true
-                        ackLock.notifyAll()
+                        ackChanged.signalAll()
                     }
                 }
             }
@@ -146,19 +149,15 @@ class McuTransport(
                 var ok = false
                 for (attempt in 1..maxTries) {
                     writerBeat = System.nanoTime()
-                    synchronized(ackLock) {
+                    ackLock.withLock {
                         waitingAckFor = frame.cmd
                         acked = false
                     }
                     channel.write(bytes)
                     listener.onSent(frame, attempt)
-                    synchronized(ackLock) {
-                        val deadline = System.currentTimeMillis() + ackTimeoutMs
-                        while (!acked && running) {
-                            val left = deadline - System.currentTimeMillis()
-                            if (left <= 0) break
-                            ackLock.wait(left)
-                        }
+                    ackLock.withLock {
+                        var left = TimeUnit.MILLISECONDS.toNanos(ackTimeoutMs)
+                        while (!acked && running && left > 0) left = ackChanged.awaitNanos(left)
                         ok = acked
                         waitingAckFor = -1
                     }
@@ -175,7 +174,7 @@ class McuTransport(
 
     override fun close() {
         running = false
-        synchronized(ackLock) { ackLock.notifyAll() }
+        ackLock.withLock { ackChanged.signalAll() }
         writer?.interrupt()
         // The threads first (a read or a poll of the queue waits 200 ms at most), then the port: a port closed under a
         // thread still reading or writing could be another file by then (a closed descriptor's number goes to the next

@@ -27,6 +27,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
 import java.security.MessageDigest
+import java.util.concurrent.CountDownLatch
 
 /**
  * The phone's Internet over the USB cable while it runs Android Auto (wired): Android Auto takes the phone's USB in
@@ -235,7 +236,7 @@ object CableInternet {
         private var relay: AdbStream? = null
         private var connection: android.hardware.usb.UsbDeviceConnection? = null
         private var claimed: UsbInterface? = null
-        private val done = Object()
+        private val done = CountDownLatch(1)
 
         fun run() {
             val usb = app.getSystemService(UsbManager::class.java)
@@ -270,7 +271,7 @@ object CableInternet {
             ensureVpnConsent()
             set(Status(Phase.CONNECTED, c.banner.substringAfter("ro.product.model=", "").substringBefore(';'), label))
             CableVpnService.start(app)
-            synchronized(done) { while (!ended) done.wait() }
+            done.await()
         }
 
         private fun startRelay(c: AdbConnection) {
@@ -360,7 +361,7 @@ object CableInternet {
             runCatching { adb?.close() }
             runCatching { claimed?.let { connection?.releaseInterface(it) } }
             runCatching { connection?.close() }
-            synchronized(done) { done.notifyAll() }
+            done.countDown()
             val enabled = enabled(app)
             set(Status(if (!enabled) Phase.OFF else if (why == null || why == "phone unplugged") Phase.NO_PHONE else Phase.ERROR, why ?: "", label))
         }

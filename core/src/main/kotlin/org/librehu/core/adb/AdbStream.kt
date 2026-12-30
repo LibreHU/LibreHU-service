@@ -4,6 +4,9 @@ import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * A stream of an [AdbConnection]: its writes become WRTE messages (one in flight, protocol.md), what the phone sends is
@@ -14,7 +17,8 @@ class AdbStream internal constructor(
     val localId: Int,
     val destination: String,
 ) : Closeable {
-    private val lock = Object()
+    private val lock = ReentrantLock()
+    private val changed = lock.newCondition()
 
     @Volatile
     var remoteId = 0
@@ -28,35 +32,31 @@ class AdbStream internal constructor(
         private set
 
     internal fun onOkay(remote: Int) =
-        synchronized(lock) {
+        lock.withLock {
             if (!opened) {
                 remoteId = remote
                 opened = true
             }
             ready = true
-            lock.notifyAll()
+            changed.signalAll()
         }
 
     internal fun onWrite(data: ByteArray) =
-        synchronized(lock) {
+        lock.withLock {
             inbox.addLast(data)
-            lock.notifyAll()
+            changed.signalAll()
         }
 
     internal fun onRemoteClose() =
-        synchronized(lock) {
+        lock.withLock {
             closed = true
-            lock.notifyAll()
+            changed.signalAll()
         }
 
     internal fun awaitOpen(timeoutMs: Long): Boolean =
-        synchronized(lock) {
-            val end = System.currentTimeMillis() + timeoutMs
-            while (!opened && !closed) {
-                val left = end - System.currentTimeMillis()
-                if (left <= 0) break
-                lock.wait(left)
-            }
+        lock.withLock {
+            var left = TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+            while (!opened && !closed && left > 0) left = changed.awaitNanos(left)
             opened && !closed
         }
 
@@ -70,8 +70,8 @@ class AdbStream internal constructor(
         var left = len
         while (left > 0) {
             val n = minOf(left, connection.maxData)
-            synchronized(lock) {
-                while (!ready && !closed) lock.wait()
+            lock.withLock {
+                while (!ready && !closed) changed.await()
                 if (closed) throw IOException("adb stream $destination closed")
                 ready = false
             }
@@ -84,8 +84,8 @@ class AdbStream internal constructor(
     /** The next bytes from the phone (acknowledged now: the phone sends more only then), or null once the stream ended. */
     fun readChunk(): ByteArray? {
         val data =
-            synchronized(lock) {
-                while (inbox.isEmpty() && !closed) lock.wait()
+            lock.withLock {
+                while (inbox.isEmpty() && !closed) changed.await()
                 inbox.removeFirstOrNull()
             } ?: return null
         if (!closed) {
@@ -150,10 +150,10 @@ class AdbStream internal constructor(
 
     override fun close() {
         val wasOpen: Boolean
-        synchronized(lock) {
+        lock.withLock {
             wasOpen = !closed && opened
             closed = true
-            lock.notifyAll()
+            changed.signalAll()
         }
         connection.forget(this)
         if (wasOpen) {
