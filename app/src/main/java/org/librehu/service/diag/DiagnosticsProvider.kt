@@ -114,7 +114,7 @@ class DiagnosticsProvider : ContentProvider() {
         val threads = Thread.getAllStackTraces().entries.sortedBy { it.key.name }
         w.write("\n## Threads (${threads.size})\n")
         for ((t, st) in threads) {
-            w.write("\"${t.name}\" ${t.state} id=${t.id} prio=${t.priority}${if (t.isDaemon) " daemon" else ""}\n")
+            w.write("\"${t.name}\" ${t.state} prio=${t.priority}${if (t.isDaemon) " daemon" else ""}\n")
             for (e in st.take(MAX_FRAMES)) w.write("    at $e\n")
             if (st.size > MAX_FRAMES) w.write("    … ${st.size - MAX_FRAMES} more\n")
         }

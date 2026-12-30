@@ -3,10 +3,12 @@ package org.librehu.service.obd
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothSocket
+import android.content.Context
 import android.hardware.usb.UsbManager
 import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.driver.UsbSerialProber
 import org.librehu.core.obd.Elm327
+import org.librehu.service.bt.bluetoothAdapter
 import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
@@ -74,8 +76,11 @@ internal class BluetoothObdLink private constructor(
         /** Serial Port Profile. */
         private val SPP: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
 
-        fun open(address: String): BluetoothObdLink {
-            val adapter = BluetoothAdapter.getDefaultAdapter() ?: throw IOException("No Bluetooth")
+        fun open(
+            context: Context,
+            address: String,
+        ): BluetoothObdLink {
+            val adapter = context.bluetoothAdapter ?: throw IOException("No Bluetooth")
             if (!BluetoothAdapter.checkBluetoothAddress(address)) throw IOException("No adapter chosen")
             val device = adapter.getRemoteDevice(address)
             adapter.cancelDiscovery()

@@ -1,12 +1,12 @@
 package org.librehu.service.car
 
-import android.bluetooth.BluetoothAdapter
 import android.content.Context
 import android.net.wifi.WifiConfiguration
 import android.net.wifi.WifiManager
 import android.provider.Settings
 import android.util.Log
 import org.librehu.service.LibreHuService
+import org.librehu.service.bt.bluetoothAdapter
 import org.librehu.service.root.RootShell
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
@@ -72,8 +72,7 @@ object CarName {
         if (name.isEmpty()) return Result(false, false, false, Hotspot.SKIPPED, false)
         val bt =
             try {
-                @Suppress("DEPRECATION")
-                BluetoothAdapter.getDefaultAdapter()?.setName(name) == true
+                context.bluetoothAdapter?.setName(name) == true
             } catch (e: SecurityException) {
                 Log.w(TAG, "Bluetooth name: ${e.message}")
                 false

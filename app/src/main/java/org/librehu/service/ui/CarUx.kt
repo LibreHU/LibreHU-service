@@ -63,7 +63,7 @@ private val CLAUSE_ENDS = listOf(Regex("""\s?[:;](?=\s)|[：；]"""), Regex("""\
 internal fun splitLong(text: String): Pair<String, Boolean> {
     if (text.length <= LONG_TEXT) return text to false
 
-    fun outside(at: Int) = PAIRS.all { (open, close) -> (0 until at).sumOf { (if (text[it] == open) 1 else if (text[it] == close) -1 else 0).toInt() } <= 0 }
+    fun outside(at: Int) = PAIRS.all { (open, close) -> (0 until at).sumOf { if (text[it] == open) 1 else if (text[it] == close) -1 else 0 } <= 0 }
     SENTENCE_END.findAll(text).map { it.range.last + 1 }.lastOrNull { it in 20..LONG_TEXT && outside(it) }?.let { return text.substring(0, it) to true }
     for (clause in CLAUSE_ENDS) {
         clause.findAll(text).map { it.range.first }.lastOrNull { it in 30..LONG_TEXT && outside(it) }?.let { return text.substring(0, it).trim() to true }

@@ -1,7 +1,6 @@
 package org.librehu.service.bridge
 
 import android.annotation.SuppressLint
-import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothServerSocket
 import android.content.Context
 import android.os.Bundle
@@ -26,6 +25,7 @@ import org.librehu.core.bridge.BridgeException
 import org.librehu.core.touch.TouchAction
 import org.librehu.core.touch.ZoneAction
 import org.librehu.service.LibreHu
+import org.librehu.service.bt.bluetoothAdapter
 import org.librehu.service.car.CarName
 import org.librehu.service.obd.BatteryWatch
 import org.librehu.service.obd.ObdManager
@@ -163,7 +163,7 @@ class BridgeServer private constructor(
                     .filterIsInstance<Inet4Address>()
                     .map { it.hostAddress }
             }.getOrDefault(emptyList())
-        val bt = runCatching { BluetoothAdapter.getDefaultAdapter()?.address }.getOrNull()?.takeIf { it != "02:00:00:00:00:00" }
+        val bt = runCatching { app.bluetoothAdapter?.address }.getOrNull()?.takeIf { it != "02:00:00:00:00:00" }
         fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
         return "librehu://pair?v=1&fp=$fingerprint&t=${BridgeCrypto.b64(t)}&n=${enc(unitName())}" +
             "&ip=${ips.joinToString(",")}&p=$PORT" + (bt?.let { "&bt=$it" } ?: "")
@@ -229,7 +229,7 @@ class BridgeServer private constructor(
     private fun rfcommLoop() {
         while (running) {
             try {
-                val adapter = BluetoothAdapter.getDefaultAdapter()
+                val adapter = app.bluetoothAdapter
                 if (adapter == null || !adapter.isEnabled) {
                     Thread.sleep(10_000)
                     continue

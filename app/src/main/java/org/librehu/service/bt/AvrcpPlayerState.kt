@@ -1,6 +1,5 @@
 package org.librehu.service.bt
 
-import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothProfile
 import android.content.Context
@@ -25,7 +24,7 @@ internal class AvrcpPlayerState(
 
     fun start() {
         try {
-            BluetoothAdapter.getDefaultAdapter()?.getProfileProxy(
+            context.bluetoothAdapter?.getProfileProxy(
                 context,
                 object : BluetoothProfile.ServiceListener {
                     override fun onServiceConnected(
@@ -49,7 +48,7 @@ internal class AvrcpPlayerState(
 
     fun stop() {
         proxy?.let { p ->
-            runCatching { BluetoothAdapter.getDefaultAdapter()?.closeProfileProxy(AVRCP_CONTROLLER, p) }
+            runCatching { context.bluetoothAdapter?.closeProfileProxy(AVRCP_CONTROLLER, p) }
         }
         proxy = null
     }

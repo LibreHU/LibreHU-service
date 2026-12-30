@@ -181,7 +181,7 @@ private fun HeadunitSettingsCard(
                 .toList()
         if (keys.isEmpty()) Hint(stringResource(R.string.aa_settings_empty))
         for (key in keys) {
-            when (val value = v.opt(key)) {
+            when (val value: Any? = v.opt(key)) {
                 is Boolean -> {
                     SwitchRow(key, value) { on -> write(key, on) }
                 }

@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONObject
 import org.librehu.service.LibreHuService
 import org.librehu.service.bt.BtStatus
+import org.librehu.service.bt.bluetoothAdapter
 
 /** The iPhone as the LibreHU CarPlay app reads it (Lockdown and iAP2 over the wired link); null = not given. */
 data class IphoneDetails(
@@ -265,7 +266,7 @@ object PhoneInfo {
     fun onIphonePlugged(context: Context) {
         if (!autoPair(context)) return
         pairAsked = null
-        val adapter = BluetoothAdapter.getDefaultAdapter() ?: return
+        val adapter = context.bluetoothAdapter ?: return
         if (!adapter.isEnabled) {
             Log.i(TAG, "iPhone plugged in: Bluetooth on")
             @Suppress("DEPRECATION")
@@ -285,7 +286,7 @@ object PhoneInfo {
         if (!autoPair(context)) return
         val mac = mac(address) ?: return
         if (pairAsked == mac) return
-        val adapter = BluetoothAdapter.getDefaultAdapter() ?: return
+        val adapter = context.bluetoothAdapter ?: return
         if (!adapter.isEnabled) return
         val device = runCatching { adapter.getRemoteDevice(mac) }.getOrNull() ?: return
         // bondState needs BLUETOOTH_CONNECT on Android 12+: nothing asked without it.

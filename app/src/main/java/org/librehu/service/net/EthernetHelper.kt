@@ -97,7 +97,7 @@ object EthernetHelper {
     private fun encode(config: Any?): String {
         if (config == null) return IpSettings.DHCP
         val cls = Class.forName(IP_CONFIG)
-        if (cls.getMethod("getIpAssignment").invoke(config).toString() != "STATIC") return IpSettings.DHCP
+        if (cls.getMethod("getIpAssignment").invoke(config)?.toString() != "STATIC") return IpSettings.DHCP
         val static = cls.getMethod("getStaticIpConfiguration").invoke(config) ?: return IpSettings.DHCP
         val staticCls = Class.forName(STATIC_CONFIG)
         val link = staticCls.getField("ipAddress").get(static) ?: return IpSettings.DHCP

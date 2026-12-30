@@ -56,7 +56,7 @@ class HardwareSpecTest {
             assertTrue(c.key, p.support(c) != Support.ABSENT)
         }
         assertEquals(listOf("/acme/cal-1280x720.xml", "/acme/cal.xml"), h.touchPanel!!.calibrationFiles(1280, 720))
-        assertEquals(listOf("/acme/cal.xml"), h.touchPanel!!.calibrationFiles(800, 480))
+        assertEquals(listOf("/acme/cal.xml"), h.touchPanel.calibrationFiles(800, 480))
         assertEquals(mapOf("av" to listOf(false, true), "rear" to listOf(true, true)), h.videoSwitch!!.positions)
         assertEquals(p, PlatformProfiles.fromJson(PlatformProfiles.toJson(p)))
     }
@@ -69,17 +69,17 @@ class HardwareSpecTest {
         for (h in listOf(ujc, jcac)) {
             assertEquals(MakerApps("com.jancar.services", "jancar-icar", "com.jancar.btservice", listOf("com.jancar.hd2cam")), h.makerApps)
             assertEquals("mtk-tpd", h.touchPanel!!.device)
-            assertEquals("/proc/gt9xx_config", h.touchPanel!!.panelId)
-            assertEquals("/jancar/config/touch_key.xml", h.touchPanel!!.keysFile)
-            assertEquals(listOf("/jancar/config/pointercal-1280x720.xml", "/jancar/config/pointercal.xml"), h.touchPanel!!.calibrationFiles(1280, 720))
-            assertEquals(listOf("/jancar/config/pointercal.xml"), h.touchPanel!!.calibrationFiles(1024, 600))
+            assertEquals("/proc/gt9xx_config", h.touchPanel.panelId)
+            assertEquals("/jancar/config/touch_key.xml", h.touchPanel.keysFile)
+            assertEquals(listOf("/jancar/config/pointercal-1280x720.xml", "/jancar/config/pointercal.xml"), h.touchPanel.calibrationFiles(1280, 720))
+            assertEquals(listOf("/jancar/config/pointercal.xml"), h.touchPanel.calibrationFiles(1024, 600))
             assertEquals("persist.jancar.mic.hw.gain", h.microphoneGain)
             assertEquals(listOf("3") to listOf("2", "10", "8"), h.rearCameras!!.let { it.cvbs to it.ahd })
         }
         assertEquals("ujc201_can.conf", ujc.twrpCan)
         assertEquals("3", ujc.videoSwitch!!.camera)
-        assertEquals(listOf(167, 165), ujc.videoSwitch!!.gpios)
-        val levels = ujc.videoSwitch!!.positions.mapValues { (_, l) -> l.joinToString("") { if (it) "1" else "0" } }
+        assertEquals(listOf(167, 165), ujc.videoSwitch.gpios)
+        val levels = ujc.videoSwitch.positions.mapValues { (_, l) -> l.joinToString("") { if (it) "1" else "0" } }
         assertEquals(mapOf("av" to "00", "unused" to "01", "front" to "10", "rear" to "11"), levels)
         // Buttons of another front panel: those of the UJC201 are not offered on the JCAC10003.
         assertEquals(7 to 0, ujc.touchPanel!!.keys.size to jcac.touchPanel!!.keys.size)

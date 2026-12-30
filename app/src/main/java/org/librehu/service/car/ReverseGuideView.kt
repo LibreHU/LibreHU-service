@@ -229,7 +229,7 @@ class ReverseGuideView(
         // divided by the steering ratio. The bumper is taken on the axle (a few tens of cm off: fine for guides).
         val radius =
             if (curved) {
-                val wheel = Math.toRadians(angle!! / g.steeringRatio.coerceAtLeast(5)) * (if (g.invertSteering) -1 else 1)
+                val wheel = Math.toRadians(angle / g.steeringRatio.coerceAtLeast(5)) * (if (g.invertSteering) -1 else 1)
                 g.wheelbaseCm / tan(wheel)
             } else {
                 Double.POSITIVE_INFINITY

@@ -15,6 +15,7 @@ import android.os.Looper
 import android.os.RemoteCallbackList
 import android.os.RemoteException
 import android.util.Log
+import androidx.core.content.IntentCompat
 import org.librehu.core.bt.AutoConnectPlan
 import org.librehu.core.bt.Call
 import org.librehu.core.bt.CallState
@@ -38,7 +39,7 @@ class BluetoothModule(
     private val context: Context,
 ) {
     private val main = Handler(Looper.getMainLooper())
-    private val adapter: BluetoothAdapter? = BluetoothAdapter.getDefaultAdapter()
+    private val adapter: BluetoothAdapter? = context.bluetoothAdapter
     private val prefs = context.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val audio = context.getSystemService(AudioManager::class.java)
     private val callbacks = RemoteCallbackList<ILibreHuBluetoothCallback>()
@@ -257,7 +258,7 @@ class BluetoothModule(
                 c: Context,
                 intent: Intent,
             ) {
-                val device: BluetoothDevice? = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+                val device = IntentCompat.getParcelableExtra(intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
                 when (intent.action) {
                     BluetoothAdapter.ACTION_STATE_CHANGED -> {
                         val state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, 0)
@@ -321,7 +322,7 @@ class BluetoothModule(
                     }
 
                     CarProfiles.ACTION_PBAP_CONNECTION -> {
-                        Unit
+                        // Only the status below.
                     }
                 }
                 refreshStatus()

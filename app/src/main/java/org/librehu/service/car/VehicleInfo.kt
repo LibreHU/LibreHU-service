@@ -1,6 +1,5 @@
 package org.librehu.service.car
 
-import android.bluetooth.BluetoothAdapter
 import android.content.Context
 import android.net.Uri
 import android.net.wifi.WifiConfiguration
@@ -11,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONObject
 import org.librehu.service.LibreHuService
+import org.librehu.service.bt.bluetoothAdapter
 import org.librehu.service.root.RootShell
 
 /** Driver's side, for the projection apps (Android Auto and CarPlay draw their bar on that side). */
@@ -100,11 +100,7 @@ object VehicleInfo {
      */
     fun radios(context: Context): Radios {
         val app = context.applicationContext
-        val bt =
-            runCatching {
-                @Suppress("DEPRECATION")
-                BluetoothAdapter.getDefaultAdapter()
-            }.getOrNull()
+        val bt = runCatching { app.bluetoothAdapter }.getOrNull()
         val btName = runCatching { bt?.name }.getOrNull().orEmpty()
         val macs = macs(app)
         return Radios(

@@ -138,7 +138,9 @@ class TouchBoost private constructor(
             Thread({
                 runCatching {
                     val buf = ByteArray(256)
-                    while (p.inputStream.read(buf) >= 0) Unit
+                    while (p.inputStream.read(buf) >= 0) {
+                        // Thrown away.
+                    }
                 }
             }, "touch-boost-out").apply {
                 isDaemon = true

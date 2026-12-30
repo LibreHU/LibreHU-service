@@ -53,7 +53,7 @@ fun NetworkScreen() {
         val scanned = withContext(Dispatchers.IO) { UsbNet.scan(context) }
         live =
             withContext(Dispatchers.IO) {
-                scanned.interfaces.associate { i -> i.name to (EthernetIp.live(context, i.name)?.let(EthernetIp::describe) ?: "") }
+                scanned.interfaces.associate { i -> i.name to (EthernetIp.live(i.name)?.let(EthernetIp::describe) ?: "") }
             }
         state = scanned
     }
@@ -250,7 +250,7 @@ private fun IpSettingsDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val key = EthernetIp.key(iface)
-    val start = remember(key) { EthernetIp.profile(context, key) ?: fromLive(context, iface.name) }
+    val start = remember(key) { EthernetIp.profile(context, key) ?: fromLive(iface.name) }
     var static by remember { mutableStateOf(start.static) }
     var address by remember { mutableStateOf(start.address) }
     var prefix by remember { mutableStateOf(start.prefix.toString()) }
@@ -338,11 +338,8 @@ private fun IpSettingsDialog(
 }
 
 /** DHCP, with the address, prefix, gateway and DNS that Android uses on [iface] now (to start a static setting from). */
-private fun fromLive(
-    context: android.content.Context,
-    iface: String,
-): IpSettings {
-    val lp = EthernetIp.live(context, iface) ?: return IpSettings()
+private fun fromLive(iface: String): IpSettings {
+    val lp = EthernetIp.live(iface) ?: return IpSettings()
     val link = lp.linkAddresses.firstOrNull { it.address is java.net.Inet4Address }
     val gateway = lp.routes.firstOrNull { it.isDefaultRoute && it.gateway is java.net.Inet4Address }?.gateway
     return IpSettings(

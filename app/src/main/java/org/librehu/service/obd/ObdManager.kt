@@ -310,7 +310,7 @@ class ObdManager private constructor(
         return when (s.transport) {
             ObdTransport.BLUETOOTH -> {
                 claim(PortBroker.bluetooth(s.bluetoothAddress), "Bluetooth ${s.bluetoothAddress}")
-                BluetoothObdLink.open(s.bluetoothAddress)
+                BluetoothObdLink.open(app, s.bluetoothAddress)
             }
             ObdTransport.USB -> {
                 // Unplugged adapters leave the list (their device name is not used again before a while).

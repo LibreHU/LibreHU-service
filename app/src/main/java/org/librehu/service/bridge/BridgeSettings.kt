@@ -1,7 +1,6 @@
 package org.librehu.service.bridge
 
 import android.annotation.SuppressLint
-import android.bluetooth.BluetoothAdapter
 import android.content.Context
 import android.content.Intent
 import android.net.VpnService
@@ -22,6 +21,7 @@ import org.librehu.service.R
 import org.librehu.service.VolumeSafety
 import org.librehu.service.VolumeSafetySettings
 import org.librehu.service.bt.PhoneInternet
+import org.librehu.service.bt.bluetoothAdapter
 import org.librehu.service.can.CanBoxTalk
 import org.librehu.service.can.CanVehicleStore
 import org.librehu.service.can.CanWheelKeys
@@ -829,7 +829,7 @@ object BridgeSettings {
             obd.update { it.copy(transport = t) }
         }
         if (s.transport == ObdTransport.BLUETOOTH) {
-            val bonded = runCatching { BluetoothAdapter.getDefaultAdapter()?.bondedDevices.orEmpty().map { it.address to (it.name ?: it.address) } }.getOrDefault(emptyList())
+            val bonded = runCatching { app.bluetoothAdapter?.bondedDevices.orEmpty().map { it.address to (it.name ?: it.address) } }.getOrDefault(emptyList())
             pick("bt_address", r(R.string.obd_bluetooth), bonded, r(R.string.obd_bt_hint), get = { s.bluetoothAddress }) { a -> obd.update { it.copy(bluetoothAddress = a) } }
         } else {
             pick("usb_device", r(R.string.obd_usb), listOf("" to r(R.string.obd_usb_first)) + obd.usbAdapters(), r(R.string.obd_usb_hint), get = { s.usbDevice }) { d ->
@@ -964,7 +964,7 @@ object BridgeSettings {
             } else {
                 for (key in values.keys().asSequence().sorted()) {
                     fun write(v: Any) = runBlocking { withTimeoutOrNull(5_000) { AndroidAuto.writeSettings(app, JSONObject().put(key, v)) } }
-                    when (val v = values.opt(key)) {
+                    when (val v: Any? = values.opt(key)) {
                         is Boolean -> switch("oh_$key", key, get = { v }) { write(it) }
                         is Int, is Long -> text("oh_$key", key, max = 18, get = { v.toString() }) { t -> t.trim().toLongOrNull()?.let { write(it.toInt()) } }
                         is String -> text("oh_$key", key, max = 256, get = { v }) { write(it) }

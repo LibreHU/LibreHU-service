@@ -74,7 +74,7 @@ class BootCounterTest {
     fun onlyACheckedCounterIsResetByDefault() {
         assertTrue(BootCounter.checked(ujc) && BootCounter.checked(jcac))
         assertTrue(BootCounter.checked(ujc.copy(id = "mine")))
-        val other = ujc.hardware.bootCounter!!.copy(address = ujc.hardware.bootCounter!!.address + 1)
+        val other = ujc.hardware.bootCounter!!.copy(address = ujc.hardware.bootCounter.address + 1)
         assertFalse(BootCounter.checked(ujc.copy(id = "mine", hardware = ujc.hardware.copy(bootCounter = other))))
         assertFalse(BootCounter.checked(ujc.copy(id = "mine", vendor = "xyauto")))
         assertFalse(BootCounter.checked(profile("xy-ac8257")))

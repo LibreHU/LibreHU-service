@@ -1,9 +1,7 @@
 package org.librehu.service.net
 
 import android.content.Context
-import android.net.ConnectivityManager
 import android.net.LinkProperties
-import android.net.NetworkCapabilities
 import android.util.Log
 import org.librehu.core.net.IpSettings
 import org.librehu.service.root.RootShell
@@ -85,20 +83,7 @@ object EthernetIp {
     }
 
     /** Address, gateway and DNS that Android uses on [iface] now (its link properties), or null when it has no network there. */
-    fun live(
-        context: Context,
-        iface: String,
-    ): LinkProperties? {
-        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return null
-        // A refusal of ConnectivityService (SecurityException) must not take the Network page down with the service.
-        return runCatching {
-            cm.allNetworks
-                .asSequence()
-                .filter { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true }
-                .mapNotNull { cm.getLinkProperties(it) }
-                .firstOrNull { it.interfaceName == iface }
-        }.getOrNull()
-    }
+    fun live(iface: String): LinkProperties? = WiredNetworks.link(iface)
 
     /** One line for people: `192.168.1.50/24 · gw 192.168.1.1 · DNS 1.1.1.1` of [lp] (IPv4 only). */
     fun describe(lp: LinkProperties): String =

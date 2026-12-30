@@ -2,8 +2,6 @@ package org.librehu.service.net
 
 import android.content.Context
 import android.content.res.Resources
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.util.Log
 import org.librehu.service.root.RootShell
 
@@ -144,6 +142,8 @@ object UsbNet {
 
     /** Reads everything (as root when possible: sysfs and the interfaces are not all readable by apps). */
     fun scan(context: Context): State {
+        // First: Android's answer comes while root reads the rest.
+        WiredNetworks.watch(context)
         val root = RootShell.isAvailable()
         val out = if (root) RootShell.run(SCAN, timeoutS = 8).orEmpty() else ""
         val devices = LinkedHashMap<String, UsbDevice>()
@@ -183,7 +183,6 @@ object UsbNet {
             ifaces
                 .filter { it.driver in NET_DRIVERS || it.name.startsWith("eth") || it.name.startsWith("usb") }
                 .map { it.copy(ipv4 = addrs[it.name].orEmpty()) }
-        val (up, validated) = ethernet(context)
         return State(
             root = root,
             devices = devices.values.toList(),
@@ -191,8 +190,8 @@ object UsbNet {
             installed = installed.sorted(),
             loaded = installed.filter { it in modules }.sorted(),
             off = off,
-            ethernetUp = up,
-            ethernetValidated = validated,
+            ethernetUp = WiredNetworks.up,
+            ethernetValidated = WiredNetworks.validated,
             ifaceFilter = ethernetFilter(),
         )
     }
@@ -209,14 +208,6 @@ object UsbNet {
             val id = res.getIdentifier("config_ethernet_iface_regex", "string", "android")
             if (id != 0) res.getString(id) else null
         }.getOrNull()
-
-    /** Android's own view: an Ethernet network, validated (it reaches the Internet). */
-    private fun ethernet(context: Context): Pair<Boolean, Boolean> =
-        runCatching {
-            val cm = context.getSystemService(ConnectivityManager::class.java)
-            val caps = cm.allNetworks.mapNotNull { cm.getNetworkCapabilities(it) }.filter { it.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) }
-            caps.isNotEmpty() to caps.any { it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) }
-        }.getOrDefault(false to false)
 
     /** Loads the zip's modules now, through its init script (same crash guard), and at every start again. */
     fun load(): Boolean = RootShell.run("setprop persist.vendor.librehu.usbnet.off 0 && setprop vendor.librehu.usbnet.arm 1") != null

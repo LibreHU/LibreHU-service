@@ -39,7 +39,7 @@ object CapabilityReport {
                 if (!ok) s = CapabilityStatus(need, if (c == Capability.MCU_LINK) "root or system app" else "root")
             }
             if (c == Capability.MCU_LINK && s.support == Support.AVAILABLE && ambiguousMcu) {
-                s = CapabilityStatus(Support.EXPERIMENTAL, "several platforms match with different MCUs: ${(match as PlatformMatch.Detected).alternatives.joinToString()}")
+                s = CapabilityStatus(Support.EXPERIMENTAL, "several platforms match with different MCUs: ${match.alternatives.joinToString()}")
             }
             if (c == Capability.MCU_LINK && s.usable && p.mcuMode != McuMode.NATIVE) {
                 s = CapabilityStatus(Support.NEEDS_SYSTEM, "MCU mode ${p.mcuMode} on ${p.id}")

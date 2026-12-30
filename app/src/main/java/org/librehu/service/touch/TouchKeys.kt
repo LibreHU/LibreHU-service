@@ -200,9 +200,7 @@ class TouchKeys private constructor(
             else -> Unit
         }
         when (action.action) {
-            TouchAction.NONE -> {
-                Unit
-            }
+            TouchAction.NONE -> {}
 
             TouchAction.HOME -> {
                 app.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

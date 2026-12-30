@@ -241,8 +241,8 @@ class TwrpCanConfTest {
             val twrp =
                 when {
                     0x11 in f.noAckFor -> null
-                    f.ackRaw != null -> ByteArray(f.ackRaw!!.size) { f.ackRaw!![it].toByte() }
-                    f.ackCmd != null -> f.encode(f.ackCmd!!, byteArrayOf(0x11))
+                    f.ackRaw != null -> ByteArray(f.ackRaw.size) { f.ackRaw[it].toByte() }
+                    f.ackCmd != null -> f.encode(f.ackCmd, byteArrayOf(0x11))
                     else -> null
                 }
             assertEquals(family.id, ack?.let(::hex), twrp?.let(::hex))
