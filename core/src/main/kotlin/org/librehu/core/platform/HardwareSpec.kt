@@ -82,7 +82,16 @@ data class TouchPanelSpec(
     val keysFile: String? = null,
     /** The same buttons, known without the file. */
     val keys: List<TouchZone> = emptyList(),
+    /** Alternate sysfs layout for the same panel on older kernels. */
+    val matrixFallback: String? = null,
 ) {
+    fun matrixNode(exists: (String) -> Boolean): String? {
+        val primary = matrix ?: return null
+        val alternate = matrixFallback ?: return primary
+        // Root may see nodes hidden from the app. Keep the primary if neither is visible.
+        return if (!exists(primary) && exists(alternate)) alternate else primary
+    }
+
     /** The front buttons this head unit came with can be put back. */
     val hasFactoryKeys: Boolean get() = keysFile != null || keys.isNotEmpty()
 
@@ -227,11 +236,15 @@ internal object HardwareJson {
     }
 
     private fun touchPanel(o: JsonObject): TouchPanelSpec {
-        o.only("touchPanel", "device", "matrix", "panelId", "calibration", "calibrationSkip", "retryProbe", "keysFile", "keys")
+        o.only("touchPanel", "device", "matrix", "matrixFallback", "panelId", "calibration", "calibrationSkip", "retryProbe", "keysFile", "keys")
         val device = o.str("device") ?: throw ProfileException("hardware.touchPanel: no device")
         check(DEVICE.matches(device), "touchPanel.device", device)
         return TouchPanelSpec(
             device = device,
+            matrixFallback =
+                o.str("matrixFallback")?.also {
+                    check(o.str("matrix") != null && SYSFS.matches(it) && ".." !in it, "touchPanel.matrixFallback", it)
+                },
             matrix = o.str("matrix")?.also { check(SYSFS.matches(it) && ".." !in it, "touchPanel.matrix", it) },
             panelId = o.str("panelId")?.also { check(READ_ONLY.matches(it) && ".." !in it, "touchPanel.panelId", it) },
             calibration = o.strings("calibration", 4).onEach { makerFile("touchPanel.calibration", it) },
@@ -353,6 +366,7 @@ internal object HardwareJson {
                     buildJsonObject {
                         put("device", t.device)
                         text("matrix", t.matrix)
+                        text("matrixFallback", t.matrixFallback)
                         text("panelId", t.panelId)
                         texts("calibration", t.calibration)
                         text("calibrationSkip", t.calibrationSkip)

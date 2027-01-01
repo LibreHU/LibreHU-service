@@ -64,7 +64,8 @@
     "bootCounter": { "access": "ioctl", "address": "0x101A2", "max": 5, "overflow": "recovery" },
     "touchPanel": {
       "device": "mtk-tpd",
-      "matrix": "/sys/devices/platform/touch/gt9xx_props",
+      "matrix": "/sys/devices/soc/soc:touch@/gt9xx_props",
+      "matrixFallback": "/sys/devices/platform/touch/gt9xx_props",
       "panelId": "/proc/gt9xx_config",
       "calibration": [
         "/jancar/config/pointercal-{w}x{h}.xml",

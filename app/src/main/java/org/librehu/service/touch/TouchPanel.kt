@@ -30,6 +30,8 @@ class TouchPanel private constructor(
 
     private val spec: TouchPanelSpec? get() = PlatformStore.get(app).hardware.touchPanel
 
+    private fun matrixNode(): String? = spec?.matrixNode { File(it).exists() }
+
     private val listeners = CopyOnWriteArraySet<(TouchSample) -> Unit>()
 
     @Volatile
@@ -48,13 +50,13 @@ class TouchPanel private constructor(
 
     // --- Calibration ---------------------------------------------------------------------------------------------
 
-    fun readMatrix(): Gt9xxMatrix? = spec?.matrix?.let { Gt9xxMatrix.parse(RootShell.read(it)) }
+    fun readMatrix(): Gt9xxMatrix? = matrixNode()?.let { Gt9xxMatrix.parse(RootShell.read(it)) }
 
     /** Panel id used by the maker's calibration files: first 19 characters of the driver's file. */
     fun panelId(): String? = spec?.panelId?.let { RootShell.read(it) }?.take(19)?.takeIf { it.isNotBlank() }
 
     /** Same text as ivi-services (`TouchEventUtil.initTouchParameter`): the 7 values, each followed by a space. */
-    fun writeMatrix(m: Gt9xxMatrix): Boolean = spec?.matrix?.let { node -> RootShell.write(node, m.values().joinToString("") { "$it " }) } ?: false
+    fun writeMatrix(m: Gt9xxMatrix): Boolean = matrixNode()?.let { node -> RootShell.write(node, m.values().joinToString("") { "$it " }) } ?: false
 
     /** The maker keeps the calibration of this head unit in files. */
     val hasFactoryCalibration: Boolean get() = !spec?.calibration.isNullOrEmpty()

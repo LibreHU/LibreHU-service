@@ -50,7 +50,8 @@
   "hardware": {
     "touchPanel": {
       "device": "mtk-tpd",
-      "matrix": "/sys/devices/platform/touch/gt9xx_props",
+      "matrix": "/sys/devices/soc/soc:touch@/gt9xx_props",
+      "matrixFallback": "/sys/devices/platform/touch/gt9xx_props",
       "panelId": "/proc/gt9xx_config",
       "retryProbe": "/sys/module/mtk_tpd/parameters/retry_probe"
     },

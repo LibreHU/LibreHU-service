@@ -27,6 +27,21 @@ class HardwareSpecTest {
         assertThrows(hardware, ProfileException::class.java) { PlatformProfiles.fromJson(json(hardware)) }.message.orEmpty()
 
     @Test
+    fun matrixFollowsTheKernelLayout() {
+        for (id in listOf("jancar-jcac10003", "xy-ac8227l")) {
+            val panel = requireNotNull(builtIn(id).hardware.touchPanel)
+            val soc = "/sys/devices/soc/soc:touch@/gt9xx_props"
+            val platform = "/sys/devices/platform/touch/gt9xx_props"
+            assertEquals(soc, panel.matrixNode { true })
+            assertEquals(soc, panel.matrixNode { false })
+            assertEquals(platform, panel.matrixNode { it == platform })
+        }
+        assertNull(TouchPanelSpec("test").matrixNode { true })
+        refused("""{"touchPanel":{"device":"test","matrixFallback":"/sys/devices/a"}}""")
+        refused("""{"touchPanel":{"device":"test","matrix":"/sys/devices/a","matrixFallback":"/sys/devices/../a"}}""")
+    }
+
+    @Test
     fun aNewHeadUnitIsOnlyAFile() {
         val p =
             PlatformProfiles.fromJson(
